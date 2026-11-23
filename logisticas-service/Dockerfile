@@ -22,4 +22,6 @@ ARG SERVICE_NAME=logisticas-service
 COPY --from=builder /app/${SERVICE_NAME}/target/${SERVICE_NAME}-*.jar app.jar
 
 EXPOSE 8086
+#puerto gRPC 9090 dentro de su propia red
+EXPOSE 9090
 ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=70.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]

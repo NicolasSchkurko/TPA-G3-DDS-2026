@@ -81,6 +81,7 @@ services:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
       SERVICIOS_INTERNOS: front-service
       SERVER_PORT: 8086
+      GRPC_SERVER_PORT: 9090
       LOGISTICA_SEGUIMIENTO_URL: http://localhost:8080/seguimiento/
     mem_limit: 512m
     restart: unless-stopped
@@ -99,6 +100,8 @@ services:
       INCENTIVOS_URL: http://incentivos-service:8082
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
       LOGISTICAS_URL: http://logisticas-service:8086/api
+      LOGISTICAS_GRPC_HOST: logisticas-service
+      LOGISTICAS_GRPC_PORT: 9090
       SPRING_THYMELEAF_CACHE: "true"
       # Las imágenes van a un alojamiento externo (ver app.imagenes.upload-url), así que no
       # hace falta volumen local. Si querés cambiar el host, definí IMAGENES_UPLOAD_URL en .env.
