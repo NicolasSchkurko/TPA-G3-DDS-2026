@@ -1,8 +1,10 @@
-# gRPC entre Front y Logística
+# gRPC entre Front, Donaciones y Logística
 
 ## Decisión
 
 Se introduce gRPC para la operación síncrona de actualización del estado de una entrega, llamada desde `front-service` a `logisticas-service`. El navegador conserva HTTP/REST hacia Front; gRPC se usa en el salto interno entre aplicaciones Java.
+
+También se migra el cambio síncrono del estado de una donación desde `front-service` a `donaciones-service`. Las lecturas y el resto del CRUD de Donaciones desde Front permanecen en REST. Donaciones → Logística sigue siendo asíncrono por RabbitMQ, tal como requiere el enunciado.
 
 `donaciones-service` publica las nuevas entregas a RabbitMQ mediante `ProductorLogistica`, y `logisticas-service` las consume en `DonacionListener`. Ese flujo es asíncrono y desacoplado, por lo que permanece en RabbitMQ. `LOGISTICAS_URL` existe en la configuración de Donaciones, pero no se encontraron consumidores de esa propiedad en sus fuentes Java.
 
@@ -10,15 +12,18 @@ Se introduce gRPC para la operación síncrona de actualización del estado de u
 
 ## Contrato compartido
 
-El contrato vive una sola vez en `grpc-contract`. Maven genera desde allí los mensajes Protocol Buffers y el stub Java. El artefacto `grpc-contract` es una dependencia normal de `front-service` (cliente) y `logisticas-service` (servidor), por lo que ambos compilan contra la misma definición.
+Los contratos viven centralizados en `grpc-contract`: `logistica.proto` define el servicio de Logística y `donaciones.proto` define el servicio de Donaciones. Cada contrato tiene su propio paquete Protobuf y Java para mantener separados los namespaces. Maven genera los mensajes y stubs durante la compilación; Front y cada servicio dependen del mismo artefacto.
 
 RPC implementado:
 
 ```text
 LogisticaService/ActualizarEstadoEntrega
+DonacionesService/CambiarEstadoDonacion
 ```
 
 La solicitud lleva `id_donacion`, `estado`, `foto_url` y `justificacion`; la respuesta devuelve un mensaje de confirmación. Se usan cadenas vacías para los campos opcionales porque los escalares `string` de proto3 no representan `null` sin un campo `optional` o un wrapper.
+
+`CambiarEstadoDonacion` recibe `id_donacion`, `nuevo_estado` y `justificacion`, y devuelve mensaje y estado aplicado. Ambos RPC comparten el contrato `grpc-contract`.
 
 ## Cambios realizados
 
@@ -26,7 +31,8 @@ La solicitud lleva `id_donacion`, `estado`, `foto_url` y `justificacion`; la res
 
 - `pom.xml` raíz: agrega `logistica-grpc-contract` al reactor antes de los servicios que lo consumen.
 - `grpc-contract`: configura `protobuf-maven-plugin` y `protoc`/`protoc-gen-grpc-java` para generar código durante la compilación.
-- `grpc-contract`: define el servicio y los mensajes compartidos.
+- `grpc-contract/src/main/proto/logistica.proto`: contrato de Front → Logística.
+- `grpc-contract/src/main/proto/donaciones.proto`: contrato de Front → Donaciones, aislado en `ddsi.donaciones.v1` y `ar.edu.utn.frba.ddsi.donaciones.grpc.v1`.
 
 ### logisticas-service (servidor)
 
@@ -36,16 +42,23 @@ La solicitud lleva `id_donacion`, `estado`, `foto_url` y `justificacion`; la res
 - `logisticas-service/Dockerfile`: declara el puerto gRPC además del HTTP.
 - `logisticas-service/.env.example`: documenta el puerto usado fuera de Compose.
 
+### donaciones-service (servidor)
+
+- Depende de `grpc-contract` y del runtime gRPC.
+- `DonacionesGrpcServer` expone `CambiarEstadoDonacion` en el puerto configurable `GRPC_SERVER_PORT` (default `9091`) y delega en `DonacionService.cambiarEstado`.
+- El puerto `9091` se declara en el Dockerfile y se mantiene interno en Compose.
+
 ### front-service (cliente)
 
 - `front-service/pom.xml`: agrega el mismo artefacto de contrato y runtime gRPC.
 - `front-service/src/main/java/ar/edu/utn/frba/ddsi/front/clients/LogisticaGrpcClient.java`: crea el canal, aplica deadline de cinco segundos y llama al stub generado.
 - `front-service/src/main/java/ar/edu/utn/frba/ddsi/front/clients/LogisticasClient.java`: enruta `actualizarEstadoEntrega` por gRPC; los demás métodos del cliente continúan usando REST.
 - `front-service/src/main/resources/application.properties` y `.env.example`: permiten configurar el host y puerto gRPC.
+- `DonacionesGrpcClient` invoca el RPC para cambiar el estado de la donación con deadline de cinco segundos; `DonacionesClient` conserva REST para las demás operaciones.
 
 ### Docker Compose
 
-- `docker-compose.yml`: configura el servidor en `9090` y el cliente con destino `logisticas-service:9090`. El puerto no se publica en el host; permanece en la red interna de Compose.
+- `docker-compose.yml`: configura Logística en `9090` y Donaciones en `9091`; Front apunta a ambos servicios. Los puertos gRPC no se publican en el host y permanecen en la red interna de Compose.
 
 ## Compilar y ejecutar
 
@@ -54,16 +67,17 @@ Desde la raíz, Maven incluye automáticamente el contrato cuando se compilan lo
 ```bash
 mvn -pl front-service -am package -DskipTests
 mvn -pl logisticas-service -am package -DskipTests
+mvn -pl donaciones-service -am package -DskipTests
 docker compose up --build
 ```
 
-En ejecución local sin Compose, configurar `GRPC_SERVER_PORT=9090` para Logística y `LOGISTICAS_GRPC_HOST=localhost`, `LOGISTICAS_GRPC_PORT=9090` para Front. El `.env.example` solo contiene valores de ejemplo; las direcciones reales de infraestructura se configuran por entorno.
+En ejecución local sin Compose, configurar `GRPC_SERVER_PORT=9090` para Logística, `GRPC_SERVER_PORT=9091` para Donaciones y los hosts/puertos `LOGISTICAS_GRPC_*` y `DONACIONES_GRPC_*` en Front. El `.env.example` solo contiene valores de ejemplo; las direcciones reales se configuran por entorno.
 
 La respuesta REST del Front a sus vistas no cambia; solo cambia el transporte del salto interno para esta operación. Los cambios de estado continúan aplicando las mismas reglas de negocio porque se delegan al `EntregaService` existente.
 
 ## Alcance y siguientes pasos
 
-- La migración es parcial: listados, rutas, camiones, choferes y otras operaciones internas del Front continúan en HTTP/REST.
+- La migración es parcial: lecturas y demás operaciones administrativas de Front → Donaciones/Logística continúan en HTTP/REST; solo los cambios de estado de donación y entrega usan gRPC.
 - RabbitMQ sigue transportando nuevas entregas y eventos de trazabilidad.
 - Si se decide migrar más operaciones, se deben agregar métodos al `.proto` compartido y adaptar cliente/servidor en el mismo cambio.
 - En producción, el canal debe configurarse con TLS y autenticación de servicio. El puerto gRPC no debe exponerse públicamente sin controles de acceso.

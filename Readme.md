@@ -27,7 +27,7 @@ En el despliegue actual, **MySQL, RabbitMQ, Keycloak y n8n corren en una VM de O
 | `notificaciones-service` | Registro y envío de notificaciones | 8083 | `notificaciones_db` |
 | `donaciones-service` | Donaciones (alta e importación CSV), personas y entidades beneficiarias | 8084 | `donaciones_db` |
 | `logisticas-service` | Asignación y seguimiento logístico de las donaciones | 8086 | MongoDB Atlas (`logistica`) |
-| `front-service` | Interfaz web; usa gRPC para actualizar estados de entrega | 8080 | — |
+| `front-service` | Interfaz web; usa gRPC para actualizar estados de donaciones y entregas | 8080 | — |
 
 Cada servicio expone su API REST documentada con Swagger en `/api-docs`.
 

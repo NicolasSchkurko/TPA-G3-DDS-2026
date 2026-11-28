@@ -27,6 +27,7 @@ ARG SERVICE_NAME=donaciones-service
 COPY --from=builder /app/${SERVICE_NAME}/target/${SERVICE_NAME}-*.jar app.jar
 
 EXPOSE 8084
+EXPOSE 9091
 
 # Ejecutar con JVM optimizado para contenedores
 ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]
