@@ -30,18 +30,25 @@ public class DonacionDestacadaController {
     /**
      * Devuelve las donaciones destacadas, sin datos personales.
      *
-     * @param limite cantidad de donaciones; si se omite se usa la property configurada
+     * @param limite     cantidad de donaciones; si se omite se usa la property configurada
+     * @param estrategia criterio de selección; si se omite se usa la property configurada
      * @return lista de donaciones sin datos personales, con caché de 5 minutos
      */
     @Operation(summary = "Obtener donaciones destacadas",
-            description = "Últimas donaciones entregadas que completaron una misión.")
+            description = "Donaciones entregadas según la estrategia elegida: "
+                    + "'mision' (completaron una misión, por fecha), "
+                    + "'magnitud' (más bienes primero) o "
+                    + "'recientes' (últimas entregas).")
     @ApiResponse(responseCode = "200", description = "Lista de donaciones destacadas")
+    @ApiResponse(responseCode = "400", description = "El límite o la estrategia no son válidos")
     @GetMapping("/destacadas")
     public ResponseEntity<List<DonacionDestacadaDTO>> destacadas(
             @Parameter(description = "Cantidad de donaciones, entre 1 y 100")
-            @RequestParam(required = false) Integer limite) {
+            @RequestParam(required = false) Integer limite,
+            @Parameter(description = "Estrategia: mision, magnitud o recientes")
+            @RequestParam(required = false) String estrategia) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
-                .body(service.obtenerDestacadas(limite));
+                .body(service.obtenerDestacadas(limite, estrategia));
     }
 }

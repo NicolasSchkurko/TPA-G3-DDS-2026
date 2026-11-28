@@ -7,19 +7,20 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
  * Consultas sobre las donaciones, fuente de la que se calcula todo el progreso. Las copia
- * {@code donaciones-service} cuando una donación se entrega.
+ * {@code donaciones-service} cuando una donación se entrega. Las destacadas del landing se
+ * resuelven con {@link JpaSpecificationExecutor}: el criterio vive en cada estrategia.
  */
 @Repository
 public interface RepositorioDonaciones
-        extends JpaRepository<ImpactoDonacion, UUID> {
+        extends JpaRepository<ImpactoDonacion, UUID>, JpaSpecificationExecutor<ImpactoDonacion> {
 
     List<ImpactoDonacion> findByIdUsuarioOrderByFechaEntregaAsc(UUID idUsuario);
 
@@ -41,19 +42,6 @@ public interface RepositorioDonaciones
             @Param("ids") Collection<UUID> ids,
             @Param("misiones") Collection<UUID> misiones
     );
-
-    /**
-     * Últimas donaciones entregadas que completaron una misión, para el landing público.
-     * El desempate por id mantiene el orden estable entre fechas iguales.
-     */
-    @Query("""
-            SELECT d FROM ImpactoDonacion d
-            WHERE d.completMision = true
-              AND d.estado = 'ENTREGADA'
-              AND d.fechaEntrega IS NOT NULL
-            ORDER BY d.fechaEntrega DESC, d.idDonacion DESC
-            """)
-    List<ImpactoDonacion> buscarDestacadas(Pageable pageable);
 
     @Query("""
             SELECT new ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.ResumenMetricaDTO(

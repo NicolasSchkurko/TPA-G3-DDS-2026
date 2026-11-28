@@ -17,6 +17,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class DonacionDTO {
     private UUID id;
+    private UUID idEntidad;
     private String donanteName;
     private String entidadBeneficiaria;
     private String descripcion;

@@ -38,6 +38,10 @@ import ar.edu.utn.frba.ddsi.incentivos.services.MetricasService;
 import ar.edu.utn.frba.ddsi.incentivos.services.PerfilService;
 import ar.edu.utn.frba.ddsi.incentivos.services.RankingService;
 import ar.edu.utn.frba.ddsi.incentivos.services.PublicacionesN8nService;
+import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasPorMagnitud;
+import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasPorMision;
+import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasRecientes;
+import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.EstrategiaDestacadas;
 import ar.edu.utn.frba.ddsi.incentivos.dto.Persona.ImpactoDonacionDTO;
 import com.fasterxml.jackson.databind.node.TextNode;
 import jakarta.persistence.EntityManager;
@@ -249,7 +253,7 @@ class PersistenciaJpaTest {
         assertThat(repositorioDonaciones.findById(idDestacada)).isPresent();
         assertThat(repositorioDonaciones.findById(idDestacada).orElseThrow().getCompletMision())
                 .isTrue();
-        assertThat(repositorioDonaciones.buscarDestacadas(PageRequest.of(0, 30)))
+        assertThat(buscarDestacadas(new DestacadasPorMision(), 30))
                 .extracting(ImpactoDonacion::getIdDonacion)
                 .containsExactly(idDestacada);
     }
@@ -334,7 +338,44 @@ class PersistenciaJpaTest {
         entityManager.clear();
 
         List<ImpactoDonacion> resultado =
-                repositorioDonaciones.buscarDestacadas(PageRequest.of(0, 10));
+                buscarDestacadas(new DestacadasPorMision(), 10);
+
+        assertThat(resultado)
+                .extracting(ImpactoDonacion::getIdDonacion)
+                .containsExactly(nueva.getIdDonacion(), vieja.getIdDonacion());
+    }
+
+    @Test
+    void destacadasPorMagnitudOrdenaPorCantidadYFiltraEntregadas() {
+        LocalDateTime base = LocalDateTime.of(2026, 5, 1, 10, 0);
+        ImpactoDonacion chica = guardarImpacto(base, "ENTREGADA", false, 2);
+        ImpactoDonacion grande = guardarImpacto(base.plusDays(1), "ENTREGADA", true, 40);
+        ImpactoDonacion media = guardarImpacto(base.plusDays(2), "ENTREGADA", false, 10);
+        guardarImpacto(base.plusDays(3), "ENTREGADO", true, 99);
+        guardarImpacto(null, "ENTREGADA", true, 50);
+        entityManager.flush();
+        entityManager.clear();
+
+        List<ImpactoDonacion> resultado =
+                buscarDestacadas(new DestacadasPorMagnitud(), 10);
+
+        assertThat(resultado)
+                .extracting(ImpactoDonacion::getIdDonacion)
+                .containsExactly(grande.getIdDonacion(), media.getIdDonacion(),
+                        chica.getIdDonacion());
+    }
+
+    @Test
+    void destacadasRecientesIncluyeLasQueNoCompletaronMision() {
+        LocalDateTime base = LocalDateTime.of(2026, 5, 1, 10, 0);
+        ImpactoDonacion vieja = guardarImpacto(base, "ENTREGADA", false);
+        ImpactoDonacion nueva = guardarImpacto(base.plusDays(1), "ENTREGADA", true);
+        guardarImpacto(base.plusDays(2), "EN_TRASLADO", true);
+        entityManager.flush();
+        entityManager.clear();
+
+        List<ImpactoDonacion> resultado =
+                buscarDestacadas(new DestacadasRecientes(), 10);
 
         assertThat(resultado)
                 .extracting(ImpactoDonacion::getIdDonacion)
@@ -349,23 +390,34 @@ class PersistenciaJpaTest {
         guardarImpacto(base.plusDays(2), "ENTREGADA", true);
         entityManager.flush();
 
-        assertThat(repositorioDonaciones.buscarDestacadas(PageRequest.of(0, 2)))
+        assertThat(buscarDestacadas(new DestacadasPorMision(), 2))
                 .hasSize(2);
     }
 
     @Test
     void destacadasDevuelveListaVaciaSiNoHayCoincidencias() {
-        assertThat(repositorioDonaciones.buscarDestacadas(PageRequest.of(0, 10)))
+        assertThat(buscarDestacadas(new DestacadasPorMision(), 10))
                 .isEmpty();
     }
 
     private ImpactoDonacion guardarImpacto(
             LocalDateTime fecha, String estado, boolean completoMision) {
+        return guardarImpacto(fecha, estado, completoMision, 1);
+    }
+
+    private ImpactoDonacion guardarImpacto(
+            LocalDateTime fecha, String estado, boolean completoMision, int cantidadBienes) {
         ImpactoDonacion donacion = new ImpactoDonacion(
-                UUID.randomUUID(), UUID.randomUUID(), "Comedor", 1,
+                UUID.randomUUID(), UUID.randomUUID(), "Comedor", cantidadBienes,
                 fecha, "ALIMENTOS", "MERCEARIA", estado);
         donacion.registrarSiCompletoMision(completoMision);
         return repositorioDonaciones.save(donacion);
+    }
+
+    private List<ImpactoDonacion> buscarDestacadas(EstrategiaDestacadas estrategia, int limite) {
+        return repositorioDonaciones.findAll(
+                estrategia.filtro(),
+                PageRequest.of(0, limite, estrategia.orden())).getContent();
     }
 
     @Test
