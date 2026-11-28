@@ -3,37 +3,97 @@ package ar.edu.utn.frba.ddsi.incentivos.services;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import ar.edu.utn.frba.ddsi.incentivos.exceptions.DatosInvalidosException;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioDonaciones;
+import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasPorMagnitud;
+import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasPorMision;
+import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.EstrategiaDestacadas;
+import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.FabricaEstrategiasDestacadas;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
-@DisplayName("DestacadasService: límite y datos públicos")
+@DisplayName("DestacadasService: límite, estrategia y datos públicos")
 class DestacadasServiceTest {
 
     private static final int LIMITE_PREDETERMINADO = 30;
 
-    private final RepositorioDonaciones repositorio = mock(RepositorioDonaciones.class);
-    private final DestacadasService service =
-            new DestacadasService(repositorio, LIMITE_PREDETERMINADO);
+    private RepositorioDonaciones repositorio;
+    private Specification<ImpactoDonacion> filtroMision;
+    private Specification<ImpactoDonacion> filtroMagnitud;
+    private Sort ordenMision;
+    private Sort ordenMagnitud;
+    private DestacadasService service;
+
+    @BeforeEach
+    @SuppressWarnings("unchecked")
+    void setUp() {
+        repositorio = mock(RepositorioDonaciones.class);
+        filtroMision = mock(Specification.class);
+        filtroMagnitud = mock(Specification.class);
+        ordenMision = Sort.by(Sort.Order.desc("fechaEntrega"));
+        ordenMagnitud = Sort.by(Sort.Order.desc("cantidadBienes"));
+
+        EstrategiaDestacadas porMision = mock(EstrategiaDestacadas.class);
+        when(porMision.nombre()).thenReturn(DestacadasPorMision.NOMBRE);
+        when(porMision.filtro()).thenReturn(filtroMision);
+        when(porMision.orden()).thenReturn(ordenMision);
+
+        EstrategiaDestacadas porMagnitud = mock(EstrategiaDestacadas.class);
+        when(porMagnitud.nombre()).thenReturn(DestacadasPorMagnitud.NOMBRE);
+        when(porMagnitud.filtro()).thenReturn(filtroMagnitud);
+        when(porMagnitud.orden()).thenReturn(ordenMagnitud);
+
+        service = new DestacadasService(
+                repositorio,
+                new FabricaEstrategiasDestacadas(List.of(porMision, porMagnitud)),
+                DestacadasPorMision.NOMBRE,
+                LIMITE_PREDETERMINADO);
+    }
 
     @Test
-    @DisplayName("sin límite explícito usa la property")
-    void usaElLimitePredeterminado() {
-        when(repositorio.buscarDestacadas(any())).thenReturn(List.of());
+    @DisplayName("sin estrategia ni límite usa el filtro, el orden y el límite configurados")
+    void usaEstrategiaYLimitePredeterminados() {
+        when(repositorio.findAll(any(Specification.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
 
-        service.obtenerDestacadas(null);
+        service.obtenerDestacadas(null, null);
 
-        assertThat(limitePedido()).isEqualTo(LIMITE_PREDETERMINADO);
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repositorio).findAll(eq(filtroMision), captor.capture());
+        assertThat(captor.getValue().getPageSize()).isEqualTo(LIMITE_PREDETERMINADO);
+        assertThat(captor.getValue().getSort()).isEqualTo(ordenMision);
+        verify(repositorio, never()).findAll(eq(filtroMagnitud), any(Pageable.class));
+    }
+
+    @Test
+    @DisplayName("la estrategia explícita reemplaza a la configurada")
+    void usaLaEstrategiaPedida() {
+        when(repositorio.findAll(any(Specification.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        service.obtenerDestacadas(5, " Magnitud ");
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repositorio).findAll(eq(filtroMagnitud), captor.capture());
+        assertThat(captor.getValue().getPageSize()).isEqualTo(5);
+        assertThat(captor.getValue().getSort()).isEqualTo(ordenMagnitud);
+        verify(repositorio, never()).findAll(eq(filtroMision), any(Pageable.class));
     }
 
     @Test
@@ -44,9 +104,10 @@ class DestacadasServiceTest {
         ImpactoDonacion donacion = new ImpactoDonacion(
                 idDonacion, UUID.randomUUID(), "Comedor Los Piletones", 12,
                 fecha, "ALIMENTOS", "MERCEARIA", "ENTREGADA");
-        when(repositorio.buscarDestacadas(any())).thenReturn(List.of(donacion));
+        when(repositorio.findAll(any(Specification.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(donacion)));
 
-        var resultado = service.obtenerDestacadas(5).get(0);
+        var resultado = service.obtenerDestacadas(5, "mision").get(0);
 
         assertThat(resultado.idDonacion()).isEqualTo(idDonacion);
         assertThat(resultado.fechaEntrega()).isEqualTo(fecha);
@@ -54,21 +115,23 @@ class DestacadasServiceTest {
         assertThat(resultado.categoria()).isEqualTo("ALIMENTOS");
         assertThat(resultado.subCategoria()).isEqualTo("MERCEARIA");
         assertThat(resultado.entidadBeneficiaria()).isEqualTo("Comedor Los Piletones");
-        assertThat(limitePedido()).isEqualTo(5);
     }
 
     @Test
     @DisplayName("rechaza límites fuera de 1..100")
     void rechazaLimitesFueraDeRango() {
-        assertThatThrownBy(() -> service.obtenerDestacadas(0))
+        assertThatThrownBy(() -> service.obtenerDestacadas(0, null))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> service.obtenerDestacadas(101))
+        assertThatThrownBy(() -> service.obtenerDestacadas(101, null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    private int limitePedido() {
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(repositorio).buscarDestacadas(captor.capture());
-        return captor.getValue().getPageSize();
+    @Test
+    @DisplayName("una estrategia inexistente responde 400 con las opciones válidas")
+    void rechazaEstrategiaInexistente() {
+        assertThatThrownBy(() -> service.obtenerDestacadas(null, "inexistente"))
+                .isInstanceOf(DatosInvalidosException.class)
+                .hasMessageContaining("magnitud")
+                .hasMessageContaining("mision");
     }
 }

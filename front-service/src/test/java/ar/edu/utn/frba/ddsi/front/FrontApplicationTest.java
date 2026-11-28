@@ -51,6 +51,7 @@ class FrontApplicationTest {
     private static final UUID DONATION_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
     private static final UUID MAP_ONLY_DONATION_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174002");
     private static final UUID FEATURED_DONATION_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174003");
+    private static final UUID ENTITY_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174004");
 
     @Autowired
     private MockMvc mockMvc;
@@ -239,6 +240,7 @@ class FrontApplicationTest {
                         donacion.setId(id);
                         donacion.setEstado("ENTREGADO");
                         donacion.setEntidadBeneficiaria("Comedor Los Piletones");
+                        donacion.setIdEntidad(ENTITY_ID);
                         donacion.setSubcategoriaName("Fideos");
                         donacion.setImagenes(List.of("https://example.com/featured-entrega.jpg"));
                         return donacion;
@@ -263,6 +265,7 @@ class FrontApplicationTest {
                     entregada.setId(MAP_ONLY_DONATION_ID);
                     entregada.setEstado("ENTREGADO");
                     entregada.setEntidadBeneficiaria("Comedor Los Piletones");
+                    entregada.setIdEntidad(ENTITY_ID);
                     entregada.setSubcategoriaName("Arroz");
                     entregada.setCategoriaBienName("ALIMENTOS");
                     entregada.setImagenes(List.of("https://example.com/arroz-entregado.jpg"));
@@ -275,6 +278,7 @@ class FrontApplicationTest {
                     destacada.setId(FEATURED_DONATION_ID);
                     destacada.setEstado("ENTREGADO");
                     destacada.setEntidadBeneficiaria("Comedor Los Piletones");
+                    destacada.setIdEntidad(ENTITY_ID);
                     destacada.setCategoriaBienName("ALIMENTOS");
                     destacada.setSubcategoriaName("MERCEARIA");
                     destacada.setCantidadTotalBienes(12);
@@ -302,7 +306,9 @@ class FrontApplicationTest {
                     direccion.setLongitud(-58.4478);
                     direccion.setCiudad("Villa Soldati");
                     EntidadBeneficiariaDTO entidad = new EntidadBeneficiariaDTO();
-                    entidad.setRazonSocial("Comedor Los Piletones");
+                    entidad.setId(ENTITY_ID);
+                    // Nombre distinto al de la donación: el mapa une por id, no por razón social.
+                    entidad.setRazonSocial("Entidad Renombrada");
                     entidad.setDireccion(direccion);
                     return List.of(entidad);
                 }

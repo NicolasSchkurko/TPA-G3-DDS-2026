@@ -24,13 +24,11 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
 
 
-import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -439,7 +437,7 @@ public class HomeController {
             List<DonacionDestacadaDTO> destacadas,
             List<EntidadBeneficiariaDTO> entidades,
             Map<UUID, DonacionDTO> donacionesPorId) {
-        Map<String, EntidadBeneficiariaDTO> entidadesPorNombre = indexarEntidades(entidades);
+        Map<UUID, EntidadBeneficiariaDTO> entidadesPorId = indexarEntidades(entidades);
 
         // Incentivos selecciona por misión completada, pero el estado canónico es el de
         // donaciones-service. Sólo publicamos como destacada una donación que ya está
@@ -449,16 +447,7 @@ public class HomeController {
                         ? null : donacionesPorId.get(destacada.idDonacion()))
                 .filter(Objects::nonNull)
                 .filter(donacion -> "ENTREGADO".equalsIgnoreCase(donacion.getEstado()))
-                .map(donacion -> crearDonacionMapa(
-                        donacion.getId(),
-                        donacion.getFechaEntrega() != null
-                                ? donacion.getFechaEntrega().atStartOfDay() : null,
-                        donacion.getCantidadTotalBienes(),
-                        donacion.getCategoriaBienName(),
-                        donacion.getSubcategoriaName(),
-                        donacion.getEntidadBeneficiaria(),
-                        donacion.getEstado(),
-                        entidadesPorNombre))
+                .map(donacion -> crearDonacionMapa(donacion, entidadesPorId))
                 .toList();
     }
 
@@ -470,57 +459,42 @@ public class HomeController {
                 .filter(donacion -> donacion.idDonacion() != null)
                 .map(donacion -> donacion.idDonacion().toString())
                 .collect(Collectors.toSet());
-        Map<String, EntidadBeneficiariaDTO> entidadesPorNombre = indexarEntidades(entidades);
+        Map<UUID, EntidadBeneficiariaDTO> entidadesPorId = indexarEntidades(entidades);
 
         return donaciones.stream()
                 .filter(donacion -> "ENTREGADO".equalsIgnoreCase(donacion.getEstado()))
                 .filter(donacion -> donacion.getId() != null
                         && !idsDestacados.contains(donacion.getId().toString()))
-                .map(donacion -> crearDonacionMapa(
-                        donacion.getId(),
-                        donacion.getFechaEntrega() != null
-                                ? donacion.getFechaEntrega().atStartOfDay()
-                                : null,
-                        donacion.getCantidadTotalBienes(),
-                        donacion.getCategoriaBienName(),
-                        donacion.getSubcategoriaName(),
-                        donacion.getEntidadBeneficiaria(),
-                        donacion.getEstado(),
-                        entidadesPorNombre))
+                .map(donacion -> crearDonacionMapa(donacion, entidadesPorId))
                 .toList();
     }
 
-    private Map<String, EntidadBeneficiariaDTO> indexarEntidades(List<EntidadBeneficiariaDTO> entidades) {
+    private Map<UUID, EntidadBeneficiariaDTO> indexarEntidades(List<EntidadBeneficiariaDTO> entidades) {
         return entidades.stream()
-                .filter(entidad -> entidad.getRazonSocial() != null)
+                .filter(entidad -> entidad.getId() != null)
                 .collect(Collectors.toMap(
-                        entidad -> entidad.getRazonSocial().trim().toLowerCase(Locale.ROOT),
+                        EntidadBeneficiariaDTO::getId,
                         Function.identity(),
                         (primera, ignorada) -> primera,
                         LinkedHashMap::new));
     }
 
     private DonacionDestacadaMapaDTO crearDonacionMapa(
-            UUID id,
-            LocalDateTime fechaEntrega,
-            Integer cantidad,
-            String categoria,
-            String subcategoria,
-            String nombreEntidad,
-            String estado,
-            Map<String, EntidadBeneficiariaDTO> entidadesPorNombre) {
-        EntidadBeneficiariaDTO entidad = nombreEntidad == null
+            DonacionDTO donacion,
+            Map<UUID, EntidadBeneficiariaDTO> entidadesPorId) {
+        EntidadBeneficiariaDTO entidad = donacion.getIdEntidad() == null
                 ? null
-                : entidadesPorNombre.get(nombreEntidad.trim().toLowerCase(Locale.ROOT));
+                : entidadesPorId.get(donacion.getIdEntidad());
         DireccionDTO direccion = entidad != null ? entidad.getDireccion() : null;
         return new DonacionDestacadaMapaDTO(
-                id,
-                fechaEntrega,
-                cantidad,
-                categoria,
-                subcategoria,
-                nombreEntidad,
-                estado,
+                donacion.getId(),
+                donacion.getFechaEntrega() != null
+                        ? donacion.getFechaEntrega().atStartOfDay() : null,
+                donacion.getCantidadTotalBienes(),
+                donacion.getCategoriaBienName(),
+                donacion.getSubcategoriaName(),
+                donacion.getEntidadBeneficiaria(),
+                donacion.getEstado(),
                 direccion != null ? direccion.getLatitud() : null,
                 direccion != null ? direccion.getLongitud() : null,
                 direccion != null ? nombreUbicacion(direccion) : null);
