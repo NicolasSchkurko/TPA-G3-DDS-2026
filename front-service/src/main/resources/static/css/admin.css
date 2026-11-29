@@ -2240,6 +2240,15 @@
     background-color: #fffaf7;
 }
 
+.admin-attention-clear {
+    border-color: #bfdbfe;
+    background-color: #eff6ff;
+}
+
+.admin-attention-clear .admin-attention-list li i {
+    color: #2563eb;
+}
+
 .admin-attention-list {
     list-style: none;
     padding: 0;

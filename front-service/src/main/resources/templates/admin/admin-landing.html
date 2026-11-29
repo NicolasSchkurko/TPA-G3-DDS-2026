@@ -140,7 +140,10 @@
     </section>
 
     <!-- Requiere atención -->
-    <section class="admin-section admin-attention" aria-label="Requiere atención">
+    <section class="admin-section admin-attention"
+             th:with="sinAtencion=${resumen.pendientesMatchmaking == 0 and resumen.entregasNoRecibidas == 0 and (resumen.donacionesPorEstado.get('VENCIDO') == null or resumen.donacionesPorEstado.get('VENCIDO') == 0) and resumen.camionesDisponibles > 0}"
+             th:classappend="${sinAtencion} ? 'admin-attention-clear' : ''"
+             aria-label="Requiere atención">
         <h2>Requiere atención</h2>
         <ul class="admin-attention-list">
             <li th:if="${resumen.pendientesMatchmaking > 0}">
@@ -163,7 +166,7 @@
                 <span>Sin camiones disponibles</span>
                 <a th:href="@{/admin/camiones}">Gestionar</a>
             </li>
-            <li th:if="${resumen.pendientesMatchmaking == 0 and resumen.entregasNoRecibidas == 0 and (resumen.donacionesPorEstado.get('VENCIDO') == null or resumen.donacionesPorEstado.get('VENCIDO') == 0) and resumen.camionesDisponibles > 0}">
+            <li th:if="${sinAtencion}">
                 <i class="bi bi-check2-circle"></i>
                 <span>Todo en orden.</span>
             </li>
