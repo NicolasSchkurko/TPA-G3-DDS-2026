@@ -51,6 +51,10 @@ services:
   # Publica las donaciones asignadas para logística y consume los eventos de
   # trazabilidad para notificar.
   donaciones-service:
+    volumes:
+      - ./certs/grpc-dev/ca.crt:/run/grpc-certs/ca.crt:ro
+      - ./certs/grpc-dev/donaciones-server.crt:/run/grpc-certs/server.crt:ro
+      - ./certs/grpc-dev/donaciones-server.key:/run/grpc-certs/server.key:ro
     build:
       context: .
       dockerfile: donaciones-service/Dockerfile
@@ -63,6 +67,9 @@ services:
       SERVICIOS_INTERNOS: incentivos-service,front-service
       SERVER_PORT: 8084
       GRPC_SERVER_PORT: 9091
+      GRPC_TLS_CA_FILE: /run/grpc-certs/ca.crt
+      GRPC_TLS_SERVER_CERT_FILE: /run/grpc-certs/server.crt
+      GRPC_TLS_SERVER_KEY_FILE: /run/grpc-certs/server.key
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
       INCENTIVOS_URL: http://incentivos-service:8082
       LOGISTICAS_URL: http://logisticas-service:8086/api
@@ -71,6 +78,10 @@ services:
 
   # Las credenciales de Mongo (Atlas) y Rabbit salen de `logisticas-service/.env`.
   logisticas-service:
+    volumes:
+      - ./certs/grpc-dev/ca.crt:/run/grpc-certs/ca.crt:ro
+      - ./certs/grpc-dev/logisticas-server.crt:/run/grpc-certs/server.crt:ro
+      - ./certs/grpc-dev/logisticas-server.key:/run/grpc-certs/server.key:ro
     build:
       context: .
       dockerfile: logisticas-service/Dockerfile
@@ -83,11 +94,18 @@ services:
       SERVICIOS_INTERNOS: front-service
       SERVER_PORT: 8086
       GRPC_SERVER_PORT: 9090
+      GRPC_TLS_CA_FILE: /run/grpc-certs/ca.crt
+      GRPC_TLS_SERVER_CERT_FILE: /run/grpc-certs/server.crt
+      GRPC_TLS_SERVER_KEY_FILE: /run/grpc-certs/server.key
       LOGISTICA_SEGUIMIENTO_URL: http://localhost:8080/seguimiento/
     mem_limit: 512m
     restart: unless-stopped
 
   front-service:
+    volumes:
+      - ./certs/grpc-dev/ca.crt:/run/grpc-certs/ca.crt:ro
+      - ./certs/grpc-dev/front-client.crt:/run/grpc-certs/client.crt:ro
+      - ./certs/grpc-dev/front-client.key:/run/grpc-certs/client.key:ro
     build:
       context: .
       dockerfile: front-service/Dockerfile
@@ -105,6 +123,9 @@ services:
       DONACIONES_GRPC_PORT: 9091
       LOGISTICAS_GRPC_HOST: logisticas-service
       LOGISTICAS_GRPC_PORT: 9090
+      GRPC_TLS_CA_FILE: /run/grpc-certs/ca.crt
+      GRPC_TLS_CLIENT_CERT_FILE: /run/grpc-certs/client.crt
+      GRPC_TLS_CLIENT_KEY_FILE: /run/grpc-certs/client.key
       SPRING_THYMELEAF_CACHE: "true"
       # Las imágenes van a un alojamiento externo (ver app.imagenes.upload-url), así que no
       # hace falta volumen local. Si querés cambiar el host, definí IMAGENES_UPLOAD_URL en .env.

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.front.controllers;
 
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.front.clients.DonacionesGrpcClient;
 import ar.edu.utn.frba.ddsi.front.dto.FormularioDonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PersonaDonanteDTO;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.web.client.RestClient;
+import static org.mockito.Mockito.mock;
 
 import java.util.List;
 import java.util.Map;
@@ -136,7 +138,7 @@ class RealizarDonacionControllerTest {
         private FormularioDonacionDTO formularioEnviado;
 
         private DonacionesClientStub() {
-            super(RestClient.builder().build(), "http://localhost");
+            super(RestClient.builder().build(), mock(DonacionesGrpcClient.class), "http://localhost");
         }
 
         @Override

@@ -26,3 +26,6 @@ Thumbs.db
 .env.*
 application-local.yml
 application-local.properties
+
+# Certificados locales de desarrollo (se montan como volumen, no se copian a las imagenes)
+certs/grpc-dev/

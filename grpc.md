@@ -55,6 +55,9 @@ La solicitud lleva `id_donacion`, `estado`, `foto_url` y `justificacion`; la res
 - `front-service/src/main/java/ar/edu/utn/frba/ddsi/front/clients/LogisticasClient.java`: enruta `actualizarEstadoEntrega` por gRPC; los demás métodos del cliente continúan usando REST.
 - `front-service/src/main/resources/application.properties` y `.env.example`: permiten configurar el host y puerto gRPC.
 - `DonacionesGrpcClient` invoca el RPC para cambiar el estado de la donación con deadline de cinco segundos; `DonacionesClient` conserva REST para las demás operaciones.
+- Ambos clientes confían en la CA configurada y presentan el certificado de `front-service`.
+- Los certificados de desarrollo se montan como archivos de solo lectura en `/run/grpc-certs`; `ca.key` no se monta en ningún contenedor.
+- Los servidores requieren mTLS y un interceptor autoriza la identidad SAN URI `spiffe://ddsi.local/front-service`.
 
 ### Docker Compose
 
@@ -73,16 +76,24 @@ docker compose up --build
 
 En ejecución local sin Compose, configurar `GRPC_SERVER_PORT=9090` para Logística, `GRPC_SERVER_PORT=9091` para Donaciones y los hosts/puertos `LOGISTICAS_GRPC_*` y `DONACIONES_GRPC_*` en Front. El `.env.example` solo contiene valores de ejemplo; las direcciones reales se configuran por entorno.
 
-La respuesta REST del Front a sus vistas no cambia; solo cambia el transporte del salto interno para esta operación. Los cambios de estado continúan aplicando las mismas reglas de negocio porque se delegan al `EntregaService` existente.
+La respuesta REST del Front a sus vistas no cambia; solo cambia el transporte del salto interno para esta operación. Los cambios de estado continúan aplicando las mismas reglas de negocio porque se delegan a los servicios de dominio existentes.
 
 ## Alcance y siguientes pasos
 
 - La migración es parcial: lecturas y demás operaciones administrativas de Front → Donaciones/Logística continúan en HTTP/REST; solo los cambios de estado de donación y entrega usan gRPC.
 - RabbitMQ sigue transportando nuevas entregas y eventos de trazabilidad.
 - Si se decide migrar más operaciones, se deben agregar métodos al `.proto` compartido y adaptar cliente/servidor en el mismo cambio.
-- En producción, el canal debe configurarse con TLS y autenticación de servicio. El puerto gRPC no debe exponerse públicamente sin controles de acceso.
+- TLS mutuo está configurado para Front → Donaciones y Front → Logística. Los certificados de `certs/grpc-dev` son solo para desarrollo; producción requiere emitirlos y rotarlos mediante la PKI/gestor de secretos del entorno.
+- Los puertos gRPC no se publican en Compose. No deben exponerse públicamente sin controles de acceso.
 - Donaciones → Incentivos: Donaciones tiene un cliente HTTP para notificar el impacto de una donación. Podría migrarse a gRPC, pero es una llamada puntual y ya hay lógica de reintento/outbox. HTTP cumple bien ese caso; el valor de gRPC sería bajo. Considerar si aparece una necesidad concreta de más volumen, menor latencia o un contrato interno más estricto.
-- La documentación también señala como siguiente paso configurar TLS y autenticación para el canal gRPC antes de exponerlo fuera de la red interna.
+
+## Actualizacion en vivo de estados en el Front
+
+- El navegador mantiene un flujo SSE autenticado en `/api/entidad/seguimiento/eventos`.
+- `front-service` se suscribe a `logistica.eventos.exchange` en RabbitMQ y difunde invalidaciones, sin exponer datos de otras entidades.
+- Al recibir un evento, el navegador vuelve a consultar el seguimiento y las donaciones por las APIs REST del Front; el polling existente queda como respaldo si se corta SSE.
+- Cuando Front cambia el estado de una donacion por gRPC, tambien emite una invalidacion SSE local.
+- gRPC sigue siendo el transporte interno de comandos sincronicos. SSE es el canal de notificacion hacia el navegador; Donaciones -> Logistica continua asincrono por RabbitMQ.
 
 # Rate Limiting
 

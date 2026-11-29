@@ -83,7 +83,8 @@
 <script th:src="@{/js/entidad/map.js}" defer></script>
 <script th:src="@{/js/core/toast.js}" defer></script>
 <script th:src="@{/js/core/polling.js}" defer></script>
-<script th:src="@{/js/entidad/seguimiento.js}" defer></script>
+<script th:src="@{/js/core/live-updates.js(v=1)}" defer></script>
+<script th:src="@{/js/entidad/seguimiento.js(v=1)}" defer></script>
 <script th:inline="javascript">
     window.ENTIDAD_SEGUIMIENTO = JSON.parse(/*[[${seguimientoJson}]]*/ '{}');
     window.ENTIDAD_POLLING_MS = [[${pollingMs != null ? pollingMs : 30000}]];

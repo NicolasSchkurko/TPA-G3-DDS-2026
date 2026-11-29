@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -31,7 +32,7 @@ public class LogisticasClient {
     private final String baseUrl;
 
     public LogisticasClient(RestClient restClient,
-                            LogisticaGrpcClient logisticaGrpcClient,
+                            @Lazy LogisticaGrpcClient logisticaGrpcClient,
                             @Value("${servicio.logisticas.url}") String baseUrl) {
         this.restClient = restClient;
         this.logisticaGrpcClient = logisticaGrpcClient;

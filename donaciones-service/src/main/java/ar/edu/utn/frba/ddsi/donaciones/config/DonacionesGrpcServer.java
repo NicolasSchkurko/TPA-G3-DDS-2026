@@ -5,9 +5,11 @@ import jakarta.persistence.EntityNotFoundException;
 import ar.edu.utn.frba.ddsi.donaciones.grpc.v1.CambiarEstadoDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.grpc.v1.CambiarEstadoDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.grpc.v1.DonacionesServiceGrpc;
+import io.grpc.Grpc;
 import io.grpc.Server;
-import io.grpc.ServerBuilder;
+import io.grpc.ServerCredentials;
 import io.grpc.Status;
+import io.grpc.TlsServerCredentials;
 import io.grpc.stub.StreamObserver;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
@@ -16,6 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.io.File;
 import java.util.UUID;
 
 @Component
@@ -24,8 +27,16 @@ public class DonacionesGrpcServer {
     private final Server server;
 
     public DonacionesGrpcServer(DonacionService donacionService,
-                                @Value("${grpc.server.port:9091}") int port) throws IOException {
-        this.server = ServerBuilder.forPort(port)
+                                @Value("${grpc.server.port:9091}") int port,
+                                @Value("${grpc.tls.ca-file}") String caFile,
+                                @Value("${grpc.tls.server-cert-file}") String serverCertFile,
+                                @Value("${grpc.tls.server-key-file}") String serverKeyFile) throws IOException {
+        ServerCredentials credentials = TlsServerCredentials.newBuilder()
+                .keyManager(new File(serverCertFile), new File(serverKeyFile))
+                .trustManager(new File(caFile))
+                .clientAuth(TlsServerCredentials.ClientAuth.REQUIRE)
+                .build();
+        this.server = Grpc.newServerBuilderForPort(port, credentials)
                 .addService(new DonacionesServiceGrpc.DonacionesServiceImplBase() {
                     @Override
                     public void cambiarEstadoDonacion(CambiarEstadoDonacionRequest request,
@@ -51,7 +62,9 @@ public class DonacionesGrpcServer {
                                     .withCause(e).asRuntimeException());
                         }
                     }
-                }).build();
+                })
+                .intercept(new FrontServiceIdentityInterceptor())
+                .build();
         this.server.start();
         log.info("Servidor gRPC de donaciones escuchando en el puerto {}", port);
     }

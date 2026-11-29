@@ -6,9 +6,11 @@ import ar.edu.utn.frba.ddsi.logistica.grpc.v1.LogisticaServiceGrpc;
 import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.ActualizacionEntregaDTO;
 import ar.edu.utn.frba.ddsi.logisticas.exceptions.RecursoNoEncontradoException;
 import ar.edu.utn.frba.ddsi.logisticas.services.EntregaService;
+import io.grpc.Grpc;
 import io.grpc.Server;
-import io.grpc.ServerBuilder;
+import io.grpc.ServerCredentials;
 import io.grpc.Status;
+import io.grpc.TlsServerCredentials;
 import io.grpc.stub.StreamObserver;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
@@ -17,6 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.io.File;
 import java.util.UUID;
 
 @Component
@@ -25,8 +28,16 @@ public class LogisticaGrpcServer {
     private final Server server;
 
     public LogisticaGrpcServer(EntregaService entregaService,
-                               @Value("${grpc.server.port:9090}") int port) throws IOException {
-        this.server = ServerBuilder.forPort(port)
+                               @Value("${grpc.server.port:9090}") int port,
+                               @Value("${grpc.tls.ca-file}") String caFile,
+                               @Value("${grpc.tls.server-cert-file}") String serverCertFile,
+                               @Value("${grpc.tls.server-key-file}") String serverKeyFile) throws IOException {
+        ServerCredentials credentials = TlsServerCredentials.newBuilder()
+                .keyManager(new File(serverCertFile), new File(serverKeyFile))
+                .trustManager(new File(caFile))
+                .clientAuth(TlsServerCredentials.ClientAuth.REQUIRE)
+                .build();
+        this.server = Grpc.newServerBuilderForPort(port, credentials)
                 .addService(new LogisticaServiceGrpc.LogisticaServiceImplBase() {
                     @Override
                     public void actualizarEstadoEntrega(ActualizarEstadoEntregaRequest request,
@@ -58,7 +69,9 @@ public class LogisticaGrpcServer {
                                     .withCause(e).asRuntimeException());
                         }
                     }
-                }).build();
+                })
+                .intercept(new FrontServiceIdentityInterceptor())
+                .build();
         this.server.start();
         log.info("Servidor gRPC de logística escuchando en el puerto {}", port);
     }

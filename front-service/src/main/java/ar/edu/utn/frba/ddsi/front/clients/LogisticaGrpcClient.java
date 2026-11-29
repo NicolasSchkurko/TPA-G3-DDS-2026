@@ -2,12 +2,15 @@ package ar.edu.utn.frba.ddsi.front.clients;
 
 import ar.edu.utn.frba.ddsi.logistica.grpc.v1.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.grpc.v1.LogisticaServiceGrpc;
+import io.grpc.Grpc;
 import io.grpc.ManagedChannel;
-import io.grpc.ManagedChannelBuilder;
+import io.grpc.TlsChannelCredentials;
 import jakarta.annotation.PreDestroy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -17,8 +20,15 @@ public class LogisticaGrpcClient {
     private final LogisticaServiceGrpc.LogisticaServiceBlockingStub stub;
 
     public LogisticaGrpcClient(@Value("${servicio.logisticas.grpc.host:localhost}") String host,
-                               @Value("${servicio.logisticas.grpc.port:9090}") int port) {
-        this.channel = ManagedChannelBuilder.forAddress(host, port).usePlaintext().build();
+                               @Value("${servicio.logisticas.grpc.port:9090}") int port,
+                               @Value("${grpc.tls.ca-file}") String caFile,
+                               @Value("${grpc.tls.client-cert-file}") String clientCertFile,
+                               @Value("${grpc.tls.client-key-file}") String clientKeyFile) throws IOException {
+        var credentials = TlsChannelCredentials.newBuilder()
+                .trustManager(new File(caFile))
+                .keyManager(new File(clientCertFile), new File(clientKeyFile))
+                .build();
+        this.channel = Grpc.newChannelBuilderForAddress(host, port, credentials).build();
         this.stub = LogisticaServiceGrpc.newBlockingStub(channel);
     }
 

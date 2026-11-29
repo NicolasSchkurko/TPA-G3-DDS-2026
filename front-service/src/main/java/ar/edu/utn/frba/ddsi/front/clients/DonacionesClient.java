@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
@@ -46,16 +47,11 @@ public class DonacionesClient {
 
     @Autowired
     public DonacionesClient(RestClient restClient,
-                            DonacionesGrpcClient donacionesGrpcClient,
+                            @Lazy DonacionesGrpcClient donacionesGrpcClient,
                             @Value("${servicio.donaciones.url}") String baseUrl) {
         this.restClient = restClient;
         this.donacionesGrpcClient = donacionesGrpcClient;
         this.baseUrl = baseUrl;
-    }
-
-    /** Compatibilidad para instancias manuales usadas por consumidores y pruebas anteriores. */
-    public DonacionesClient(RestClient restClient, String baseUrl) {
-        this(restClient, new DonacionesGrpcClient("localhost", 9091), baseUrl);
     }
 
     /** Catálogo compartido de categorías y subcategorías de bienes. */

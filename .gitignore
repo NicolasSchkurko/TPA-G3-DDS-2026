@@ -76,3 +76,5 @@ uploads/
 scripts/ui-audit/node_modules/
 scripts/ui-audit/playwright-report/
 scripts/ui-audit/test-results/
+
+/certs/grpc-dev/

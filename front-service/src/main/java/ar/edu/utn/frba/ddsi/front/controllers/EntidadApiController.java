@@ -1,13 +1,17 @@
 package ar.edu.utn.frba.ddsi.front.controllers;
 
 import ar.edu.utn.frba.ddsi.front.dto.SeguimientoDTO;
+import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.services.EntidadContext;
+import ar.edu.utn.frba.ddsi.front.services.FrontLiveUpdates;
 import ar.edu.utn.frba.ddsi.front.services.NotificacionesDerivadasService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -23,9 +27,17 @@ import java.util.Set;
 public class EntidadApiController {
 
     private final EntidadContext entidadContext;
+    private final FrontLiveUpdates liveUpdates;
 
-    public EntidadApiController(EntidadContext entidadContext) {
+    @Autowired
+    public EntidadApiController(EntidadContext entidadContext, FrontLiveUpdates liveUpdates) {
         this.entidadContext = entidadContext;
+        this.liveUpdates = liveUpdates;
+    }
+
+    /** Constructor conservado para pruebas unitarias que solo ejercitan los endpoints REST. */
+    public EntidadApiController(EntidadContext entidadContext) {
+        this(entidadContext, null);
     }
 
     /** Estado completo de seguimiento para el polling del mapa. */
@@ -38,6 +50,20 @@ public class EntidadApiController {
             return vacio;
         }
         return entidadContext.seguimiento(request, authentication);
+    }
+
+    /** Donaciones actuales de la entidad para refrescar etiquetas de estado del dashboard. */
+    @GetMapping("/donaciones")
+    public List<DonacionDTO> donaciones(Authentication authentication, HttpServletRequest request) {
+        if (entidadContext.entidad(request, authentication) == null) return List.of();
+        return entidadContext.donaciones(request, authentication);
+    }
+
+    /** Flujo SSE autenticado. Solo transmite invalidaciones; el navegador vuelve a leer
+     * los datos por los endpoints REST protegidos de esta entidad. */
+    @GetMapping(path = "/seguimiento/eventos", produces = "text/event-stream")
+    public SseEmitter eventosSeguimiento() {
+        return liveUpdates.subscribe();
     }
 
     /** Contador de avisos sin leer para el badge del header. */
