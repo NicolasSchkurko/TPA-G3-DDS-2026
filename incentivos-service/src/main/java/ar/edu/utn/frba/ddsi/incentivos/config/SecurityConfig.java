@@ -32,7 +32,10 @@ public class SecurityConfig {
                 .formLogin(form -> form.disable())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.anyRequest().access(aclInterna));
+                .authorizeHttpRequests(auth -> auth
+                        // Probes para Docker/balanceador: no revelan detalles (show-details=never).
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .anyRequest().access(aclInterna));
         return http.build();
     }
 

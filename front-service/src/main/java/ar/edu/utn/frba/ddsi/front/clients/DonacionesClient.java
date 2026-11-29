@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.front.clients;
 
+import ar.edu.utn.frba.ddsi.front.config.RequestIdInterceptor;
 import ar.edu.utn.frba.ddsi.front.dto.AdminDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
@@ -56,6 +57,7 @@ public class DonacionesClient {
         this.restClient = restClient;
         this.clientePatch = RestClient.builder()
                 .requestFactory(new JdkClientHttpRequestFactory())
+                .requestInterceptor(new RequestIdInterceptor())
                 .build();
         this.baseUrl = baseUrl;
     }

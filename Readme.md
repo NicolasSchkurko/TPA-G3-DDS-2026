@@ -122,6 +122,31 @@ n8n arranca sin workflows. Para que se procesen publicaciones, hay que configura
 
 RabbitMQ es el canal de integración entre servicios: donaciones publica las donaciones asignadas para logística y consume los eventos de trazabilidad para notificar. Las colas y los listeners viven en el código de cada servicio; configurar el broker en Compose por sí solo no los reemplaza.
 
+## Observabilidad
+
+Los cinco servicios exponen health probes y métricas Prometheus vía Actuator:
+
+| Endpoint | Uso |
+|---|---|
+| `/actuator/health` | Estado general |
+| `/actuator/health/liveness` | Proceso vivo |
+| `/actuator/health/readiness` | Listo para recibir tráfico (lo usan los healthchecks de Compose) |
+| `/actuator/prometheus` | Scrape de Prometheus (solo red interna) |
+
+Cada request lleva `X-Request-Id` (se genera si no viene) y aparece en los logs junto al
+servicio: `INFO [donaciones-service] [8f3c...] ...`.
+
+El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter) se levanta con:
+
+```bash
+docker compose --profile observability up -d --build
+```
+
+Grafana queda en `http://localhost:3000` y el dashboard "TPA - Vista general" se
+provisiona solo. Las alertas de aplicación llegan al servicio de notificaciones
+(`ALERTAS_EMAILS`) y se envían por n8n. Detalle, accesos remotos y pendientes en
+[`observability/README.md`](observability/README.md).
+
 ## Documentación por servicio
 
 Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios).

@@ -2,6 +2,8 @@ package ar.edu.utn.frba.ddsi.notificaciones.config;
 
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.InterceptingClientHttpRequestFactory;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.ResourceAccessException;
@@ -38,7 +40,13 @@ class RestTemplateConfigTest {
 
         try {
             RestTemplate restTemplate = config.restTemplate();
-            assertInstanceOf(JdkClientHttpRequestFactory.class, restTemplate.getRequestFactory(),
+            // El interceptor de correlacion envuelve la factory real.
+            ClientHttpRequestFactory factory = restTemplate.getRequestFactory();
+            if (factory instanceof InterceptingClientHttpRequestFactory) {
+                factory = (ClientHttpRequestFactory)
+                        ReflectionTestUtils.getField(factory, "requestFactory");
+            }
+            assertInstanceOf(JdkClientHttpRequestFactory.class, factory,
                     "el cliente tiene que usar el HttpClient del JDK con pool");
             String url = "http://localhost:" + servidorQueNoResponde.getAddress().getPort() + "/lento";
 

@@ -74,6 +74,16 @@
             <version>2.5.0</version>
         </dependency>
 
+        <!-- Observabilidad: health probes y metricas Prometheus en los cinco modulos. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+
         <!--
             Spring Security NO esta en las dependencias comunes del padre, a proposito.
 
