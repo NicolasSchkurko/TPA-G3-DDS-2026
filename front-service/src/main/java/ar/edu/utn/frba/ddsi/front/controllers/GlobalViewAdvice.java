@@ -6,11 +6,14 @@ import ar.edu.utn.frba.ddsi.front.services.NotificacionesUsuarioService;
 import ar.edu.utn.frba.ddsi.front.config.PoliticaDeReclamo;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 import java.util.Set;
@@ -23,6 +26,8 @@ import java.util.stream.Collectors;
  */
 @ControllerAdvice(annotations = org.springframework.stereotype.Controller.class)
 public class GlobalViewAdvice {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalViewAdvice.class);
 
     /** Orden de presentación y rol activo por defecto para cuentas con más de un rol. */
     private static final List<String> ORDEN_ROLES = List.of("CHOFER", "ENTIDAD", "DONANTE", "ADMIN");
@@ -94,17 +99,26 @@ public class GlobalViewAdvice {
         return usarBandejaEntidad(session, authentication, request) ? "/entidad/notificaciones" : "/notificaciones";
     }
 
-    /** Avisos sin leer del usuario autenticado (0 para anónimos). */
+    /**
+     * Avisos sin leer del usuario autenticado (0 para anónimos).
+     * Si un servicio no responde también es 0: es solo el numerito de la campana y no puede
+     * tirar abajo todas las páginas.
+     */
     @ModelAttribute("notifNoLeidas")
     public long notifNoLeidas(HttpServletRequest request, HttpSession session, Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()
                 || rolesDe(authentication).isEmpty()) {
             return 0;
         }
-        if (usarBandejaEntidad(session, authentication, request)) {
-            return NotificacionesDerivadasService.sinLeer(entidadContext.notificaciones(request, authentication, session));
+        try {
+            if (usarBandejaEntidad(session, authentication, request)) {
+                return NotificacionesDerivadasService.sinLeer(entidadContext.notificaciones(request, authentication, session));
+            }
+            return notificacionesUsuarioService.sinLeer(request, authentication);
+        } catch (RestClientException e) {
+            log.warn("No se pudieron contar los avisos sin leer: {}", e.getMessage());
+            return 0;
         }
-        return notificacionesUsuarioService.sinLeer(request, authentication);
     }
 
     private static boolean usarBandejaEntidad(HttpSession session, Authentication authentication, HttpServletRequest request) {

@@ -13,13 +13,13 @@ body.legal-body {
     color: var(--ink-2);
     font-family: var(--font, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif);
     line-height: 1.65;
-    background: #ffffff;
 }
 
 .legal {
     width: 100%;
     max-width: 900px;
     margin: 0 auto;
+    background: var(--white);
     padding: var(--gap-6) var(--gap-5) var(--gap-7);
 }
 

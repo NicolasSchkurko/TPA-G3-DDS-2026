@@ -1,4 +1,4 @@
-/* Filtro incremental y confirmaciones para las listas simples del admin. */
+/* Filtro incremental para las listas simples del admin. */
 (function () {
     "use strict";
 
@@ -43,14 +43,6 @@
             aplicarFiltro();
         });
     }
-
-    document.querySelectorAll("form[data-confirm]").forEach(function (form) {
-        form.addEventListener("submit", function (event) {
-            if (!window.confirm(form.dataset.confirm)) {
-                event.preventDefault();
-            }
-        });
-    });
 
     document.querySelectorAll("form[data-submit-lock]").forEach(function (form) {
         form.addEventListener("submit", function () {

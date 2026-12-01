@@ -119,15 +119,14 @@
     }
 
     // ------------------------------------------------------------------
-    // Confirmación de borrado
+    // Confirmación de borrado (el modal lo abre core/confirm.js)
     // ------------------------------------------------------------------
     document.querySelectorAll('.form-eliminar').forEach(function (formulario) {
-        formulario.addEventListener('submit', function (evento) {
-            const fila = formulario.closest('.fila-entidad');
-            const nombre = fila ? fila.getAttribute('data-nombre') : 'esta entidad';
-            if (!window.confirm('¿Seguro que querés eliminar a ' + nombre + '? Esta acción da de baja a la entidad.')) {
-                evento.preventDefault();
-            }
-        });
+        const fila = formulario.closest('.fila-entidad');
+        const nombre = fila ? fila.getAttribute('data-nombre') : 'esta entidad';
+        formulario.dataset.confirm = '¿Seguro que querés eliminar a ' + nombre + '? Esta acción da de baja a la entidad.';
+        formulario.dataset.confirmTitle = 'Eliminar entidad';
+        formulario.dataset.confirmOk = 'Eliminar';
+        formulario.dataset.confirmTone = 'danger';
     });
 })();

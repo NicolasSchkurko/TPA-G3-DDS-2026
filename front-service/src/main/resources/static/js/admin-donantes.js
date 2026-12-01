@@ -224,15 +224,14 @@
     }
 
     // ------------------------------------------------------------------
-    // Confirmación de borrado
+    // Confirmación de borrado (el modal lo abre core/confirm.js)
     // ------------------------------------------------------------------
     document.querySelectorAll('.form-eliminar').forEach(function (formulario) {
-        formulario.addEventListener('submit', function (evento) {
-            const fila = formulario.closest('.fila-donante');
-            const nombre = fila ? fila.getAttribute('data-nombre') : 'este donante';
-            if (!window.confirm('¿Seguro que querés eliminar a ' + nombre + '? Esta acción da de baja al donante.')) {
-                evento.preventDefault();
-            }
-        });
+        const fila = formulario.closest('.fila-donante');
+        const nombre = fila ? fila.getAttribute('data-nombre') : 'este donante';
+        formulario.dataset.confirm = '¿Seguro que querés eliminar a ' + nombre + '? Esta acción da de baja al donante.';
+        formulario.dataset.confirmTitle = 'Eliminar donante';
+        formulario.dataset.confirmOk = 'Eliminar';
+        formulario.dataset.confirmTone = 'danger';
     });
 })();

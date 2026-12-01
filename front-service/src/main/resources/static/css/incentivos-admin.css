@@ -168,10 +168,14 @@
     background: rgba(15, 25, 20, .55);
 }
 
+body.incentivos-modal-open {
+    overflow: hidden;
+}
+
 .incentivos-page .modal-box {
     width: 100%;
     max-width: 620px;
-    max-height: 88vh;
+    max-height: 88dvh;
     overflow-y: auto;
     padding: var(--gap-5);
     border: 1px solid var(--line);
@@ -204,7 +208,13 @@
 
 .incentivos-page .modal-close {
     flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: -8px -8px 0 0;
     border: 0;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--muted);
     font-size: 25px;
@@ -221,8 +231,19 @@
 .incentivos-page .form-actions {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: var(--gap-5);
+}
+
+/* Guardar y Cancelar quedan siempre a la vista, aunque el formulario sea largo. */
+.incentivos-page .form-actions {
+    position: sticky;
+    bottom: calc(-1 * var(--gap-5));
+    margin: var(--gap-3) calc(-1 * var(--gap-5)) calc(-1 * var(--gap-5));
+    padding: var(--gap-3) var(--gap-5);
+    border-top: 1px solid var(--line);
+    background: var(--white);
 }
 
 .incentivos-page .form-grid {
@@ -336,13 +357,25 @@
     cursor: pointer;
 }
 
-.incentivos-page .mission-option input {
-    margin-top: 3px;
+/* .field input estira los campos de texto: el checkbox vuelve a su tamaño. */
+.incentivos-page .field .mission-option input {
+    flex: 0 0 auto;
+    width: 16px;
+    min-height: 0;
+    height: 16px;
+    margin: 2px 0 0;
+    padding: 0;
     accent-color: var(--accent);
+}
+
+.incentivos-page .mission-option:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
 }
 
 .incentivos-page .mission-option span {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
@@ -385,8 +418,24 @@
         justify-content: space-between;
     }
 
+    .incentivos-page .modal-overlay {
+        padding: var(--gap-2);
+    }
+
     .incentivos-page .modal-box {
+        max-height: 94dvh;
         padding: var(--gap-4);
+    }
+
+    .incentivos-page .form-actions {
+        bottom: calc(-1 * var(--gap-4));
+        margin: var(--gap-3) calc(-1 * var(--gap-4)) calc(-1 * var(--gap-4));
+        padding: var(--gap-3) var(--gap-4);
+    }
+
+    .incentivos-page .form-actions .btn,
+    .incentivos-page .modal-actions .btn {
+        flex: 1 1 130px;
     }
 }
 

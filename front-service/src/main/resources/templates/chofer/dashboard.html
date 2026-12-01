@@ -61,6 +61,7 @@
                     <button class="btn btn-primary" type="submit">Iniciar ruta</button>
                 </form>
                 <form th:if="${dashboard.rutaEnCurso}" method="post" th:action="@{/chofer/ruta/terminar}"
+                      data-confirm-title="Finalizar ruta" data-confirm-ok="Finalizar"
                       data-confirm="¿Finalizar la ruta? Las entregas que no confirmaste vuelven a depósito.">
                     <button class="btn btn-secondary" type="submit">Finalizar ruta</button>
                 </form>

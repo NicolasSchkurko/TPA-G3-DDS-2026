@@ -91,6 +91,7 @@
                             <form th:if="${e.idDonacion != null}"
                                   th:action="@{/admin/entregas-no-recibidas/{id}/reingresar(id=${e.idDonacion})}"
                                   method="post"
+                                  data-confirm-title="Reingresar a depósito" data-confirm-ok="Reingresar"
                                   th:attr="data-confirm=${'¿Reingresar esta entrega a depósito?'}">
                                 <button class="btn-actualizar" type="submit">
                                     <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reingresar

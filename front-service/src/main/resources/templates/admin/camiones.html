@@ -101,6 +101,7 @@
                                 </button>
                             </form>
                             <form th:action="@{/admin/camiones/{p}/eliminar(p=${camion.patente})}" method="post"
+                                  data-confirm-title="Eliminar camión" data-confirm-ok="Eliminar" data-confirm-tone="danger"
                                   th:attr="data-confirm=${'¿Eliminar el camión ' + (camion.patente ?: '') + '?'}">
                                 <button class="btn-eliminar" type="submit">
                                     <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar

@@ -21,7 +21,7 @@
             zoom: 13,
             minZoom: 5,
             maxZoom: 18,
-            scrollWheelZoom: false,
+            scrollWheelZoom: true,
             zoomControlPosition: "bottomleft"
         });
 
