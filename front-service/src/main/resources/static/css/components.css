@@ -38,13 +38,40 @@
     transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
 }
 
+/* Forma única de los botones en todo el portal: redondeados.
+   Va con !important porque admin, landing y los mapas traen sus propios botones. */
+.btn,
+button[class*="btn-"],
+a[class*="btn-"],
+label[class*="btn-"],
+.confirm-dialog-btn,
+.donate-cta,
+.in-progress-button,
+.entity-search-trigger,
+.entity-search-close,
+.entities-close,
+.modal-close,
+.toast-close,
+.photo-drop-button,
+.pagination-arrow,
+.pagination-current,
+.skip-link {
+    border-radius: var(--radius-pill) !important;
+}
+
+/* Zoom de los mapas: las dos mitades forman una sola cápsula. */
+.leaflet-container .leaflet-control-zoom {
+    overflow: hidden !important;
+    border-radius: var(--radius-pill) !important;
+}
+
 .btn svg { width: 18px; height: 18px; }
 
 .btn:active:not([disabled]) { transform: scale(.98); }
 
 .btn-sm {
     min-height: var(--hit);
-    padding: 0 var(--gap-3);
+    padding: 0 var(--gap-4);
     font-size: 13px;
 }
 
