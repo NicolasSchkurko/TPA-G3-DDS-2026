@@ -24,6 +24,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.NecesidadRecu
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.*;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -62,6 +64,7 @@ public class DonacionService {
   private final RepositorioDeBienes repositorioBienes;
   private final ProductorLogistica productorLogistica;
   private final TransactionTemplate requiereNuevaTransaccion;
+  private final Counter donacionesCreadas;
 
   public DonacionService(GestorAsignaciones gestorAsignaciones,
                          GestorFormulario gestorFormulario, GestorMatchmaking gestorMatchmaking,
@@ -73,7 +76,11 @@ public class DonacionService {
                          RepositorioDeResultadosMatchmaking repositorioDeResultadosMatchmaking,
                          RepositorioDeBienes repositorioBienes,
                          ProductorLogistica productorLogistica,
-                         PlatformTransactionManager transactionManager) {
+                         PlatformTransactionManager transactionManager,
+                         MeterRegistry metricas) {
+    this.donacionesCreadas = Counter.builder("tpa.donaciones.creadas")
+        .description("Donaciones generadas a partir de formularios")
+        .register(metricas);
     this.requiereNuevaTransaccion = new TransactionTemplate(transactionManager);
     this.requiereNuevaTransaccion.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     this.gestorAsignaciones = gestorAsignaciones;
@@ -139,6 +146,7 @@ public class DonacionService {
 
     repositorioDonaciones.guardarDonaciones(donacionesProcesadas);
     repositorioDonantes.agregarFormularioADonante(donante.getId(), formularioGenerado);
+    donacionesCreadas.increment(donacionesProcesadas.size());
 
     return donacionesProcesadas.stream().map(DonacionDTO::from).collect(Collectors.toList());
   }

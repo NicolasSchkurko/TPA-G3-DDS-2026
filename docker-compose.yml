@@ -246,6 +246,46 @@ services:
     depends_on:
       - prometheus
 
+  loki:
+    image: grafana/loki:3.3.2
+    profiles: ["observability"]
+    command:
+      - -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./observability/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    mem_limit: 384m
+    restart: unless-stopped
+    logging: *default-logging
+
+  # Lee los logs de los contenedores y los manda a Loki. Monta el socket de Docker:
+  # eso equivale a acceso root sobre la VM, asi que no se le agrega nada mas a este
+  # contenedor. Para acotarlo, interponer `docker-socket-proxy` y apuntar el `host`
+  # de config.alloy a el (es el unico cambio necesario).
+  alloy:
+    image: grafana/alloy:v1.5.1
+    profiles: ["observability"]
+    # El usuario `alloy` de la imagen no pertenece al grupo docker del host.
+    user: root
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./observability/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - alloy-data:/var/lib/alloy/data
+    ports:
+      - "127.0.0.1:12345:12345"
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      - loki
+
   node-exporter:
     image: prom/node-exporter:v1.8.2
     profiles: ["observability"]
@@ -267,3 +307,5 @@ volumes:
   prometheus-data:
   grafana-data:
   alertmanager-data:
+  loki-data:
+  alloy-data:

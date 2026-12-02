@@ -6,7 +6,9 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notifica
 import ar.edu.utn.frba.ddsi.notificaciones.services.NotificadorService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
+import ar.edu.utn.frba.ddsi.notificaciones.config.CorrelacionAmqp;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
@@ -33,15 +35,32 @@ public class ConsumidorNotificaciones {
 
     private final NotificadorService notificadorService;
     private final ObjectMapper objectMapper;
+    private final MeterRegistry metricas;
 
     public ConsumidorNotificaciones(NotificadorService notificadorService,
-                                    ObjectMapper objectMapper) {
+                                    ObjectMapper objectMapper,
+                                    MeterRegistry metricas) {
         this.notificadorService = notificadorService;
         this.objectMapper = objectMapper;
+        this.metricas = metricas;
     }
 
     @RabbitListener(queues = RabbitConfig.COLA_NOTIFICACIONES)
     public void recibir(Message mensaje) {
+        // El header lo pone el productor del otro servicio; si no vino se genera uno para
+        // que al menos las lineas de este consumo queden correlacionadas entre si.
+        Object idCrudo = mensaje.getMessageProperties() != null
+                         ? mensaje.getMessageProperties().getHeader(CorrelacionAmqp.HEADER)
+                         : null;
+        CorrelacionAmqp.abrirContexto(idCrudo != null ? idCrudo.toString() : null);
+        try {
+            this.procesarMensaje(mensaje);
+        } finally {
+            CorrelacionAmqp.cerrarContexto();
+        }
+    }
+
+    private void procesarMensaje(Message mensaje) {
         String cuerpoCrudo = new String(mensaje.getBody(), StandardCharsets.UTF_8);
         String routingKey = mensaje.getMessageProperties() != null ? mensaje.getMessageProperties().getReceivedRoutingKey() : null;
 
@@ -170,6 +189,7 @@ public class ConsumidorNotificaciones {
             notificadorService.enviarNotificacion(notificacion,
                     notificacion.getTipoMedioDeContacto(), notificacion.getDireccionDeContacto());
             boolean cerrada = notificadorService.marcarEnviada(notificacion.getId(), claimId);
+            registrarEnvio("ok");
             if (cerrada) {
                 log.info("[COLA] Notificación {} ENVIADA", notificacion.getId());
             } else {
@@ -178,9 +198,11 @@ public class ConsumidorNotificaciones {
             }
         } catch (HttpClientErrorException error4xx) {
             marcarFallida(notificacion, claimId);
+            boolean transitorio = esTransitorio(error4xx.getStatusCode());
+            registrarEnvio(transitorio ? "4xx_transitorio" : "4xx_permanente");
             log.error("[COLA] Notificación {} FALLÓ (4xx de n8n): {}",
                     notificacion.getId(), error4xx.getMessage(), error4xx);
-            if (esTransitorio(error4xx.getStatusCode())) {
+            if (transitorio) {
                 // 408/425/429: n8n está limitando o tardando; el retry de AMQP puede salvarlo.
                 throw error4xx;
             }
@@ -188,21 +210,30 @@ public class ConsumidorNotificaciones {
         } catch (IllegalArgumentException datoInvalido) {
             // Medio de contacto desconocido: dato inválido, no hay nada que reintentar.
             marcarFallida(notificacion, claimId);
+            registrarEnvio("dato_invalido");
             log.error("[COLA] Notificación {} FALLÓ (medio de contacto inválido): {}",
                     notificacion.getId(), datoInvalido.getMessage(), datoInvalido);
             throw new AmqpRejectAndDontRequeueException("Medio de contacto inválido", datoInvalido);
         } catch (RestClientException errorTransitorio) {
             // Red/timeout/5xx: se relanza para que actúen los reintentos de Spring AMQP y la DLQ.
             marcarFallida(notificacion, claimId);
+            registrarEnvio("transitorio");
             log.error("[COLA] Notificación {} FALLÓ (falla transitoria de n8n): {}",
                     notificacion.getId(), errorTransitorio.getMessage(), errorTransitorio);
             throw errorTransitorio;
         } catch (RuntimeException inesperado) {
             marcarFallida(notificacion, claimId);
+            registrarEnvio("inesperado");
             log.error("[COLA] Notificación {} FALLÓ (error inesperado): {}",
                     notificacion.getId(), inesperado.getMessage(), inesperado);
             throw inesperado;
         }
+    }
+
+    // Un solo tag: Prometheus exige el mismo juego de claves para todas las series de
+    // una metrica, asi que el detalle del fallo va como valor y no como tag aparte.
+    private void registrarEnvio(String resultado) {
+        metricas.counter("tpa.notificaciones.envios", "resultado", resultado).increment();
     }
 
     private void marcarFallida(Notificacion notificacion, UUID claimId) {

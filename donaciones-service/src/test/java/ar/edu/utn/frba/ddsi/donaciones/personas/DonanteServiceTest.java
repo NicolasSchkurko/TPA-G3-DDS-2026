@@ -14,6 +14,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Provincia;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.*;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -130,7 +131,8 @@ public class DonanteServiceTest {
         repositorioFormularios,
         new GestorGeoref(null, false),
         executorImportacion,
-        gestorIncentivos);
+        gestorIncentivos,
+        new SimpleMeterRegistry());
 
     service.eliminarPersona(donanteId);
 
@@ -530,6 +532,123 @@ public class DonanteServiceTest {
         assertEquals(1, lote.size(), "una fila, un perfil en el lote");
         assertEquals("Ana Navarro", lote.get(0).getNombreUsuario());
         assertEquals("DONANTE", lote.get(0).getRole());
+      } finally {
+        unHilo.shutdownNow();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Contador de negocio tpa.importacion.filas
+    //
+    // El contador se emite una sola vez al cerrar el reporte, con los dos valores del
+    // tag "resultado" derivados del mismo par (totalFilas, filasOk). Si alguien lo mueve
+    // a dentro del bucle por fila, el total deja de cerrar con el del reporte y el panel
+    // empieza a contradecir a la pantalla de importación.
+    // -------------------------------------------------------------------------
+
+    private DonanteService servicioConMetricas(ExecutorService executor,
+                                               SimpleMeterRegistry metricas) {
+      repoPersonasImport = mock(RepositorioDePersonas.class);
+      incentivosImport = mock(IncentivosClient.class);
+      return new DonanteService(
+          repoPersonasImport,
+          mock(GestorCatalogo.class),
+          mock(FabricaEstrategiasNotificacion.class),
+          incentivosImport,
+          mock(RepositorioDeDonantes.class),
+          null,
+          null,
+          new GestorGeoref(null, false),
+          executor,
+          null,
+          metricas);
+    }
+
+    private static double filas(SimpleMeterRegistry metricas, String resultado) {
+      return metricas.counter("tpa.importacion.filas", "resultado", resultado).count();
+    }
+
+    @Test
+    @DisplayName("Contador: cada fila importada con éxito suma a resultado=ok")
+    void filasExitosasCuentanOk() throws Exception {
+      ExecutorService unHilo = poolDeUnHilo();
+      try {
+        SimpleMeterRegistry metricas = new SimpleMeterRegistry();
+        DonanteService servicio = servicioConMetricas(unHilo, metricas);
+
+        byte[] csv = ("TipoPersona,Nombre,Documento\n"
+            + "HUMANA,Ana Navarro,1\n"
+            + "HUMANA,Beto Perez,2\n").getBytes(StandardCharsets.UTF_8);
+        UUID importId = servicio.importarDonantes(
+            new MockMultipartFile("file", "donantes.csv", "text/csv", csv), mapeos());
+
+        ReporteImportacionDTO reporte =
+            esperarCompletado(servicio, importId, Duration.ofSeconds(10));
+
+        assertEquals(2, reporte.getImportadosExitosos());
+        assertEquals(2.0, filas(metricas, "ok"));
+        assertEquals(0.0, filas(metricas, "error"));
+      } finally {
+        unHilo.shutdownNow();
+      }
+    }
+
+    @Test
+    @DisplayName("Contador: las filas que fallaron suman a resultado=error")
+    void filasQueFallanCuentanError() throws Exception {
+      ExecutorService unHilo = poolDeUnHilo();
+      try {
+        SimpleMeterRegistry metricas = new SimpleMeterRegistry();
+        DonanteService servicio = servicioConMetricas(unHilo, metricas);
+        doThrow(new RestClientException("MySQL fuera de línea"))
+            .when(repoPersonasImport).registrarPersona(any());
+
+        byte[] csv = ("TipoPersona,Nombre,Documento\n"
+            + "HUMANA,Ana Navarro,1\n"
+            + "HUMANA,Beto Perez,2\n").getBytes(StandardCharsets.UTF_8);
+        UUID importId = servicio.importarDonantes(
+            new MockMultipartFile("file", "donantes.csv", "text/csv", csv), mapeos());
+
+        ReporteImportacionDTO reporte =
+            esperarCompletado(servicio, importId, Duration.ofSeconds(10));
+
+        assertEquals(0, reporte.getImportadosExitosos());
+        assertEquals(0.0, filas(metricas, "ok"));
+        assertEquals(2.0, filas(metricas, "error"));
+      } finally {
+        unHilo.shutdownNow();
+      }
+    }
+
+    @Test
+    @DisplayName("Contador: ok + error cierra con el total de filas del reporte")
+    void okMasErrorCierraConElTotal() throws Exception {
+      ExecutorService unHilo = poolDeUnHilo();
+      try {
+        SimpleMeterRegistry metricas = new SimpleMeterRegistry();
+        DonanteService servicio = servicioConMetricas(unHilo, metricas);
+        // Una sola de las dos filas falla al persistir: el reporte cuenta 1 exitosa y la
+        // métrica tiene que repartir las 2 filas entre los dos valores del tag.
+        doThrow(new RestClientException("fila rota"))
+            .when(repoPersonasImport).registrarPersona(
+                argThat(persona -> persona != null
+                    && "Beto Perez".equals(persona.getNombreDeUsuario())));
+
+        byte[] csv = ("TipoPersona,Nombre,Documento\n"
+            + "HUMANA,Ana Navarro,1\n"
+            + "HUMANA,Beto Perez,2\n").getBytes(StandardCharsets.UTF_8);
+        UUID importId = servicio.importarDonantes(
+            new MockMultipartFile("file", "donantes.csv", "text/csv", csv), mapeos());
+
+        ReporteImportacionDTO reporte =
+            esperarCompletado(servicio, importId, Duration.ofSeconds(10));
+
+        assertEquals(1, reporte.getImportadosExitosos());
+        assertEquals(1.0, filas(metricas, "ok"));
+        assertEquals(1.0, filas(metricas, "error"));
+        assertEquals((double) reporte.getTotalFilas(),
+            filas(metricas, "ok") + filas(metricas, "error"),
+            "la suma de las dos series tiene que dar el total de filas del reporte");
       } finally {
         unHilo.shutdownNow();
       }

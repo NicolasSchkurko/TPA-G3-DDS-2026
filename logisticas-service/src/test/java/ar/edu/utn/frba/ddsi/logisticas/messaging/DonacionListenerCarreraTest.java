@@ -56,7 +56,7 @@ class DonacionListenerCarreraTest {
         doThrow(new DataIntegrityViolationException("Duplicate entry for key 'PRIMARY'"))
                 .when(entregaService).procesarPeticion(dto);
 
-        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto))
+        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto, null))
                 .doesNotThrowAnyException();
     }
 
@@ -70,7 +70,7 @@ class DonacionListenerCarreraTest {
         doThrow(new DataIntegrityViolationException("Duplicate entry"))
                 .when(entregaService).procesarPeticion(dto);
 
-        listener(INTENTOS).recibirDonacionParaEntregar(dto);
+        listener(INTENTOS).recibirDonacionParaEntregar(dto, null);
 
         verify(entregaService, times(1)).procesarPeticion(dto);
     }
@@ -82,7 +82,7 @@ class DonacionListenerCarreraTest {
         doThrow(new IllegalArgumentException("La unidad de medida no es soportada: bananas"))
                 .when(entregaService).procesarPeticion(dto);
 
-        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto))
+        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto, null))
                 .doesNotThrowAnyException();
 
         verify(entregaService, times(1)).procesarPeticion(dto);
@@ -99,7 +99,7 @@ class DonacionListenerCarreraTest {
                 .doNothing()
                 .when(entregaService).procesarPeticion(dto);
 
-        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto))
+        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto, null))
                 .doesNotThrowAnyException();
 
         verify(entregaService, times(2)).procesarPeticion(dto);
@@ -112,7 +112,7 @@ class DonacionListenerCarreraTest {
         doThrow(new IllegalStateException("La base no responde"))
                 .when(entregaService).procesarPeticion(dto);
 
-        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto))
+        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto, null))
                 .isInstanceOf(AmqpRejectAndDontRequeueException.class);
 
         verify(entregaService, times(INTENTOS)).procesarPeticion(dto);
@@ -125,7 +125,7 @@ class DonacionListenerCarreraTest {
         doThrow(new IllegalStateException("La base no responde"))
                 .when(entregaService).procesarPeticion(dto);
 
-        assertThatThrownBy(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto))
+        assertThatThrownBy(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto, null))
                 .isInstanceOf(AmqpRejectAndDontRequeueException.class)
                 .hasCauseInstanceOf(IllegalStateException.class);
     }
@@ -139,7 +139,7 @@ class DonacionListenerCarreraTest {
         doThrow(new IllegalStateException("La base no responde"))
                 .when(entregaService).procesarPeticion(dto);
 
-        assertThatCode(() -> listener(1).recibirDonacionParaEntregar(dto))
+        assertThatCode(() -> listener(1).recibirDonacionParaEntregar(dto, null))
                 .isInstanceOf(AmqpRejectAndDontRequeueException.class);
 
         verify(entregaService, times(1)).procesarPeticion(dto);
@@ -157,7 +157,7 @@ class DonacionListenerCarreraTest {
                 .doNothing()
                 .when(entregaService).procesarPeticion(dto);
 
-        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto))
+        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto, null))
                 .doesNotThrowAnyException();
 
         verify(entregaService, times(INTENTOS)).procesarPeticion(dto);
@@ -179,7 +179,7 @@ class DonacionListenerCarreraTest {
         AtomicReference<Throwable> salida = new AtomicReference<>();
         Thread hilo = new Thread(() -> {
             try {
-                listener.recibirDonacionParaEntregar(dto);
+                listener.recibirDonacionParaEntregar(dto, null);
             } catch (Throwable error) {
                 salida.set(error);
             }
@@ -201,7 +201,7 @@ class DonacionListenerCarreraTest {
     void mensajeSanoSeProcesaUnaVez() {
         EntregaDTO dto = peticion();
 
-        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto))
+        assertThatCode(() -> listener(INTENTOS).recibirDonacionParaEntregar(dto, null))
                 .doesNotThrowAnyException();
 
         verify(entregaService, times(1)).procesarPeticion(dto);

@@ -135,16 +135,26 @@ Los cinco servicios exponen health probes y métricas Prometheus vía Actuator:
 Cada request lleva `X-Request-Id` (se genera si no viene) y aparece en los logs junto al
 servicio: `INFO [donaciones-service] [8f3c...] ...`.
 
-El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter) se levanta con:
+El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter, Loki y Alloy)
+se levanta con:
 
 ```bash
 docker compose --profile observability up -d --build
 ```
 
-Grafana queda en `http://localhost:3000` y el dashboard "TPA - Vista general" se
-provisiona solo. Las alertas de aplicación llegan al servicio de notificaciones
-(`ALERTAS_EMAILS`) y se envían por n8n. Detalle, accesos remotos y pendientes en
-[`observability/README.md`](observability/README.md).
+Grafana queda en `http://localhost:3000` y los dashboards "TPA - Vista general" y
+"TPA - Métricas de negocio" se provisionan solos. Las alertas de aplicación llegan al
+servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
+
+Además de las métricas técnicas que da Micrometer, cada servicio publica contadores de
+dominio (`tpa.donaciones.creadas`, `tpa.entregas.estado`, `tpa.notificaciones.envios`,
+`tpa.misiones.completadas`, …) para detectar el caso en que todo responde 200 pero el
+negocio está detenido.
+
+Los logs de los contenedores se centralizan en Loki (Alloy los recolecta de Docker,
+sin cambios en el código). Desde Grafana se puede seguir un request a través de los
+servicios con `{job="docker"} | request_id = "<id>"`. Detalle, accesos remotos y
+pendientes en [`observability/README.md`](observability/README.md).
 
 ## Documentación por servicio
 

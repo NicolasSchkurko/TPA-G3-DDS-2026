@@ -43,7 +43,8 @@ public class EventosListenerTest {
   @Test
   @DisplayName("Punto 45: EventosListener no debe ser @Transactional en recibirEvento")
   void verificarTransaccionalidadAislada() throws NoSuchMethodException {
-    Method recibirEventoMethod = EventosListener.class.getMethod("recibirEvento", EventoLogisticaDTO.class);
+    Method recibirEventoMethod = EventosListener.class.getMethod(
+        "recibirEvento", EventoLogisticaDTO.class, String.class);
     assertFalse(recibirEventoMethod.isAnnotationPresent(Transactional.class),
         "recibirEvento NO debe ser @Transactional para evitar UnexpectedRollbackException fuera del try/catch");
 
@@ -54,14 +55,14 @@ public class EventosListenerTest {
   void soloCargaAdminsParaEntregaFallida() {
     long idConfirmada = 1L;
     when(repoEventosProcesados.existe(idConfirmada)).thenReturn(false);
-    listener.recibirEvento(evento(idConfirmada));
+    listener.recibirEvento(evento(idConfirmada), null);
     verify(repoAdministradores, never()).obtenerTodos();
 
     long idFallida = 2L;
     when(repoEventosProcesados.existe(idFallida)).thenReturn(false);
     EventoLogisticaDTO fallida = evento(idFallida);
     fallida.setTipoEvento("ENTREGA_FALLIDA");
-    listener.recibirEvento(fallida);
+    listener.recibirEvento(fallida, null);
     verify(repoAdministradores, times(1)).obtenerTodos();
   }
 
@@ -70,7 +71,7 @@ public class EventosListenerTest {
   void recibirEvento_sinId_noTocaRepositorios() {
     EventoLogisticaDTO evento = new EventoLogisticaDTO(); // id null
 
-    listener.recibirEvento(evento);
+    listener.recibirEvento(evento, null);
 
     verify(repoEventosProcesados, never()).existe(anyLong());
     verify(repoAdministradores, never()).obtenerTodos();
@@ -83,7 +84,7 @@ public class EventosListenerTest {
     long id = 42L;
     when(repoEventosProcesados.existe(id)).thenReturn(true);
 
-    listener.recibirEvento(evento(id));
+    listener.recibirEvento(evento(id), null);
 
     verify(repoAdministradores, never()).obtenerTodos();
     verify(gestorLogistica, never()).procesarEvento(any(), any());
@@ -104,7 +105,7 @@ public class EventosListenerTest {
         .when(gestorLogistica).procesarEvento(any(EventoLogisticaDTO.class), any());
 
     DataIntegrityViolationException propagada = assertThrows(
-        DataIntegrityViolationException.class, () -> listener.recibirEvento(evento(id)));
+        DataIntegrityViolationException.class, () -> listener.recibirEvento(evento(id), null));
 
     assertSame(falloDePersistencia, propagada);
     verify(gestorLogistica, times(1)).procesarEvento(
@@ -118,7 +119,7 @@ public class EventosListenerTest {
     when(repoEventosProcesados.existe(id)).thenReturn(false);
     when(repoAdministradores.obtenerTodos()).thenReturn(List.of());
 
-    listener.recibirEvento(evento(id));
+    listener.recibirEvento(evento(id), null);
 
     verify(gestorLogistica, times(1)).procesarEvento(
         argThat(e -> e != null && e.getId() == id), any());
@@ -138,7 +139,7 @@ public class EventosListenerTest {
         .when(gestorLogistica).procesarEvento(any(EventoLogisticaDTO.class), any());
 
     // No se debe propagar ninguna excepción: la carrera se resuelve confirmando el mensaje.
-    assertDoesNotThrow(() -> listener.recibirEvento(evento(id)));
+    assertDoesNotThrow(() -> listener.recibirEvento(evento(id), null));
 
     verify(gestorLogistica, times(1)).procesarEvento(
         argThat(e -> e != null && e.getId() == id), any());
