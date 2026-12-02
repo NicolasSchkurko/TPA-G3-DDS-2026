@@ -24,6 +24,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final long IDLE_MILLIS = 10 * 60 * 1000L;
     private static final String HEALTH_PREFIX = "/actuator/health";
 
+    private final boolean enabled;
     private final int limit;
     private final long windowMillis;
     private final ConcurrentHashMap<String, Bucket> buckets = new ConcurrentHashMap<>();
@@ -31,10 +32,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final Counter rejectedByLimit;
     private final Counter rejectedByCapacity;
 
-    public RateLimitFilter(@Value("${RATE_LIMIT_REQUESTS:120}") int limit,
+    public RateLimitFilter(@Value("${RATE_LIMIT_ENABLED:true}") boolean enabled,
+                           @Value("${RATE_LIMIT_REQUESTS:120}") int limit,
                            @Value("${RATE_LIMIT_WINDOW_SECONDS:60}") long windowSeconds,
                            MeterRegistry meterRegistry,
                            @Value("${spring.application.name:unknown}") String serviceName) {
+        this.enabled = enabled;
         this.limit = Math.max(1, limit);
         this.windowMillis = Math.max(1, windowSeconds) * 1000L;
         this.rejectedByLimit = meterRegistry.counter("tpa.http.rate_limit.rejected",
@@ -45,7 +48,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return request.getRequestURI().startsWith(HEALTH_PREFIX);
+        return !enabled || request.getRequestURI().startsWith(HEALTH_PREFIX);
     }
 
     @Override

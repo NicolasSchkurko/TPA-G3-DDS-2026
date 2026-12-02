@@ -1,0 +1,58 @@
+{
+    local_certs
+}
+
+https://localhost {
+    tls internal
+
+    @actuator path /actuator /actuator/*
+    handle @actuator {
+        respond 404
+    }
+
+    # Los recursos estaticos no consumen cuota del proxy.
+    @assets path /css/* /images/* /js/* /favicon.ico
+    handle @assets {
+        reverse_proxy front-service:8080 {
+            header_up X-Forwarded-For {remote_host}
+        }
+    }
+
+    handle {
+        route {
+            rate_limit {
+                zone auth {
+                    match {
+                        path /login /login/* /oauth2/* /register /register/* /verificar /verificar/*
+                    }
+                    key {remote_host}
+                    window 1m
+                    events 60
+                    ipv6_prefix 64
+                }
+                zone general {
+                    key {remote_host}
+                    window 1m
+                    events 1200
+                    ipv6_prefix 64
+                }
+            }
+
+            reverse_proxy front-service:8080 {
+                header_up X-Forwarded-For {remote_host}
+            }
+        }
+    }
+}
+
+# Etapa 2: habilitar cuando Keycloak se publique detras de Caddy.
+# https://keycloak.localhost {
+#     tls internal
+#     reverse_proxy keycloak:8080
+# }
+
+# Etapa 2: habilitar cuando Grafana se publique detras de Caddy.
+# https://grafana.localhost {
+#     tls internal
+#     reverse_proxy grafana:3000
+# }
