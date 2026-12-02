@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.asignacion;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -57,7 +58,9 @@ class NotificacionAsignacionUnicaTest {
     when(propuesta.getEntidad()).thenReturn(donacion.getEntidad());
     when(propuesta.getNecesidad()).thenReturn(necesidad);
 
-    GestorAsignaciones gestor = crearGestor(client, repoDonaciones, repoNecesidades, fabrica);
+    SimpleMeterRegistry metricas = new SimpleMeterRegistry();
+    GestorAsignaciones gestor = crearGestor(client, repoDonaciones, repoNecesidades, fabrica,
+        metricas);
 
     gestor.asignarPropuesta(donacion, propuesta);
     gestor.cambiarEstado(donacion.getId(), "ASIGNADO", "test");
@@ -65,6 +68,7 @@ class NotificacionAsignacionUnicaTest {
     // Estrategia: un aviso a la entidad y otro al donante. El camino directo anterior sumaba
     // dos más (los predeterminados) y este verify fallaba con 4.
     verify(client, times(2)).enviarNotificacion(any(NotificacionDTO.class));
+    assertEquals(1.0, metricas.counter("tpa.donaciones.transiciones", "estado", "ASIGNADO").count());
   }
 
   private FabricaEstrategiasNotificacion fabricaConEstrategiaReal(NotificacionesClient client) {
@@ -116,7 +120,8 @@ class NotificacionAsignacionUnicaTest {
   private GestorAsignaciones crearGestor(NotificacionesClient client,
                                          RepositorioDeDonaciones repoDonaciones,
                                          RepositorioDeNecesidades repoNecesidades,
-                                         FabricaEstrategiasNotificacion fabrica) {
+                                         FabricaEstrategiasNotificacion fabrica,
+                                         MeterRegistry metricas) {
     try {
       return (GestorAsignaciones) GestorAsignaciones.class
           .getConstructor(NotificacionesClient.class, RepositorioDeDonaciones.class,
@@ -127,7 +132,7 @@ class NotificacionAsignacionUnicaTest {
         return GestorAsignaciones.class
             .getConstructor(RepositorioDeDonaciones.class, RepositorioDeNecesidades.class,
                 FabricaEstrategiasNotificacion.class, MeterRegistry.class)
-            .newInstance(repoDonaciones, repoNecesidades, fabrica, new SimpleMeterRegistry());
+            .newInstance(repoDonaciones, repoNecesidades, fabrica, metricas);
       } catch (ReflectiveOperationException e) {
         throw new IllegalStateException("No se pudo construir GestorAsignaciones", e);
       }

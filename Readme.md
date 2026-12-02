@@ -170,9 +170,9 @@ Grafana queda en `http://localhost:3000` y los dashboards "TPA - Vista general" 
 servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
 
 Además de las métricas técnicas que da Micrometer, cada servicio publica contadores de
-dominio (`tpa.donaciones.creadas`, `tpa.entregas.estado`, `tpa.notificaciones.envios`,
-`tpa.misiones.completadas`, …) para detectar el caso en que todo responde 200 pero el
-negocio está detenido.
+dominio (`tpa.donaciones.creadas`, `tpa.donaciones.transiciones`, `tpa.entregas.estado`,
+`tpa.notificaciones.recibidas`, `tpa.notificaciones.envios`, `tpa.publicaciones`, …) para
+detectar el caso en que todo responde 200 pero el negocio está detenido.
 
 Los logs de los contenedores se centralizan en Loki (Alloy los recolecta de Docker,
 sin cambios en el código). Desde Grafana se puede seguir un request a través de los

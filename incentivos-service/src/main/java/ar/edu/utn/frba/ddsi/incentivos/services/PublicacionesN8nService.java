@@ -34,7 +34,7 @@ public class PublicacionesN8nService {
         this.repositorio = repositorio;
         this.publicaciones = new HashMap<>();
         for (String resultado : List.of("encolada", "confirmada", "reintentada", "descartada")) {
-            publicaciones.put(resultado, Counter.builder("donatrack.publicaciones")
+            publicaciones.put(resultado, Counter.builder("tpa.publicaciones")
                     .description("Publicaciones a n8n por resultado")
                     .tag("resultado", resultado)
                     .register(meterRegistry));

@@ -45,9 +45,10 @@ class NotificadorServiceTest {
     private final GestorSolicitudes gestorSolicitudes = new GestorSolicitudes();
     private final GestorEnvio gestorEnvio = mock(GestorEnvio.class);
     private final ProductorNotificaciones productor = mock(ProductorNotificaciones.class);
+    private final SimpleMeterRegistry metricas = new SimpleMeterRegistry();
     private final NotificadorService service = new NotificadorService(
             repositorio, gestorSolicitudes, gestorEnvio, productor, new NotificacionMapper(),
-            new SimpleMeterRegistry());
+            metricas);
 
     @AfterEach
     void limpiarSincronizacion() {
@@ -80,6 +81,7 @@ class NotificadorServiceTest {
         assertNotNull(id);
         verify(repositorio).save(any(Notificacion.class));
         verify(productor).enviar(any(Notificacion.class));
+        assertEquals(1.0, metricas.counter("tpa.notificaciones.recibidas").count());
     }
 
     @Test
@@ -108,6 +110,7 @@ class NotificadorServiceTest {
         assertEquals(existente.getId(), id);
         verify(repositorio, never()).save(any(Notificacion.class));
         verify(productor, never()).enviar(any(Notificacion.class));
+        assertEquals(0.0, metricas.counter("tpa.notificaciones.recibidas").count());
     }
 
     @Test

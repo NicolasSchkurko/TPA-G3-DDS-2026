@@ -37,7 +37,7 @@ public class GestorAsignaciones {
         this.fabricaEstrategiasNotificacion = fabricaEstrategiasNotificacion;
         this.transiciones = new EnumMap<>(Estado.class);
         for (Estado estado : Estado.values()) {
-            transiciones.put(estado, Counter.builder("donatrack.donaciones.transiciones")
+            transiciones.put(estado, Counter.builder("tpa.donaciones.transiciones")
                     .description("Cambios de estado de donaciones")
                     .tag("estado", estado.name())
                     .register(meterRegistry));

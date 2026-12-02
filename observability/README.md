@@ -99,6 +99,21 @@ Prometheus y Alertmanager no se publican: se consultan por SSH o desde Grafana.
 > del servicio de notificaciones. Mientras el receiver SMTP esté comentado, cubrir
 > la VM con una alarma externa de OCI Monitoring (CPU/RAM/disco) que mande mail.
 
+### Alertas P0 de recursos
+
+Además de `ServicioCaido`, `Errores5xx`, `LatenciaP95Alta` y `DiscoBajo`:
+
+- `HeapJvmAlto`: heap JVM por encima del 85% del máximo durante 10 minutos.
+- `HikariPoolAgotado`: conexiones pendientes o timeouts en el pool durante 5 minutos.
+- `SinMetricas`: no hay ninguna serie `up` del job `spring-services` (se perdió el
+  scrape o la configuración).
+
+Cuando `ServicioCaido` está activo, Alertmanager inhibe `Errores5xx`, `LatenciaP95Alta`,
+`HeapJvmAlto` y `HikariPoolAgotado` para el mismo `application`: si el servicio no
+responde, esas alertas derivadas son ruido. Por eso el job de Prometheus copia el
+nombre del contenedor a la etiqueta `application`, que es la que usan las métricas de
+Micrometer.
+
 ### Destinatarios
 
 En `notificaciones-service/.env`:
@@ -135,10 +150,13 @@ contadores llenan ese hueco y son los que alimentan **TPA - Métricas de negocio
 | Métrica | Tags | Servicio | Qué responde |
 |---|---|---|---|
 | `tpa.donaciones.creadas` | — | donaciones | ¿entran donaciones? |
+| `tpa.donaciones.transiciones` | `estado` | donaciones | ¿en qué estado se traban las donaciones? |
 | `tpa.importacion.filas` | `resultado=ok\|error` | donaciones | ¿cuántas filas de CSV se caen? |
 | `tpa.entregas.asignadas` | — | logisticas | ¿logística toma lo que se dona? |
 | `tpa.entregas.estado` | `estado=ENTREGADA\|PENDIENTE\|NO_RECIBIDA` | logisticas | ¿llega a destino? |
+| `tpa.notificaciones.recibidas` | — | notificaciones | ¿entran notificaciones al servicio? |
 | `tpa.notificaciones.envios` | `resultado=ok\|4xx_transitorio\|4xx_permanente\|dato_invalido\|transitorio\|inesperado` | notificaciones | ¿n8n está entregando? |
+| `tpa.publicaciones` | `resultado=encolada\|confirmada\|reintentada\|descartada` | incentivos | ¿la outbox de n8n avanza? |
 | `tpa.misiones.completadas` | — | incentivos | ¿los donantes progresan? |
 | `tpa.misiones.asignadas` | — | incentivos | |
 | `tpa.categorias.alcanzadas` | — | incentivos | |
@@ -165,7 +183,7 @@ evita contar lo que después se va en un rollback.
 
 ### Tests de los contadores
 
-Los ocho contadores tienen tests que verifican que incrementan (un `SimpleMeterRegistry`
+Los once contadores tienen tests que verifican que incrementan (un `SimpleMeterRegistry`
 real en vez de un mock, porque los `Counter` se arman en el constructor del service).
 No son tests de una línea: lo que cuidan son las decisiones de arriba, que son las que
 se rompen sin que falle nada.
@@ -178,6 +196,9 @@ se rompen sin que falle nada.
 | `DonanteServiceTest.okMasErrorCierraConElTotal` | mover el contador adentro del bucle por fila hace que la métrica contradiga al reporte de importación |
 | `MetricasIncentivosTest.losHandlersEscuchanDespuesDelCommit` | con `@EventListener` común o `BEFORE_COMMIT` se cuentan misiones que después se van en un rollback |
 | `MetricasIncentivosTest.ningunContadorLlevaTags` | un tag con el `idUsuario` sería una serie por donante |
+| `NotificacionAsignacionUnicaTest` | si `cambiarEstado` no cuenta, el panel de transiciones queda vacío |
+| `NotificadorServiceTest` | una solicitud idempotente no debe inflar `tpa.notificaciones.recibidas` |
+| `PublicacionesN8nServiceTest` | cada resultado de la outbox (`encolada`, `confirmada`, `reintentada`, `descartada`) tiene que caer en su propio tag |
 
 ## Logs (fase 3)
 

@@ -39,8 +39,6 @@ public class NotificadorService {
     private final ProductorNotificaciones productorNotificaciones;
     private final NotificacionMapper notificacionMapper;
     private final Counter notificacionesRecibidas;
-    private final Counter notificacionesEnviadas;
-    private final Counter notificacionesFallidas;
 
     public NotificadorService(RepositorioNotificaciones repositorioNotificaciones,
                               GestorSolicitudes gestorSolicitudes,
@@ -53,14 +51,8 @@ public class NotificadorService {
         this.gestorEnvio = gestorEnvio;
         this.productorNotificaciones = productorNotificaciones;
         this.notificacionMapper = notificacionMapper;
-        this.notificacionesRecibidas = Counter.builder("donatrack.notificaciones.recibidas")
+        this.notificacionesRecibidas = Counter.builder("tpa.notificaciones.recibidas")
                 .description("Notificaciones nuevas persistidas")
-                .register(meterRegistry);
-        this.notificacionesEnviadas = Counter.builder("donatrack.notificaciones.enviadas")
-                .description("Notificaciones enviadas por n8n")
-                .register(meterRegistry);
-        this.notificacionesFallidas = Counter.builder("donatrack.notificaciones.fallidas")
-                .description("Notificaciones que fallaron al enviarse")
                 .register(meterRegistry);
     }
 
@@ -157,23 +149,15 @@ public class NotificadorService {
     /** Cierra el envío en otra transacción corta; solo si el claim sigue siendo el mismo. */
     @Transactional
     public boolean marcarEnviada(UUID id, UUID claimId) {
-        boolean actualizada = repositorioNotificaciones.marcarEnviadaSiEnviando(
+        return repositorioNotificaciones.marcarEnviadaSiEnviando(
                 id, claimId, LocalDateTime.now(), EstadoNotificacion.ENVIADA,
                 EstadoNotificacion.ENVIANDO) > 0;
-        if (actualizada) {
-            notificacionesEnviadas.increment();
-        }
-        return actualizada;
     }
 
     @Transactional
     public boolean marcarFallida(UUID id, UUID claimId) {
-        boolean actualizada = repositorioNotificaciones.marcarFallidaSiEnviando(
+        return repositorioNotificaciones.marcarFallidaSiEnviando(
                 id, claimId, EstadoNotificacion.FALLIDA, EstadoNotificacion.ENVIANDO) > 0;
-        if (actualizada) {
-            notificacionesFallidas.increment();
-        }
-        return actualizada;
     }
 
 }
