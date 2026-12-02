@@ -185,6 +185,28 @@ services:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_USERS_ALLOW_SIGN_UP: "false"
+      # SSO contra el mismo realm de Keycloak que usa el front. Los defaults
+      # apuntan al Keycloak del overlay local; en la VM pisar las URLs en el
+      # `.env` de la raíz (auth pública + backchannel interno).
+      GF_AUTH_GENERIC_OAUTH_ENABLED: "${GRAFANA_OIDC_ENABLED:-true}"
+      GF_AUTH_GENERIC_OAUTH_NAME: Keycloak
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ${GRAFANA_OIDC_CLIENT_ID:-grafana}
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GRAFANA_OIDC_CLIENT_SECRET:-grafana-dev-secret}
+      GF_AUTH_GENERIC_OAUTH_SCOPES: openid profile email
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL: ${GRAFANA_OIDC_AUTH_URL:-http://localhost:8180/realms/ddsi/protocol/openid-connect/auth}
+      GF_AUTH_GENERIC_OAUTH_TOKEN_URL: ${GRAFANA_OIDC_TOKEN_URL:-http://keycloak:8080/realms/ddsi/protocol/openid-connect/token}
+      GF_AUTH_GENERIC_OAUTH_API_URL: ${GRAFANA_OIDC_API_URL:-http://keycloak:8080/realms/ddsi/protocol/openid-connect/userinfo}
+      # Login = email para no chocar con el usuario local `admin` de Grafana;
+      # el nombre visible sigue saliendo de Keycloak.
+      GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH: email
+      # El mapper del cliente agrega realm_access.roles al ID token y al userinfo.
+      # Solo ADMIN entra, como Admin de la org; el resto es rechazado.
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(realm_access.roles[*], 'ADMIN') && 'Admin'"
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT: "true"
+      GF_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP: "true"
+      # Con true, Grafana salta su login y va directo a Keycloak. Se deja
+      # apagado para conservar el admin local como fallback.
+      GF_AUTH_GENERIC_OAUTH_AUTO_LOGIN: "${GRAFANA_OIDC_AUTO_LOGIN:-false}"
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
@@ -244,7 +266,10 @@ services:
       - --path.rootfs=/host
       - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
     volumes:
-      - /:/host:ro,rslave
+      # Sin `rslave`: Docker Desktop corre el daemon en una VM donde `/` no es
+      # shared/slave y rechaza la propagación. En la VM de Oracle se pierde el
+      # seguimiento de mounts creados después del arranque, que acá no importa.
+      - /:/host:ro
     ports:
       - "127.0.0.1:9100:9100"
     mem_limit: 64m

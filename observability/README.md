@@ -49,12 +49,28 @@ Grafana: `http://localhost:3000` (por defecto `admin` / `admin`; cambiar
 `GRAFANA_ADMIN_PASSWORD`). Los dashboards **TPA - Vista general** y **TPA - Métricas
 de negocio** se provisionan solos.
 
+### SSO con Keycloak
+
+Grafana acepta login con Keycloak (cliente OIDC `grafana` del realm `ddsi`).
+No crea usuarios de antemano: los aprovisiona la primera vez que cada persona
+entra con **Sign in with Keycloak**. El rol `ADMIN` de Keycloak se mapea a
+`Admin` de Grafana; los demás roles son rechazados (`role_attribute_strict`).
+El `admin` local sigue disponible como fallback.
+
+Si ya tenés una instancia de Keycloak con el realm importado (por ejemplo la VM),
+editar `docker/keycloak/realm-ddsi.json` no alcanza: el import solo corre con la
+base vacía. Hay que crear el cliente `grafana` a mano (redirect URI
+`http://localhost:3000/login/generic_oauth`, mapper de realm roles al userinfo)
+o recrear el volumen de Keycloak. En la VM, además, definir en el `.env` de la
+raíz las URLs públicas de `GRAFANA_OIDC_AUTH_URL` y el backchannel interno de
+`GRAFANA_OIDC_TOKEN_URL`/`GRAFANA_OIDC_API_URL`.
+
 ## Acceso remoto
 
 Grafana escucha en loopback. Para verlo desde afuera, agregar al Caddyfile de la VM:
 
 ```
-grafana.134.65.18.218.nip.io {
+grafana.144.33.2.80.nip.io {
     reverse_proxy 127.0.0.1:3000
 }
 ```
