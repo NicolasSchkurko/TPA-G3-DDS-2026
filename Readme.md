@@ -105,6 +105,19 @@ docker compose up --build -d
 docker compose ps
 ```
 
+La infraestructura compartida del grupo está en la VM `144.33.2.80`:
+
+| Servicio | Endpoint |
+|----------|----------|
+| MySQL | `144.33.2.80:3306` |
+| RabbitMQ | `144.33.2.80:5672` |
+| Keycloak | `https://auth.144.33.2.80.nip.io` (realm `ddsi`) |
+| n8n | `https://n8n.144.33.2.80.nip.io` |
+
+Los cinco servicios Spring siguen corriendo en local y toman esas URLs de los `.env`. El
+overlay `docker-compose.local.yml` queda solo para cuando no hay acceso a la VM. Las alertas y
+las notificaciones salen por `notificaciones-service` → n8n; Alertmanager no manda mail directo.
+
 Puertos publicados por los servicios:
 
 | Componente | Puerto |

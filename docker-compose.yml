@@ -166,19 +166,8 @@ services:
   alertmanager:
     image: prom/alertmanager:v0.27.0
     profiles: ["observability"]
-    environment:
-      SMTP_SMARTHOST: ${SMTP_SMARTHOST:-}
-      SMTP_USERNAME: ${SMTP_USERNAME:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      SMTP_FROM: ${SMTP_FROM:-}
-      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        sed -e 's|$${SMTP_SMARTHOST}|'"$$SMTP_SMARTHOST"'|g' -e 's|$${SMTP_USERNAME}|'"$$SMTP_USERNAME"'|g' -e 's|$${SMTP_PASSWORD}|'"$$SMTP_PASSWORD"'|g' -e 's|$${SMTP_FROM}|'"$$SMTP_FROM"'|g' -e 's|$${ALERT_EMAIL_TO}|'"$$ALERT_EMAIL_TO"'|g' /etc/alertmanager/alertmanager.template.yml > /tmp/alertmanager.yml
-        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
     volumes:
-      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.template.yml:ro
+      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
     ports:
       - "127.0.0.1:9093:9093"

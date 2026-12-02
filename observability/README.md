@@ -86,21 +86,19 @@ Prometheus y Alertmanager no se publican: se consultan por SSH o desde Grafana.
 
 ## Alertas
 
-`prometheus/alerts.yml` define las reglas; `alertmanager/alertmanager.yml` rutea:
+`prometheus/alerts.yml` define las reglas; `alertmanager/alertmanager.yml` tiene un
+único receiver:
 
-- `equipo="app"` → webhook `POST /api/notificaciones/alerta` del servicio de
-  notificaciones. Ese endpoint arma una notificación por admin, la persiste y la
-  publica en Rabbit; el envío real lo hace n8n. Queda en el historial y usa los
-  reintentos/DLQ existentes.
-- `equipo="infra"` → `infra-email` (SMTP directo), sin pasar por notificaciones/n8n.
-  Requiere `SMTP_SMARTHOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` y
-  `ALERT_EMAIL_TO`. En local, `docker-compose.local.yml` define valores dummy para
-  que Alertmanager arranque aunque no haya un SMTP real.
+- Todas las alertas (`equipo="app"` e `equipo="infra"`) → webhook
+  `POST /api/notificaciones/alerta` del servicio de notificaciones. Ese endpoint arma
+  una notificación por destinatario, la persiste y la publica en Rabbit; el envío real
+  lo hace n8n. Queda en el historial y usa los reintentos/DLQ existentes.
+- No hay SMTP directo en Alertmanager. El único camino de mail es
+  notificaciones-service → n8n → proveedor de correo.
 
-> **Regla de bootstrapping:** las alertas de infraestructura no dependen del servicio
-> de notificaciones. En local el SMTP apunta a `localhost:25` y los envíos fallan,
-> pero la alerta sigue visible en Alertmanager/Grafana. En la VM, completar `SMTP_*`
-> en el `.env` de la raíz.
+> **Punto ciego asumido:** si notificaciones-service o n8n están caídos, las alertas
+> de infraestructura tampoco salen. Es la decisión del equipo de tener un solo canal;
+> el Watchdog (P1) cubre ese caso con un chequeo externo.
 
 ### Alertas P0 de recursos
 
@@ -126,6 +124,10 @@ ALERTAS_EMAILS=admin1@dominio.com,admin2@dominio.com
 ```
 
 Sin esa variable el webhook responde 202 pero no encola nada (queda un warning).
+
+El mail lo manda n8n, no el servicio. El workflow `notificaciones` tiene que estar
+activo y escuchar `POST /webhook/notificaciones`; si no, la notificación queda
+persistida con `resultado="4xx_permanente"` y el mail no sale.
 
 ### Deduplicación
 
@@ -309,7 +311,9 @@ el contexto por Rabbit y `CorrelacionAmqp` se puede retirar; hay que agregar
 - Target DOWN: verificar que el servicio esté `healthy` y que su hostname esté en
   `SERVICIOS_INTERNOS` (el ACL de los backends protege `/actuator/prometheus`).
 - Grafana sin datos: revisar que Prometheus tenga el datasource `prometheus` (uid).
-- Alertmanager no notifica: `docker compose logs alertmanager` y probar el webhook a mano:
+- Alertmanager no notifica: `docker compose logs alertmanager`. Si el webhook responde
+  202, revisar `docker compose logs notificaciones-service` y que el workflow
+  `notificaciones` de n8n esté activo. También se puede probar el webhook a mano:
 
 ```bash
 curl -X POST http://localhost:8083/api/notificaciones/alerta \
