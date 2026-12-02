@@ -79,7 +79,7 @@
     </div>
 
     <!-- ===== Datos de la donación ===== -->
-    <form th:action="@{'/admin/donaciones/' + ${donacion.id} + '/actualizar'}"
+    <form th:action="@{'/admin/donaciones/' + ${donacion.id} + '/actualizar'}" data-loading-modal="Guardando los cambios…"
           th:object="${formulario}"
           method="post"
           id="formularioDonacion"

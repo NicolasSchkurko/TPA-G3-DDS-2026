@@ -215,7 +215,7 @@
             <button class="modal-close" type="button" onclick="closeModal('generateModal')" aria-label="Cerrar">&times;</button>
         </div>
 
-        <form method="post" id="generateForm" th:action="@{/admin/incentivos/rankings}"
+        <form method="post" id="generateForm" th:action="@{/admin/incentivos/rankings}" data-loading-modal="Generando el ranking…"
               th:attr="data-existentes=${periodosExistentes}">
             <div class="field">
                 <label for="periodInput">Período (AAAA-MM)</label>

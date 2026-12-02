@@ -43,7 +43,7 @@
                     <span th:text="${msg}">Registro realizado correctamente.</span>
                 </div>
 
-                <form th:action="@{/register}" method="post" id="registerForm">
+                <form th:action="@{/register}" method="post" id="registerForm" data-loading-modal="Creando tu cuenta…">
                     <div class="row">
                         <div class="col-md-4 mb-3">
                             <label for="username" class="form-label fw-semibold">Usuario</label>

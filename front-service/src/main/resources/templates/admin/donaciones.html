@@ -83,7 +83,8 @@
             <form th:if="${vistaMatchmaking}"
                   th:action="@{/admin/donaciones/matchmaking/ejecutar}"
                   method="post"
-                  class="form-ejecutar">
+                  class="form-ejecutar"
+                  data-loading-modal="Buscando una entidad para cada donación…">
                 <button type="submit" class="btn-ejecutar">
                     <i class="bi bi-play-circle"></i>
                     Ejecutar asignador
@@ -395,7 +396,8 @@
 
                                 <form th:action="@{'/admin/donaciones/' + ${donacion.id} + '/asignar'}"
                                       method="post"
-                                      class="form-asignar">
+                                      class="form-asignar"
+                                      data-loading-modal="Asignando la donación…">
                                     <input type="hidden" name="posicion" th:value="${propuesta.posicion}">
                                     <input type="hidden" name="entidad" th:value="${nombreEntidad}">
                                     <button type="submit"

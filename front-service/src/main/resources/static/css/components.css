@@ -440,6 +440,260 @@ textarea.dt-invalid:focus {
     to { opacity: 1; transform: none; }
 }
 
+/* ---------- Indicadores de carga (core/loading.js) ---------- */
+.dt-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2100;
+    height: 4px;
+    overflow: hidden;
+    pointer-events: none;
+    background: rgba(27, 120, 56, .15);
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+.dt-progress.is-loading {
+    opacity: 1;
+}
+
+.dt-progress-fill {
+    position: relative;
+    width: 0;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(90deg, #1b7838, #2fa557);
+    box-shadow: 0 0 10px rgba(27, 120, 56, .6), 0 0 4px rgba(27, 120, 56, .5);
+    border-radius: 0 4px 4px 0;
+}
+
+/* Brillo que recorre la barra: deja claro que sigue trabajando aunque avance poco. */
+.dt-progress-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent);
+    animation: dt-progress-brillo 1.1s ease-in-out infinite;
+}
+
+/* Avanza rápido al principio y se frena cerca del final: sabemos que empezó,
+   no cuánto falta. Llega al 100 % cuando el navegador muestra la página nueva. */
+.dt-progress.is-loading .dt-progress-fill {
+    animation: dt-progress-avance 12s cubic-bezier(.08, .7, .25, 1) forwards;
+}
+
+@keyframes dt-progress-avance {
+    0% { width: 0; }
+    20% { width: 45%; }
+    60% { width: 75%; }
+    100% { width: 92%; }
+}
+
+@keyframes dt-progress-brillo {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(260%); }
+}
+
+/* Modal de acciones largas */
+body.dt-loading-open {
+    overflow: hidden;
+}
+
+.dt-loading-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2090;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--gap-4);
+    background: rgba(15, 18, 16, .45);
+}
+
+.dt-loading-modal.is-open {
+    display: flex;
+    animation: dt-aparecer .18s ease;
+}
+
+.dt-loading-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(380px, 100%);
+    padding: var(--gap-6) var(--gap-5);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+}
+
+.dt-loading-spinner {
+    width: 44px;
+    height: 44px;
+    margin-bottom: var(--gap-4);
+    border: 4px solid var(--accent-soft);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: dt-girar .8s linear infinite;
+}
+
+.dt-loading-title {
+    margin: 0 0 var(--gap-2);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.dt-loading-detail {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+@keyframes dt-aparecer {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* "Está tardando más de lo normal" */
+.dt-slow {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--gap-5) + env(safe-area-inset-bottom));
+    z-index: 2080;
+    display: none;
+    align-items: center;
+    gap: var(--gap-4);
+    width: min(560px, calc(100vw - 24px));
+    padding: var(--gap-3) var(--gap-4);
+    border: 1px solid var(--line);
+    border-left: 4px solid #d97706;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font);
+    transform: translateX(-50%);
+}
+
+.dt-slow.is-open {
+    display: flex;
+    animation: dt-aparecer .2s ease;
+}
+
+.dt-slow-text {
+    display: grid;
+    gap: 2px;
+    flex: 1 1 auto;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.dt-slow-text strong {
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.dt-slow-actions {
+    display: flex;
+    gap: var(--gap-2);
+    flex: 0 0 auto;
+}
+
+@media (max-width: 560px) {
+    .dt-slow { flex-direction: column; align-items: stretch; }
+    .dt-slow-actions .btn { flex: 1 1 0; }
+}
+
+/* Sin conexión */
+.dt-conn {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2095;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-2);
+    min-height: 44px;
+    padding: 8px var(--gap-4);
+    background: #7f1d1d;
+    color: #fff;
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.dt-conn.is-open {
+    display: flex;
+}
+
+.dt-conn.is-back {
+    background: var(--accent-dark);
+}
+
+.dt-conn-icon {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fca5a5;
+    box-shadow: 0 0 0 4px rgba(252, 165, 165, .25);
+}
+
+.dt-conn.is-back .dt-conn-icon {
+    background: #86efac;
+    box-shadow: 0 0 0 4px rgba(134, 239, 172, .25);
+}
+
+.dt-conn.is-shake {
+    animation: dt-sacudir .4s ease;
+}
+
+@keyframes dt-sacudir {
+    0%, 100% { transform: none; }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+}
+
+/* Botón ocupado */
+.is-loading[aria-busy="true"] {
+    pointer-events: none;
+    cursor: progress;
+    opacity: .85;
+}
+
+.dt-btn-spinner {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: dt-girar .7s linear infinite;
+}
+
+@keyframes dt-girar {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* El spinner sigue girando (más lento): sin él no se nota que está trabajando. */
+    .dt-btn-spinner,
+    .dt-loading-spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+    .dt-progress.is-loading .dt-progress-fill { animation: none; width: 70%; }
+}
+
 /* ---------- Skeletons ---------- */
 .skeleton {
     border-radius: var(--radius);
