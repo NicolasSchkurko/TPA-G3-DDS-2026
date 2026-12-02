@@ -138,7 +138,7 @@ public class AdminController {
             redirect.addFlashAttribute("exito", "Camión actualizado correctamente.");
         } catch (Exception e) {
             log.error("Falló la actualización del camión {}: {}", patente, e.getMessage());
-            redirect.addFlashAttribute("error", "No se pudo actualizar el camión: " + e.getMessage());
+            redirect.addFlashAttribute("error", mensajeDeError(e, "No se pudo actualizar el camión"));
         }
         return "redirect:/admin/camiones";
     }
@@ -350,6 +350,15 @@ public class AdminController {
             }
         }
         model.addAttribute("rutas", rutas);
+        // Chofer y camión de cada ruta: la ruta solo trae la patente y el id del chofer.
+        var choferes = logisticasClient.obtenerChoferes();
+        model.addAttribute("choferesPorId", (choferes != null ? choferes : List.<ChoferDTO>of()).stream()
+                .filter(c -> c.getIdChofer() != null)
+                .collect(java.util.stream.Collectors.toMap(ChoferDTO::getIdChofer, c -> c, (a, b) -> a)));
+        var camiones = logisticasClient.obtenerCamiones();
+        model.addAttribute("camionesPorPatente", (camiones != null ? camiones : List.<CamionDTO>of()).stream()
+                .filter(c -> c.getPatente() != null)
+                .collect(java.util.stream.Collectors.toMap(c -> c.getPatente().toUpperCase(), c -> c, (a, b) -> a)));
         return "admin/rutas";
     }
 
@@ -995,6 +1004,12 @@ public class AdminController {
     private static String mensajeDeError(Exception e, String prefijo) {
         if (e instanceof IllegalArgumentException) {
             return e.getMessage();
+        }
+        if (e instanceof org.springframework.web.client.RestClientResponseException respuesta) {
+            java.util.Optional<String> mensaje = ar.edu.utn.frba.ddsi.front.clients.MensajeDelBackend.de(respuesta);
+            if (mensaje.isPresent()) {
+                return mensaje.get();
+            }
         }
         return prefijo + ": " + e.getMessage();
     }

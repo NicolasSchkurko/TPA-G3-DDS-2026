@@ -78,6 +78,45 @@ public class GestorGeoref {
                 limite, intentosMaximos, PageRequest.of(0, tamano));
     }
 
+    /**
+     * Consulta Georef en el momento y rechaza la dirección si no aparece en el mapa.
+     *
+     * <p>Solo rechaza cuando Georef respondió y no la encontró. Si Georef está caído o la
+     * integración está apagada, la deja pasar: el alta no puede depender de un servicio externo,
+     * y el cron de backfill la vuelve a intentar.
+     *
+     * @throws IllegalArgumentException si Georef respondió y no encontró la dirección.
+     */
+    public void exigirUbicable(Direccion direccion) {
+        if (!habilitado || georefClient == null || direccion == null
+                || direccion.tieneCoordenadas() || sinCalle(direccion)) {
+            return;
+        }
+        boolean respondio;
+        try {
+            respondio = completarCoordenadas(direccion);
+        } catch (RuntimeException e) {
+            log.warn("No se pudo validar la dirección contra Georef; se acepta y se reintenta luego", e);
+            return;
+        }
+        if (respondio && !direccion.tieneCoordenadas()) {
+            throw new IllegalArgumentException("No encontramos la dirección «" + descripcion(direccion)
+                    + "» en el mapa. Revisá la calle, la altura, la ciudad y la provincia.");
+        }
+    }
+
+    private static String descripcion(Direccion direccion) {
+        StringBuilder texto = new StringBuilder(direccion.getCalleUno().trim());
+        if (direccion.getAltura() != null) {
+            texto.append(' ').append(direccion.getAltura());
+        }
+        if (direccion.getCiudad() != null && direccion.getCiudad().getNombre() != null
+                && !direccion.getCiudad().getNombre().isBlank()) {
+            texto.append(", ").append(direccion.getCiudad().getNombre().trim());
+        }
+        return texto.toString();
+    }
+
     public void geocodificarAlta(Direccion direccion) {
         programarDespuesDelCommit(direccion);
     }

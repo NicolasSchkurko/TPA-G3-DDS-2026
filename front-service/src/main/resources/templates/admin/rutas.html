@@ -62,7 +62,8 @@
             <table class="table admin-list-table align-middle mb-0">
                 <thead>
                 <tr>
-                    <th scope="col">Ruta</th>
+                    <th scope="col">Camión</th>
+                    <th scope="col">Chofer</th>
                     <th scope="col">Estado</th>
                     <th scope="col">Paradas</th>
                     <th scope="col">Fecha</th>
@@ -78,9 +79,22 @@
                             <span class="admin-list-avatar" aria-hidden="true"><i class="bi bi-signpost-2"></i></span>
                             <span>
                                 <span class="admin-list-primary" th:text="${ruta.patente()}">AB123CD</span>
+                                <span class="admin-list-secondary"
+                                      th:with="camion=${ruta.camionAsignado != null and ruta.camionAsignado.patente != null
+                                                ? camionesPorPatente.get(#strings.toUpperCase(ruta.camionAsignado.patente)) : null}"
+                                      th:if="${camion != null}"
+                                      th:text="${(camion.capacidadVolumen != null ? camion.capacidadVolumen + ' m³' : '—')
+                                                + ' · ' + (camion.capacidadCarga != null ? camion.capacidadCarga + ' kg' : '—')}">12 m³ · 800 kg</span>
                                 <span class="admin-list-secondary" th:text="${ruta.idRuta != null ? 'Ruta ' + #strings.substring(ruta.idRuta.toString(), 0, 8) : 'Sin identificador'}">Ruta</span>
                             </span>
                         </div>
+                    </td>
+                    <td th:with="chofer=${ruta.camionAsignado != null and ruta.camionAsignado.idChofer != null
+                                    ? choferesPorId.get(ruta.camionAsignado.idChofer) : null}">
+                        <span class="admin-list-primary"
+                              th:text="${chofer != null ? chofer.nombre : (ruta.camionAsignado != null and ruta.camionAsignado.idChofer != null ? 'Chofer dado de baja' : 'Sin chofer asignado')}">Ana Chofer</span>
+                        <span class="admin-list-secondary" th:if="${chofer != null and chofer.email != null}"
+                              th:text="${chofer.email}">ana@ddsi.local</span>
                     </td>
                     <td>
                         <span class="badge"

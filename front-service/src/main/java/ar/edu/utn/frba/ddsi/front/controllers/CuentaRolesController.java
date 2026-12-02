@@ -155,7 +155,8 @@ public class CuentaRolesController {
             flash.addFlashAttribute("toastTipo", "error");
             flash.addFlashAttribute("toastMensaje", e.getStatusCode().value() == 409
                     ? "Ya existe un perfil con esos datos (documento, CUIT o email). Revisalos e intentá de nuevo."
-                    : "No se pudo agregar el rol. Revisá los datos e intentá de nuevo.");
+                    : ar.edu.utn.frba.ddsi.front.clients.MensajeDelBackend.de(e)
+                            .orElse("No se pudo agregar el rol. Revisá los datos e intentá de nuevo."));
             return "redirect:/cuenta/roles";
         } catch (Exception e) {
             log.error("Error inesperado agregando el rol {} a {}", solicitado, email, e);

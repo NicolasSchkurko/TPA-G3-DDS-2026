@@ -18,17 +18,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/tokens.css}">
     <link rel="stylesheet" th:href="@{/css/app-shell.css(v=3)}">
-    <link rel="stylesheet" th:href="@{/css/components.css(v=4)}">
+    <link rel="stylesheet" th:href="@{/css/components.css(v=5)}">
     <script th:src="@{/js/core/header.js}" defer></script>
     <script th:src="@{/js/core/back.js(v=2)}" defer></script>
-    <script th:src="@{/js/core/form-validation.js}" defer></script>
+    <script th:src="@{/js/core/form-validation.js(v=2)}" defer></script>
     <script th:src="@{/js/core/confirm.js(v=2)}" defer></script>
 
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
     <header class="app-header" role="banner">
         <div class="app-header-inner">
-            <a class="brand" th:href="@{${homeUrl}}">
+            <a class="brand" th:href="@{/}" aria-label="DonaTrack, ir al inicio">
                 <span class="brand-mark" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                          stroke-linecap="round" stroke-linejoin="round">
@@ -184,7 +184,7 @@
     <footer class="app-footer">
         <div class="app-footer-inner">
             <div class="app-footer-brand">
-                <a class="app-footer-logo" th:href="@{${homeUrl}}">
+                <a class="app-footer-logo" th:href="@{/}">
                     <span class="brand-mark" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                              stroke-linecap="round" stroke-linejoin="round">

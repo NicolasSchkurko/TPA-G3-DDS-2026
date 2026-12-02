@@ -270,11 +270,7 @@ public class HomeController {
             return "Ya existe un perfil con esos datos. Revisá el documento o CUIT e intentá nuevamente.";
         }
         if (exception.getStatusCode().is4xxClientError()) {
-            String detalle = exception.getResponseBodyAsString().trim();
-            if (!detalle.isEmpty() && detalle.length() <= 300 && !detalle.startsWith("{")) {
-                return detalle;
-            }
-            return "El servicio de perfiles rechazó los datos. Revisá los campos del formulario e intentá nuevamente.";
+            return ar.edu.utn.frba.ddsi.front.clients.MensajeDelBackend.de(exception).orElse( "El servicio de perfiles rechazó los datos. Revisá los campos del formulario e intentá nuevamente.");
         }
         return "No se pudo guardar el perfil de donante. Intentá nuevamente más tarde.";
     }

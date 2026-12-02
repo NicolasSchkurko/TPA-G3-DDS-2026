@@ -7,6 +7,9 @@ import ar.edu.utn.frba.ddsi.logisticas.models.entities.Chofer.Chofer;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCamiones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioCamiones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioChoferes;
+import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.EstadoRuta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.Ruta;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,12 +42,13 @@ class CamionServiceTest {
 
     @Mock private RepositorioCamiones repoCamiones;
     @Mock private RepositorioChoferes repoChoferes;
+    @Mock private RepositorioRutas repoRutas;
 
     private CamionService service;
 
     @BeforeEach
     void setUp() {
-        service = new CamionService(new GestorCamiones(), repoCamiones, repoChoferes);
+        service = new CamionService(new GestorCamiones(), repoCamiones, repoChoferes, repoRutas);
     }
 
     // --- update: chofer ---
@@ -85,6 +89,66 @@ class CamionServiceTest {
 
         assertThat(camion.getChofer().getIdChofer()).isEqualTo(nuevo.getIdChofer());
         assertThat(resultado.getIdChofer()).isEqualTo(nuevo.getIdChofer());
+    }
+
+    @Test
+    @DisplayName("Con una ruta activa no se puede cambiar el chofer del camión")
+    void conRutaActivaNoCambiaElChofer() {
+        Chofer viejo = new Chofer(UUID.randomUUID(), "Viejo");
+        Chofer nuevo = new Chofer(UUID.randomUUID(), "Nuevo");
+        Camion camion = new Camion(viejo, "DDD444", 10.0, 3.0, 1000.0, true);
+        Ruta ruta = org.mockito.Mockito.mock(Ruta.class);
+        when(ruta.getEstado()).thenReturn(EstadoRuta.EN_CURSO);
+        when(repoCamiones.findById("DDD444")).thenReturn(Optional.of(camion));
+        when(repoChoferes.findById(nuevo.getIdChofer())).thenReturn(Optional.of(nuevo));
+        when(repoRutas.findFirstByCamionAsignadoPatenteAndEstadoIn(org.mockito.ArgumentMatchers.eq("DDD444"), any()))
+                .thenReturn(Optional.of(ruta));
+
+        CamionDTO dto = new CamionDTO();
+        dto.setIdChofer(nuevo.getIdChofer());
+
+        assertThatThrownBy(() -> service.update("DDD444", dto))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("ruta en curso");
+        assertThat(camion.getChofer().getIdChofer()).isEqualTo(viejo.getIdChofer());
+        verify(repoCamiones, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Con una ruta activa se pueden cambiar otros datos si el chofer es el mismo")
+    void conRutaActivaMismoChoferPermiteEditar() {
+        Chofer chofer = new Chofer(UUID.randomUUID(), "Mismo");
+        Camion camion = new Camion(chofer, "EEE555", 10.0, 3.0, 1000.0, true);
+        when(repoCamiones.findById("EEE555")).thenReturn(Optional.of(camion));
+        when(repoChoferes.findById(chofer.getIdChofer())).thenReturn(Optional.of(chofer));
+
+        CamionDTO dto = new CamionDTO();
+        dto.setIdChofer(chofer.getIdChofer());
+        dto.setAltura(4.0);
+
+        assertThatCode(() -> service.update("EEE555", dto)).doesNotThrowAnyException();
+        verify(repoRutas, never()).findFirstByCamionAsignadoPatenteAndEstadoIn(any(), any());
+    }
+
+    @Test
+    @DisplayName("No se puede asignar un chofer que ya maneja otra ruta activa")
+    void choferOcupadoEnOtraRutaFalla() {
+        Chofer nuevo = new Chofer(UUID.randomUUID(), "Ocupado");
+        Camion camion = new Camion("FFF666", 10.0, 3.0, 1000.0, true);
+        Ruta ruta = org.mockito.Mockito.mock(Ruta.class);
+        when(ruta.getEstado()).thenReturn(EstadoRuta.PROGRAMADA);
+        when(repoCamiones.findById("FFF666")).thenReturn(Optional.of(camion));
+        when(repoChoferes.findById(nuevo.getIdChofer())).thenReturn(Optional.of(nuevo));
+        when(repoRutas.findFirstByCamionAsignadoPatenteAndEstadoIn(any(), any())).thenReturn(Optional.empty());
+        when(repoRutas.findFirstByCamionAsignadoChoferIdChoferAndEstadoIn(org.mockito.ArgumentMatchers.eq(nuevo.getIdChofer()), any()))
+                .thenReturn(Optional.of(ruta));
+
+        CamionDTO dto = new CamionDTO();
+        dto.setIdChofer(nuevo.getIdChofer());
+
+        assertThatThrownBy(() -> service.update("FFF666", dto))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("ya tiene una ruta programada");
     }
 
     @Test

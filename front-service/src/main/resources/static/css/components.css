@@ -379,6 +379,14 @@ label[class*="btn-"],
     .confirm-dialog-btn { flex: 1 1 100%; }
 }
 
+/* Marca de campo opcional en las etiquetas */
+.opcional {
+    margin-left: 4px;
+    color: var(--muted);
+    font-size: .85em;
+    font-weight: 400;
+}
+
 /* ---------- Avisos de campos con error (core/form-validation.js) ---------- */
 input.dt-invalid,
 select.dt-invalid,
