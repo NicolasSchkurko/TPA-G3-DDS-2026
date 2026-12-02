@@ -77,4 +77,13 @@ scripts/ui-audit/node_modules/
 scripts/ui-audit/playwright-report/
 scripts/ui-audit/test-results/
 
-/certs/grpc-dev/
+# Certificados de desarrollo usados por Docker Compose. Se versionan los certificados
+# y claves de servicio; la clave privada de la CA y los archivos temporales no.
+/certs/grpc-dev/*
+!/certs/grpc-dev/ca.crt
+!/certs/grpc-dev/donaciones-server.crt
+!/certs/grpc-dev/donaciones-server.key
+!/certs/grpc-dev/front-client.crt
+!/certs/grpc-dev/front-client.key
+!/certs/grpc-dev/logisticas-server.crt
+!/certs/grpc-dev/logisticas-server.key
