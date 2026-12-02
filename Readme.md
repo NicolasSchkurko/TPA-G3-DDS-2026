@@ -73,6 +73,12 @@ mvn spring-boot:run -pl incentivos-service
 
 Maven resuelve las dependencias entre módulos directamente desde el reactor.
 
+Ojo: los backends no leen su `.env` por sí solos; ese archivo lo carga Docker Compose con
+`env_file`. Para correrlos con Maven hay que definir las variables de conexión en el entorno
+(por ejemplo, con el plugin EnvFile de IntelliJ o exportándolas a mano). Sin `DB_USERNAME` y
+`DB_PASSWORD`, `donaciones-service` y `logisticas-service` no arrancan a propósito. El front es
+la excepción: importa `front-service/.env` desde `application.properties`.
+
 ## Tests
 
 ```bash
@@ -87,36 +93,52 @@ Los tests no necesitan infraestructura: los de persistencia de `incentivos-servi
 
 ## Docker Compose
 
-Desde la raíz del repositorio, Compose construye los cuatro servicios con el contexto del proyecto y levanta MySQL, RabbitMQ y n8n. n8n queda disponible en `http://localhost:5678` y conserva su configuración en un volumen:
+El `docker-compose.yml` construye los cinco servicios Spring (cuatro de dominio y el front). La
+infraestructura **no** está en ese archivo: MySQL, RabbitMQ, Keycloak y n8n viven en la VM
+compartida del grupo, y MongoDB en Atlas. Cada servicio toma las URLs y credenciales de su propio
+`.env` (no se versiona; ver `.env.example`).
 
-```bash
-docker compose up --build
-```
-
-Para ejecutar en segundo plano:
+Con acceso a esa infraestructura, desde la raíz del repositorio:
 
 ```bash
 docker compose up --build -d
 docker compose ps
 ```
 
-Puertos disponibles desde la máquina local:
+Puertos publicados por los servicios:
 
 | Componente | Puerto |
 |------------|--------|
+| Front | 8080 |
 | Incentivos | 8082 |
 | Notificaciones | 8083 |
 | Donaciones | 8084 |
 | Logísticas | 8086 |
-| RabbitMQ AMQP | 5672 |
-| Panel de RabbitMQ | 15672 |
-| n8n | 5678 |
-| MySQL Incentivos | 3309 |
-| MySQL Notificaciones | 3310 |
-| MySQL Donaciones | 3311 |
-| MySQL Logísticas | 3312 |
 
-Los contenedores se comunican usando los nombres de servicio de Compose y el puerto interno del contenedor. Los volúmenes mantienen los datos al recrear contenedores; no usar `docker compose down -v` salvo que se quiera borrar también esos datos.
+### Sin la infraestructura compartida
+
+Si no hay acceso a la VM, `docker-compose.local.yml` levanta todo en local: MySQL, RabbitMQ (con
+el plugin consistent-hash), MongoDB en replica set, Keycloak con el realm `ddsi` y n8n. También
+pisa las URLs y credenciales de los `.env` para que apunten a esos contenedores:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
+```
+
+Para levantar además el stack de observabilidad junto con la infra local:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml --profile observability up -d
+```
+
+Puertos locales extra: MySQL 3306, MongoDB 27017, RabbitMQ 5672/15672, Keycloak 8180 y n8n 5678.
+Usuarios de prueba de Keycloak: `admin/admin123`, `donante/donante123`, `chofer/chofer123`,
+`entidad/entidad123`. La primera vez tarda: descarga imágenes, MySQL crea las bases y Keycloak
+importa el realm.
+
+Los contenedores se comunican usando los nombres de servicio de Compose y el puerto interno del
+contenedor. Los volúmenes mantienen los datos al recrear contenedores; no usar `docker compose
+down -v` salvo que se quiera borrar también esos datos.
 
 n8n arranca sin workflows. Para que se procesen publicaciones, hay que configurar y activar los webhooks `incentivos` y `notificaciones`; los servicios ya apuntan a `http://n8n:5678/webhook/<ruta>` dentro de Compose.
 
