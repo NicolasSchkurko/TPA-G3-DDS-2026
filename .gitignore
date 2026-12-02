@@ -92,3 +92,4 @@ scripts/ui-audit/test-results/
 
 # Compose de infraestructura local
 /docker-compose.local.yml
+/docker-compose.proxy.yml

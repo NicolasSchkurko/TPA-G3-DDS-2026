@@ -56,6 +56,6 @@ En un volumen `keycloak-data` ya existente, el `loginTheme`/`displayName` del JS
 
 ## Front detras de Caddy en local
 
-Para probar el callback OAuth por HTTPS, iniciar el stack con los archivos base, local y proxy. Caddy publica https://localhost; el realm importado incluye ambos callbacks local HTTP y HTTPS para que siga funcionando el acceso directo.
+Para probar el callback OAuth por HTTPS, iniciar el stack con los archivos base y local. Caddy ya forma parte de `docker-compose.yml` y publica `https://localhost`; el realm importado incluye callbacks local HTTP y HTTPS.
 
 Si el volumen keycloak-data ya existia, el importador no vuelve a aplicar el JSON. En ese caso, agregar https://localhost/login/oauth2/code/keycloak y https://localhost/* a Valid Redirect URIs, https://localhost a Web Origins, y https://localhost/ a Valid Post Logout Redirect URIs del cliente front-service en la consola del realm.

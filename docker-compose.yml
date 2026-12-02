@@ -2,8 +2,8 @@
 #
 # La infraestructura NO se levanta en este compose: MySQL, RabbitMQ, Keycloak y n8n
 # corren en la VM de Oracle, y MongoDB en Atlas. Cada servicio toma esas URLs y
-# credenciales de su propio `.env`. Con `docker compose up --build` solo se construyen
-# y levantan los cinco Spring.
+# credenciales de su propio `.env`. Con `docker compose up --build` se construyen y
+# levantan los cinco Spring y Caddy, que aplica rate limiting al trafico del front.
 #
 # La cadena de integración que exige el enunciado va por RabbitMQ, no por HTTP entre
 # contenedores: `donaciones-service` publica en `logistica.integracion.hash`,
@@ -41,6 +41,24 @@ services:
       - ./certs/grpc-dev/front-client.crt:/etc/envoy/certs/front-client.crt:ro
       - ./certs/grpc-dev/front-client.key:/etc/envoy/certs/front-client.key:ro
     mem_limit: 128m
+    restart: unless-stopped
+    logging: *default-logging
+
+  # Entrada HTTP(S) al front: aplica el rate limiting antes de reenviar.
+  caddy:
+    build:
+      context: ./deploy/caddy
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - front-service
     restart: unless-stopped
     logging: *default-logging
 
@@ -163,6 +181,11 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       SERVER_PORT: 8080
+      # El limite publico se aplica en Caddy para contar una sola vez y excluir assets.
+      RATE_LIMIT_ENABLED: "false"
+      FRONT_BASE_URL: ${FRONT_PUBLIC_URL:-https://localhost}
+      KEYCLOAK_POST_LOGOUT_REDIRECT_URI: ${FRONT_PUBLIC_URL:-https://localhost}/
+      KEYCLOAK_ACCOUNT_RETURN_URI: ${FRONT_PUBLIC_URL:-https://localhost}/donante/mapa
       DONACIONES_URL: http://donaciones-service:8084
       INCENTIVOS_URL: http://incentivos-service:8082
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
@@ -336,6 +359,8 @@ services:
     logging: *default-logging
 
 volumes:
+  caddy-data:
+  caddy-config:
   prometheus-data:
   grafana-data:
   alertmanager-data:
