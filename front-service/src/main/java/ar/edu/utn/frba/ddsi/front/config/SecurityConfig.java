@@ -36,6 +36,10 @@ public class SecurityConfig {
     ) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
+                // La página de error (y el reenvío interno hacia ella) se muestra a cualquiera:
+                // si no, un visitante sin sesión vería el login en vez del aviso.
+                .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+                .requestMatchers("/error").permitAll()
                 // Probes de Docker y scrape interno; Caddy bloquea /actuator/** en el proxy publico.
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/prometheus").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/uploads/**", "/webjars/**", "/favicon.ico", "/favicon.svg").permitAll()
