@@ -888,6 +888,14 @@ body.entity-search-open {
         font-size: 28px;
     }
 
+    .sidebar-actions {
+        flex-direction: column;
+    }
+
+    .sidebar-actions .btn {
+        width: 100%;
+    }
+
     .map-pane {
         position: absolute;
         inset: 0;
