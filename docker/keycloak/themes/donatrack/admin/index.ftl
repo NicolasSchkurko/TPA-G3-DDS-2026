@@ -30,20 +30,13 @@
       .keycloak__loading-container {
         height: 100vh;
         width: 100%;
-        color: #151515;
-        background-color: #fff;
+        color: #172019;
+        background-color: #f5f8f6;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-direction: column;
         margin: 0;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        .keycloak__loading-container {
-          color: #e0e0e0;
-          background-color: #1b1d21;
-        }
       }
 
       #loading-text {
@@ -130,17 +123,18 @@
         <link rel="modulepreload" href="${resourceUrl}/${import}">
       </#list>
     </#if>
-      <link rel="stylesheet" href="${resourceUrl}css/donatrack.css">
+      <link rel="stylesheet" href="${resourceUrl}/css/donatrack.css">
   </head>
   <body data-page-id="admin">
     <div id="app">
       <main class="container">
         <div class="keycloak__loading-container">
-          <svg class="pf-v5-c-spinner pf-m-xl" role="progressbar" aria-valuetext="Loading..." viewBox="0 0 100 100" aria-label="Contents">
+          <img src="${resourceUrl}/logo.svg" alt="DonaTrack" width="56" height="56" style="margin-bottom: 18px;">
+          <svg class="pf-v5-c-spinner pf-m-xl" role="progressbar" aria-valuetext="Cargando..." viewBox="0 0 100 100" aria-label="Cargando">
             <circle class="pf-v5-c-spinner__path" cx="50" cy="50" r="45" fill="none"></circle>
           </svg>
           <div>
-            <p id="loading-text">Loading the Administration Console</p>
+            <p id="loading-text">Cargando DonaTrack…</p>
           </div>
         </div>
       </main>

@@ -89,7 +89,7 @@ public class IncentivosAdminController {
         } catch (RestClientResponseException e) {
             notificarError(redirectAttributes, e);
         }
-        return "redirect:/admin/incentivos";
+        return "redirect:/admin/incentivos#categorias";
     }
 
     @PostMapping("/admin/incentivos/categorias/{id}")
@@ -106,7 +106,7 @@ public class IncentivosAdminController {
         } catch (RestClientResponseException e) {
             notificarError(redirectAttributes, e);
         }
-        return "redirect:/admin/incentivos";
+        return "redirect:/admin/incentivos#categorias";
     }
 
     @PostMapping("/admin/incentivos/categorias/{id}/eliminar")
@@ -119,7 +119,7 @@ public class IncentivosAdminController {
         } catch (RestClientResponseException e) {
             notificarError(redirectAttributes, e, "eliminar");
         }
-        return "redirect:/admin/incentivos";
+        return "redirect:/admin/incentivos#categorias";
     }
 
     @PostMapping("/admin/incentivos/misiones/{id}")

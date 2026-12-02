@@ -9,7 +9,7 @@
     <meta name="description" content="Seguimiento de las donaciones asignadas a tu entidad: necesidades, entregas activas y confirmación de recepción.">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/donante-mapa.css}">
+    <link rel="stylesheet" th:href="@{/css/donante-mapa.css(v=5)}">
     <link rel="stylesheet" th:href="@{/css/entidad.css(v=4)}">
 </head>
 <body class="beneficiary-map-page">
@@ -197,7 +197,7 @@
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 
 <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
-<script th:src="@{/js/entidad/map.js}" defer></script>
+<script th:src="@{/js/entidad/map.js(v=2)}" defer></script>
 <script th:src="@{/js/core/toast.js}" defer></script>
 <script th:src="@{/js/core/polling.js}" defer></script>
 <script th:src="@{/js/core/live-updates.js(v=1)}" defer></script>

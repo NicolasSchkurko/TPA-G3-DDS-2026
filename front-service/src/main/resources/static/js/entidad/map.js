@@ -51,7 +51,7 @@
         const entidad = data && data.entidad ? data.entidad : { lat: null, lng: null, razonSocial: "Mi entidad", direccion: "" };
         const tieneCoords = entidad.lat != null && entidad.lng != null && Number.isFinite(Number(entidad.lat)) && Number.isFinite(Number(entidad.lng));
         const center = tieneCoords ? [Number(entidad.lat), Number(entidad.lng)] : [-34.6037, -58.3816];
-        const map = L.map(containerId, { scrollWheelZoom: false, attributionControl: true }).setView(center, 12);
+        const map = L.map(containerId, { scrollWheelZoom: true, attributionControl: true }).setView(center, 12);
 
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,

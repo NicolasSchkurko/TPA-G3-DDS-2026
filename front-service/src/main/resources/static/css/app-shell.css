@@ -32,8 +32,32 @@ body.app {
     display: flex;
     flex-direction: column;
     font-family: var(--font);
-    background: #f5f6f4;
+    position: relative;
+    isolation: isolate;
+    background: #f4f7f4;
     color: var(--ink);
+}
+
+/* Fondo de mapa difuminado, común a todas las páginas sin mapa propio */
+body.app::before,
+body.app::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+}
+
+body.app::before {
+    inset: -12%;
+    background: #eef2ed url("../images/mapa-fondo.jpg") center center / cover no-repeat;
+    filter: blur(6px) saturate(.72) brightness(1.06);
+    opacity: .42;
+    transform: scale(1.04);
+}
+
+body.app::after {
+    inset: 0;
+    background: linear-gradient(180deg, rgba(244, 247, 244, .5), rgba(244, 247, 244, .72));
 }
 
 body.app > main {
@@ -58,10 +82,11 @@ body.app > main {
 }
 
 /* ---------- Cabecera ---------- */
+/* Por encima de los controles de Leaflet (1000) y por debajo del modal de Bootstrap (1050). */
 .app-header {
     position: sticky;
     top: 0;
-    z-index: 1000;
+    z-index: 1040;
     flex: 0 0 var(--header-h);
     height: var(--header-h);
     min-height: var(--header-h);
@@ -283,6 +308,9 @@ body.app > main {
     right: 0;
     z-index: 1100;
     min-width: 240px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - var(--header-h) - 16px);
+    overflow-y: auto;
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
@@ -312,6 +340,11 @@ body.app > main {
     margin-top: var(--gap-2);
 }
 
+.user-menu-logout {
+    padding-top: var(--gap-2);
+    border-top: 1px solid var(--line);
+}
+
 .user-menu button {
     width: 100%;
     min-height: var(--hit);
@@ -327,6 +360,14 @@ body.app > main {
     font-weight: 600;
     cursor: pointer;
     text-align: left;
+}
+
+.user-menu button svg {
+    flex-shrink: 0;
+}
+
+.user-menu .user-menu-logout button {
+    color: var(--status-danger);
 }
 
 .user-menu button:hover,
@@ -539,7 +580,9 @@ body.app > main {
 .app-footer-end {
     display: flex;
     align-items: center;
-    gap: var(--gap-3);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 var(--gap-3);
     justify-self: end;
 }
 
@@ -580,6 +623,18 @@ body.app > main {
     color: var(--muted-2);
     white-space: nowrap;
 }
+
+/* La atribución del mapa solo va donde se usa como fondo. */
+.app-footer-map-credit {
+    display: none;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.app-footer-map-credit a { color: inherit; }
+
+body.app .app-footer-map-credit { display: inline; }
 
 /* ---------- Modal informativo global ---------- */
 body.site-info-open {
@@ -687,7 +742,7 @@ body.site-info-open {
     .header-link { display: none; }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1280px) {
     .app-footer-tagline,
     .app-footer-copy {
         display: none;

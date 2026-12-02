@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.front.clients;
 
-import ar.edu.utn.frba.ddsi.front.config.RequestIdInterceptor;
 import ar.edu.utn.frba.ddsi.front.dto.AdminDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
@@ -44,14 +43,6 @@ public class DonacionesClient {
 
     private final DonacionesGrpcClient donacionesGrpcClient;
 
-    /**
-     * Cliente aparte sólo para los PATCH. El RestClient de la aplicación usa
-     * SimpleClientHttpRequestFactory (HttpURLConnection), que no soporta PATCH: el java.net.http
-     * HttpClient sí. Se arma acá y no como bean para no dejar dos RestClient compitiendo por la
-     * inyección por tipo en el resto de los clientes.
-     */
-    private final RestClient clientePatch;
-
     private final String baseUrl;
 
     @Autowired
@@ -60,10 +51,6 @@ public class DonacionesClient {
                             @Value("${servicio.donaciones.url}") String baseUrl) {
         this.restClient = restClient;
         this.donacionesGrpcClient = donacionesGrpcClient;
-        this.clientePatch = RestClient.builder()
-                .requestFactory(new JdkClientHttpRequestFactory())
-                .requestInterceptor(new RequestIdInterceptor())
-                .build();
         this.baseUrl = baseUrl;
     }
 

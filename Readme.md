@@ -137,7 +137,7 @@ Puertos del compose que se movieron a una nube:
 | MySQL Incentivos | 3309 |
 | MySQL Notificaciones | 3310 |
 | MySQL Donaciones | 3311 |
-| MySQL Logísticas | 3312 |
+| MongoDB Logísticas | 3312 |
 Los contenedores se comunicaban usando los nombres de servicio de Compose y el puerto interno del contenedor. Los volúmenes mantenian los datos al recrear contenedores; no usar `docker compose down -v` salvo que se quiera borrar también esos datos.
 n8n arranca sin workflows. Para que se procesen publicaciones, hay que configurar y activar los webhooks `incentivos` y `notificaciones`; los servicios apuntaban a `http://n8n:5678/webhook/<ruta>` dentro de Compose.
 
@@ -178,6 +178,9 @@ pendientes en [`observability/README.md`](observability/README.md).
 
 ## Documentación por servicio
 
+Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios). Para probar contra la infraestructura compartida, asegurate de usar las URLs del entorno y contar con acceso de red y credenciales válidas.
+
+Los cuatro mantienen un `PENDIENTES.md` propio con los problemas técnicos conocidos que quedaron abiertos. Los IDs nunca se renumeran, así que hay huecos: cada punto dice su severidad, los archivos afectados y una propuesta concreta. Lo que ya se corrigió queda en la sección `# Corregidos` de cada archivo, con el motivo por el que se cambió.
 
 ### Qué hay que hacer
 

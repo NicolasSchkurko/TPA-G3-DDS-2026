@@ -1162,8 +1162,8 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    width: 38px;
-    height: 38px;
+    width: var(--hit);
+    height: var(--hit);
     margin-bottom: 2px;
     padding: 0;
     border: 1px solid #ffd3d3;
@@ -2140,6 +2140,71 @@
 /* ==================================================================
    PANEL ADMIN LANDING (resumen real)
    ================================================================== */
+/* Estado de los datos y recarga del panel, en una sola pieza */
+.admin-status {
+    display: inline-flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-status-label,
+.admin-status-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.admin-status-label {
+    padding: 0 14px 0 16px;
+    color: var(--ink-2);
+}
+
+.admin-status-label::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.admin-status-label.is-stale {
+    color: var(--status-urgent);
+}
+
+.admin-status-label.is-stale::before {
+    background: var(--status-urgent);
+    box-shadow: 0 0 0 4px #fdf0dc;
+}
+
+.admin-status-refresh {
+    padding: 0 16px 0 14px;
+    border-left: 1px solid var(--line);
+    color: var(--accent-dark);
+    text-decoration: none;
+    transition: background .15s ease;
+}
+
+.admin-status-refresh:hover,
+.admin-status-refresh:focus-visible {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+}
+
+.admin-status-refresh:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+    border-radius: var(--radius-pill);
+}
+
 .admin-head-actions {
     display: flex;
     align-items: center;
@@ -2383,4 +2448,11 @@
 button, .btn, .btn-nuevo, a.btn, input[type="submit"], input[type="button"],
 input[type="text"], input[type="search"], input[type="number"], select, .pagination button {
     min-height: var(--hit);
+}
+
+/* Celular: las tarjetas del panel van en una columna para que no se corten las etiquetas. */
+@media (max-width: 460px) {
+    .admin-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

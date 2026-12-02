@@ -18,7 +18,7 @@
         <div id="map" role="application" aria-label="Mapa con las paradas y la ubicación del camión"></div>
 
         <div class="seguimiento-topbar">
-            <a class="seguimiento-back" th:href="@{/}" data-back="true">
+            <a class="seguimiento-back" th:href="@{/}" data-back="history">
                 <span aria-hidden="true">←</span> Volver
             </a>
             <div class="seguimiento-title-card">
@@ -115,6 +115,6 @@
 <script th:inline="javascript">
     window.SEGUIMIENTO_GEOJSON = JSON.parse(/*[[${geojson}]]*/ '{"type":"FeatureCollection","features":[]}');
 </script>
-<script th:src="@{/js/seguimiento-mapa.js}"></script>
+<script th:src="@{/js/seguimiento-mapa.js(v=2)}"></script>
 </body>
 </html>
