@@ -17,7 +17,7 @@ public class CamionDTO {
     private String patente;
 
     @NotNull(message = "Escriba la capacidad por volumen del camion")
-    private Double capacidadVolumen; //m2
+    private Double capacidadVolumen; // m³
 
     @NotNull(message = "Escriba la altura del camion")
     private Double altura; //m

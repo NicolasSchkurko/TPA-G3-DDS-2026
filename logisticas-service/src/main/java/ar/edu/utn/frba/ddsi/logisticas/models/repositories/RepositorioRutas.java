@@ -20,6 +20,10 @@ public interface RepositorioRutas extends MongoRepository<Ruta, UUID> {
     Optional<Ruta> findFirstByCamionAsignadoChoferIdChoferAndEstado(UUID idChofer, EstadoRuta estado);
 
     List<Ruta> findByEstadoIn(Collection<EstadoRuta> estados);
+    /** Ruta del camión que todavía no terminó (programada o en curso). */
+    Optional<Ruta> findFirstByCamionAsignadoPatenteAndEstadoIn(String patente, Collection<EstadoRuta> estados);
+    /** Ruta del chofer que todavía no terminó (programada o en curso). */
+    Optional<Ruta> findFirstByCamionAsignadoChoferIdChoferAndEstadoIn(UUID idChofer, Collection<EstadoRuta> estados);
 
     Page<Ruta> findByCamionAsignadoChoferIdChofer(UUID idChofer, Pageable pageable);
 }

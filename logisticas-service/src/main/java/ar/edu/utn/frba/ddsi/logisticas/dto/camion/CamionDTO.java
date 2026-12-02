@@ -16,7 +16,7 @@ public class CamionDTO {
     private String patente;
 
     @NotNull(message = "es obligatorio")
-    private Double capacidadVolumen; //m2
+    private Double capacidadVolumen; // m³
 
     @NotNull(message = "es obligatorio")
     private Double altura; //m

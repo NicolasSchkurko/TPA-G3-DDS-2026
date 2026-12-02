@@ -88,9 +88,10 @@ body::before {
   display: none;
 }
 
-/* El template stock imprime el wordmark "Keycloak" dentro del header; se oculta
-   y se reemplaza por el nombre del producto. */
-#kc-header-wrapper .kc-logo-text {
+/* El template stock puede imprimir su propio wordmark dentro del header: se oculta para
+   que el nombre del producto aparezca una sola vez. */
+#kc-header-wrapper .kc-logo-text,
+#kc-header-wrapper > :not(:first-child) {
   display: none !important;
 }
 
@@ -102,7 +103,6 @@ body::before {
   letter-spacing: -.03em;
   color: var(--dt-ink);
 }
-
 /* ---------- Tarjeta ---------- */
 .pf-v5-c-login__main {
   overflow: hidden;
