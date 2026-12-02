@@ -10,13 +10,15 @@ groups:
     rules:
       - alert: ServicioCaido
         expr: up{job="spring-services", application!=""} == 0
-        for: 2m
+        # 10m: un rebuild o una corrida de tests que reinicia los servicios no debe
+        # disparar la alerta (antes eran 2m y llenaba el mail en cada build).
+        for: 10m
         labels:
           severity: critical
           equipo: infra
         annotations:
           summary: "{{ $labels.instance }} no responde"
-          description: "El target de Prometheus lleva 2 minutos caido."
+          description: "El target de Prometheus lleva 10 minutos caido."
 
       - alert: Errores5xx
         expr: |

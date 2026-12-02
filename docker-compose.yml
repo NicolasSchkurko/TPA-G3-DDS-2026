@@ -166,11 +166,19 @@ services:
   alertmanager:
     image: prom/alertmanager:v0.27.0
     profiles: ["observability"]
+    environment:
+      SMTP_SMARTHOST: ${SMTP_SMARTHOST:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+    entrypoint: ["/bin/sh", "-c"]
     command:
-      - --config.file=/etc/alertmanager/alertmanager.yml
-      - --storage.path=/alertmanager
+      - |
+        sed -e 's|$${SMTP_SMARTHOST}|'"$$SMTP_SMARTHOST"'|g' -e 's|$${SMTP_USERNAME}|'"$$SMTP_USERNAME"'|g' -e 's|$${SMTP_PASSWORD}|'"$$SMTP_PASSWORD"'|g' -e 's|$${SMTP_FROM}|'"$$SMTP_FROM"'|g' -e 's|$${ALERT_EMAIL_TO}|'"$$ALERT_EMAIL_TO"'|g' /etc/alertmanager/alertmanager.template.yml > /tmp/alertmanager.yml
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
     volumes:
-      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.template.yml:ro
       - alertmanager-data:/alertmanager
     ports:
       - "127.0.0.1:9093:9093"
@@ -189,7 +197,7 @@ services:
       # apuntan al Keycloak del overlay local; en la VM pisar las URLs en el
       # `.env` de la raíz (auth pública + backchannel interno).
       GF_AUTH_GENERIC_OAUTH_ENABLED: "${GRAFANA_OIDC_ENABLED:-true}"
-      GF_AUTH_GENERIC_OAUTH_NAME: Keycloak
+      GF_AUTH_GENERIC_OAUTH_NAME: DonaTrack
       GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ${GRAFANA_OIDC_CLIENT_ID:-grafana}
       GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GRAFANA_OIDC_CLIENT_SECRET:-grafana-dev-secret}
       GF_AUTH_GENERIC_OAUTH_SCOPES: openid profile email
@@ -207,9 +215,15 @@ services:
       # Con true, Grafana salta su login y va directo a Keycloak. Se deja
       # apagado para conservar el admin local como fallback.
       GF_AUTH_GENERIC_OAUTH_AUTO_LOGIN: "${GRAFANA_OIDC_AUTO_LOGIN:-false}"
+      # Branding DonaTrack: home directo al dashboard y tema claro.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/overview.json
+      GF_USERS_DEFAULT_THEME: light
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./observability/grafana/branding/grafana_icon.svg:/usr/share/grafana/public/img/grafana_icon.svg:ro
+      - ./observability/grafana/branding/fav32.png:/usr/share/grafana/public/img/fav32.png:ro
+      - ./observability/grafana/branding/apple-touch-icon.png:/usr/share/grafana/public/img/apple-touch-icon.png:ro
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:3000:3000"
@@ -223,9 +237,9 @@ services:
     image: grafana/loki:3.3.2
     profiles: ["observability"]
     command:
-      - -config.file=/etc/loki/loki-config.yml
+      - -config.file=/etc/loki/loki.yml
     volumes:
-      - ./observability/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - ./observability/loki/loki.yml:/etc/loki/loki.yml:ro
       - loki-data:/loki
     ports:
       - "127.0.0.1:3100:3100"
@@ -236,7 +250,7 @@ services:
   # Lee los logs de los contenedores y los manda a Loki. Monta el socket de Docker:
   # eso equivale a acceso root sobre la VM, asi que no se le agrega nada mas a este
   # contenedor. Para acotarlo, interponer `docker-socket-proxy` y apuntar el `host`
-  # de config.alloy a el (es el unico cambio necesario).
+  # de agent.alloy a el (es el unico cambio necesario).
   alloy:
     image: grafana/alloy:v1.5.1
     profiles: ["observability"]
@@ -246,9 +260,9 @@ services:
       - run
       - --server.http.listen-addr=0.0.0.0:12345
       - --storage.path=/var/lib/alloy/data
-      - /etc/alloy/config.alloy
+      - /etc/alloy/agent.alloy
     volumes:
-      - ./observability/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./observability/alloy/agent.alloy:/etc/alloy/agent.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock
       - alloy-data:/var/lib/alloy/data
     ports:

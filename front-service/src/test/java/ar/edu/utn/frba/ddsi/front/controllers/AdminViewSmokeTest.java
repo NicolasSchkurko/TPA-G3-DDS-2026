@@ -102,6 +102,14 @@ class AdminViewSmokeTest {
                     .andExpect(status().isOk());
         }
 
+        String adminPage = mockMvc.perform(get("/admin").session(sessionAdmin()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(adminPage).contains("Ver métricas");
+        assertThat(adminPage).contains("http://localhost:3000");
+
         String rankingsPage = mockMvc.perform(get("/admin/incentivos/rankings").session(sessionAdmin()))
                 .andExpect(status().isOk())
                 .andReturn()

@@ -92,12 +92,15 @@ Prometheus y Alertmanager no se publican: se consultan por SSH o desde Grafana.
   notificaciones. Ese endpoint arma una notificación por admin, la persiste y la
   publica en Rabbit; el envío real lo hace n8n. Queda en el historial y usa los
   reintentos/DLQ existentes.
-- `equipo="infra"` → hoy también va al webhook; para el mail directo, descomentar
-  `infra-email` y definir `SMTP_*` en el entorno de Alertmanager.
+- `equipo="infra"` → `infra-email` (SMTP directo), sin pasar por notificaciones/n8n.
+  Requiere `SMTP_SMARTHOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` y
+  `ALERT_EMAIL_TO`. En local, `docker-compose.local.yml` define valores dummy para
+  que Alertmanager arranque aunque no haya un SMTP real.
 
-> **Regla de bootstrapping:** las alertas de infraestructura no deberían depender
-> del servicio de notificaciones. Mientras el receiver SMTP esté comentado, cubrir
-> la VM con una alarma externa de OCI Monitoring (CPU/RAM/disco) que mande mail.
+> **Regla de bootstrapping:** las alertas de infraestructura no dependen del servicio
+> de notificaciones. En local el SMTP apunta a `localhost:25` y los envíos fallan,
+> pero la alerta sigue visible en Alertmanager/Grafana. En la VM, completar `SMTP_*`
+> en el `.env` de la raíz.
 
 ### Alertas P0 de recursos
 
@@ -146,6 +149,7 @@ Micrometer ya daba las métricas técnicas (requests, latencia, JVM, pool de con
 sin escribir una línea. Lo que no puede inferir es si el dominio avanza: un sistema con
 0 errores 5xx y p95 de 40 ms puede estar sin registrar una sola donación. Estos
 contadores llenan ese hueco y son los que alimentan **TPA - Métricas de negocio**.
+El dashboard **TPA - Vista general** suma JVM/Hikari, logs y el estado de las alertas.
 
 | Métrica | Tags | Servicio | Qué responde |
 |---|---|---|---|
@@ -206,7 +210,7 @@ Alloy descubre los contenedores por la API de Docker, parsea cada línea y la ma
 Loki. **No hay cambios en el código Java**: el patrón de `logging.pattern.level` ya
 emite `[servicio] [requestId]`, así que alcanza con leerlo.
 
-Lo que extrae `alloy/config.alloy` de cada línea:
+Lo que extrae `alloy/agent.alloy` de cada línea:
 
 | Campo | Cómo queda en Loki | Por qué |
 |---|---|---|
@@ -233,7 +237,7 @@ líneas de todos los servicios que tocó ese request.
 > **Acceso al socket de Docker:** Alloy monta `/var/run/docker.sock`, que equivale a
 > acceso root sobre la VM (el flag `:ro` no sirve en un socket: no bloquea las
 > llamadas a la API). Por eso ese contenedor no recibe ningún otro permiso. Para
-> acotarlo, interponer `docker-socket-proxy` y apuntar el `host` de `config.alloy` a
+> acotarlo, interponer `docker-socket-proxy` y apuntar el `host` de `agent.alloy` a
 > él; es el único cambio necesario.
 
 ### El `requestId` cruza también por Rabbit

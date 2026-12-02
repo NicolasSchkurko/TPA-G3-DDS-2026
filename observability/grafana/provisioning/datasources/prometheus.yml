@@ -8,3 +8,6 @@ datasources:
     url: http://prometheus:9090
     isDefault: true
     editable: false
+    jsonData:
+      # Mostrar las reglas de alerta de Prometheus en la UI de Alerting de Grafana.
+      manageAlerts: true
