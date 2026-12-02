@@ -6,9 +6,6 @@
 #
 # Consecuencia asumida: si notificaciones-service o n8n estan caidos, tampoco sale
 # una alerta de infraestructura. El Watchdog (P1) es el que cubre ese punto ciego.
-# Las de la aplicacion van por el webhook de notificaciones-service, que las encola,
-# persiste y manda por n8n. Las de infraestructura van por mail directo (SMTP), sin
-# depender de notificaciones/n8n: si se cae el canal, la alerta igual sale.
 
 route:
   receiver: app-webhook
@@ -16,11 +13,6 @@ route:
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 4h
-  routes:
-    # ServicioCaido (for: 10m) y DiscoBajo no dependen del webhook de notificaciones.
-    - matchers:
-        - equipo="infra"
-      receiver: infra-email
 
 receivers:
   - name: app-webhook
@@ -36,11 +28,3 @@ inhibit_rules:
       - alertname=~"Errores5xx|LatenciaP95Alta|HeapJvmAlto|HikariPoolAgotado"
     equal:
       - application
-  - name: infra-email
-    email_configs:
-      - to: ${ALERT_EMAIL_TO}
-        from: ${SMTP_FROM}
-        smarthost: ${SMTP_SMARTHOST}
-        auth_username: ${SMTP_USERNAME}
-        auth_password: ${SMTP_PASSWORD}
-        require_tls: true
