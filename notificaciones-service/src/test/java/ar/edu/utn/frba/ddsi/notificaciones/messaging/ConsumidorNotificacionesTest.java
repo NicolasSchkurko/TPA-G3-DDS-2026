@@ -47,6 +47,7 @@ class ConsumidorNotificacionesTest {
     private StubServicio servicio;
     private StubRepositorio repositorio;
     private ObjectMapper objectMapper;
+    private SimpleMeterRegistry metricas;
     private ConsumidorNotificaciones consumidor;
 
     static class StubServicio extends NotificadorService {
@@ -278,7 +279,8 @@ class ConsumidorNotificacionesTest {
         repositorio = new StubRepositorio();
         servicio = new StubServicio(repositorio);
         objectMapper = new ObjectMapper();
-        consumidor = new ConsumidorNotificaciones(servicio, objectMapper);
+        metricas = new SimpleMeterRegistry();
+        consumidor = new ConsumidorNotificaciones(servicio, objectMapper, metricas);
     }
 
     private Message crearMensajeAmqp(String json, String routingKey) {
@@ -694,5 +696,120 @@ class ConsumidorNotificacionesTest {
 
         assertThrows(AmqpRejectAndDontRequeueException.class, () -> consumidor.recibir(mensaje));
         assertEquals(0, servicio.llamadasEnviarSolicitud);
+    }
+
+    // ---------------------------------------------------------------------------
+    // Contadores de negocio (tpa.notificaciones.envios)
+    //
+    // El tag "resultado" es lo unico que distingue un envio exitoso de cada clase de
+    // fallo, y es sobre el que corren los paneles y las alertas. Sin estos tests, borrar
+    // un .increment() o cambiar un valor del tag no rompe nada y la metrica queda
+    // mintiendo en silencio.
+    // ---------------------------------------------------------------------------
+
+    /** Deja la notificación en el repositorio y devuelve el aviso que la referencia. */
+    private Message avisoDeNotificacionExistente(UUID id, String medio) {
+        String jsonAviso = String.format("""
+                {
+                  "id": "%s",
+                  "medioDeContacto": "%s",
+                  "direccionDeContacto": "ana@test.com"
+                }
+                """, id, medio);
+        repositorio.tabla.put(id, new Notificacion("ana@test.com", medio, new Mensaje("Asunto", "Cuerpo")));
+        return crearMensajeAmqp(jsonAviso,
+                ar.edu.utn.frba.ddsi.notificaciones.config.rabbit.RabbitConfig.RK_AVISO);
+    }
+
+    private double envios(String resultado) {
+        return metricas.counter("tpa.notificaciones.envios", "resultado", resultado).count();
+    }
+
+    @Test
+    @DisplayName("Contador: un envío exitoso suma resultado=ok")
+    void envioExitosoCuentaOk() {
+        consumidor.recibir(avisoDeNotificacionExistente(UUID.randomUUID(), "email"));
+        consumidor.recibir(avisoDeNotificacionExistente(UUID.randomUUID(), "email"));
+
+        assertEquals(2.0, envios("ok"));
+    }
+
+    @Test
+    @DisplayName("Contador: un 400 de n8n suma resultado=4xx_permanente (no reintentable)")
+    void error4xxPermanenteCuentaAparte() {
+        Message mensaje = avisoDeNotificacionExistente(UUID.randomUUID(), "email");
+        servicio.errorEnviarNotificacion = new HttpClientErrorException(HttpStatus.BAD_REQUEST);
+
+        assertThrows(AmqpRejectAndDontRequeueException.class, () -> consumidor.recibir(mensaje));
+
+        assertEquals(1.0, envios("4xx_permanente"));
+        assertEquals(0.0, envios("4xx_transitorio"));
+    }
+
+    @Test
+    @DisplayName("Contador: un 429 de n8n suma resultado=4xx_transitorio (sí reintentable)")
+    void error4xxTransitorioCuentaAparte() {
+        // La distinción importa: un 429 es rate limiting de n8n y se recupera solo; un 400
+        // es un payload roto que ningún reintento va a arreglar. Si los dos cayeran en el
+        // mismo valor de tag, el panel no serviría para decidir si hay que intervenir.
+        Message mensaje = avisoDeNotificacionExistente(UUID.randomUUID(), "email");
+        servicio.errorEnviarNotificacion = new HttpClientErrorException(HttpStatus.TOO_MANY_REQUESTS);
+
+        assertThrows(HttpClientErrorException.class, () -> consumidor.recibir(mensaje));
+
+        assertEquals(1.0, envios("4xx_transitorio"));
+        assertEquals(0.0, envios("4xx_permanente"));
+    }
+
+    @Test
+    @DisplayName("Contador: un medio de contacto desconocido suma resultado=dato_invalido")
+    void medioInvalidoCuentaDatoInvalido() {
+        Message mensaje = avisoDeNotificacionExistente(UUID.randomUUID(), "telegram");
+        servicio.errorEnviarNotificacion =
+                new IllegalArgumentException("Tipo de medio de contacto desconocido: 'telegram'");
+
+        assertThrows(AmqpRejectAndDontRequeueException.class, () -> consumidor.recibir(mensaje));
+
+        assertEquals(1.0, envios("dato_invalido"));
+    }
+
+    @Test
+    @DisplayName("Contador: un timeout contra n8n suma resultado=transitorio")
+    void fallaDeRedCuentaTransitorio() {
+        Message mensaje = avisoDeNotificacionExistente(UUID.randomUUID(), "email");
+        servicio.errorEnviarNotificacion = new ResourceAccessException("timeout contra n8n");
+
+        assertThrows(ResourceAccessException.class, () -> consumidor.recibir(mensaje));
+
+        assertEquals(1.0, envios("transitorio"));
+    }
+
+    @Test
+    @DisplayName("Contador: un 5xx de n8n suma resultado=transitorio (es un RestClientException)")
+    void error5xxCuentaTransitorio() {
+        Message mensaje = avisoDeNotificacionExistente(UUID.randomUUID(), "email");
+        servicio.errorEnviarNotificacion = new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR);
+
+        assertThrows(HttpServerErrorException.class, () -> consumidor.recibir(mensaje));
+
+        assertEquals(1.0, envios("transitorio"));
+    }
+
+    @Test
+    @DisplayName("Contador: todas las series comparten el mismo juego de claves de tag")
+    void todasLasSeriesUsanLaMismaClaveDeTag() {
+        // Prometheus rechaza una métrica cuyas series no tengan las mismas claves. Si
+        // alguien agrega un envío con un tag extra (por ejemplo el id de la notificación),
+        // revienta el scrape de todo el endpoint, no solo de esta métrica.
+        consumidor.recibir(avisoDeNotificacionExistente(UUID.randomUUID(), "email"));
+
+        Message falla = avisoDeNotificacionExistente(UUID.randomUUID(), "email");
+        servicio.errorEnviarNotificacion = new ResourceAccessException("timeout contra n8n");
+        assertThrows(ResourceAccessException.class, () -> consumidor.recibir(falla));
+
+        assertTrue(metricas.find("tpa.notificaciones.envios").counters().stream()
+                        .allMatch(c -> c.getId().getTags().size() == 1
+                                && "resultado".equals(c.getId().getTags().get(0).getKey())),
+                "toda serie de tpa.notificaciones.envios debe tener exactamente el tag 'resultado'");
     }
 }

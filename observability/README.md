@@ -12,9 +12,16 @@ correlacionados. Corre en el mismo compose de los servicios, bajo el perfil
 | Alertmanager | Agrupa y rutea alertas | 9093 | 64 MB |
 | Grafana | Dashboards | 3000 | 192 MB |
 | node-exporter | CPU/RAM/disco del host | 9100 | 64 MB |
+| Loki | Almacena y consulta logs | 3100 | 384 MB |
+| Alloy | Recolecta los logs de los contenedores | 12345 | 128 MB |
 
-Retención: 15 días o 2 GB, lo que ocurra primero. Los cinco servicios exponen
-`/actuator/prometheus` (Micrometer) y `/actuator/health/{liveness,readiness}`.
+Retención: 15 días o 2 GB en Prometheus, 15 días en Loki — la misma ventana en los
+dos, para que una métrica y su log se puedan mirar juntos. Los cinco servicios
+exponen `/actuator/prometheus` (Micrometer) y `/actuator/health/{liveness,readiness}`.
+
+El stack completo pide ~1 GB de RAM. Sumado a los cinco servicios (`mem_limit: 512m`
+cada uno) y a MySQL, RabbitMQ y n8n, entra en la VM de 6 GB pero no sobra: conviene
+mirar `docker stats` después de levantarlo.
 
 ## Levantarlo
 
@@ -31,19 +38,39 @@ Verificación rápida:
 ```bash
 curl -fsS http://localhost:9090/-/ready
 curl -fsS http://localhost:3000/api/health
+curl -fsS http://localhost:3100/ready
 # targets UP (5 servicios + node)
 curl -fsS 'http://localhost:9090/api/v1/targets?state=active' | jq -r '.data.activeTargets[] | "\(.labels.job) \(.labels.instance) \(.health)"'
+# Alloy esta recolectando y Loki ya tiene labels de los 5 servicios
+curl -fsS 'http://localhost:3100/loki/api/v1/label/servicio/values' | jq -r '.data[]'
 ```
 
 Grafana: `http://localhost:3000` (por defecto `admin` / `admin`; cambiar
-`GRAFANA_ADMIN_PASSWORD`). El dashboard **TPA - Vista general** se provisiona solo.
+`GRAFANA_ADMIN_PASSWORD`). Los dashboards **TPA - Vista general** y **TPA - Métricas
+de negocio** se provisionan solos.
+
+### SSO con Keycloak
+
+Grafana acepta login con Keycloak (cliente OIDC `grafana` del realm `ddsi`).
+No crea usuarios de antemano: los aprovisiona la primera vez que cada persona
+entra con **Sign in with Keycloak**. El rol `ADMIN` de Keycloak se mapea a
+`Admin` de Grafana; los demás roles son rechazados (`role_attribute_strict`).
+El `admin` local sigue disponible como fallback.
+
+Si ya tenés una instancia de Keycloak con el realm importado (por ejemplo la VM),
+editar `docker/keycloak/realm-ddsi.json` no alcanza: el import solo corre con la
+base vacía. Hay que crear el cliente `grafana` a mano (redirect URI
+`http://localhost:3000/login/generic_oauth`, mapper de realm roles al userinfo)
+o recrear el volumen de Keycloak. En la VM, además, definir en el `.env` de la
+raíz las URLs públicas de `GRAFANA_OIDC_AUTH_URL` y el backchannel interno de
+`GRAFANA_OIDC_TOKEN_URL`/`GRAFANA_OIDC_API_URL`.
 
 ## Acceso remoto
 
 Grafana escucha en loopback. Para verlo desde afuera, agregar al Caddyfile de la VM:
 
 ```
-grafana.134.65.18.218.nip.io {
+grafana.144.33.2.80.nip.io {
     reverse_proxy 127.0.0.1:3000
 }
 ```
@@ -98,12 +125,159 @@ al repo:
 - MySQL: `mysqld-exporter` con un usuario `exporter` (`PROCESS`, `REPLICATION CLIENT`, `SELECT`).
 - n8n: `N8N_METRICS=true` y scrape de `/metrics` (5678).
 
+## Métricas de negocio
+
+Micrometer ya daba las métricas técnicas (requests, latencia, JVM, pool de conexiones)
+sin escribir una línea. Lo que no puede inferir es si el dominio avanza: un sistema con
+0 errores 5xx y p95 de 40 ms puede estar sin registrar una sola donación. Estos
+contadores llenan ese hueco y son los que alimentan **TPA - Métricas de negocio**.
+
+| Métrica | Tags | Servicio | Qué responde |
+|---|---|---|---|
+| `tpa.donaciones.creadas` | — | donaciones | ¿entran donaciones? |
+| `tpa.importacion.filas` | `resultado=ok\|error` | donaciones | ¿cuántas filas de CSV se caen? |
+| `tpa.entregas.asignadas` | — | logisticas | ¿logística toma lo que se dona? |
+| `tpa.entregas.estado` | `estado=ENTREGADA\|PENDIENTE\|NO_RECIBIDA` | logisticas | ¿llega a destino? |
+| `tpa.notificaciones.envios` | `resultado=ok\|4xx_transitorio\|4xx_permanente\|dato_invalido\|transitorio\|inesperado` | notificaciones | ¿n8n está entregando? |
+| `tpa.misiones.completadas` | — | incentivos | ¿los donantes progresan? |
+| `tpa.misiones.asignadas` | — | incentivos | |
+| `tpa.categorias.alcanzadas` | — | incentivos | |
+
+En Prometheus se leen con sufijo `_total` y separador `_` (`tpa_donaciones_creadas_total`).
+El tag común `application` ya lo agrega `management.metrics.tags.application`, así que
+todas se pueden desglosar por servicio.
+
+Dos decisiones que conviene no revertir sin pensarlo:
+
+- **Un solo tag por métrica, nunca claves distintas según el caso.** Prometheus exige
+  que todas las series de un mismo nombre compartan el juego de claves; por eso el
+  detalle del fallo de una notificación va como *valor* de `resultado` y no como un tag
+  aparte. Mezclar claves rompe el scrape de la métrica entera.
+- **Nada de IDs como tag** (donación, usuario, importación). Cada valor nuevo es una
+  serie nueva en Prometheus y no se borra hasta que vence la retención. Para mirar un
+  caso puntual está Loki con `request_id`, que es justo para eso.
+
+En incentivos los contadores no están en `PerfilService` sino en
+`services/MetricasIncentivos.java`, escuchando los eventos de dominio en `AFTER_COMMIT`.
+La razón es que la insignia se otorga dentro del agregado `Perfil`, que es una entidad
+JPA y no puede recibir un `MeterRegistry` por constructor; de paso, colgarse del commit
+evita contar lo que después se va en un rollback.
+
+### Tests de los contadores
+
+Los ocho contadores tienen tests que verifican que incrementan (un `SimpleMeterRegistry`
+real en vez de un mock, porque los `Counter` se arman en el constructor del service).
+No son tests de una línea: lo que cuidan son las decisiones de arriba, que son las que
+se rompen sin que falle nada.
+
+| Test | Qué pasa si alguien lo rompe |
+|---|---|
+| `EntregaServiceTest$ContadoresDeNegocio.estadoInvalidoNoCuenta` | si se contara antes de validar, cada payload roto agregaría un valor de tag nuevo: una serie por error |
+| `ConsumidorNotificacionesTest.todasLasSeriesUsanLaMismaClaveDeTag` | un tag extra en una sola rama rompe el scrape de todo `/actuator/prometheus` |
+| `ConsumidorNotificacionesTest.error4xx{Transitorio,Permanente}CuentaAparte` | si los dos 4xx cayeran en el mismo valor, el panel no sirve para decidir si hay que intervenir |
+| `DonanteServiceTest.okMasErrorCierraConElTotal` | mover el contador adentro del bucle por fila hace que la métrica contradiga al reporte de importación |
+| `MetricasIncentivosTest.losHandlersEscuchanDespuesDelCommit` | con `@EventListener` común o `BEFORE_COMMIT` se cuentan misiones que después se van en un rollback |
+| `MetricasIncentivosTest.ningunContadorLlevaTags` | un tag con el `idUsuario` sería una serie por donante |
+
 ## Logs (fase 3)
 
-Pendiente: Alloy → Loki, con `logging.pattern.correlation` ya emitiendo
-`[servicio] [requestId]` en cada línea. El `requestId` viaja por HTTP
-(`RequestIdInterceptor`) y por Rabbit (advice en los listeners) cuando se complete
-esa fase.
+Alloy descubre los contenedores por la API de Docker, parsea cada línea y la manda a
+Loki. **No hay cambios en el código Java**: el patrón de `logging.pattern.level` ya
+emite `[servicio] [requestId]`, así que alcanza con leerlo.
+
+Lo que extrae `alloy/config.alloy` de cada línea:
+
+| Campo | Cómo queda en Loki | Por qué |
+|---|---|---|
+| servicio de Compose | label `servicio` | cardinalidad fija (un valor por contenedor) |
+| nivel (`INFO`, `ERROR`…) | label `nivel` | cardinalidad fija, y es el filtro más usado |
+| `requestId` | structured metadata `request_id` | **nunca como label**: es ilimitado y haría explotar el índice |
+
+Las excepciones de Java se reagrupan con `stage.multiline`: Docker entrega el stack
+trace de a una línea y sin eso cada línea sería una entrada suelta, sin nivel ni
+servicio. También se usa el timestamp que escribió la aplicación y no el de ingesta,
+para que el orden sea el real aunque Alloy se reinicie.
+
+Consultas típicas en Grafana (datasource **Loki**):
+
+```logql
+{servicio="donaciones-service"}                  # todo un servicio
+{nivel="ERROR"}                                  # errores de todo el sistema
+{job="docker"} | request_id = "8f3c1e2a-..."     # un request a través de los servicios
+```
+
+La tercera es la que demuestra el requerimiento: una sola consulta devuelve las
+líneas de todos los servicios que tocó ese request.
+
+> **Acceso al socket de Docker:** Alloy monta `/var/run/docker.sock`, que equivale a
+> acceso root sobre la VM (el flag `:ro` no sirve en un socket: no bloquea las
+> llamadas a la API). Por eso ese contenedor no recibe ningún otro permiso. Para
+> acotarlo, interponer `docker-socket-proxy` y apuntar el `host` de `config.alloy` a
+> él; es el único cambio necesario.
+
+### El `requestId` cruza también por Rabbit
+
+Sobre HTTP lo propagan `RequestIdFilter` (entrada) y `RequestIdInterceptor` (salida).
+Para el salto por cola está `CorrelacionAmqp`, con el header `x-request-id`:
+
+- **Al publicar**: un `RabbitTemplateCustomizer` engancha un `MessagePostProcessor` al
+  `RabbitTemplate` autoconfigurado. Ningún productor cambió, y convive con el
+  `MessagePostProcessor` por llamada que `ProductorLogistica` ya usaba para
+  `x-id-donacion` (se aplican los dos).
+- **Al consumir**: cada listener (`EventosListener`, `DonacionListener`,
+  `ConsumidorNotificaciones`) abre y cierra el contexto MDC en un `try/finally`. Si el
+  header no vino, o vino con algo que no matchea `[A-Za-z0-9._-]{1,64}`, se genera un id
+  nuevo: así las líneas de ese consumo quedan por lo menos correlacionadas entre sí, y un
+  mensaje no puede inyectar saltos de línea en el log.
+
+> **Por qué a mano y no con un advice en el container factory.** Sería menos repetitivo,
+> pero `getAdviceChain()` es `protected` y `setAdviceChain()` sobreescribiría la cadena de
+> reintentos y DLQ que Spring Boot ya armó (notificaciones además tiene su propio
+> `RabbitRetryTemplateCustomizer`). Romper eso en silencio sale mucho más caro que tres
+> `try/finally`.
+
+Como `CorrelacionAmqp` es código transversal y `common-lib` está vacío y fuera del POM
+padre, hay una copia por servicio (cuatro: front no habla AMQP). Es el mismo criterio que
+ya seguían `RequestIdFilter` y `RequestIdInterceptor`.
+
+Lo que todavía falta no es la correlación sino los tiempos de cada tramo, que van con las
+trazas distribuidas (fase 4).
+
+## Panel de logs en Grafana
+
+El dashboard **TPA - Vista general** tiene abajo dos paneles sobre el datasource Loki:
+
+| Panel | Qué muestra |
+|---|---|
+| **Logs por nivel** | barras apiladas de volumen por nivel. Un escalón en ERROR (rojo) es la señal para bajar al panel siguiente |
+| **Logs** | las líneas en sí, con el detalle expandible de labels y structured metadata |
+
+Los dos comparten tres variables: `$servicio` (se puebla sola desde los label values de
+Loki), `$nivel` y `$buscar`. **`$buscar` es la que demuestra el requerimiento**: pegando
+un `requestId` salen las líneas de todos los servicios que tocó ese request, incluidos
+los saltos por cola.
+
+Dos detalles de las consultas que conviene no "arreglar" sin pensarlo:
+
+- El `allValue` de las dos variables de label es `.*` y no `.+`. En Loki un regex que
+  acepta vacío también matchea los streams que no tienen la label, así que con *All*
+  entran los contenedores que no son Spring (MySQL, Rabbit, el propio Loki). Con `.+`
+  quedarían invisibles.
+- Por eso mismo aparece una serie sin nombre, y el `label_replace` del panel la renombra
+  a `SIN NIVEL` en vez de dejar un hueco en la leyenda.
+- El filtro de texto es ``|~ `(?i)$buscar` ``. Con el cuadro vacío queda
+  ``|~ `(?i)` ``, que es un regex válido y trae todo; no hace falta un panel distinto
+  para el caso "sin búsqueda".
+
+## Trazas (fase 4)
+
+Pendiente: `micrometer-tracing-bridge-otel` + exporter OTLP en el POM padre y Tempo
+como backend, sumado como tercer datasource de Grafana. Lo que agrega sobre el
+`requestId` que ya tenemos no es la correlación —eso ya se ve— sino el **tiempo de cada
+tramo**: hoy sabemos que un request pasó por donaciones, una cola y logística, pero no
+dónde se fueron los 800 ms. Al hacerlo, `spring.rabbitmq.*.observation-enabled` propaga
+el contexto por Rabbit y `CorrelacionAmqp` se puede retirar; hay que agregar
+`traceId`/`spanId` al patrón de log para enlazar log ↔ traza.
 
 ## Troubleshooting
 

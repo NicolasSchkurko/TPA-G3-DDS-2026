@@ -21,6 +21,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorGeoref;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorIncentivos;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonantes;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDePersonas;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -87,6 +89,7 @@ public class DonanteService {
    *  Es un bean con cola acotada y shutdown administrado por Spring (ver DonacionesServiceApplication). */
   private final ExecutorService executorImportacion;
   private final GestorIncentivos gestorIncentivos;
+  private final MeterRegistry metricas;
 
   public DonanteService(RepositorioDePersonas repositorioPersonas,
                         GestorCatalogo gestorCatalogo,
@@ -123,7 +126,7 @@ public class DonanteService {
                         ExecutorService executorImportacion) {
     this(repositorioPersonas, gestorCatalogo, fabricaEstrategias, incentivosClient,
          repositorioDonantes, repositorioDonaciones, repositorioFormularios, gestorGeoref,
-         executorImportacion, null);
+         executorImportacion, null, new SimpleMeterRegistry());
   }
 
   @org.springframework.beans.factory.annotation.Autowired
@@ -136,7 +139,8 @@ public class DonanteService {
                         RepositorioDeFormularios repositorioFormularios,
                         GestorGeoref gestorGeoref,
                         ExecutorService executorImportacion,
-                        GestorIncentivos gestorIncentivos) {
+                        GestorIncentivos gestorIncentivos,
+                        MeterRegistry metricas) {
     this.repositorioPersonas = repositorioPersonas;
     this.gestorCatalogo = gestorCatalogo;
     this.fabricaEstrategias = fabricaEstrategias;
@@ -147,6 +151,7 @@ public class DonanteService {
     this.gestorGeoref = gestorGeoref;
     this.executorImportacion = executorImportacion;
     this.gestorIncentivos = gestorIncentivos;
+    this.metricas = metricas;
   }
 
   @Transactional(rollbackFor = Exception.class)
@@ -465,8 +470,14 @@ public class DonanteService {
       }
       // El reporte se cierra siempre: ni un Error que mate al worker puede dejarlo
       // "EN_PROGRESO" para siempre.
+      int filasOk = exitosos.get();
       reportesImportacion.put(importId,
-          ReporteImportacionDTO.completado(importId, totalFilas, exitosos.get(), errores));
+          ReporteImportacionDTO.completado(importId, totalFilas, filasOk, errores));
+      // Se cuenta aca y no fila por fila para que el total cierre con el del reporte:
+      // `errores` tambien junta fallas que no son de fila (p. ej. perfiles pendientes).
+      metricas.counter("tpa.importacion.filas", "resultado", "ok").increment(filasOk);
+      metricas.counter("tpa.importacion.filas", "resultado", "error")
+          .increment(Math.max(totalFilas - filasOk, 0));
     }
   }
 

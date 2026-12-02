@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.donacion;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -8,7 +10,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.FormularioRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.messaging.ProductorLogistica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.ResultadoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorAsignaciones;
@@ -96,22 +100,100 @@ class DonacionServiceTest {
     }
   }
 
+  @Nested
+  @DisplayName("Contador de negocio tpa.donaciones.creadas")
+  class ContadorDonacionesCreadas {
+
+    @Test
+    @DisplayName("suma la cantidad de donaciones del formulario, no una sola por request")
+    void cuentaPorDonacionYNoPorFormulario() {
+      // Un formulario genera una donación por subcategoría, así que contar formularios
+      // subestimaría el volumen real. El panel mide donaciones.
+      SimpleMeterRegistry metricas = new SimpleMeterRegistry();
+      GestorFormulario gestorFormulario = mock(GestorFormulario.class);
+      when(gestorFormulario.procesarFormulario(any()))
+          .thenReturn(List.of(mock(Donacion.class), mock(Donacion.class), mock(Donacion.class)));
+
+      DonacionService service = serviceConFormulario(gestorFormulario, metricas);
+
+      service.procesarFormulario(new FormularioRequestDTO());
+
+      assertEquals(3.0, metricas.counter("tpa.donaciones.creadas").count());
+    }
+
+    @Test
+    @DisplayName("un formulario que no genera donaciones no mueve el contador")
+    void formularioVacioNoCuenta() {
+      SimpleMeterRegistry metricas = new SimpleMeterRegistry();
+      GestorFormulario gestorFormulario = mock(GestorFormulario.class);
+      when(gestorFormulario.procesarFormulario(any())).thenReturn(List.of());
+
+      DonacionService service = serviceConFormulario(gestorFormulario, metricas);
+
+      service.procesarFormulario(new FormularioRequestDTO());
+
+      assertEquals(0.0, metricas.counter("tpa.donaciones.creadas").count());
+    }
+
+    @Test
+    @DisplayName("si el donante no existe no se cuenta nada: la donación nunca se creó")
+    void donanteInexistenteNoCuenta() {
+      SimpleMeterRegistry metricas = new SimpleMeterRegistry();
+      GestorFormulario gestorFormulario = mock(GestorFormulario.class);
+      RepositorioDeDonantes repoDonantes = mock(RepositorioDeDonantes.class);
+      when(repoDonantes.buscarPorId(any())).thenReturn(Optional.empty());
+
+      DonacionService service = service(
+          mock(RepositorioDeDonaciones.class),
+          mock(RepositorioDeEntidadesBeneficiarias.class),
+          mock(RepositorioDeResultadosMatchmaking.class),
+          repoDonantes, gestorFormulario, metricas);
+
+      assertThrows(IllegalArgumentException.class,
+          () -> service.procesarFormulario(new FormularioRequestDTO()));
+
+      assertEquals(0.0, metricas.counter("tpa.donaciones.creadas").count());
+    }
+
+    private DonacionService serviceConFormulario(GestorFormulario gestorFormulario,
+                                                 SimpleMeterRegistry metricas) {
+      RepositorioDeDonantes repoDonantes = mock(RepositorioDeDonantes.class);
+      when(repoDonantes.buscarPorId(any())).thenReturn(Optional.of(mock(Donante.class)));
+      return service(
+          mock(RepositorioDeDonaciones.class),
+          mock(RepositorioDeEntidadesBeneficiarias.class),
+          mock(RepositorioDeResultadosMatchmaking.class),
+          repoDonantes, gestorFormulario, metricas);
+    }
+  }
+
   private static DonacionService service(RepositorioDeDonaciones repoDonaciones,
                                          RepositorioDeEntidadesBeneficiarias repoEntidades,
-                                         RepositorioDeResultadosMatchmaking repoResultados) {
+                                         RepositorioDeResultadosMatchmaking repoResultados,
+                                         RepositorioDeDonantes repoDonantes,
+                                         GestorFormulario gestorFormulario,
+                                         SimpleMeterRegistry metricas) {
     return new DonacionService(
         mock(GestorAsignaciones.class),
-        mock(GestorFormulario.class),
+        gestorFormulario,
         mock(GestorMatchmaking.class),
         mock(GestorCatalogo.class),
         repoDonaciones,
-        mock(RepositorioDeDonantes.class),
+        repoDonantes,
         mock(RepositorioDeFormularios.class),
         repoEntidades,
         repoResultados,
         mock(RepositorioDeBienes.class),
         mock(ProductorLogistica.class),
         mock(PlatformTransactionManager.class),
+        metricas);
+  }
+
+  private static DonacionService service(RepositorioDeDonaciones repoDonaciones,
+                                         RepositorioDeEntidadesBeneficiarias repoEntidades,
+                                         RepositorioDeResultadosMatchmaking repoResultados) {
+    return service(repoDonaciones, repoEntidades, repoResultados,
+        mock(RepositorioDeDonantes.class), mock(GestorFormulario.class),
         new SimpleMeterRegistry());
   }
 }

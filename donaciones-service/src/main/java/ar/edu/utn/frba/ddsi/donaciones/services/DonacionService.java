@@ -77,12 +77,12 @@ public class DonacionService {
                          RepositorioDeBienes repositorioBienes,
                          ProductorLogistica productorLogistica,
                          PlatformTransactionManager transactionManager,
-                         MeterRegistry meterRegistry) {
+                         MeterRegistry metricas) {
+    this.donacionesCreadas = Counter.builder("tpa.donaciones.creadas")
+        .description("Donaciones generadas a partir de formularios")
+        .register(metricas);
     this.requiereNuevaTransaccion = new TransactionTemplate(transactionManager);
     this.requiereNuevaTransaccion.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-    this.donacionesCreadas = Counter.builder("donatrack.donaciones.creadas")
-        .description("Donaciones creadas desde formularios")
-        .register(meterRegistry);
     this.gestorAsignaciones = gestorAsignaciones;
     this.gestorFormulario = gestorFormulario;
     this.gestorMatchmaking = gestorMatchmaking;
