@@ -185,7 +185,7 @@ Alloy descubre los contenedores por la API de Docker, parsea cada línea y la ma
 Loki. **No hay cambios en el código Java**: el patrón de `logging.pattern.level` ya
 emite `[servicio] [requestId]`, así que alcanza con leerlo.
 
-Lo que extrae `alloy/config.alloy` de cada línea:
+Lo que extrae `alloy/agent.alloy` de cada línea:
 
 | Campo | Cómo queda en Loki | Por qué |
 |---|---|---|
@@ -212,7 +212,7 @@ líneas de todos los servicios que tocó ese request.
 > **Acceso al socket de Docker:** Alloy monta `/var/run/docker.sock`, que equivale a
 > acceso root sobre la VM (el flag `:ro` no sirve en un socket: no bloquea las
 > llamadas a la API). Por eso ese contenedor no recibe ningún otro permiso. Para
-> acotarlo, interponer `docker-socket-proxy` y apuntar el `host` de `config.alloy` a
+> acotarlo, interponer `docker-socket-proxy` y apuntar el `host` de `agent.alloy` a
 > él; es el único cambio necesario.
 
 ### El `requestId` cruza también por Rabbit
