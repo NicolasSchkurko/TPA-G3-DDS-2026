@@ -9,7 +9,7 @@ groups:
   - name: tpa-disponibilidad
     rules:
       - alert: ServicioCaido
-        expr: up{job="spring-services"} == 0
+        expr: up{job="spring-services", application!=""} == 0
         for: 2m
         labels:
           severity: critical
@@ -77,7 +77,7 @@ groups:
           description: "Hay conexiones pendientes o timeouts en el pool durante 5 minutos."
 
       - alert: SinMetricas
-        expr: absent(up{job="spring-services"})
+        expr: absent(up{job="spring-services", application!=""})
         for: 5m
         labels:
           severity: critical
