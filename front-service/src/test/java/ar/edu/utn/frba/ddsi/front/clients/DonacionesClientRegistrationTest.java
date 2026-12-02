@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
+import static org.mockito.Mockito.mock;
 
 import java.util.Map;
 
@@ -18,7 +19,7 @@ class DonacionesClientRegistrationTest {
     void donorRegistrationDoesNotRequireAdditionalContactOrAddress() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        DonacionesClient client = new DonacionesClient(builder.build(), "http://localhost");
+        DonacionesClient client = new DonacionesClient(builder.build(), mock(DonacionesGrpcClient.class), "http://localhost");
 
         server.expect(requestTo("http://localhost/api/personas"))
                 .andExpect(method(HttpMethod.POST))
@@ -56,7 +57,7 @@ class DonacionesClientRegistrationTest {
     void includesBeneficiaryEmailInEntityProfileRequest() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        DonacionesClient client = new DonacionesClient(builder.build(), "http://localhost");
+        DonacionesClient client = new DonacionesClient(builder.build(), mock(DonacionesGrpcClient.class), "http://localhost");
 
         server.expect(requestTo("http://localhost/api/entidades"))
                 .andExpect(method(HttpMethod.POST))

@@ -21,6 +21,11 @@ ARG SERVICE_NAME=notificaciones-service
 
 COPY --from=builder /app/${SERVICE_NAME}/target/${SERVICE_NAME}-*.jar app.jar
 
+# curl para el healthcheck de Docker contra /actuator/health/readiness.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 EXPOSE 8083
 
 # Heap atado al límite del contenedor y OOM con exit code visible.

@@ -12,6 +12,20 @@
 #
 # Requiere que exista el `.env` de cada módulo (no se commitea).
 
+# Rotacion de logs: el incidente de la cola que reintentaba sin fin genero 1.9 GB de log.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# Tiempos comunes; cada servicio define su test contra /actuator/health/readiness.
+x-healthcheck: &default-healthcheck
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 70s
+
 services:
 
   notificaciones-service:
@@ -25,10 +39,14 @@ services:
     environment:
       SERVER_PORT: 8083
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
-      SERVICIOS_INTERNOS: incentivos-service,front-service,donaciones-service
+      SERVICIOS_INTERNOS: incentivos-service,front-service,donaciones-service,prometheus,alertmanager
     # El heap se calcula contra este límite (MaxRAMPercentage=70 en el Dockerfile).
     mem_limit: 512m
     restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      <<: *default-healthcheck
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health/readiness"]
 
   incentivos-service:
     build:
@@ -40,17 +58,25 @@ services:
       - "127.0.0.1:8082:8082"
     environment:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
-      SERVICIOS_INTERNOS: donaciones-service,front-service
+      SERVICIOS_INTERNOS: donaciones-service,front-service,prometheus
       SERVER_PORT: 8082
       # No lleva context-path: las rutas ya empiezan con /api.
       DONACIONES_URL: http://donaciones-service:8084
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
     mem_limit: 512m
     restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      <<: *default-healthcheck
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health/readiness"]
 
   # Publica las donaciones asignadas para logística y consume los eventos de
   # trazabilidad para notificar.
   donaciones-service:
+    volumes:
+      - ./certs/grpc-dev/ca.crt:/run/grpc-certs/ca.crt:ro
+      - ./certs/grpc-dev/donaciones-server.crt:/run/grpc-certs/server.crt:ro
+      - ./certs/grpc-dev/donaciones-server.key:/run/grpc-certs/server.key:ro
     build:
       context: .
       dockerfile: donaciones-service/Dockerfile
@@ -60,16 +86,28 @@ services:
       - "8084:8084"
     environment:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
-      SERVICIOS_INTERNOS: incentivos-service,front-service
+      SERVICIOS_INTERNOS: incentivos-service,front-service,prometheus
       SERVER_PORT: 8084
+      GRPC_SERVER_PORT: 9091
+      GRPC_TLS_CA_FILE: /run/grpc-certs/ca.crt
+      GRPC_TLS_SERVER_CERT_FILE: /run/grpc-certs/server.crt
+      GRPC_TLS_SERVER_KEY_FILE: /run/grpc-certs/server.key
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
       INCENTIVOS_URL: http://incentivos-service:8082
       LOGISTICAS_URL: http://logisticas-service:8086/api
     mem_limit: 512m
     restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      <<: *default-healthcheck
+      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health/readiness"]
 
   # Las credenciales de Mongo (Atlas) y Rabbit salen de `logisticas-service/.env`.
   logisticas-service:
+    volumes:
+      - ./certs/grpc-dev/ca.crt:/run/grpc-certs/ca.crt:ro
+      - ./certs/grpc-dev/logisticas-server.crt:/run/grpc-certs/server.crt:ro
+      - ./certs/grpc-dev/logisticas-server.key:/run/grpc-certs/server.key:ro
     build:
       context: .
       dockerfile: logisticas-service/Dockerfile
@@ -79,13 +117,25 @@ services:
       - "8086:8086"
     environment:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
-      SERVICIOS_INTERNOS: front-service
+      SERVICIOS_INTERNOS: front-service,prometheus
       SERVER_PORT: 8086
+      GRPC_SERVER_PORT: 9090
+      GRPC_TLS_CA_FILE: /run/grpc-certs/ca.crt
+      GRPC_TLS_SERVER_CERT_FILE: /run/grpc-certs/server.crt
+      GRPC_TLS_SERVER_KEY_FILE: /run/grpc-certs/server.key
       LOGISTICA_SEGUIMIENTO_URL: http://localhost:8080/seguimiento/
     mem_limit: 512m
     restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      <<: *default-healthcheck
+      test: ["CMD", "curl", "-fsS", "http://localhost:8086/actuator/health/readiness"]
 
   front-service:
+    volumes:
+      - ./certs/grpc-dev/ca.crt:/run/grpc-certs/ca.crt:ro
+      - ./certs/grpc-dev/front-client.crt:/run/grpc-certs/client.crt:ro
+      - ./certs/grpc-dev/front-client.key:/run/grpc-certs/client.key:ro
     build:
       context: .
       dockerfile: front-service/Dockerfile
@@ -99,8 +149,177 @@ services:
       INCENTIVOS_URL: http://incentivos-service:8082
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
       LOGISTICAS_URL: http://logisticas-service:8086/api
+      DONACIONES_GRPC_HOST: donaciones-service
+      DONACIONES_GRPC_PORT: 9091
+      LOGISTICAS_GRPC_HOST: logisticas-service
+      LOGISTICAS_GRPC_PORT: 9090
+      GRPC_TLS_CA_FILE: /run/grpc-certs/ca.crt
+      GRPC_TLS_CLIENT_CERT_FILE: /run/grpc-certs/client.crt
+      GRPC_TLS_CLIENT_KEY_FILE: /run/grpc-certs/client.key
       SPRING_THYMELEAF_CACHE: "true"
       # Las imágenes van a un alojamiento externo (ver app.imagenes.upload-url), así que no
       # hace falta volumen local. Si querés cambiar el host, definí IMAGENES_UPLOAD_URL en .env.
     mem_limit: 512m
     restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      <<: *default-healthcheck
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
+
+  # --- Observabilidad (perfil opcional) --------------------------------------
+  # docker compose --profile observability up -d
+  # Prometheus y Grafana escuchan solo en loopback; se publican por Caddy.
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["observability"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=2GB
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      - alertmanager
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    profiles: ["observability"]
+    environment:
+      SMTP_SMARTHOST: ${SMTP_SMARTHOST}
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sed -e 's|$${SMTP_SMARTHOST}|'"$$SMTP_SMARTHOST"'|g' -e 's|$${SMTP_USERNAME}|'"$$SMTP_USERNAME"'|g' -e 's|$${SMTP_PASSWORD}|'"$$SMTP_PASSWORD"'|g' -e 's|$${SMTP_FROM}|'"$$SMTP_FROM"'|g' -e 's|$${ALERT_EMAIL_TO}|'"$$ALERT_EMAIL_TO"'|g' /etc/alertmanager/alertmanager.template.yml > /tmp/alertmanager.yml
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
+    volumes:
+      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.template.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    mem_limit: 64m
+    restart: unless-stopped
+    logging: *default-logging
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    profiles: ["observability"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # SSO contra el mismo realm de Keycloak que usa el front. Los defaults
+      # apuntan al Keycloak del overlay local; en la VM pisar las URLs en el
+      # `.env` de la raíz (auth pública + backchannel interno).
+      GF_AUTH_GENERIC_OAUTH_ENABLED: "${GRAFANA_OIDC_ENABLED:-true}"
+      GF_AUTH_GENERIC_OAUTH_NAME: DonaTrack
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ${GRAFANA_OIDC_CLIENT_ID:-grafana}
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GRAFANA_OIDC_CLIENT_SECRET:-grafana-dev-secret}
+      GF_AUTH_GENERIC_OAUTH_SCOPES: openid profile email
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL: ${GRAFANA_OIDC_AUTH_URL:-http://localhost:8180/realms/ddsi/protocol/openid-connect/auth}
+      GF_AUTH_GENERIC_OAUTH_TOKEN_URL: ${GRAFANA_OIDC_TOKEN_URL:-http://keycloak:8080/realms/ddsi/protocol/openid-connect/token}
+      GF_AUTH_GENERIC_OAUTH_API_URL: ${GRAFANA_OIDC_API_URL:-http://keycloak:8080/realms/ddsi/protocol/openid-connect/userinfo}
+      # Login = email para no chocar con el usuario local `admin` de Grafana;
+      # el nombre visible sigue saliendo de Keycloak.
+      GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH: email
+      # El mapper del cliente agrega realm_access.roles al ID token y al userinfo.
+      # Solo ADMIN entra, como Admin de la org; el resto es rechazado.
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(realm_access.roles[*], 'ADMIN') && 'Admin'"
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT: "true"
+      GF_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP: "true"
+      # Con true, Grafana salta su login y va directo a Keycloak. Se deja
+      # apagado para conservar el admin local como fallback.
+      GF_AUTH_GENERIC_OAUTH_AUTO_LOGIN: "${GRAFANA_OIDC_AUTO_LOGIN:-false}"
+      # Branding DonaTrack: home directo al dashboard y tema claro.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/overview.json
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./observability/grafana/branding/grafana_icon.svg:/usr/share/grafana/public/img/grafana_icon.svg:ro
+      - ./observability/grafana/branding/fav32.png:/usr/share/grafana/public/img/fav32.png:ro
+      - ./observability/grafana/branding/apple-touch-icon.png:/usr/share/grafana/public/img/apple-touch-icon.png:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 192m
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      - prometheus
+
+  loki:
+    image: grafana/loki:3.3.2
+    profiles: ["observability"]
+    command:
+      - -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./observability/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    mem_limit: 384m
+    restart: unless-stopped
+    logging: *default-logging
+
+  # Lee los logs de los contenedores y los manda a Loki. Monta el socket de Docker:
+  # eso equivale a acceso root sobre la VM, asi que no se le agrega nada mas a este
+  # contenedor. Para acotarlo, interponer `docker-socket-proxy` y apuntar el `host`
+  # de config.alloy a el (es el unico cambio necesario).
+  alloy:
+    image: grafana/alloy:v1.5.1
+    profiles: ["observability"]
+    # El usuario `alloy` de la imagen no pertenece al grupo docker del host.
+    user: root
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/agent.alloy
+    volumes:
+      - ./observability/alloy/agent.alloy:/etc/alloy/agent.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - alloy-data:/var/lib/alloy/data
+    ports:
+      - "127.0.0.1:12345:12345"
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      - loki
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    profiles: ["observability"]
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    volumes:
+      # Sin `rslave`: Docker Desktop corre el daemon en una VM donde `/` no es
+      # shared/slave y rechaza la propagación. En la VM de Oracle se pierde el
+      # seguimiento de mounts creados después del arranque, que acá no importa.
+      - /:/host:ro
+    ports:
+      - "127.0.0.1:9100:9100"
+    mem_limit: 64m
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  alertmanager-data:
+  loki-data:
+  alloy-data:

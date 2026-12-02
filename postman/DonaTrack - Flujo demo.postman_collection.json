@@ -62,6 +62,47 @@
                          "key":  "intentosVerificarEntrega",
                          "value":  "0"
                      }
+                 ,
+                         {
+                           "key": "frontUrl",
+                           "value": "http://localhost:8080",
+                           "description": "Front base URL"
+                         },
+                         {
+                           "key": "donacionesUrl",
+                           "value": "http://localhost:8084",
+                           "description": "Donaciones REST base URL"
+                         },
+                         {
+                           "key": "logisticasUrl",
+                           "value": "http://localhost:8086",
+                           "description": "Logistica REST base URL"
+                         },
+                         {
+                           "key": "incentivosUrl",
+                           "value": "http://localhost:8082",
+                           "description": "Incentivos base URL"
+                         },
+                         {
+                           "key": "notificacionesUrl",
+                           "value": "http://localhost:8083",
+                           "description": "Notificaciones base URL"
+                         },
+                         {
+                           "key": "frontCookie",
+                           "value": "",
+                           "description": "Authenticated ADMIN session cookie for Front"
+                         },
+                         {
+                           "key": "frontCsrfToken",
+                           "value": "",
+                           "description": "CSRF token for that Front session"
+                         },
+                         {
+                           "key": "estadoDonacionGrpc",
+                           "value": "LISTA_PARA_ENTREGAR",
+                           "description": "Donation state sent to Donaciones through Front gRPC"
+                         }
                  ],
     "info":  {
                  "description":  "Ejecuta primero los pasos 01-09 y luego los pasos 10-16. Para ver el donante en el front, registra una cuenta usando la variable de colecciÃ³n donanteEmail.\n\nEl paso 13 detecta el chofer asignado realmente por log?stica. El paso 16 espera la actualizaci?n as?ncrona del estado antes de consultar la misi?n.",
@@ -75,7 +116,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/admins",
+                                                                  "raw":  "{{donacionesUrl}}/api/admins",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -124,7 +165,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/personas",
+                                                                  "raw":  "{{donacionesUrl}}/api/personas",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -173,7 +214,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/entidades",
+                                                                  "raw":  "{{donacionesUrl}}/api/entidades",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -222,7 +263,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/entidades/{{entidadId}}/necesidades",
+                                                                  "raw":  "{{donacionesUrl}}/api/entidades/{{entidadId}}/necesidades",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -273,7 +314,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/donaciones/formulario",
+                                                                  "raw":  "{{donacionesUrl}}/api/donaciones/formulario",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -324,7 +365,7 @@
                                       "request":  {
                                                       "method":  "POST",
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/donaciones/matchmaking/ejecutar",
+                                                                  "raw":  "{{donacionesUrl}}/api/donaciones/matchmaking/ejecutar",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -362,7 +403,7 @@
                                       "request":  {
                                                       "method":  "GET",
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/donaciones/pendientes",
+                                                                  "raw":  "{{donacionesUrl}}/api/donaciones/pendientes",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -398,7 +439,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/donaciones/asignar",
+                                                                  "raw":  "{{donacionesUrl}}/api/donaciones/asignar",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -449,7 +490,7 @@
                                       "request":  {
                                                       "method":  "GET",
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/entidades/{{entidadId}}/donaciones",
+                                                                  "raw":  "{{donacionesUrl}}/api/entidades/{{entidadId}}/donaciones",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -491,7 +532,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8086/api/choferes",
+                                                                  "raw":  "{{logisticasUrl}}/api/choferes",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -540,7 +581,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8086/api/camiones",
+                                                                  "raw":  "{{logisticasUrl}}/api/camiones",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -589,7 +630,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8086/api/PlanificacionRutas/callback",
+                                                                  "raw":  "{{logisticasUrl}}/api/PlanificacionRutas/callback",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -645,7 +686,7 @@
                                                                  ],
                                                       "description":  "Busca la ruta de esta donaci?n y guarda el chofer asignado realmente por log?stica.",
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8086/api/rutas",
+                                                                  "raw":  "{{logisticasUrl}}/api/rutas",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -688,7 +729,7 @@
                                       "request":  {
                                                       "method":  "PATCH",
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8086/api/rutas/chofer/{{choferId}}/iniciar",
+                                                                  "raw":  "{{logisticasUrl}}/api/rutas/chofer/{{choferId}}/iniciar",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -726,7 +767,7 @@
                                   {
                                       "request":  {
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8086/api/entregas/{{donacionId}}/estado",
+                                                                  "raw":  "{{logisticasUrl}}/api/entregas/{{donacionId}}/estado",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -778,7 +819,7 @@
                                       "request":  {
                                                       "method":  "GET",
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8084/api/donaciones/{{donacionId}}",
+                                                                  "raw":  "{{donacionesUrl}}/api/donaciones/{{donacionId}}",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -827,7 +868,7 @@
                                       "request":  {
                                                       "method":  "GET",
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8082/api/perfiles/{{donanteId}}/mision",
+                                                                  "raw":  "{{incentivosUrl}}/api/perfiles/{{donanteId}}/mision",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -879,7 +920,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/camiones",
+                                                                                   "raw":  "{{logisticasUrl}}/api/camiones",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -917,7 +958,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/camiones/:patente",
+                                                                                   "raw":  "{{logisticasUrl}}/api/camiones/:patente",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -965,7 +1006,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/camiones",
+                                                                                   "raw":  "{{logisticasUrl}}/api/camiones",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1019,7 +1060,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/camiones/registrar",
+                                                                                   "raw":  "{{logisticasUrl}}/api/camiones/registrar",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1067,7 +1108,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/camiones/:patente",
+                                                                                   "raw":  "{{logisticasUrl}}/api/camiones/:patente",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1106,7 +1147,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/camiones/:patente",
+                                                                                   "raw":  "{{logisticasUrl}}/api/camiones/:patente",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1152,7 +1193,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/camiones/:patente/estado",
+                                                                                   "raw":  "{{logisticasUrl}}/api/camiones/:patente/estado",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1197,7 +1238,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/choferes",
+                                                                                   "raw":  "{{logisticasUrl}}/api/choferes",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1235,7 +1276,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/choferes/:id",
+                                                                                   "raw":  "{{logisticasUrl}}/api/choferes/:id",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1283,7 +1324,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/choferes",
+                                                                                   "raw":  "{{logisticasUrl}}/api/choferes",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1328,7 +1369,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/choferes/registrar",
+                                                                                   "raw":  "{{logisticasUrl}}/api/choferes/registrar",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1376,7 +1417,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/choferes/:id",
+                                                                                   "raw":  "{{logisticasUrl}}/api/choferes/:id",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1419,7 +1460,7 @@
                                                                                     "raw":  "{\n    \"nombre\": \"Maria Jesus\",\n    \"disponible\": true\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/choferes/:id",
+                                                                                   "raw":  "{{logisticasUrl}}/api/choferes/:id",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1465,7 +1506,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/choferes/:id/estado",
+                                                                                   "raw":  "{{logisticasUrl}}/api/choferes/:id/estado",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1517,7 +1558,7 @@
                                                                                     "raw":  "{\n  \"entregas\": [\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440001\",\n          \"550e8400-e29b-41d4-a716-446655440002\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 100,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-20T10:30:00\",\n            \"fotoComprobante\": \"comprobante_001.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n              \"calleUno\": \"Av. Rivadavia\",\n              \"calleDos\": \"Calle Moreno\",\n              \"altura\": 2500,\n              \"piso\": 1,\n              \"departamento\": \"A\",\n              \"ciudad\": \"Buenos Aires\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 50,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-20T10:35:00\",\n            \"fotoComprobante\": \"comprobante_002.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n              \"calleUno\": \"Av. Rivadavia\",\n              \"calleDos\": \"Calle Moreno\",\n              \"altura\": 2500,\n              \"piso\": 1,\n              \"departamento\": \"A\",\n              \"ciudad\": \"Buenos Aires\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n        \"calleUno\": \"Av. Rivadavia\",\n        \"calleDos\": \"Calle Moreno\",\n        \"altura\": 2500,\n        \"piso\": 1,\n        \"departamento\": \"A\",\n        \"ciudad\": \"Buenos Aires\",\n        \"provincia\": \"Buenos Aires\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440003\",\n          \"550e8400-e29b-41d4-a716-446655440004\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 200,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"EN_CAMINO\",\n            \"fechaCambioEstado\": \"2026-08-21T09:15:00\",\n            \"fotoComprobante\": \"comprobante_003.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n              \"calleUno\": \"Av. Santa Fe\",\n              \"calleDos\": \"Calle Callao\",\n              \"altura\": 1800,\n              \"piso\": 2,\n              \"departamento\": \"B\",\n              \"ciudad\": \"La Plata\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 80,\n            \"unidadDeMedida\": \"LITROS\",\n            \"estado\": \"EN_CAMINO\",\n            \"fechaCambioEstado\": \"2026-08-21T09:20:00\",\n            \"fotoComprobante\": \"comprobante_004.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n              \"calleUno\": \"Av. Santa Fe\",\n              \"calleDos\": \"Calle Callao\",\n              \"altura\": 1800,\n              \"piso\": 2,\n              \"departamento\": \"B\",\n              \"ciudad\": \"La Plata\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n        \"calleUno\": \"Av. Santa Fe\",\n        \"calleDos\": \"Calle Callao\",\n        \"altura\": 1800,\n        \"piso\": 2,\n        \"departamento\": \"B\",\n        \"ciudad\": \"La Plata\",\n        \"provincia\": \"Buenos Aires\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440005\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 150,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"ENTREGADA\",\n            \"fechaCambioEstado\": \"2026-08-22T14:00:00\",\n            \"fotoComprobante\": \"comprobante_005.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"33333333-3333-3333-3333-333333333333\",\n              \"calleUno\": \"Av. ColÃ³n\",\n              \"calleDos\": \"Calle Santa Rosa\",\n              \"altura\": 1200,\n              \"piso\": 3,\n              \"departamento\": \"C\",\n              \"ciudad\": \"CÃ³rdoba\",\n              \"provincia\": \"CÃ³rdoba\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"33333333-3333-3333-3333-333333333333\",\n        \"calleUno\": \"Av. ColÃ³n\",\n        \"calleDos\": \"Calle Santa Rosa\",\n        \"altura\": 1200,\n        \"piso\": 3,\n        \"departamento\": \"C\",\n        \"ciudad\": \"CÃ³rdoba\",\n        \"provincia\": \"CÃ³rdoba\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440006\",\n          \"550e8400-e29b-41d4-a716-446655440007\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 75,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"NO_RECIBIDA\",\n            \"fechaCambioEstado\": \"2026-08-23T11:45:00\",\n            \"fotoComprobante\": \"comprobante_006.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n              \"calleUno\": \"Av. Belgrano\",\n              \"calleDos\": \"Calle Mitre\",\n              \"altura\": 900,\n              \"piso\": 1,\n              \"departamento\": \"D\",\n              \"ciudad\": \"Rosario\",\n              \"provincia\": \"Santa Fe\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 40,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"NO_RECIBIDA\",\n            \"fechaCambioEstado\": \"2026-08-23T11:50:00\",\n            \"fotoComprobante\": \"comprobante_007.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n              \"calleUno\": \"Av. Belgrano\",\n              \"calleDos\": \"Calle Mitre\",\n              \"altura\": 900,\n              \"piso\": 1,\n              \"departamento\": \"D\",\n              \"ciudad\": \"Rosario\",\n              \"provincia\": \"Santa Fe\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n        \"calleUno\": \"Av. Belgrano\",\n        \"calleDos\": \"Calle Mitre\",\n        \"altura\": 900,\n        \"piso\": 1,\n        \"departamento\": \"D\",\n        \"ciudad\": \"Rosario\",\n        \"provincia\": \"Santa Fe\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440008\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 120,\n            \"unidadDeMedida\": \"LITROS\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-24T16:20:00\",\n            \"fotoComprobante\": \"comprobante_008.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"55555555-5555-5555-5555-555555555555\",\n              \"calleUno\": \"Av. Pellegrini\",\n              \"calleDos\": \"Calle OroÃ±o\",\n              \"altura\": 1500,\n              \"piso\": 2,\n              \"departamento\": \"E\",\n              \"ciudad\": \"Mendoza\",\n              \"provincia\": \"Mendoza\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"55555555-5555-5555-5555-555555555555\",\n        \"calleUno\": \"Av. Pellegrini\",\n        \"calleDos\": \"Calle OroÃ±o\",\n        \"altura\": 1500,\n        \"piso\": 2,\n        \"departamento\": \"E\",\n        \"ciudad\": \"Mendoza\",\n        \"provincia\": \"Mendoza\",\n        \"pais\": \"Argentina\"\n      }\n    }\n  ]\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/entregas",
+                                                                                   "raw":  "{{logisticasUrl}}/api/entregas",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1562,7 +1603,7 @@
                                                                                     "raw":  "{\n  \"entregas\": [\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440001\",\n          \"550e8400-e29b-41d4-a716-446655440002\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 100,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-20T10:30:00\",\n            \"fotoComprobante\": \"comprobante_001.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n              \"calleUno\": \"Av. Rivadavia\",\n              \"calleDos\": \"Calle Moreno\",\n              \"altura\": 2500,\n              \"piso\": 1,\n              \"departamento\": \"A\",\n              \"ciudad\": \"Buenos Aires\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 50,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-20T10:35:00\",\n            \"fotoComprobante\": \"comprobante_002.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n              \"calleUno\": \"Av. Rivadavia\",\n              \"calleDos\": \"Calle Moreno\",\n              \"altura\": 2500,\n              \"piso\": 1,\n              \"departamento\": \"A\",\n              \"ciudad\": \"Buenos Aires\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n        \"calleUno\": \"Av. Rivadavia\",\n        \"calleDos\": \"Calle Moreno\",\n        \"altura\": 2500,\n        \"piso\": 1,\n        \"departamento\": \"A\",\n        \"ciudad\": \"Buenos Aires\",\n        \"provincia\": \"Buenos Aires\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440003\",\n          \"550e8400-e29b-41d4-a716-446655440004\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 200,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"EN_CAMINO\",\n            \"fechaCambioEstado\": \"2026-08-21T09:15:00\",\n            \"fotoComprobante\": \"comprobante_003.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n              \"calleUno\": \"Av. Santa Fe\",\n              \"calleDos\": \"Calle Callao\",\n              \"altura\": 1800,\n              \"piso\": 2,\n              \"departamento\": \"B\",\n              \"ciudad\": \"La Plata\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 80,\n            \"unidadDeMedida\": \"LITROS\",\n            \"estado\": \"EN_CAMINO\",\n            \"fechaCambioEstado\": \"2026-08-21T09:20:00\",\n            \"fotoComprobante\": \"comprobante_004.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n              \"calleUno\": \"Av. Santa Fe\",\n              \"calleDos\": \"Calle Callao\",\n              \"altura\": 1800,\n              \"piso\": 2,\n              \"departamento\": \"B\",\n              \"ciudad\": \"La Plata\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n        \"calleUno\": \"Av. Santa Fe\",\n        \"calleDos\": \"Calle Callao\",\n        \"altura\": 1800,\n        \"piso\": 2,\n        \"departamento\": \"B\",\n        \"ciudad\": \"La Plata\",\n        \"provincia\": \"Buenos Aires\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440005\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 150,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"ENTREGADA\",\n            \"fechaCambioEstado\": \"2026-08-22T14:00:00\",\n            \"fotoComprobante\": \"comprobante_005.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"33333333-3333-3333-3333-333333333333\",\n              \"calleUno\": \"Av. ColÃ³n\",\n              \"calleDos\": \"Calle Santa Rosa\",\n              \"altura\": 1200,\n              \"piso\": 3,\n              \"departamento\": \"C\",\n              \"ciudad\": \"CÃ³rdoba\",\n              \"provincia\": \"CÃ³rdoba\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"33333333-3333-3333-3333-333333333333\",\n        \"calleUno\": \"Av. ColÃ³n\",\n        \"calleDos\": \"Calle Santa Rosa\",\n        \"altura\": 1200,\n        \"piso\": 3,\n        \"departamento\": \"C\",\n        \"ciudad\": \"CÃ³rdoba\",\n        \"provincia\": \"CÃ³rdoba\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440006\",\n          \"550e8400-e29b-41d4-a716-446655440007\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 75,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"NO_RECIBIDA\",\n            \"fechaCambioEstado\": \"2026-08-23T11:45:00\",\n            \"fotoComprobante\": \"comprobante_006.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n              \"calleUno\": \"Av. Belgrano\",\n              \"calleDos\": \"Calle Mitre\",\n              \"altura\": 900,\n              \"piso\": 1,\n              \"departamento\": \"D\",\n              \"ciudad\": \"Rosario\",\n              \"provincia\": \"Santa Fe\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 40,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"NO_RECIBIDA\",\n            \"fechaCambioEstado\": \"2026-08-23T11:50:00\",\n            \"fotoComprobante\": \"comprobante_007.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n              \"calleUno\": \"Av. Belgrano\",\n              \"calleDos\": \"Calle Mitre\",\n              \"altura\": 900,\n              \"piso\": 1,\n              \"departamento\": \"D\",\n              \"ciudad\": \"Rosario\",\n              \"provincia\": \"Santa Fe\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n        \"calleUno\": \"Av. Belgrano\",\n        \"calleDos\": \"Calle Mitre\",\n        \"altura\": 900,\n        \"piso\": 1,\n        \"departamento\": \"D\",\n        \"ciudad\": \"Rosario\",\n        \"provincia\": \"Santa Fe\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440008\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 120,\n            \"unidadDeMedida\": \"LITROS\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-24T16:20:00\",\n            \"fotoComprobante\": \"comprobante_008.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"55555555-5555-5555-5555-555555555555\",\n              \"calleUno\": \"Av. Pellegrini\",\n              \"calleDos\": \"Calle OroÃ±o\",\n              \"altura\": 1500,\n              \"piso\": 2,\n              \"departamento\": \"E\",\n              \"ciudad\": \"Mendoza\",\n              \"provincia\": \"Mendoza\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"55555555-5555-5555-5555-555555555555\",\n        \"calleUno\": \"Av. Pellegrini\",\n        \"calleDos\": \"Calle OroÃ±o\",\n        \"altura\": 1500,\n        \"piso\": 2,\n        \"departamento\": \"E\",\n        \"ciudad\": \"Mendoza\",\n        \"provincia\": \"Mendoza\",\n        \"pais\": \"Argentina\"\n      }\n    }\n  ]\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/entregas/no-recibidas",
+                                                                                   "raw":  "{{logisticasUrl}}/api/entregas/no-recibidas",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1608,7 +1649,7 @@
                                                                                     "raw":  "{\n  \"entregas\": [\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440001\",\n          \"550e8400-e29b-41d4-a716-446655440002\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 100,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-20T10:30:00\",\n            \"fotoComprobante\": \"comprobante_001.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n              \"calleUno\": \"Av. Rivadavia\",\n              \"calleDos\": \"Calle Moreno\",\n              \"altura\": 2500,\n              \"piso\": 1,\n              \"departamento\": \"A\",\n              \"ciudad\": \"Buenos Aires\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 50,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-20T10:35:00\",\n            \"fotoComprobante\": \"comprobante_002.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n              \"calleUno\": \"Av. Rivadavia\",\n              \"calleDos\": \"Calle Moreno\",\n              \"altura\": 2500,\n              \"piso\": 1,\n              \"departamento\": \"A\",\n              \"ciudad\": \"Buenos Aires\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n        \"calleUno\": \"Av. Rivadavia\",\n        \"calleDos\": \"Calle Moreno\",\n        \"altura\": 2500,\n        \"piso\": 1,\n        \"departamento\": \"A\",\n        \"ciudad\": \"Buenos Aires\",\n        \"provincia\": \"Buenos Aires\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440003\",\n          \"550e8400-e29b-41d4-a716-446655440004\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 200,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"EN_CAMINO\",\n            \"fechaCambioEstado\": \"2026-08-21T09:15:00\",\n            \"fotoComprobante\": \"comprobante_003.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n              \"calleUno\": \"Av. Santa Fe\",\n              \"calleDos\": \"Calle Callao\",\n              \"altura\": 1800,\n              \"piso\": 2,\n              \"departamento\": \"B\",\n              \"ciudad\": \"La Plata\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 80,\n            \"unidadDeMedida\": \"LITROS\",\n            \"estado\": \"EN_CAMINO\",\n            \"fechaCambioEstado\": \"2026-08-21T09:20:00\",\n            \"fotoComprobante\": \"comprobante_004.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n              \"calleUno\": \"Av. Santa Fe\",\n              \"calleDos\": \"Calle Callao\",\n              \"altura\": 1800,\n              \"piso\": 2,\n              \"departamento\": \"B\",\n              \"ciudad\": \"La Plata\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n        \"calleUno\": \"Av. Santa Fe\",\n        \"calleDos\": \"Calle Callao\",\n        \"altura\": 1800,\n        \"piso\": 2,\n        \"departamento\": \"B\",\n        \"ciudad\": \"La Plata\",\n        \"provincia\": \"Buenos Aires\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440005\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 150,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"ENTREGADA\",\n            \"fechaCambioEstado\": \"2026-08-22T14:00:00\",\n            \"fotoComprobante\": \"comprobante_005.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"33333333-3333-3333-3333-333333333333\",\n              \"calleUno\": \"Av. ColÃ³n\",\n              \"calleDos\": \"Calle Santa Rosa\",\n              \"altura\": 1200,\n              \"piso\": 3,\n              \"departamento\": \"C\",\n              \"ciudad\": \"CÃ³rdoba\",\n              \"provincia\": \"CÃ³rdoba\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"33333333-3333-3333-3333-333333333333\",\n        \"calleUno\": \"Av. ColÃ³n\",\n        \"calleDos\": \"Calle Santa Rosa\",\n        \"altura\": 1200,\n        \"piso\": 3,\n        \"departamento\": \"C\",\n        \"ciudad\": \"CÃ³rdoba\",\n        \"provincia\": \"CÃ³rdoba\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440006\",\n          \"550e8400-e29b-41d4-a716-446655440007\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 75,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"NO_RECIBIDA\",\n            \"fechaCambioEstado\": \"2026-08-23T11:45:00\",\n            \"fotoComprobante\": \"comprobante_006.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n              \"calleUno\": \"Av. Belgrano\",\n              \"calleDos\": \"Calle Mitre\",\n              \"altura\": 900,\n              \"piso\": 1,\n              \"departamento\": \"D\",\n              \"ciudad\": \"Rosario\",\n              \"provincia\": \"Santa Fe\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 40,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"NO_RECIBIDA\",\n            \"fechaCambioEstado\": \"2026-08-23T11:50:00\",\n            \"fotoComprobante\": \"comprobante_007.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n              \"calleUno\": \"Av. Belgrano\",\n              \"calleDos\": \"Calle Mitre\",\n              \"altura\": 900,\n              \"piso\": 1,\n              \"departamento\": \"D\",\n              \"ciudad\": \"Rosario\",\n              \"provincia\": \"Santa Fe\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n        \"calleUno\": \"Av. Belgrano\",\n        \"calleDos\": \"Calle Mitre\",\n        \"altura\": 900,\n        \"piso\": 1,\n        \"departamento\": \"D\",\n        \"ciudad\": \"Rosario\",\n        \"provincia\": \"Santa Fe\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440008\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 120,\n            \"unidadDeMedida\": \"LITROS\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-24T16:20:00\",\n            \"fotoComprobante\": \"comprobante_008.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"55555555-5555-5555-5555-555555555555\",\n              \"calleUno\": \"Av. Pellegrini\",\n              \"calleDos\": \"Calle OroÃ±o\",\n              \"altura\": 1500,\n              \"piso\": 2,\n              \"departamento\": \"E\",\n              \"ciudad\": \"Mendoza\",\n              \"provincia\": \"Mendoza\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"55555555-5555-5555-5555-555555555555\",\n        \"calleUno\": \"Av. Pellegrini\",\n        \"calleDos\": \"Calle OroÃ±o\",\n        \"altura\": 1500,\n        \"piso\": 2,\n        \"departamento\": \"E\",\n        \"ciudad\": \"Mendoza\",\n        \"provincia\": \"Mendoza\",\n        \"pais\": \"Argentina\"\n      }\n    }\n  ]\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/entregas/:id",
+                                                                                   "raw":  "{{logisticasUrl}}/api/entregas/:id",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1656,7 +1697,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/entregas",
+                                                                                   "raw":  "{{logisticasUrl}}/api/entregas",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1709,7 +1750,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/entregas/:id/estado",
+                                                                                   "raw":  "{{logisticasUrl}}/api/entregas/:id/estado",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1753,7 +1794,7 @@
                                                                                     "raw":  "{\n  \"entregas\": [\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440001\",\n          \"550e8400-e29b-41d4-a716-446655440002\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 100,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-20T10:30:00\",\n            \"fotoComprobante\": \"comprobante_001.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n              \"calleUno\": \"Av. Rivadavia\",\n              \"calleDos\": \"Calle Moreno\",\n              \"altura\": 2500,\n              \"piso\": 1,\n              \"departamento\": \"A\",\n              \"ciudad\": \"Buenos Aires\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 50,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-20T10:35:00\",\n            \"fotoComprobante\": \"comprobante_002.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n              \"calleUno\": \"Av. Rivadavia\",\n              \"calleDos\": \"Calle Moreno\",\n              \"altura\": 2500,\n              \"piso\": 1,\n              \"departamento\": \"A\",\n              \"ciudad\": \"Buenos Aires\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"11111111-1111-1111-1111-111111111111\",\n        \"calleUno\": \"Av. Rivadavia\",\n        \"calleDos\": \"Calle Moreno\",\n        \"altura\": 2500,\n        \"piso\": 1,\n        \"departamento\": \"A\",\n        \"ciudad\": \"Buenos Aires\",\n        \"provincia\": \"Buenos Aires\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440003\",\n          \"550e8400-e29b-41d4-a716-446655440004\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 200,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"EN_CAMINO\",\n            \"fechaCambioEstado\": \"2026-08-21T09:15:00\",\n            \"fotoComprobante\": \"comprobante_003.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n              \"calleUno\": \"Av. Santa Fe\",\n              \"calleDos\": \"Calle Callao\",\n              \"altura\": 1800,\n              \"piso\": 2,\n              \"departamento\": \"B\",\n              \"ciudad\": \"La Plata\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 80,\n            \"unidadDeMedida\": \"LITROS\",\n            \"estado\": \"EN_CAMINO\",\n            \"fechaCambioEstado\": \"2026-08-21T09:20:00\",\n            \"fotoComprobante\": \"comprobante_004.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n              \"calleUno\": \"Av. Santa Fe\",\n              \"calleDos\": \"Calle Callao\",\n              \"altura\": 1800,\n              \"piso\": 2,\n              \"departamento\": \"B\",\n              \"ciudad\": \"La Plata\",\n              \"provincia\": \"Buenos Aires\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"22222222-2222-2222-2222-222222222222\",\n        \"calleUno\": \"Av. Santa Fe\",\n        \"calleDos\": \"Calle Callao\",\n        \"altura\": 1800,\n        \"piso\": 2,\n        \"departamento\": \"B\",\n        \"ciudad\": \"La Plata\",\n        \"provincia\": \"Buenos Aires\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440005\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 150,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"ENTREGADA\",\n            \"fechaCambioEstado\": \"2026-08-22T14:00:00\",\n            \"fotoComprobante\": \"comprobante_005.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"33333333-3333-3333-3333-333333333333\",\n              \"calleUno\": \"Av. ColÃ³n\",\n              \"calleDos\": \"Calle Santa Rosa\",\n              \"altura\": 1200,\n              \"piso\": 3,\n              \"departamento\": \"C\",\n              \"ciudad\": \"CÃ³rdoba\",\n              \"provincia\": \"CÃ³rdoba\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"33333333-3333-3333-3333-333333333333\",\n        \"calleUno\": \"Av. ColÃ³n\",\n        \"calleDos\": \"Calle Santa Rosa\",\n        \"altura\": 1200,\n        \"piso\": 3,\n        \"departamento\": \"C\",\n        \"ciudad\": \"CÃ³rdoba\",\n        \"provincia\": \"CÃ³rdoba\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440006\",\n          \"550e8400-e29b-41d4-a716-446655440007\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 75,\n            \"unidadDeMedida\": \"KILOGRAMOS\",\n            \"estado\": \"NO_RECIBIDA\",\n            \"fechaCambioEstado\": \"2026-08-23T11:45:00\",\n            \"fotoComprobante\": \"comprobante_006.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n              \"calleUno\": \"Av. Belgrano\",\n              \"calleDos\": \"Calle Mitre\",\n              \"altura\": 900,\n              \"piso\": 1,\n              \"departamento\": \"D\",\n              \"ciudad\": \"Rosario\",\n              \"provincia\": \"Santa Fe\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          },\n          {\n            \"cantidad\": 40,\n            \"unidadDeMedida\": \"UNIDADES\",\n            \"estado\": \"NO_RECIBIDA\",\n            \"fechaCambioEstado\": \"2026-08-23T11:50:00\",\n            \"fotoComprobante\": \"comprobante_007.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n              \"calleUno\": \"Av. Belgrano\",\n              \"calleDos\": \"Calle Mitre\",\n              \"altura\": 900,\n              \"piso\": 1,\n              \"departamento\": \"D\",\n              \"ciudad\": \"Rosario\",\n              \"provincia\": \"Santa Fe\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"44444444-4444-4444-4444-444444444444\",\n        \"calleUno\": \"Av. Belgrano\",\n        \"calleDos\": \"Calle Mitre\",\n        \"altura\": 900,\n        \"piso\": 1,\n        \"departamento\": \"D\",\n        \"ciudad\": \"Rosario\",\n        \"provincia\": \"Santa Fe\",\n        \"pais\": \"Argentina\"\n      }\n    },\n    {\n      \"donacionResumen\": {\n        \"idsDonaciones\": [\n          \"550e8400-e29b-41d4-a716-446655440008\"\n        ],\n        \"bienes\": [\n          {\n            \"cantidad\": 120,\n            \"unidadDeMedida\": \"LITROS\",\n            \"estado\": \"PENDIENTE\",\n            \"fechaCambioEstado\": \"2026-08-24T16:20:00\",\n            \"fotoComprobante\": \"comprobante_008.jpg\",\n            \"entidadDestino\": {\n              \"idEntidad\": \"55555555-5555-5555-5555-555555555555\",\n              \"calleUno\": \"Av. Pellegrini\",\n              \"calleDos\": \"Calle OroÃ±o\",\n              \"altura\": 1500,\n              \"piso\": 2,\n              \"departamento\": \"E\",\n              \"ciudad\": \"Mendoza\",\n              \"provincia\": \"Mendoza\",\n              \"pais\": \"Argentina\"\n            },\n            \"eventos\": []\n          }\n        ]\n      },\n      \"entidadBeneficiaria\": {\n        \"idEntidad\": \"55555555-5555-5555-5555-555555555555\",\n        \"calleUno\": \"Av. Pellegrini\",\n        \"calleDos\": \"Calle OroÃ±o\",\n        \"altura\": 1500,\n        \"piso\": 2,\n        \"departamento\": \"E\",\n        \"ciudad\": \"Mendoza\",\n        \"provincia\": \"Mendoza\",\n        \"pais\": \"Argentina\"\n      }\n    }\n  ]\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/entregas/:id",
+                                                                                   "raw":  "{{logisticasUrl}}/api/entregas/:id",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1807,7 +1848,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/eventos?desdeId=0",
+                                                                                   "raw":  "{{logisticasUrl}}/api/eventos?desdeId=0",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1856,7 +1897,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/PlanificacionRutas/planificar-manual",
+                                                                                   "raw":  "{{logisticasUrl}}/api/PlanificacionRutas/planificar-manual",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1904,7 +1945,7 @@
                                                                                                 }
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/PlanificacionRutas/callback",
+                                                                                   "raw":  "{{logisticasUrl}}/api/PlanificacionRutas/callback",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -1955,7 +1996,7 @@
                                                                                     "raw":  "{\n    \"nombre\": \"Maria Jesus\",\n    \"disponible\": true\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/rutas",
+                                                                                   "raw":  "{{logisticasUrl}}/api/rutas",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2000,7 +2041,7 @@
                                                                                     "raw":  "{\n    \"nombre\": \"Maria Jesus\",\n    \"disponible\": true\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/rutas/:id",
+                                                                                   "raw":  "{{logisticasUrl}}/api/rutas/:id",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2043,7 +2084,7 @@
                                                                                     "raw":  "{\n    \"nombre\": \"Maria Jesus\",\n    \"disponible\": true\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/rutas/chofer/:idChofer/iniciar",
+                                                                                   "raw":  "{{logisticasUrl}}/api/rutas/chofer/:idChofer/iniciar",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2088,7 +2129,7 @@
                                                                                     "raw":  "{\n    \"nombre\": \"Maria Jesus\",\n    \"disponible\": true\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8086/api/rutas/chofer/:idChofer/terminar",
+                                                                                   "raw":  "{{logisticasUrl}}/api/rutas/chofer/:idChofer/terminar",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2147,7 +2188,7 @@
                                                                                     "raw":  "{\"nombreAMostrar\":\"Admin Postman Incentivos\",\"nombre\":\"Test\",\"apellido\":\"Incentivos\",\"edad\":35,\"numeroDeDocumento\":{{$randomInt}},\"genero\":\"OTRO\",\"medioDeContacto\":{\"tipo\":\"EMAIL\",\"valor\":\"{{$randomEmail}}\"}}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8084/api/admins",
+                                                                                   "raw":  "{{donacionesUrl}}/api/admins",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2187,7 +2228,7 @@
                                                                                     "raw":  "{\n  \"idUsuario\": \"{{idUsuario}}\",\n  \"nombreUsuario\": \"Juan Perez\"\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/perfiles",
+                                                                                   "raw":  "{{incentivosUrl}}/api/perfiles",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2220,7 +2261,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/perfiles/:idUsuario",
+                                                                                   "raw":  "{{incentivosUrl}}/api/perfiles/:idUsuario",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2256,7 +2297,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/perfiles/:idUsuario/mision",
+                                                                                   "raw":  "{{incentivosUrl}}/api/perfiles/:idUsuario/mision",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2293,7 +2334,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/perfiles/:idUsuario/insignias",
+                                                                                   "raw":  "{{incentivosUrl}}/api/perfiles/:idUsuario/insignias",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2329,7 +2370,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/perfiles/:idUsuario/publico",
+                                                                                   "raw":  "{{incentivosUrl}}/api/perfiles/:idUsuario/publico",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2373,7 +2414,7 @@
                                                                                     "raw":  "{\n  \"idDonacion\": \"123e4567-e89b-12d3-a456-426614174002\",\n  \"fechaEntrega\": \"2026-10-07T10:00:00\",\n  \"cantidadBienes\": 10,\n  \"subCategoria\": \"ENLATADOS\",\n  \"categoria\": \"ALIMENTOS\",\n  \"entidadBeneficiaria\": \"Banco de alimentos\",\n  \"estado\": \"ENTREGADA\"\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/perfiles/donacion/:idUsuario",
+                                                                                   "raw":  "{{incentivosUrl}}/api/perfiles/donacion/:idUsuario",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2421,7 +2462,7 @@
                                                                                     "raw":  "{\n  \"nombreUsuario\": \"Juan Perez actualizado\"\n}"
                                                                                 },
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/perfiles/:idUsuario",
+                                                                                   "raw":  "{{incentivosUrl}}/api/perfiles/:idUsuario",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2459,7 +2500,7 @@
                                                                                       }
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/perfiles/:idUsuario",
+                                                                                   "raw":  "{{incentivosUrl}}/api/perfiles/:idUsuario",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2491,7 +2532,7 @@
                                                        "request":  {
                                                                        "method":  "DELETE",
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8084/api/admins/{{adminId}}",
+                                                                                   "raw":  "{{donacionesUrl}}/api/admins/{{adminId}}",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2530,7 +2571,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/metricas/:idUsuario/actividad",
+                                                                                   "raw":  "{{incentivosUrl}}/api/metricas/:idUsuario/actividad",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2566,7 +2607,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/metricas/:idUsuario/periodo",
+                                                                                   "raw":  "{{incentivosUrl}}/api/metricas/:idUsuario/periodo",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2608,7 +2649,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/rankings/actual",
+                                                                                   "raw":  "{{incentivosUrl}}/api/rankings/actual",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2644,7 +2685,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/rankings/:id/top",
+                                                                                   "raw":  "{{incentivosUrl}}/api/rankings/:id/top",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2681,7 +2722,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/rankings/:id/puestoRanking",
+                                                                                   "raw":  "{{incentivosUrl}}/api/rankings/:id/puestoRanking",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2722,7 +2763,7 @@
 
                                                                                   ],
                                                                        "url":  {
-                                                                                   "raw":  "http://localhost:8082/api/categorias",
+                                                                                   "raw":  "{{incentivosUrl}}/api/categorias",
                                                                                    "protocol":  "http",
                                                                                    "host":  [
                                                                                                 "localhost"
@@ -2771,7 +2812,7 @@
                                                                    "raw":  "{\n  \"medioDeContacto\": \"EMAIL\",\n  \"direccionDeContacto\": \"destino@test.local\",\n  \"asuntoMensaje\": \"Prueba de notificaciones\",\n  \"cuerpoMensaje\": \"Mensaje de prueba\"\n}"
                                                                },
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8083/api/notificaciones",
+                                                                  "raw":  "{{notificacionesUrl}}/api/notificaciones",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -2817,7 +2858,7 @@
 
                                                                  ],
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8083/api/notificaciones/:id",
+                                                                  "raw":  "{{notificacionesUrl}}/api/notificaciones/:id",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -2867,7 +2908,7 @@
                                                                    "raw":  "{\n  \"medioDeContacto\": \"\",\n  \"direccionDeContacto\": \"destino@test.local\",\n  \"asuntoMensaje\": \"x\",\n  \"cuerpoMensaje\": \"x\"\n}"
                                                                },
                                                       "url":  {
-                                                                  "raw":  "http://localhost:8083/api/notificaciones",
+                                                                  "raw":  "{{notificacionesUrl}}/api/notificaciones",
                                                                   "protocol":  "http",
                                                                   "host":  [
                                                                                "localhost"
@@ -3052,5 +3093,123 @@
                                   }
                               ]
                  }
-             ]
+             ,
+    {
+        "name": "03 Prueba gRPC Front -> Donaciones",
+        "description": "Requires an authenticated ADMIN session in Front. Set frontCookie. Run requests 01-09 first to create donacionId, then run this folder. It fetches the CSRF token from the edit page before sending the gRPC-triggering request.",
+        "item": [
+    {
+        "name": "18 - Fetch Front admin page and CSRF token",
+        "event": [
+            {
+                "listen": "test",
+                "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                        "pm.test('Authenticated ADMIN edit page is available', function () { pm.response.to.have.status(200); });",
+                        "const html = pm.response.text();",
+                        "const match = html.match(/<meta\\s+name=\"_csrf\"\\s+content=\"([^\"]+)\"/);",
+                        "pm.test('Front provided a CSRF token', function () { pm.expect(match).to.not.eql(null); });",
+                        "if (match) pm.collectionVariables.set('frontCsrfToken', match[1]);"
+                    ]
+                }
+            }
+        ],
+        "request": {
+            "method": "GET",
+            "header": [
+                {
+                    "key": "Cookie",
+                    "value": "{{frontCookie}}"
+                }
+            ],
+            "url": "{{frontUrl}}/admin/donaciones/{{donacionId}}/editar",
+            "description": "Uses the authenticated ADMIN session and extracts the CSRF token from the edit page for the following POST."
+        },
+        "protocolProfileBehavior": {
+            "followRedirects": false
+        }
+    },
+            {
+                "name": "19 - Change donation state through Front (internal gRPC)",
+                "event": [
+                    {
+                        "listen": "test",
+                        "script": {
+                            "type": "text/javascript",
+                            "exec": [
+                                "pm.test('Front accepted the authenticated operation', function () {",
+                                "    pm.expect(pm.response.code).to.eql(302);",
+                                "    const destination = pm.response.headers.get('Location') || '';",
+                                "    pm.expect(destination).to.match(/\\/admin\\/donaciones\\/?$/);",
+                                "    pm.expect(destination).not.to.include('/oauth2/authorization');",
+                                "});"
+                            ]
+                        }
+                    }
+                ],
+                "request": {
+                    "method": "POST",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/x-www-form-urlencoded"
+                        },
+                        {
+                            "key": "Cookie",
+                            "value": "{{frontCookie}}"
+                        },
+                        {
+                            "key": "X-CSRF-TOKEN",
+                            "value": "{{frontCsrfToken}}"
+                        }
+                    ],
+                    "body": {
+                        "mode": "urlencoded",
+                        "urlencoded": [
+                            {
+                                "key": "nuevoEstado",
+                                "value": "{{estadoDonacionGrpc}}",
+                                "type": "text"
+                            },
+                            {
+                                "key": "justificacion",
+                                "value": "Automated verification of Front to Donaciones RPC",
+                                "type": "text"
+                            }
+                        ]
+                    },
+                    "url": "{{frontUrl}}/admin/donaciones/{{donacionId}}/estado",
+                    "description": "Calls the protected Front web route. Redirects are disabled so success (admin list) is distinct from login or error redirects."
+                },
+                "protocolProfileBehavior": {
+                    "followRedirects": false
+                }
+            },
+            {
+                "name": "20 - Verify state in Donaciones",
+                "event": [
+                    {
+                        "listen": "test",
+                        "script": {
+                            "type": "text/javascript",
+                            "exec": [
+                                "pm.test('Donaciones returns the state sent through gRPC', function () {",
+                                "    pm.response.to.have.status(200);",
+                                "    pm.expect(pm.response.json().estado).to.eql(pm.collectionVariables.get('estadoDonacionGrpc'));",
+                                "});"
+                            ]
+                        }
+                    }
+                ],
+                "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{donacionesUrl}}/api/donaciones/{{donacionId}}",
+                    "description": "REST read used only to verify persisted state; the update itself used gRPC."
+                }
+            }
+        ]
+    }
+    ]
 }

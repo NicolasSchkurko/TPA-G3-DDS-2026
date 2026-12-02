@@ -104,8 +104,9 @@ esté levantado. Pero el único despliegue documentado y probado es un solo host
    broker y el mismo exchange consistent-hash. Además, `logistica.integracion.hash` lo declara
    solo logística, así que en un broker nuevo donaciones no puede asignar hasta que logística
    arranque al menos una vez (punto 50 de `donaciones-service/PENDIENTES.md`).
-2. **Sin health checks.** Ningún servicio declara actuator ni expone `/health`; un balanceador no
-   tiene cómo distinguir una instancia viva de una colgada.
+2. **Health checks.** Resuelto en `develop-feat-observabilidad`: los cinco servicios declaran
+   actuator y exponen `/actuator/health/{liveness,readiness}`; el resto de los endpoints de
+   management queda restringido a la red interna.
 3. **Endpoints internos sin autenticación.** `GET /api/personas/**` y las lecturas de
    perfiles siguen abiertas. Las escrituras de perfiles aceptan un admin autenticado, una IP de la allowlist
    o el hostname de un servicio interno; en hosts separados hay que configurar esa lista. Las rutas de administración de incentivos, donaciones y logística exigen token.
@@ -135,7 +136,8 @@ Ninguna caída impide arrancar a los demás; lo que cambia es qué deja de funci
 
 1. Documentar en el `Readme.md` la topología multi-host: matriz de variables por servicio, broker
    y bases compartidos, y qué infraestructura es externa (Mongo Atlas, n8n).
-2. Agregar `spring-boot-starter-actuator` y exponer solo `/actuator/health` en los cinco servicios.
+2. ~~Agregar `spring-boot-starter-actuator` y exponer solo `/actuator/health` en los cinco servicios.~~
+   Hecho: actuator, health probes y métricas Prometheus (ver `observability/README.md`).
 3. Publicar únicamente el front; los puertos de dominio y del broker van en red privada (VPC o
    security groups) con firewall entre servicios.
 4. Resolver primero el punto 50 de donaciones y el 31 de logística: sin eso, separar hosts deja la

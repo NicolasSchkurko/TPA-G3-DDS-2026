@@ -5,7 +5,6 @@ import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.FormularioDonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.IdentidadDTO;
-import ar.edu.utn.frba.ddsi.front.dto.MediosContactoDTO;
 import ar.edu.utn.frba.ddsi.front.dto.NecesidadDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PageResponse;
 import ar.edu.utn.frba.ddsi.front.dto.PersonaDonanteDTO;
@@ -13,10 +12,11 @@ import ar.edu.utn.frba.ddsi.front.dto.ResultadoMatchmakingDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -41,22 +41,16 @@ public class DonacionesClient {
 
     private final RestClient restClient;
 
-    /**
-     * Cliente aparte sólo para los PATCH. El RestClient de la aplicación usa
-     * SimpleClientHttpRequestFactory (HttpURLConnection), que no soporta PATCH: el java.net.http
-     * HttpClient sí. Se arma acá y no como bean para no dejar dos RestClient compitiendo por la
-     * inyección por tipo en el resto de los clientes.
-     */
-    private final RestClient clientePatch;
+    private final DonacionesGrpcClient donacionesGrpcClient;
 
     private final String baseUrl;
 
+    @Autowired
     public DonacionesClient(RestClient restClient,
+                            @Lazy DonacionesGrpcClient donacionesGrpcClient,
                             @Value("${servicio.donaciones.url}") String baseUrl) {
         this.restClient = restClient;
-        this.clientePatch = RestClient.builder()
-                .requestFactory(new JdkClientHttpRequestFactory())
-                .build();
+        this.donacionesGrpcClient = donacionesGrpcClient;
         this.baseUrl = baseUrl;
     }
 
@@ -410,27 +404,13 @@ public class DonacionesClient {
         }
     }
 
-    /**
-     * Cambia el estado dejando asentado el motivo (queda en Donacion.historialEstados).
-     *
-     * <p>Usa {@link #clientePatch} y no el RestClient compartido: ese está configurado con
-     * SimpleClientHttpRequestFactory, que por debajo es HttpURLConnection y rechaza el método
-     * PATCH con "Invalid HTTP method".
-     */
+    /** Cambia el estado por gRPC dejando asentado el motivo en Donacion.historialEstados. */
     public void cambiarEstadoDonacion(UUID id, String nuevoEstado, String justificacion) {
-        Map<String, Object> cuerpo = new LinkedHashMap<>();
-        cuerpo.put("nuevoEstado", nuevoEstado);
-        cuerpo.put("justificacion", justificacion);
         try {
-            clientePatch.patch()
-                    .uri(baseUrl + "/api/donaciones/{id}/estado", id)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(cuerpo)
-                    .retrieve()
-                    .toBodilessEntity();
+            donacionesGrpcClient.cambiarEstadoDonacion(id, nuevoEstado, justificacion);
         } catch (Exception e) {
-            log.error("Error al cambiar el estado de la donación {} a {} en {}: {}",
-                    id, nuevoEstado, baseUrl, e.getMessage());
+            log.error("Error gRPC al cambiar el estado de la donación {} a {}: {}",
+                    id, nuevoEstado, e.getMessage());
             throw e;
         }
     }
@@ -566,7 +546,7 @@ public class DonacionesClient {
                 }
                 if (!medios.isEmpty()) {
                     payload.put("mediosDeContacto", medios);
-                    payload.put("medioPredeterminado", medioElegido != null ? medioElegido : medios.get(medios.size() - 1));
+                    payload.put("medioPredeterminado", medioElegido != null ? medioElegido : medios.getLast());
                 }
                 // La dirección es opcional para donantes: solo se envía si hay algo cargado.
                 Map<String, Object> direccionDonante = direccion(datos);

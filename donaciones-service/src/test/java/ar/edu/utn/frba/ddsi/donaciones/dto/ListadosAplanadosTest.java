@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import ar.edu.utn.frba.ddsi.donaciones.dto.donaciones.DonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donaciones.DonacionResumenDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.NecesidadDTO;
@@ -56,6 +58,21 @@ class ListadosAplanadosTest {
     String json = mapper.writeValueAsString(DonacionResumenDTO.from(donacion));
 
     assertFalse(json.contains("bienes"));
+  }
+
+  @Test
+  @DisplayName("Las donaciones exponen el id de la entidad para ubicarla en el mapa")
+  void donacionExponeIdDeEntidad() {
+    UUID idEntidad = UUID.randomUUID();
+    EntidadBeneficiaria entidad = new EntidadBeneficiaria();
+    entidad.setId(idEntidad);
+    Donacion donacion = new Donacion();
+    donacion.setId(UUID.randomUUID());
+    donacion.setEntidad(entidad);
+    donacion.setBienes(new ArrayList<>());
+
+    assertEquals(idEntidad, DonacionResumenDTO.from(donacion).getIdEntidad());
+    assertEquals(idEntidad, DonacionDTO.from(donacion).getIdEntidad());
   }
 
   @Test

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.front.clients;
 
+import ar.edu.utn.frba.ddsi.front.config.RequestIdInterceptor;
 import ar.edu.utn.frba.ddsi.front.dto.CamionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.ChoferDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PageResponse;
@@ -8,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -17,8 +19,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Cliente REST para logisticas-service. Si el servicio no responde, devuelve valores
- * vacíos para que el front pueda degradar a modo demo en lugar de romperse.
+ * Cliente de logisticas-service. Usa REST para consultas y gRPC para actualizar el estado
+ * de una entrega. Si el servicio no responde, varias consultas degradan a modo demo.
  */
 @Component
 public class LogisticasClient {
@@ -27,15 +29,19 @@ public class LogisticasClient {
 
     private final RestClient restClient;
     private final RestClient clientePatch;
+    private final LogisticaGrpcClient logisticaGrpcClient;
     private final String baseUrl;
 
     public LogisticasClient(RestClient restClient,
+                            @Lazy LogisticaGrpcClient logisticaGrpcClient,
                             @Value("${servicio.logisticas.url}") String baseUrl) {
         this.restClient = restClient;
+        this.logisticaGrpcClient = logisticaGrpcClient;
         // El RestClient de la aplicación usa SimpleClientHttpRequestFactory (HttpURLConnection),
         // que no soporta PATCH. Usamos JdkClientHttpRequestFactory para los PATCH.
         this.clientePatch = RestClient.builder()
                 .requestFactory(new JdkClientHttpRequestFactory())
+                .requestInterceptor(new RequestIdInterceptor())
                 .build();
         this.baseUrl = baseUrl;
     }
@@ -76,17 +82,13 @@ public class LogisticasClient {
         }
     }
 
-    /** Confirmar (ENTREGADA, requiere fotoUrl) o rechazar (NO_RECIBIDA, requiere justificacion) una entrega. */
+    /** gRPC: confirmar (ENTREGADA) o rechazar (NO_RECIBIDA) una entrega. */
     public String actualizarEstadoEntrega(UUID idDonacion, LogisticaDTOs.ActualizacionEntrega dto) {
         try {
-            String response = clientePatch.patch()
-                    .uri(baseUrl + "/entregas/{id}/estado", idDonacion)
-                    .body(dto)
-                    .retrieve()
-                    .body(String.class);
-            return response != null ? response : "Estado actualizado correctamente.";
+            return logisticaGrpcClient.actualizarEstadoEntrega(idDonacion, dto.getEstado(),
+                    dto.getFotoUrl(), dto.getJustificacion());
         } catch (Exception e) {
-            log.error("Error al actualizar el estado de la entrega {}: {}", idDonacion, e.getMessage());
+            log.error("Error gRPC al actualizar el estado de la entrega {}: {}", idDonacion, e.getMessage());
             throw e;
         }
     }

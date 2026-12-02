@@ -21,5 +21,12 @@ ARG SERVICE_NAME=logisticas-service
 
 COPY --from=builder /app/${SERVICE_NAME}/target/${SERVICE_NAME}-*.jar app.jar
 
+# curl para el healthcheck de Docker contra /actuator/health/readiness.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 EXPOSE 8086
+#puerto gRPC 9090 dentro de su propia red
+EXPOSE 9090
 ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=70.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]

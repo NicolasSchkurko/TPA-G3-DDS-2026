@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package ddsi.donaciones.v1;
+
+option java_multiple_files = true;
+option java_package = "ar.edu.utn.frba.ddsi.donaciones.grpc.v1";
+option java_outer_classname = "DonacionesProtocol";
+
+// Operaciones internas síncronas desde front-service hacia donaciones-service.
+service DonacionesService {
+  rpc CambiarEstadoDonacion (CambiarEstadoDonacionRequest)
+      returns (CambiarEstadoDonacionResponse);
+}
+
+message CambiarEstadoDonacionRequest {
+  string id_donacion = 1;
+  string nuevo_estado = 2;
+  string justificacion = 3;
+}
+
+message CambiarEstadoDonacionResponse {
+  string mensaje = 1;
+  string estado = 2;
+}

@@ -88,6 +88,21 @@ body::before {
   display: none;
 }
 
+/* El template stock imprime el wordmark "Keycloak" dentro del header; se oculta
+   y se reemplaza por el nombre del producto. */
+#kc-header-wrapper .kc-logo-text {
+  display: none !important;
+}
+
+#kc-header-wrapper::after {
+  content: "DonaTrack";
+  font-family: var(--dt-font);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: var(--dt-ink);
+}
+
 /* ---------- Tarjeta ---------- */
 .pf-v5-c-login__main {
   overflow: hidden;

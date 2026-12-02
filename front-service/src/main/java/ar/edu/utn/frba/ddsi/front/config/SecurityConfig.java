@@ -36,6 +36,8 @@ public class SecurityConfig {
     ) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
+                // Probes de Docker y scrape interno; Caddy bloquea /actuator/** en el proxy publico.
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/prometheus").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/uploads/**", "/webjars/**", "/favicon.ico", "/favicon.svg").permitAll()
                 .requestMatchers("/", "/landing", "/login", "/register", "/sin-acceso", "/terminos",
                         "/verificar", "/seguimiento/**", "/oauth2/**", "/login/oauth2/**").permitAll()

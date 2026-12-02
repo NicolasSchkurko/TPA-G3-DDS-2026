@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.config;
 
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
@@ -9,6 +10,9 @@ public class AppConfig {
 
     @Bean
     public RestTemplate restTemplate() {
-        return new RestTemplate();
+        RestTemplate restTemplate = new RestTemplate();
+        // Correlaciona los logs del servicio destino con este request.
+        restTemplate.setInterceptors(List.of(new RequestIdInterceptor()));
+        return restTemplate;
     }
 }

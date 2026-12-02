@@ -18,6 +18,8 @@ public class WebClientConfig {
         factory.setReadTimeout(Duration.ofSeconds(10));
         return RestClient.builder()
                 .requestFactory(factory)
+                // Correlaciona los logs del backend con este request.
+                .requestInterceptor(new RequestIdInterceptor())
                 .build();
     }
 
@@ -26,6 +28,9 @@ public class WebClientConfig {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
         factory.setReadTimeout(Duration.ofSeconds(10));
-        return new RestTemplate(factory);
+        RestTemplate restTemplate = new RestTemplate(factory);
+        // Correlaciona los logs del backend con este request.
+        restTemplate.setInterceptors(java.util.List.of(new RequestIdInterceptor()));
+        return restTemplate;
     }
 }

@@ -3,7 +3,10 @@ package ar.edu.utn.frba.ddsi.donaciones.config;
 import ar.edu.utn.frba.ddsi.donaciones.DonacionesServiceApplication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.InterceptingClientHttpRequestFactory;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
 
 import java.lang.reflect.Field;
@@ -22,9 +25,20 @@ public class RestTemplateConfigTest {
         RestTemplate restTemplate = app.restTemplate(3, 7);
 
         assertNotNull(restTemplate);
-        assertInstanceOf(JdkClientHttpRequestFactory.class, restTemplate.getRequestFactory());
 
-        JdkClientHttpRequestFactory factory = (JdkClientHttpRequestFactory) restTemplate.getRequestFactory();
+        // Con interceptores, Spring envuelve la factory real en una InterceptingClientHttpRequestFactory.
+        ClientHttpRequestFactory requestFactory = restTemplate.getRequestFactory();
+        if (requestFactory instanceof InterceptingClientHttpRequestFactory) {
+            // La factory real queda en un campo privado del wrapper.
+            requestFactory = (ClientHttpRequestFactory)
+                    ReflectionTestUtils.getField(requestFactory, "requestFactory");
+        }
+        assertInstanceOf(JdkClientHttpRequestFactory.class, requestFactory);
+
+        assertEquals(1, restTemplate.getInterceptors().size());
+        assertInstanceOf(RequestIdInterceptor.class, restTemplate.getInterceptors().get(0));
+
+        JdkClientHttpRequestFactory factory = (JdkClientHttpRequestFactory) requestFactory;
 
         // Verificar readTimeout por reflexión en JdkClientHttpRequestFactory
         Field readTimeoutField = JdkClientHttpRequestFactory.class.getDeclaredField("readTimeout");

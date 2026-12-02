@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package ddsi.logistica.v1;
+
+option java_multiple_files = true;
+option java_package = "ar.edu.utn.frba.ddsi.logistica.grpc.v1";
+option java_outer_classname = "LogisticaProtocol";
+
+// Operaciones internas síncronas desde front-service hacia logisticas-service.
+service LogisticaService {
+  rpc ActualizarEstadoEntrega (ActualizarEstadoEntregaRequest)
+      returns (ActualizarEstadoEntregaResponse);
+}
+
+message ActualizarEstadoEntregaRequest {
+  string id_donacion = 1;
+  string estado = 2;
+  string foto_url = 3;
+  string justificacion = 4;
+}
+
+message ActualizarEstadoEntregaResponse {
+  string mensaje = 1;
+}

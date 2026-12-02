@@ -130,7 +130,7 @@
         <link rel="modulepreload" href="${resourceUrl}/${import}">
       </#list>
     </#if>
-      <link rel="stylesheet" href="${resourceUrl}css/donatrack.css">
+      <link rel="stylesheet" href="${resourceUrl}/css/donatrack.css">
   </head>
   <body data-page-id="account">
     <div id="app">

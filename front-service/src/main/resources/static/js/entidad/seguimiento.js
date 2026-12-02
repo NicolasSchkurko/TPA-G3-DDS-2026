@@ -53,7 +53,7 @@
     window.setInterval(tickUltimaActualizacion, 1000);
     tickUltimaActualizacion();
 
-    if (window.DDPolling && ctx) {
-        window.DDPolling.watch(refrescar, pollingMs);
+    if (window.DDLiveUpdates && ctx) {
+        window.DDLiveUpdates.watch(refrescar, pollingMs);
     }
 })();

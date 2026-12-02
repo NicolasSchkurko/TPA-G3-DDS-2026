@@ -17,14 +17,17 @@ Plataforma de donaciones de bienes con incentivos para donantes (gamificación),
 
 ## Arquitectura
 
-Cuatro microservicios Spring Boot, cada uno con su propia base MySQL. La integración entre servicios es asíncrona por **RabbitMQ** (no por HTTP): las donaciones se publican para logística y los eventos de trazabilidad se consumen para notificar. Los flujos que requieren un workflow externo se resuelven con **n8n** por webhooks.
+La aplicación está compuesta por cuatro microservicios de dominio Spring Boot y un servicio web (`front-service`). Los servicios usan MySQL para los datos relacionales y MongoDB para logística. La integración entre servicios es asíncrona por **RabbitMQ**: las donaciones se publican para logística y los eventos de trazabilidad se consumen para notificar. Los flujos que requieren un workflow externo se resuelven con **n8n** por webhooks.
+
+En el despliegue actual, **MySQL, RabbitMQ, Keycloak y n8n corren en una VM de Oracle Cloud**, mientras que **MongoDB está alojado en MongoDB Atlas**. Docker Compose construye y ejecuta los servicios de la aplicación; no levanta esas dependencias. Las direcciones y credenciales se configuran mediante archivos `.env` locales, que no se versionan.
 
 | Servicio | Responsabilidad | Puerto | Base de datos |
 | --- | --- | --- | --- |
 | `incentivos-service` | Perfiles de donante, misiones e insignias, rankings y métricas | 8082 | `incentivos_db` |
 | `notificaciones-service` | Registro y envío de notificaciones | 8083 | `notificaciones_db` |
 | `donaciones-service` | Donaciones (alta e importación CSV), personas y entidades beneficiarias | 8084 | `donaciones_db` |
-| `logisticas-service` | Asignación y seguimiento logístico de las donaciones | 8086 | `logisticas_db` |
+| `logisticas-service` | Asignación y seguimiento logístico de las donaciones | 8086 | MongoDB Atlas (`logistica`) |
+| `front-service` | Interfaz web; usa gRPC para actualizar estados de donaciones y entregas | 8080 | — |
 
 Cada servicio expone su API REST documentada con Swagger en `/api-docs`.
 
@@ -36,9 +39,8 @@ donaciones-service/         # Donaciones, personas y entidades beneficiarias —
 incentivos-service/         # Gamificación: perfiles, misiones, insignias, rankings — puerto 8082
 notificaciones-service/     # Notificaciones — puerto 8083
 logisticas-service/         # Logística de las donaciones — puerto 8086
-docker/                     # Imagen de RabbitMQ para Compose
 postman/                    # Colecciones para probar los servicios (ciclo completo, smoke, webhooks n8n)
-docker-compose.yml          # Servicios + MySQL + RabbitMQ + n8n
+docker-compose.yml          # Servicios Spring; infraestructura externa en Oracle Cloud y Atlas
 ```
 
 ## Requisitos previos
@@ -87,7 +89,9 @@ Los tests no necesitan infraestructura: los de persistencia de `incentivos-servi
 
 ## Docker Compose
 
-Desde la raíz del repositorio, Compose construye los cuatro servicios con el contexto del proyecto y levanta MySQL, RabbitMQ y n8n. n8n queda disponible en `http://localhost:5678` y conserva su configuración en un volumen:
+Compose construye y levanta los cinco servicios Spring. **No inicia MySQL, RabbitMQ, Keycloak, n8n ni MongoDB**: en el despliegue actual, los primeros cuatro corren en una VM de Oracle Cloud y MongoDB en Atlas. Antes de levantar la aplicación, creá un archivo `.env` en cada módulo a partir de su `.env.example` y configurá allí las direcciones de esos servicios y sus credenciales. No compartas ni subas los `.env` al repositorio.
+
+Desde la raíz del repositorio:
 
 ```bash
 docker compose up --build
@@ -100,7 +104,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Puertos disponibles desde la máquina local:
+Puertos publicados por Compose en la máquina donde se ejecuta:
 
 | Componente | Puerto |
 |------------|--------|
@@ -108,6 +112,60 @@ Puertos disponibles desde la máquina local:
 | Notificaciones | 8083 |
 | Donaciones | 8084 |
 | Logísticas | 8086 |
+| Front | 8080 |
+Los puertos de MySQL, RabbitMQ, n8n y MongoDB no los publica este Compose: se configuran en los `.env` y deben ser accesibles desde el host o entorno donde corre cada servicio. Dentro de Compose, las llamadas entre microservicios usan los nombres de servicio y puertos internos; las conexiones a infraestructura externa usan sus hosts configurados.
+
+Los webhooks de `incentivos` y `notificaciones` deben estar configurados y activos en la instancia externa de n8n. La URL correspondiente se establece en el `.env` del servicio. Para desarrollo local, los `.env.example` muestran valores de ejemplo con `localhost`; reemplazalos por las direcciones de la infraestructura remota según el entorno.
+
+`logisticas-service` también escucha gRPC en el puerto interno `9090` para las llamadas de `front-service`; Compose no publica ese puerto hacia el host. El navegador sigue usando HTTP contra `front-service`.
+
+RabbitMQ es el canal de integración entre servicios: donaciones publica las donaciones asignadas para logística y consume los eventos de trazabilidad para notificar. Las colas y los listeners viven en el código de cada servicio; configurar el broker en Compose por sí solo no los reemplaza.
+
+## Observabilidad
+
+Los cinco servicios exponen health probes y métricas Prometheus vía Actuator:
+
+| Endpoint | Uso |
+|---|---|
+| `/actuator/health` | Estado general |
+| `/actuator/health/liveness` | Proceso vivo |
+| `/actuator/health/readiness` | Listo para recibir tráfico (lo usan los healthchecks de Compose) |
+| `/actuator/prometheus` | Scrape de Prometheus (solo red interna) |
+
+Cada request lleva `X-Request-Id` (se genera si no viene) y aparece en los logs junto al
+servicio: `INFO [donaciones-service] [8f3c...] ...`.
+
+El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter, Loki y Alloy)
+se levanta con:
+
+```bash
+docker compose --profile observability up -d --build
+```
+
+Grafana queda en `http://localhost:3000` y los dashboards "TPA - Vista general" y
+"TPA - Métricas de negocio" se provisionan solos. Las alertas de aplicación llegan al
+servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
+
+Además de las métricas técnicas que da Micrometer, cada servicio publica contadores de
+dominio (`tpa.donaciones.creadas`, `tpa.entregas.estado`, `tpa.notificaciones.envios`,
+`tpa.misiones.completadas`, …) para detectar el caso en que todo responde 200 pero el
+negocio está detenido.
+
+Los logs de los contenedores se centralizan en Loki (Alloy los recolecta de Docker,
+sin cambios en el código). Desde Grafana se puede seguir un request a través de los
+servicios con `{job="docker"} | request_id = "<id>"`. Detalle, accesos remotos y
+pendientes en [`observability/README.md`](observability/README.md).
+
+## Documentación por servicio
+
+Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios). Para probar contra la infraestructura compartida, asegurate de usar las URLs del entorno y contar con acceso de red y credenciales válidas.
+
+Los cuatro mantienen un `PENDIENTES.md` propio con los problemas técnicos conocidos que quedaron abiertos. Los IDs nunca se renumeran, así que hay huecos: cada punto dice su severidad, los archivos afectados y una propuesta concreta. Lo que ya se corrigió queda en la sección `# Corregidos` de cada archivo, con el motivo por el que se cambió.
+
+
+Puertos del compose que se movieron a una nube:
+| Componente | Puerto |
+|------------|--------|
 | RabbitMQ AMQP | 5672 |
 | Panel de RabbitMQ | 15672 |
 | n8n | 5678 |
@@ -115,18 +173,10 @@ Puertos disponibles desde la máquina local:
 | MySQL Notificaciones | 3310 |
 | MySQL Donaciones | 3311 |
 | MySQL Logísticas | 3312 |
+Los contenedores se comunicaban usando los nombres de servicio de Compose y el puerto interno del contenedor. Los volúmenes mantenian los datos al recrear contenedores; no usar `docker compose down -v` salvo que se quiera borrar también esos datos.
+n8n arranca sin workflows. Para que se procesen publicaciones, hay que configurar y activar los webhooks `incentivos` y `notificaciones`; los servicios apuntaban a `http://n8n:5678/webhook/<ruta>` dentro de Compose.
 
-Los contenedores se comunican usando los nombres de servicio de Compose y el puerto interno del contenedor. Los volúmenes mantienen los datos al recrear contenedores; no usar `docker compose down -v` salvo que se quiera borrar también esos datos.
 
-n8n arranca sin workflows. Para que se procesen publicaciones, hay que configurar y activar los webhooks `incentivos` y `notificaciones`; los servicios ya apuntan a `http://n8n:5678/webhook/<ruta>` dentro de Compose.
-
-RabbitMQ es el canal de integración entre servicios: donaciones publica las donaciones asignadas para logística y consume los eventos de trazabilidad para notificar. Las colas y los listeners viven en el código de cada servicio; configurar el broker en Compose por sí solo no los reemplaza.
-
-## Documentación por servicio
-
-Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios).
-
-Los cuatro mantienen un `PENDIENTES.md` propio con los problemas técnicos conocidos que quedaron abiertos. Los IDs nunca se renumeran, así que hay huecos: cada punto dice su severidad, los archivos afectados y una propuesta concreta. Lo que ya se corrigió queda en la sección `# Corregidos` de cada archivo, con el motivo por el que se cambió.
 
 ### Qué hay que hacer
 

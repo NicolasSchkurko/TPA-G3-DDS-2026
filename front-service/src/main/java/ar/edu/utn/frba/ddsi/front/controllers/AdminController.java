@@ -55,12 +55,15 @@ public class AdminController {
     private final KeycloakRegistrationClient keycloakRegistrationClient;
     private final NotificacionesServicioClient notificacionesServicioClient;
     private final String frontBaseUrl;
+    private final String metricasUrl;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public AdminController(LogisticasClient logisticasClient, DonacionesClient donacionesClient,
                           AdminResumenService adminResumenService, SeguimientoTokenService seguimientoTokenService,
                           KeycloakRegistrationClient keycloakRegistrationClient,
                           NotificacionesServicioClient notificacionesServicioClient,
-                          @Value("${front.base-url:http://localhost:8080}") String frontBaseUrl) {
+                          @Value("${front.base-url:http://localhost:8080}") String frontBaseUrl,
+                          @Value("${app.metricas.url:http://localhost:3000}") String metricasUrl) {
         this.logisticasClient = logisticasClient;
         this.donacionesClient = donacionesClient;
         this.adminResumenService = adminResumenService;
@@ -68,6 +71,18 @@ public class AdminController {
         this.keycloakRegistrationClient = keycloakRegistrationClient;
         this.notificacionesServicioClient = notificacionesServicioClient;
         this.frontBaseUrl = frontBaseUrl;
+        this.metricasUrl = metricasUrl;
+    }
+
+    /** Constructor para tests que no necesitan la URL de métricas. */
+    public AdminController(LogisticasClient logisticasClient, DonacionesClient donacionesClient,
+                          AdminResumenService adminResumenService, SeguimientoTokenService seguimientoTokenService,
+                          KeycloakRegistrationClient keycloakRegistrationClient,
+                          NotificacionesServicioClient notificacionesServicioClient,
+                          String frontBaseUrl) {
+        this(logisticasClient, donacionesClient, adminResumenService, seguimientoTokenService,
+                keycloakRegistrationClient, notificacionesServicioClient, frontBaseUrl,
+                "http://localhost:3000");
     }
 
     @GetMapping("/admin")
@@ -77,6 +92,7 @@ public class AdminController {
 
         agregarDatosDelAdmin(usuario, model);
         model.addAttribute("resumen", adminResumenService.obtenerResumen());
+        model.addAttribute("metricasUrl", metricasUrl);
         return "admin/admin-landing";
     }
 

@@ -1,0 +1,66 @@
+# Reglas de alerta. Alertmanager rutea:
+#   equipo=app   -> webhook a notificaciones-service (mail a admins)
+#   equipo=infra -> mail directo (configurar SMTP en alertmanager.yml)
+#
+# Regla de oro: lo que puede tumbar el canal de alertas (notificaciones, Rabbit,
+# MySQL, n8n, la VM) nunca se rutea por el canal de notificaciones.
+
+groups:
+  - name: tpa-disponibilidad
+    rules:
+      - alert: ServicioCaido
+        expr: up{job="spring-services"} == 0
+        # 10m: un rebuild o una corrida de tests que reinicia los servicios no debe
+        # disparar la alerta (antes eran 2m y llenaba el mail en cada build).
+        for: 10m
+        labels:
+          severity: critical
+          equipo: infra
+        annotations:
+          summary: "{{ $labels.instance }} no responde"
+          description: "El target de Prometheus lleva 2 minutos caido."
+
+      - alert: Errores5xx
+        expr: |
+          (
+            sum by (application) (rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            /
+            clamp_min(sum by (application) (rate(http_server_requests_seconds_count[5m])), 1e-9)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          equipo: app
+        annotations:
+          summary: "{{ $labels.application }} supera el 5% de 5xx"
+          description: "Tasa de errores 5xx sostenida durante 5 minutos."
+
+      - alert: LatenciaP95Alta
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le, application) (rate(http_server_requests_seconds_bucket[5m]))
+          ) > 2
+        for: 10m
+        labels:
+          severity: warning
+          equipo: app
+        annotations:
+          summary: "{{ $labels.application }} con p95 > 2s"
+          description: "Latencia p95 sostenida durante 10 minutos."
+
+  - name: tpa-infra
+    rules:
+      - alert: DiscoBajo
+        expr: |
+          (
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint=~"/|/host"}
+            /
+            node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint=~"/|/host"}
+          ) < 0.15
+        for: 10m
+        labels:
+          severity: critical
+          equipo: infra
+        annotations:
+          summary: "Disco raiz por debajo del 15%"
+          description: "Queda menos de 15% libre en el filesystem raiz del host."

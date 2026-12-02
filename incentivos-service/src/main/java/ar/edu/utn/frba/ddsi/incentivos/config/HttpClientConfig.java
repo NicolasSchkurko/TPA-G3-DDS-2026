@@ -25,6 +25,8 @@ public class HttpClientConfig {
         return builder
                 .setConnectTimeout(Duration.ofMillis(connectTimeoutMs))
                 .setReadTimeout(Duration.ofMillis(readTimeoutMs))
+                // Correlaciona los logs del servicio destino con este request.
+                .additionalInterceptors(new RequestIdInterceptor())
                 .build();
     }
 }
