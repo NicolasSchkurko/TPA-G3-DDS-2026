@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.front.controllers;
 
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.front.clients.DonacionesGrpcClient;
 import ar.edu.utn.frba.ddsi.front.clients.KeycloakRegistrationClient;
 import ar.edu.utn.frba.ddsi.front.config.PoliticaDeReclamo;
 import ar.edu.utn.frba.ddsi.front.services.VerificacionEmailService;
@@ -254,7 +255,7 @@ class HomeControllerRegistrationTest {
         private Map<String, String> datos;
 
         private DonacionesClientStub() {
-            super(RestClient.builder().build(), "http://localhost");
+            super(RestClient.builder().build(), mock(DonacionesGrpcClient.class), "http://localhost");
         }
 
         private ar.edu.utn.frba.ddsi.front.dto.IdentidadDTO identidad;

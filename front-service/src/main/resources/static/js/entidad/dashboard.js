@@ -83,7 +83,7 @@
     const data = window.ENTIDAD_SEGUIMIENTO || {};
     const pollingMs = window.ENTIDAD_POLLING_MS || 30000;
     const ctx = window.EntidadMap ? window.EntidadMap.create("map", data) : null;
-    const donaciones = Array.isArray(window.ENTIDAD_DONACIONES) ? window.ENTIDAD_DONACIONES : [];
+    let donaciones = Array.isArray(window.ENTIDAD_DONACIONES) ? window.ENTIDAD_DONACIONES : [];
     const donationMarkers = new Map();
     const mapSelectionNotice = document.getElementById("mapSelectionNotice");
 
@@ -191,10 +191,16 @@
 
     async function refrescar() {
         try {
-            const response = await fetch("/api/entidad/seguimiento", { headers: { "Accept": "application/json" } });
-            if (!response.ok) throw new Error("HTTP " + response.status);
-            const nuevo = await response.json();
-            if (ctx && window.EntidadMap) window.EntidadMap.refresh(ctx, nuevo);
+            const headers = { "Accept": "application/json" };
+            const respuestas = await Promise.all([
+                fetch("/api/entidad/seguimiento", { headers: headers }),
+                fetch("/api/entidad/donaciones", { headers: headers })
+            ]);
+            if (respuestas.some((response) => !response.ok)) throw new Error("HTTP " + respuestas.find((response) => !response.ok).status);
+            const nuevo = await respuestas[0].json();
+            donaciones = await respuestas[1].json();
+            Object.assign(data, nuevo);
+            if (ctx && window.EntidadMap) window.EntidadMap.refresh(ctx, data);
             if (mapError) mapError.hidden = true;
         } catch (e) {
             console.warn("No se pudo actualizar el seguimiento:", e);
@@ -204,7 +210,7 @@
 
     if (mapRetry) mapRetry.addEventListener("click", refrescar);
 
-    if (window.DDPolling && ctx) {
-        window.DDPolling.watch(refrescar, pollingMs);
+    if (window.DDLiveUpdates && ctx) {
+        window.DDLiveUpdates.watch(refrescar, pollingMs);
     }
 })();

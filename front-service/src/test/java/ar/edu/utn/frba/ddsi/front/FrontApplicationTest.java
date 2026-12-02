@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.front;
 
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.front.clients.DonacionesGrpcClient;
 import ar.edu.utn.frba.ddsi.front.clients.IncentivosClient;
 import ar.edu.utn.frba.ddsi.front.config.ProfileRedirectHandler;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDestacadaDTO;
@@ -58,6 +59,9 @@ class FrontApplicationTest {
 
     @MockBean
     private IncentivosClient incentivosClient;
+
+    @MockBean
+    private DonacionesGrpcClient donacionesGrpcClient;
 
     @Test
     void contextLoads() {
@@ -231,8 +235,8 @@ class FrontApplicationTest {
     static class TestBeans {
         @Bean
         @Primary
-        DonacionesClient testDonacionesClient(RestClient restClient) {
-            return new DonacionesClient(restClient, "http://localhost") {
+        DonacionesClient testDonacionesClient(RestClient restClient, DonacionesGrpcClient donacionesGrpcClient) {
+            return new DonacionesClient(restClient, donacionesGrpcClient, "http://localhost") {
                 @Override
                 public DonacionDTO obtenerDonacionPorId(UUID id) {
                     if (FEATURED_DONATION_ID.equals(id)) {
