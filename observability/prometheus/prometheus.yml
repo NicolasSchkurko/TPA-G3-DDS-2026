@@ -1,0 +1,44 @@
+# Scrape de los cinco servicios y del host.
+# Los nombres resuelven por DNS de Docker: este archivo se usa dentro del compose.
+# Si los servicios corren en otro host, reemplazar los targets por IP:puerto.
+
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: spring-services
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - notificaciones-service:8083
+          - incentivos-service:8082
+          - donaciones-service:8084
+          - logisticas-service:8086
+          - front-service:8080
+    relabel_configs:
+      # Etiqueta legible para paneles: el nombre del contenedor.
+      - source_labels: [__address__]
+        regex: "([^:]+):.*"
+        target_label: service
+        replacement: "$1"
+
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  # Fase 2 (integrar cuando esten versionadas en el compose de infra):
+  # - job_name: rabbitmq
+  #   static_configs: [{targets: ["rabbitmq:15692"]}]
+  # - job_name: mysql
+  #   static_configs: [{targets: ["mysqld-exporter:9104"]}]
+  # - job_name: n8n
+  #   static_configs: [{targets: ["n8n:5678"]}]

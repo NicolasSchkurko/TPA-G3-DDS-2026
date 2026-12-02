@@ -38,6 +38,9 @@ public class RestTemplateConfig {
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
 
-        return new RestTemplate(factory);
+        RestTemplate restTemplate = new RestTemplate(factory);
+        // Correlaciona los logs de n8n con este request.
+        restTemplate.setInterceptors(java.util.List.of(new RequestIdInterceptor()));
+        return restTemplate;
     }
 }

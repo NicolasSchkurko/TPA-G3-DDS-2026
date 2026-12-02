@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.front.clients;
 
+import ar.edu.utn.frba.ddsi.front.config.RequestIdInterceptor;
 import ar.edu.utn.frba.ddsi.front.dto.CamionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.ChoferDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PageResponse;
@@ -40,6 +41,7 @@ public class LogisticasClient {
         // que no soporta PATCH. Usamos JdkClientHttpRequestFactory para los PATCH.
         this.clientePatch = RestClient.builder()
                 .requestFactory(new JdkClientHttpRequestFactory())
+                .requestInterceptor(new RequestIdInterceptor())
                 .build();
         this.baseUrl = baseUrl;
     }

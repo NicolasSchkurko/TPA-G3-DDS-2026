@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.messaging;
 
+import ar.edu.utn.frba.ddsi.donaciones.config.CorrelacionAmqp;
 import ar.edu.utn.frba.ddsi.donaciones.config.RabbitMQConfig;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.EventoLogisticaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.EventoYaProcesadoException;
@@ -11,6 +12,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.Repositori
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -58,7 +60,18 @@ public class EventosListener {
     }
 
     @RabbitListener(queues = RabbitMQConfig.COLA_EVENTOS)
-    public void recibirEvento(EventoLogisticaDTO evento) {
+    public void recibirEvento(
+            EventoLogisticaDTO evento,
+            @Header(name = CorrelacionAmqp.HEADER, required = false) String requestId) {
+        CorrelacionAmqp.abrirContexto(requestId);
+        try {
+            this.procesar(evento);
+        } finally {
+            CorrelacionAmqp.cerrarContexto();
+        }
+    }
+
+    private void procesar(EventoLogisticaDTO evento) {
         if (evento == null || evento.getId() == null) {
             log.warn("LLEGA un evento sin id, se descarta");
             return;

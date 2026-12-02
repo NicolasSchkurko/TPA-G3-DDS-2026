@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones;
 
+import ar.edu.utn.frba.ddsi.donaciones.config.RequestIdInterceptor;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -12,6 +13,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -50,7 +52,10 @@ public class DonacionesServiceApplication {
             .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(Duration.ofSeconds(readTimeoutSeconds));
-        return new RestTemplate(requestFactory);
+        RestTemplate restTemplate = new RestTemplate(requestFactory);
+        // Correlaciona los logs del servicio destino con este request.
+        restTemplate.setInterceptors(List.of(new RequestIdInterceptor()));
+        return restTemplate;
     }
 
     /**

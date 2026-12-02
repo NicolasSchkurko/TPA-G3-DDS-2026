@@ -141,6 +141,42 @@ Puertos del compose que se movieron a una nube:
 Los contenedores se comunicaban usando los nombres de servicio de Compose y el puerto interno del contenedor. Los volúmenes mantenian los datos al recrear contenedores; no usar `docker compose down -v` salvo que se quiera borrar también esos datos.
 n8n arranca sin workflows. Para que se procesen publicaciones, hay que configurar y activar los webhooks `incentivos` y `notificaciones`; los servicios apuntaban a `http://n8n:5678/webhook/<ruta>` dentro de Compose.
 
+## Observabilidad
+
+Los cinco servicios exponen health probes y métricas Prometheus vía Actuator:
+
+| Endpoint | Uso |
+|---|---|
+| `/actuator/health` | Estado general |
+| `/actuator/health/liveness` | Proceso vivo |
+| `/actuator/health/readiness` | Listo para recibir tráfico (lo usan los healthchecks de Compose) |
+| `/actuator/prometheus` | Scrape de Prometheus (solo red interna) |
+
+Cada request lleva `X-Request-Id` (se genera si no viene) y aparece en los logs junto al
+servicio: `INFO [donaciones-service] [8f3c...] ...`.
+
+El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter, Loki y Alloy)
+se levanta con:
+
+```bash
+docker compose --profile observability up -d --build
+```
+
+Grafana queda en `http://localhost:3000` y los dashboards "TPA - Vista general" y
+"TPA - Métricas de negocio" se provisionan solos. Las alertas de aplicación llegan al
+servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
+
+Además de las métricas técnicas que da Micrometer, cada servicio publica contadores de
+dominio (`tpa.donaciones.creadas`, `tpa.entregas.estado`, `tpa.notificaciones.envios`,
+`tpa.misiones.completadas`, …) para detectar el caso en que todo responde 200 pero el
+negocio está detenido.
+
+Los logs de los contenedores se centralizan en Loki (Alloy los recolecta de Docker,
+sin cambios en el código). Desde Grafana se puede seguir un request a través de los
+servicios con `{job="docker"} | request_id = "<id>"`. Detalle, accesos remotos y
+pendientes en [`observability/README.md`](observability/README.md).
+
+## Documentación por servicio
 
 
 ### Qué hay que hacer

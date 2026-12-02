@@ -15,12 +15,15 @@ import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.UnidadDeMedid
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCicloEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRegistroEntregas;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -52,6 +55,8 @@ class EntregaServiceTest {
     @Mock private RepositorioItemEntrega repoItemEntrega;
     @Mock private GestorRegistroEntregas gestorRegistroEntregas;
     @Mock private GestorCicloEntrega gestorCicloEntrega;
+    // Registry real y no mock: EntregaService arma los Counter en el constructor.
+    @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
 
     @InjectMocks private EntregaService servicio;
 
@@ -64,6 +69,7 @@ class EntregaServiceTest {
         @Mock private RepositorioItemEntrega repoItemEntrega;
         @Mock private GestorRegistroEntregas gestorRegistroEntregas;
         @Mock private GestorCicloEntrega gestorCicloEntrega;
+        @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
 
         @InjectMocks private EntregaService servicio;
 
@@ -130,12 +136,74 @@ class EntregaServiceTest {
     @Nested
     @ExtendWith(MockitoExtension.class)
     @MockitoSettings(strictness = Strictness.LENIENT)
+    @DisplayName("contadores de negocio")
+    class ContadoresDeNegocio {
+
+        @Mock private RepositorioItemEntrega repoItemEntrega;
+        @Mock private GestorRegistroEntregas gestorRegistroEntregas;
+        @Mock private GestorCicloEntrega gestorCicloEntrega;
+        @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
+
+        @InjectMocks private EntregaService servicio;
+
+        private double entregasAsignadas() {
+            return metricas.counter("tpa.entregas.asignadas").count();
+        }
+
+        private double porEstado(String estado) {
+            return metricas.counter("tpa.entregas.estado", "estado", estado).count();
+        }
+
+        @Test
+        @DisplayName("procesarPeticion cuenta la entrega asignada")
+        void procesarPeticionCuentaLaEntrega() {
+            servicio.procesarPeticion(new EntregaDTO());
+            servicio.procesarPeticion(new EntregaDTO());
+
+            assertThat(entregasAsignadas()).isEqualTo(2);
+        }
+
+        @Test
+        @DisplayName("actualizarEstado etiqueta el contador con el estado, normalizado a mayúsculas")
+        void actualizarEstadoEtiquetaConElEstado() {
+            ActualizacionEntregaDTO entregada = new ActualizacionEntregaDTO();
+            entregada.setEstado("entregada");
+            ActualizacionEntregaDTO noRecibida = new ActualizacionEntregaDTO();
+            noRecibida.setEstado("NO_RECIBIDA");
+
+            servicio.actualizarEstado(ID_DONACION, entregada);
+            servicio.actualizarEstado(ID_DONACION, noRecibida);
+
+            assertThat(porEstado("ENTREGADA")).isEqualTo(1);
+            assertThat(porEstado("NO_RECIBIDA")).isEqualTo(1);
+            assertThat(porEstado("PENDIENTE")).isZero();
+        }
+
+        @Test
+        @DisplayName("Un estado inválido no crea una serie nueva")
+        void estadoInvalidoNoCuenta() {
+            // Si se contara antes de validar, cada payload roto sumaría un valor de tag
+            // distinto y la metrica terminaria con una serie por error.
+            ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
+            dto.setEstado("PERDIDA");
+
+            assertThatThrownBy(() -> servicio.actualizarEstado(ID_DONACION, dto))
+                    .isInstanceOf(IllegalArgumentException.class);
+
+            assertThat(metricas.find("tpa.entregas.estado").counters()).isEmpty();
+        }
+    }
+
+    @Nested
+    @ExtendWith(MockitoExtension.class)
+    @MockitoSettings(strictness = Strictness.LENIENT)
     @DisplayName("findAll y no-recibidas con datos parciales")
     class FindAllDatosParciales {
 
         @Mock private RepositorioItemEntrega repoItemEntrega;
         @Mock private GestorRegistroEntregas gestorRegistroEntregas;
         @Mock private GestorCicloEntrega gestorCicloEntrega;
+        @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
 
         @InjectMocks private EntregaService servicio;
 
@@ -243,6 +311,7 @@ class EntregaServiceTest {
         @Mock private RepositorioItemEntrega repoItemEntrega;
         @Mock private GestorRegistroEntregas gestorRegistroEntregas;
         @Mock private GestorCicloEntrega gestorCicloEntrega;
+        @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
 
         @InjectMocks private EntregaService servicio;
 

@@ -1,0 +1,32 @@
+# Ruteo de alertas.
+#
+# Las de la aplicacion van por el webhook de notificaciones-service, que las encola,
+# persiste y manda por n8n; las de infraestructura NO pueden depender de ese servicio,
+# asi que van por mail directo. Para habilitar el mail, descomentar el receiver
+# infra-email y completar SMTP_* en el entorno de la VM.
+
+route:
+  receiver: app-webhook
+  group_by: [alertname, application]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - equipo="infra"
+      receiver: app-webhook
+
+receivers:
+  - name: app-webhook
+    webhook_configs:
+      - url: http://notificaciones-service:8083/api/notificaciones/alerta
+        send_resolved: true
+
+  # - name: infra-email
+  #   email_configs:
+  #     - to: ${ALERT_EMAIL_TO}
+  #       from: ${SMTP_FROM}
+  #       smarthost: ${SMTP_SMARTHOST}
+  #       auth_username: ${SMTP_USERNAME}
+  #       auth_password: ${SMTP_PASSWORD}
+  #       require_tls: true
