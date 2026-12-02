@@ -436,9 +436,16 @@ body.app > main {
         padding: 0 var(--gap-2);
     }
 
-    .role-tab span.role-tab-label,
     .role-add .role-add-label {
         display: none;
+    }
+
+    .role-tab svg {
+        display: none;
+    }
+
+    .role-tab span.role-tab-label {
+        display: inline;
     }
 
     .role-add {
