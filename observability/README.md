@@ -86,19 +86,24 @@ Prometheus y Alertmanager no se publican: se consultan por SSH o desde Grafana.
 
 ## Alertas
 
-`prometheus/alerts.yml` define las reglas; `alertmanager/alertmanager.yml` tiene un
-único receiver:
+`prometheus/alerts.yml` define las reglas; `alertmanager/alertmanager.yml` tiene dos
+receivers:
 
 - Todas las alertas (`equipo="app"` e `equipo="infra"`) → webhook
   `POST /api/notificaciones/alerta` del servicio de notificaciones. Ese endpoint arma
   una notificación por destinatario, la persiste y la publica en Rabbit; el envío real
   lo hace n8n. Queda en el historial y usa los reintentos/DLQ existentes.
-- No hay SMTP directo en Alertmanager. El único camino de mail es
-  notificaciones-service → n8n → proveedor de correo.
+- `Watchdog` → webhook directo a un servicio externo de heartbeats. Es la única
+  alerta que no pasa por notificaciones/n8n: si ese canal se cae, el Watchdog tiene
+  que seguir latiendo.
 
-> **Punto ciego asumido:** si notificaciones-service o n8n están caídos, las alertas
-> de infraestructura tampoco salen. Es la decisión del equipo de tener un solo canal;
-> el Watchdog (P1) cubre ese caso con un chequeo externo.
+No hay SMTP directo en Alertmanager. El único camino de mail es
+notificaciones-service → n8n → proveedor de correo.
+
+> **Punto ciego:** si notificaciones-service o n8n están caídos, las alertas de
+> infraestructura tampoco salen. El Watchdog cubre que Prometheus y Alertmanager
+> sigan vivos, pero no la caída de notificaciones/n8n; para eso hace falta un
+> chequeo externo adicional.
 
 ### Alertas P0 de recursos
 
@@ -134,6 +139,32 @@ persistida con `resultado="4xx_permanente"` y el mail no sale.
 La clave de la notificación es `alerta:<fingerprint>:<status>:<startsAt>`. Un mismo
 episodio genera un solo mail por admin aunque Alertmanager repita el webhook; si la
 alerta se resuelve y vuelve a dispararse, `startsAt` cambia y se notifica de nuevo.
+
+### Watchdog (P1)
+
+`Watchdog` es una regla que siempre está firing (`vector(1)`). Alertmanager la manda
+cada minuto a un servicio externo de heartbeats. Si Prometheus o Alertmanager se caen,
+los heartbeats dejan de llegar y el servicio externo avisa por su propio canal.
+
+Configuración:
+
+1. Crear un check en Healthchecks.io (o Cronitor, UptimeRobot, etc.) con período 2
+   minutos y gracia 2 minutos.
+2. Copiar la URL de ping (`https://hc-ping.com/<uuid>`) en `WATCHDOG_URL` del `.env`
+   de la raíz.
+3. Recrear Alertmanager: `docker compose --profile observability up -d alertmanager`.
+
+Sin `WATCHDOG_URL`, Alertmanager arranca pero el heartbeat va a un puerto cerrado
+(`127.0.0.1:9`) y solo queda el error en los logs. En el overlay local,
+`docker-compose.local.yml` levanta un `watchdog-sink` que imprime los heartbeats;
+sirve para probar el circuito, no para alertar.
+
+El Watchdog cubre Prometheus/Alertmanager. No cubre una caída de
+notificaciones-service/n8n: para eso haría falta un segundo heartbeat que salga de
+ese canal, o monitorear el servicio por fuera.
+
+El panel "Alertas activas" excluye `Watchdog` para que no aparezca siempre como
+alerta pendiente.
 
 ## Sumar Rabbit, MySQL y n8n (fase 2)
 

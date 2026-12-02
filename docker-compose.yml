@@ -166,6 +166,19 @@ services:
   alertmanager:
     image: prom/alertmanager:v0.27.0
     profiles: ["observability"]
+    environment:
+      # Servicio externo de heartbeats (Healthchecks.io, Cronitor, etc.). El
+      # default es un puerto cerrado: Alertmanager arranca, pero el Watchdog no
+      # tiene a donde mandar hasta que se configure. En el overlay local hay un
+      # sink de prueba; en la VM, apuntar a la URL real.
+      WATCHDOG_URL: ${WATCHDOG_URL:-http://127.0.0.1:9/heartbeat}
+    # Alertmanager no expande variables de entorno en el YAML. El entrypoint
+    # escribe la URL en /tmp/watchdog_url y el receiver la lee con url_file.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '%s' "$$WATCHDOG_URL" > /tmp/watchdog_url
+        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager
     volumes:
       - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager

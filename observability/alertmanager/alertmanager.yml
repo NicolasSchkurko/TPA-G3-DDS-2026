@@ -13,12 +13,30 @@ route:
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 4h
+  routes:
+    # Watchdog: heartbeat cada minuto a un servicio externo. No pasa por
+    # notificaciones/n8n a proposito: si ese canal se cae, el Watchdog tiene que
+    # seguir avisando. La URL sale de WATCHDOG_URL (ver compose).
+    - matchers:
+        - alertname="Watchdog"
+      receiver: watchdog
+      group_wait: 0s
+      group_interval: 1m
+      repeat_interval: 1m
 
 receivers:
   - name: app-webhook
     webhook_configs:
       - url: http://notificaciones-service:8083/api/notificaciones/alerta
         send_resolved: true
+
+  # url_file lo escribe el entrypoint del compose a partir de WATCHDOG_URL. Si se
+  # corre Alertmanager fuera de Docker, crear ese archivo a mano o usar `url`.
+  - name: watchdog
+    webhook_configs:
+      - url_file: /tmp/watchdog_url
+        send_resolved: false
+        max_alerts: 0
 
 inhibit_rules:
   # Si el servicio no responde, las alertas derivadas son ruido.

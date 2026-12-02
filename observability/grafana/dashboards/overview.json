@@ -687,7 +687,7 @@
       },
       "targets": [
         {
-          "expr": "ALERTS{alertstate=\"firing\"}",
+          "expr": "ALERTS{alertstate=\"firing\", alertname!=\"Watchdog\"}",
           "format": "table",
           "instant": true,
           "refId": "A"
