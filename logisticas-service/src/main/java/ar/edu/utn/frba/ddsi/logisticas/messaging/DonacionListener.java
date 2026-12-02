@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.messaging;
 
+import ar.edu.utn.frba.ddsi.logisticas.config.CorrelacionAmqp;
 import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logisticas.services.EntregaService;
 import org.slf4j.Logger;
@@ -8,6 +9,7 @@ import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -29,7 +31,18 @@ public class DonacionListener {
     }
 
     @RabbitListener(queues = "#{colasDeEstaInstancia}")
-    public void recibirDonacionParaEntregar(EntregaDTO peticion) {
+    public void recibirDonacionParaEntregar(
+            EntregaDTO peticion,
+            @Header(name = CorrelacionAmqp.HEADER, required = false) String requestId) {
+        CorrelacionAmqp.abrirContexto(requestId);
+        try {
+            this.procesarConReintentos(peticion);
+        } finally {
+            CorrelacionAmqp.cerrarContexto();
+        }
+    }
+
+    private void procesarConReintentos(EntregaDTO peticion) {
         RuntimeException ultimoFallo = null;
 
         for (int intento = 1; intento <= intentos; intento++) {

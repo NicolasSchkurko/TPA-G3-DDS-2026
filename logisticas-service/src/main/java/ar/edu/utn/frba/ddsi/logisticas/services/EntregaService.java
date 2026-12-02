@@ -10,6 +10,8 @@ import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.ItemEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCicloEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRegistroEntregas;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,13 +26,20 @@ public class EntregaService {
     private final RepositorioItemEntrega repoItemEntrega;
     private final GestorRegistroEntregas gestorRegistroEntregas;
     private final GestorCicloEntrega gestorCicloEntrega;
+    private final MeterRegistry metricas;
+    private final Counter entregasAsignadas;
 
     public EntregaService(RepositorioItemEntrega repoItemEntrega,
                           GestorRegistroEntregas gestorRegistroEntregas,
-                          GestorCicloEntrega gestorCicloEntrega) {
+                          GestorCicloEntrega gestorCicloEntrega,
+                          MeterRegistry metricas) {
         this.repoItemEntrega = repoItemEntrega;
         this.gestorRegistroEntregas = gestorRegistroEntregas;
         this.gestorCicloEntrega = gestorCicloEntrega;
+        this.metricas = metricas;
+        this.entregasAsignadas = Counter.builder("tpa.entregas.asignadas")
+                .description("Donaciones registradas para entrega")
+                .register(metricas);
     }
 
     public Page<BienDTO> findAll(Pageable pageable) {
@@ -54,6 +63,7 @@ public class EntregaService {
 
     public void procesarPeticion(EntregaDTO request) {
         gestorRegistroEntregas.registrar(request);
+        entregasAsignadas.increment();
     }
 
     public void actualizarEstado(UUID idDonacion, ActualizacionEntregaDTO request) {
@@ -61,13 +71,16 @@ public class EntregaService {
             throw new IllegalArgumentException("El estado no puede ser nulo");
         }
 
-        switch (request.getEstado().toUpperCase()) {
+        String estado = request.getEstado().toUpperCase();
+        switch (estado) {
             case "ENTREGADA" -> gestorCicloEntrega.confirmar(idDonacion, request.getFotoUrl());
             case "NO_RECIBIDA" -> gestorCicloEntrega.marcarFallida(idDonacion, request.getJustificacion());
             case "PENDIENTE" -> gestorCicloEntrega.reingresar(idDonacion);
             default -> throw new IllegalArgumentException(
                     "Estado no válido. Use ENTREGADA, NO_RECIBIDA o PENDIENTE.");
         }
+        // El tag queda acotado a los tres estados validos: los demas ya lanzaron arriba.
+        metricas.counter("tpa.entregas.estado", "estado", estado).increment();
     }
 
     public BienesDTO obtenerEntregasNoRecibidas() {

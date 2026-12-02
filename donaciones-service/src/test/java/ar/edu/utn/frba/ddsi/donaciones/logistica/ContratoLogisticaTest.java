@@ -65,6 +65,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeBienes;
 import org.springframework.transaction.PlatformTransactionManager;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
 
 
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeResultadosMatchmaking;
@@ -543,7 +545,9 @@ mock(RepositorioDeBienes.class),
 
 productor,
 
-mock(PlatformTransactionManager.class)
+mock(PlatformTransactionManager.class),
+
+new SimpleMeterRegistry()
 
 );
 
@@ -787,7 +791,9 @@ mock(RepositorioDeBienes.class),
 
 productor,
 
-mock(PlatformTransactionManager.class)
+mock(PlatformTransactionManager.class),
+
+new SimpleMeterRegistry()
 
 );
 
