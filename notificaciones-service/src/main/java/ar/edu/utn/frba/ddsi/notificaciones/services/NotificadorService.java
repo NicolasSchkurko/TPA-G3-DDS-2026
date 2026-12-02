@@ -9,6 +9,8 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notifica
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorSolicitudes;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioNotificaciones;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -36,17 +38,22 @@ public class NotificadorService {
     private final GestorEnvio gestorEnvio;
     private final ProductorNotificaciones productorNotificaciones;
     private final NotificacionMapper notificacionMapper;
+    private final Counter notificacionesRecibidas;
 
     public NotificadorService(RepositorioNotificaciones repositorioNotificaciones,
                               GestorSolicitudes gestorSolicitudes,
                               GestorEnvio gestorEnvio,
                               ProductorNotificaciones productorNotificaciones,
-                              NotificacionMapper notificacionMapper) {
+                              NotificacionMapper notificacionMapper,
+                              MeterRegistry meterRegistry) {
         this.repositorioNotificaciones = repositorioNotificaciones;
         this.gestorSolicitudes = gestorSolicitudes;
         this.gestorEnvio = gestorEnvio;
         this.productorNotificaciones = productorNotificaciones;
         this.notificacionMapper = notificacionMapper;
+        this.notificacionesRecibidas = Counter.builder("tpa.notificaciones.recibidas")
+                .description("Notificaciones nuevas persistidas")
+                .register(meterRegistry);
     }
 
     @Transactional
@@ -66,6 +73,7 @@ public class NotificadorService {
                 dto.getCuerpoMensaje(),
                 dto.getUrlMapa());
         repositorioNotificaciones.save(notificacion);
+        notificacionesRecibidas.increment();
 
         log.info("[SERVICE] Notificación {} guardada como {} (medio='{}', destino='{}', idSolicitud='{}')",
                 notificacion.getId(), notificacion.getEstado(), dto.getMedioDeContacto(),

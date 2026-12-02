@@ -12,9 +12,13 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioNotificaciones.Ti
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeResultadosMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeNecesidades;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -22,13 +26,22 @@ public class GestorAsignaciones {
     private RepositorioDeDonaciones repositorioDonaciones;
     private RepositorioDeNecesidades repositorioNecesidades;
     private FabricaEstrategiasNotificacion fabricaEstrategiasNotificacion;
+    private final Map<Estado, Counter> transiciones;
 
     public GestorAsignaciones(RepositorioDeDonaciones repositorioDonaciones,
                               RepositorioDeNecesidades repositorioNecesidades,
-                              FabricaEstrategiasNotificacion fabricaEstrategiasNotificacion) {
+                              FabricaEstrategiasNotificacion fabricaEstrategiasNotificacion,
+                              MeterRegistry meterRegistry) {
         this.repositorioDonaciones = repositorioDonaciones;
         this.repositorioNecesidades = repositorioNecesidades;
         this.fabricaEstrategiasNotificacion = fabricaEstrategiasNotificacion;
+        this.transiciones = new EnumMap<>(Estado.class);
+        for (Estado estado : Estado.values()) {
+            transiciones.put(estado, Counter.builder("tpa.donaciones.transiciones")
+                    .description("Cambios de estado de donaciones")
+                    .tag("estado", estado.name())
+                    .register(meterRegistry));
+        }
     }
 
     public void asignarPropuesta(Donacion donacion, PropuestaAsignacion  propuesta) {
@@ -57,6 +70,7 @@ public class GestorAsignaciones {
         procesarAccionesPostCambioEstado(donacion, estado, nuevoEstado);
 
         repositorioDonaciones.guardar(donacion);
+        transiciones.get(estado).increment();
 
         return donacion;
     }

@@ -69,7 +69,7 @@ class ConsumidorNotificacionesTest {
         final RepositorioNotificaciones repo;
 
         public StubServicio(RepositorioNotificaciones repo) {
-            super(repo, null, null, null, null);
+            super(repo, null, null, null, null, new SimpleMeterRegistry());
             this.repo = repo;
         }
 

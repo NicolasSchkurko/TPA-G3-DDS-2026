@@ -3,7 +3,12 @@ package ar.edu.utn.frba.ddsi.incentivos.services;
 import ar.edu.utn.frba.ddsi.incentivos.dto.n8n.PerfilPublicacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.PublicacionPendienteN8n;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioPublicacionesPendientes;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
@@ -22,9 +27,18 @@ public class PublicacionesN8nService {
     private static final int MAX_INTENTOS = 10;
 
     private final RepositorioPublicacionesPendientes repositorio;
+    private final Map<String, Counter> publicaciones;
 
-    public PublicacionesN8nService(RepositorioPublicacionesPendientes repositorio) {
+    public PublicacionesN8nService(RepositorioPublicacionesPendientes repositorio,
+                                   MeterRegistry meterRegistry) {
         this.repositorio = repositorio;
+        this.publicaciones = new HashMap<>();
+        for (String resultado : List.of("encolada", "confirmada", "reintentada", "descartada")) {
+            publicaciones.put(resultado, Counter.builder("tpa.publicaciones")
+                    .description("Publicaciones a n8n por resultado")
+                    .tag("resultado", resultado)
+                    .register(meterRegistry));
+        }
     }
 
     /**
@@ -35,6 +49,7 @@ public class PublicacionesN8nService {
     @Transactional
     public void encolar(PerfilPublicacionDTO publicacion) {
         repositorio.save(new PublicacionPendienteN8n(publicacion, LocalDateTime.now()));
+        publicaciones.get("encolada").increment();
     }
 
     /**
@@ -62,6 +77,7 @@ public class PublicacionesN8nService {
     @Transactional
     public void confirmar(UUID id) {
         repositorio.deleteById(id);
+        publicaciones.get("confirmada").increment();
     }
 
     /**
@@ -78,6 +94,7 @@ public class PublicacionesN8nService {
                         "No existe la publicacion pendiente " + id));
         if (publicacion.getIntentos() >= MAX_INTENTOS) {
             publicacion.descartar(error);
+            publicaciones.get("descartada").increment();
             log.error("Publicacion {} descartada tras {} intentos: {}",
                     id, publicacion.getIntentos(), error);
             return;
@@ -86,6 +103,7 @@ public class PublicacionesN8nService {
         long espera = Math.min(RETRASO_BASE_SEGUNDOS * (1L << exponente),
                 RETRASO_MAXIMO_SEGUNDOS);
         publicacion.reintentarEn(ahora.plusSeconds(espera), error);
+        publicaciones.get("reintentada").increment();
     }
 
     /** Una fila reclamada y lista para enviar fuera de la transaccion de base de datos. */

@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.messaging.ProductorNotificaciones;
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorSolicitudes;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioNotificaciones;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
@@ -44,8 +45,10 @@ class NotificadorServiceTest {
     private final GestorSolicitudes gestorSolicitudes = new GestorSolicitudes();
     private final GestorEnvio gestorEnvio = mock(GestorEnvio.class);
     private final ProductorNotificaciones productor = mock(ProductorNotificaciones.class);
+    private final SimpleMeterRegistry metricas = new SimpleMeterRegistry();
     private final NotificadorService service = new NotificadorService(
-            repositorio, gestorSolicitudes, gestorEnvio, productor, new NotificacionMapper());
+            repositorio, gestorSolicitudes, gestorEnvio, productor, new NotificacionMapper(),
+            metricas);
 
     @AfterEach
     void limpiarSincronizacion() {
@@ -78,6 +81,7 @@ class NotificadorServiceTest {
         assertNotNull(id);
         verify(repositorio).save(any(Notificacion.class));
         verify(productor).enviar(any(Notificacion.class));
+        assertEquals(1.0, metricas.counter("tpa.notificaciones.recibidas").count());
     }
 
     @Test
@@ -106,6 +110,7 @@ class NotificadorServiceTest {
         assertEquals(existente.getId(), id);
         verify(repositorio, never()).save(any(Notificacion.class));
         verify(productor, never()).enviar(any(Notificacion.class));
+        assertEquals(0.0, metricas.counter("tpa.notificaciones.recibidas").count());
     }
 
     @Test
