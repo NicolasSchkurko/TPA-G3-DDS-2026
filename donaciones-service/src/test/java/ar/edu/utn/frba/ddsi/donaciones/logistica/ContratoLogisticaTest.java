@@ -201,58 +201,9 @@ import static org.mockito.Mockito.when;
 
 
 /**
-
-
-
-* Contrato del mensaje que este servicio publica para logística en
-
-
-
-* {@code logistica.integracion.hash} (routing key de donación asignada).
-
-
-
-*
-
-
-
-* <p>El contrato real vive en logisticas-service ({@code dto.entrega.*}); acá se mira con
-
-
-
-* copias campo a campo del lado receptor, serializado tal como lo hace el
-
-
-
-* {@code Jackson2JsonMessageConverter} del productor (punto 27 de PENDIENTES.md: si un lado
-
-
-
-* renombra o deja de mandar un campo, esto lo detecta en el primer test en vez de en el
-
-
-
-* primer incidente).
-
-
-
-*
-
-
-
-* <p>El caso que motivó el punto: {@code EntregaService.resolverEntidad} de logística hace
-
-
-
-* {@code findById(dto.getIdEntidad())}; si la dirección sale sin {@code idEntidad}, el
-
-
-
-* {@code DonacionListener} descarta el mensaje al 100% de las veces.
-
-
-
-*/
+ * Contrato del mensaje de donación asignada que consume logística (campos y nombres).
+ * Detecta renombres o campos faltantes en el primer test (punto 27).
+ */
 
 
 

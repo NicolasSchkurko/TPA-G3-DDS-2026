@@ -48,10 +48,3 @@ scrape_configs:
         labels:
           host: infra-2
 
-  # Fase 2 (integrar cuando esten versionadas en el compose de infra):
-  # - job_name: rabbitmq
-  #   static_configs: [{targets: ["rabbitmq:15692"]}]
-  # - job_name: mysql
-  #   static_configs: [{targets: ["mysqld-exporter:9104"]}]
-  # - job_name: n8n
-  #   static_configs: [{targets: ["n8n:5678"]}]

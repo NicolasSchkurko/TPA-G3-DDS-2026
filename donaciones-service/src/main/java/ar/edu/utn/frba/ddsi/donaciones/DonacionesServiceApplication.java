@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.config.RequestIdInterceptor;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -39,7 +40,7 @@ public class DonacionesServiceApplication {
     }
 
     @Bean
-    public RestTemplate restTemplate(
+    public RestTemplate restTemplate(RestTemplateBuilder builder,
         @Value("${http.client.connect-timeout-seconds:5}") int connectTimeoutSeconds,
         @Value("${http.client.read-timeout-seconds:10}") int readTimeoutSeconds
     ) {
@@ -52,10 +53,11 @@ public class DonacionesServiceApplication {
             .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(Duration.ofSeconds(readTimeoutSeconds));
-        RestTemplate restTemplate = new RestTemplate(requestFactory);
-        // Correlaciona los logs del servicio destino con este request.
-        restTemplate.setInterceptors(List.of(new RequestIdInterceptor()));
-        return restTemplate;
+        return builder
+            .requestFactory(() -> requestFactory)
+            // Correlaciona los logs del servicio destino con este request.
+            .additionalInterceptors(new RequestIdInterceptor())
+            .build();
     }
 
     /**

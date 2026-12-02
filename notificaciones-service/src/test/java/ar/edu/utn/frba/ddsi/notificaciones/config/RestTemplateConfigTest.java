@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.notificaciones.config;
 
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.InterceptingClientHttpRequestFactory;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -39,7 +40,7 @@ class RestTemplateConfigTest {
         servidorQueNoResponde.start();
 
         try {
-            RestTemplate restTemplate = config.restTemplate();
+            RestTemplate restTemplate = config.restTemplate(new RestTemplateBuilder());
             // El interceptor de correlacion envuelve la factory real.
             ClientHttpRequestFactory factory = restTemplate.getRequestFactory();
             if (factory instanceof InterceptingClientHttpRequestFactory) {
@@ -68,6 +69,6 @@ class RestTemplateConfigTest {
         ReflectionTestUtils.setField(config, "connectTimeoutMs", 5000);
         ReflectionTestUtils.setField(config, "readTimeoutMs", 0);
 
-        assertThrows(IllegalStateException.class, config::restTemplate);
+        assertThrows(IllegalStateException.class, () -> config.restTemplate(new RestTemplateBuilder()));
     }
 }

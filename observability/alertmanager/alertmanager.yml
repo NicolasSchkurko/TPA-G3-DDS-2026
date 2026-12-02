@@ -30,14 +30,6 @@ receivers:
         auth_username: ${SMTP_USERNAME}
         auth_password: ${SMTP_PASSWORD}
         require_tls: true
-  - name: infra-email
-    email_configs:
-      - to: ${ALERT_EMAIL_TO}
-        from: ${SMTP_FROM}
-        smarthost: ${SMTP_SMARTHOST}
-        auth_username: ${SMTP_USERNAME}
-        auth_password: ${SMTP_PASSWORD}
-        require_tls: true
 
 inhibit_rules:
   # Si el servicio no responde, las alertas derivadas son ruido.

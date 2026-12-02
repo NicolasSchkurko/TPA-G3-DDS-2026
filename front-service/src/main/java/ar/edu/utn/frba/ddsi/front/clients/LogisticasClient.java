@@ -33,13 +33,14 @@ public class LogisticasClient {
     private final String baseUrl;
 
     public LogisticasClient(RestClient restClient,
+                            RestClient.Builder restClientBuilder,
                             @Lazy LogisticaGrpcClient logisticaGrpcClient,
                             @Value("${servicio.logisticas.url}") String baseUrl) {
         this.restClient = restClient;
         this.logisticaGrpcClient = logisticaGrpcClient;
         // El RestClient de la aplicación usa SimpleClientHttpRequestFactory (HttpURLConnection),
         // que no soporta PATCH. Usamos JdkClientHttpRequestFactory para los PATCH.
-        this.clientePatch = RestClient.builder()
+        this.clientePatch = restClientBuilder
                 .requestFactory(new JdkClientHttpRequestFactory())
                 .requestInterceptor(new RequestIdInterceptor())
                 .build();

@@ -8,16 +8,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Formulario de alta y edición de entidades beneficiarias del panel de administración
- * (/admin/entidades/nuevo y /admin/entidades/{id}/editar).
- *
- * <p>Es más chico que {@link FormularioDonanteDTO} porque una entidad es siempre una persona
- * jurídica: no hay que elegir tipo de persona ni hay secciones repetibles. Los medios de contacto
- * de la entidad son exactamente dos y fijos (un teléfono y un mail), tal como los modela
- * {@code EntidadBeneficiariaDTO.toDomain()} del backend, así que viajan como campos planos.
- *
- * <p>Los numéricos del domicilio entran como String porque el admin puede dejarlos vacíos; la
- * conversión se hace acá y no con el binder de Spring, que rechazaría "" para un Integer.
+ * Formulario de alta y edición de entidades beneficiarias (/admin/entidades).
+ * Los numéricos del domicilio entran como String y se convierten acá.
  */
 @Getter
 @Setter

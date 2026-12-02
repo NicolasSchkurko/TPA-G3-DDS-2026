@@ -19,26 +19,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Recibe los eventos de trazabilidad de logística y dispara las notificaciones: es el
- * service worker del public/subscribe del enunciado (logística publica el hecho y no llama
- * a nadie; nadie conoce los donantes como este servicio).
- *
- * <p>Consume un evento por mensaje (una lista desalinearía el contrato con el productor).
- * La deduplicación vive en la tabla {@code eventos_logistica_procesados} (una fila por
- * evento con éxito, clave primaria {@code id_evento}): un evento repetido no se vuelve a
- * notificar (el broker puede redeliverar), el estado sobrevive a los reinicios del
- * servicio y es compartido entre todas las réplicas del clúster.
- *
- * <p>La verificación y la inserción son atómicas: {@link GestorEventosLogistica#procesarEvento}
- * reclama la fila al comienzo de su propia transacción y la inserta antes de procesar. Si
- * el evento falla, el rollback borra el reclamo y el retry lo reprocesa; si otra réplica
- * ya lo había reclamado, la violación de clave primaria llega como
- * {@link EventoYaProcesadoException} y este listener confirma el mensaje sin reprocesar.
- *
- * <p>El procesamiento corre dentro de una transacción: en este hilo no hay OSIV, así que sin
- * ella las donaciones llegan detached y el primer acceso a una colección lazy
- * ({@code historialEstados}, {@code bienes}, {@code subcategoria}) revienta con
- * {@code LazyInitializationException}.
+ * Consume los eventos de logística y dispara las notificaciones del dominio.
+ * La deduplicación durable vive en {@code eventos_logistica_procesados}: una fila por evento.
  */
 @Component
 public class EventosListener {

@@ -85,7 +85,12 @@
             <artifactId>spring-boot-devtools</artifactId>
             <optional>true</optional>
         </dependency>
-    </dependencies>
+            <dependency>
+            <groupId>io.zipkin.brave</groupId>
+            <artifactId>brave-instrumentation-grpc</artifactId>
+            <version>5.16.0</version>
+        </dependency>
+</dependencies>
 
     <build>
         <plugins>

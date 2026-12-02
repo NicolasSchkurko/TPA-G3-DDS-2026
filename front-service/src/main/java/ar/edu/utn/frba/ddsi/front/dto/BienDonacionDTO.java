@@ -12,16 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Un bien dentro del formulario de donación. Espeja al BienResumenDTO de donaciones-service, así
- * que sirve tanto para mandar (POST /api/donaciones/formulario, PUT /api/donaciones/{id}) como
- * para leer los bienes que ya tiene una donación.
- *
- * <p>categoria y subcategoria son obligatorias y tienen que existir en el catálogo: la
- * subcategoría decide todo lo que viene después, porque el segmentador agrupa por ella y el
- * matchmaking sólo propone necesidades de esa misma subcategoría (comparando el nombre con
- * equals()). El backend las valida contra el catálogo y rechaza las que no existan
- * (GestorCatalogo.obtenerSubcategoriaExistente), así que acá no hay valores por defecto: un bien
- * sin subcategoría elegida es un error del formulario, no algo a completar por nosotros.
+ * Un bien del formulario de donación. Espeja BienResumenDTO y sirve para enviar y leer.
+ * categoria/subcategoria deben existir en el catálogo: definen segmentación y matchmaking.
  */
 @Getter
 @Setter

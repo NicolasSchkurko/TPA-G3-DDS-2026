@@ -1,18 +1,7 @@
-# Servicios de dominio del TPA.
-#
-# La infraestructura NO se levanta en este compose: MySQL, RabbitMQ, Keycloak y n8n
-# corren en la VM de Oracle, y MongoDB en Atlas. Cada servicio toma esas URLs y
-# credenciales de su propio `.env`. Con `docker compose up --build` solo se construyen
-# y levantan los cinco Spring.
-#
-# La cadena de integración que exige el enunciado va por RabbitMQ, no por HTTP entre
-# contenedores: `donaciones-service` publica en `logistica.integracion.hash`,
-# `logisticas-service` publica en `logistica.eventos.exchange`, y los dos servicios de
-# dominio publican en `notificaciones.exchange`. Todos son consumidores de esas colas.
-#
-# Requiere que exista el `.env` de cada módulo (no se commitea).
+# Servicios de dominio del TPA. La infraestructura (MySQL, RabbitMQ, Keycloak, n8n)
+# vive en la VM de Oracle; cada servicio toma sus URLs de su propio `.env`.
 
-# Rotacion de logs: el incidente de la cola que reintentaba sin fin genero 1.9 GB de log.
+# Rotacion de logs por contenedor.
 x-logging: &default-logging
   driver: json-file
   options:
@@ -178,6 +167,7 @@ services:
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
       - --storage.tsdb.retention.size=2GB
+      - --enable-feature=exemplar-storage
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
@@ -210,6 +200,17 @@ services:
     ports:
       - "127.0.0.1:9093:9093"
     mem_limit: 64m
+    restart: unless-stopped
+    logging: *default-logging
+
+  # Zipkin: almacena los spans que exportan los 5 servicios. Grafana lo usa para
+  # abrir trazas por ID y para los exemplars de las métricas HTTP.
+  zipkin:
+    image: openzipkin/zipkin:3
+    profiles: ["observability"]
+    ports:
+      - "127.0.0.1:9411:9411"
+    mem_limit: 256m
     restart: unless-stopped
     logging: *default-logging
 

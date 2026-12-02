@@ -1,5 +1,15 @@
 package ar.edu.utn.frba.ddsi.incentivos.config;
 
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
+import org.springframework.boot.autoconfigure.amqp.SimpleRabbitListenerContainerFactoryConfigurer;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer;
+
+import org.springframework.amqp.rabbit.listener.ObservableListenerContainer;
+import org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry;
+import org.springframework.beans.factory.SmartInitializingSingleton;
+
+
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.slf4j.MDC;
@@ -9,20 +19,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Lleva el {@code requestId} a traves de RabbitMQ.
- *
- * <p>Sobre HTTP ya lo propagan {@link RequestIdFilter} y {@link RequestIdInterceptor},
- * pero las integraciones entre servicios van por cola. Sin esto la correlacion se corta
- * justo en el salto entre servicios, que es el que uno necesita ver cuando algo falla.
- *
- * <p>Del lado del productor se engancha al {@code RabbitTemplate} autoconfigurado, asi
- * no hay que acordarse de agregar el header en cada publicacion ni tocar los productores
- * que ya pasan su propio {@code MessagePostProcessor} (los dos se aplican).
- *
- * <p>Del lado del consumidor cada listener abre y cierra el contexto a mano. Es mas
- * verboso que un advice, pero poner un advice en el container factory obliga a
- * reconstruir la cadena que Spring Boot ya armo con los reintentos y la DLQ, y romper eso
- * en silencio sale mucho mas caro que tres try/finally.
+ * Lleva el requestId por RabbitMQ: el productor agrega el header y el listener abre/cierra
+ * el contexto de log del consumo.
  */
 @Configuration
 public class CorrelacionAmqp {
@@ -59,5 +57,39 @@ public class CorrelacionAmqp {
 
     public static void cerrarContexto() {
         MDC.remove(RequestIdFilter.MDC_KEY);
+    }
+
+    @Bean
+    public RabbitTemplateCustomizer habilitarObservacionDelTemplate() {
+        return template -> template.setObservationEnabled(true);
+    }
+
+    /** Habilita spans de consumer en los contenedores de listeners (Spring AMQP 3.1). */
+    @Bean
+    SmartInitializingSingleton habilitarObservacionDeContenedores(RabbitListenerEndpointRegistry registry) {
+        return () -> registry.getListenerContainers().forEach(container -> {
+            if (container instanceof ObservableListenerContainer observable) {
+                observable.setObservationEnabled(true);
+            }
+        });
+    }
+
+    @Bean(name = "rabbitListenerContainerFactory")
+    SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
+            SimpleRabbitListenerContainerFactoryConfigurer configurer,
+            ConnectionFactory connectionFactory) {
+        ObservacionListenerContainerFactory factory = new ObservacionListenerContainerFactory();
+        configurer.configure(factory, connectionFactory);
+        return factory;
+    }
+
+    /** Activa la observación del contenedor antes de su inicialización (Spring AMQP 3.1). */
+    static class ObservacionListenerContainerFactory extends SimpleRabbitListenerContainerFactory {
+        @Override
+        protected SimpleMessageListenerContainer createContainerInstance() {
+            SimpleMessageListenerContainer container = super.createContainerInstance();
+            container.setObservationEnabled(true);
+            return container;
+        }
     }
 }

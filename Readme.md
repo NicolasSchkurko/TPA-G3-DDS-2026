@@ -95,22 +95,17 @@ Los tests no necesitan infraestructura: los de persistencia de `incentivos-servi
 
 ## Docker Compose
 
-El `docker-compose.yml` construye los cinco servicios Spring (cuatro de dominio y el front). La
-infraestructura **no** está en ese archivo: MySQL, RabbitMQ, Keycloak y n8n viven en la VM
-compartida del grupo, y MongoDB en Atlas. Cada servicio toma las URLs y credenciales de su propio
-`.env` (no se versiona; ver `.env.example`).
-Compose construye y levanta los cinco servicios Spring. **No inicia MySQL, RabbitMQ, Keycloak, n8n ni MongoDB**: en el despliegue actual, los primeros cuatro corren en una VM de Oracle Cloud y MongoDB en Atlas. Antes de levantar la aplicación, creá un archivo `.env` en cada módulo a partir de su `.env.example` y configurá allí las direcciones de esos servicios y sus credenciales. No compartas ni subas los `.env` al repositorio.
+El `docker-compose.yml` construye y levanta los cinco servicios Spring. La infraestructura
+(MySQL, RabbitMQ, Keycloak y n8n) vive en la VM de Oracle, y MongoDB en Atlas: cada servicio
+toma sus URLs y credenciales de su propio `.env` (no versionado; ver `.env.example`).
 
 Desde la raíz del repositorio:
-
-Con acceso a esa infraestructura, desde la raíz del repositorio:
 
 ```bash
 docker compose up --build -d
 docker compose ps
 ```
 
-Puertos publicados por los servicios:
 Puertos publicados por Compose en la máquina donde se ejecuta:
 
 | Componente | Puerto |
@@ -132,10 +127,6 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
 ```
 
 Para levantar además el stack de observabilidad junto con la infra local:
-| Front | 8080 |
-Los puertos de MySQL, RabbitMQ, n8n y MongoDB no los publica este Compose: se configuran en los `.env` y deben ser accesibles desde el host o entorno donde corre cada servicio. Dentro de Compose, las llamadas entre microservicios usan los nombres de servicio y puertos internos; las conexiones a infraestructura externa usan sus hosts configurados.
-
-Los webhooks de `incentivos` y `notificaciones` deben estar configurados y activos en la instancia externa de n8n. La URL correspondiente se establece en el `.env` del servicio. Para desarrollo local, los `.env.example` muestran valores de ejemplo con `localhost`; reemplazalos por las direcciones de la infraestructura remota según el entorno.
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.local.yml --profile observability up -d
 ```
@@ -167,16 +158,17 @@ Los cinco servicios exponen health probes y métricas Prometheus vía Actuator:
 Cada request lleva `X-Request-Id` (se genera si no viene) y aparece en los logs junto al
 servicio: `INFO [donaciones-service] [8f3c...] ...`.
 
-El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter, Loki y Alloy)
+El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter, Loki, Alloy y Zipkin)
 se levanta con:
 
 ```bash
 docker compose --profile observability up -d --build
 ```
 
-Grafana queda en `http://localhost:3000` y los dashboards "TPA - Vista general" y
-"TPA - Métricas de negocio" se provisionan solos. Las alertas de aplicación llegan al
-servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
+Grafana queda en `http://localhost:3000` y se provisionan los dashboards "TPA - Vista general",
+"TPA - Métricas de negocio" y "TPA - Trazas". Las trazas (Micrometer + Zipkin) se buscan en
+`http://localhost:9411`, y los exemplars de las métricas abren la traza desde Grafana. Las
+alertas de aplicación llegan al servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
 
 Además de las métricas técnicas que da Micrometer, cada servicio publica contadores de
 dominio (`tpa.donaciones.creadas`, `tpa.donaciones.transiciones`, `tpa.entregas.estado`,

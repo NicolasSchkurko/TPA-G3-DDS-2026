@@ -23,12 +23,15 @@ public class LogisticaGrpcClient {
                                @Value("${servicio.logisticas.grpc.port:9090}") int port,
                                @Value("${grpc.tls.ca-file}") String caFile,
                                @Value("${grpc.tls.client-cert-file}") String clientCertFile,
-                               @Value("${grpc.tls.client-key-file}") String clientKeyFile) throws IOException {
+                               @Value("${grpc.tls.client-key-file}") String clientKeyFile,
+                               brave.Tracing tracing) throws IOException {
         var credentials = TlsChannelCredentials.newBuilder()
                 .trustManager(new File(caFile))
                 .keyManager(new File(clientCertFile), new File(clientKeyFile))
                 .build();
-        this.channel = Grpc.newChannelBuilderForAddress(host, port, credentials).build();
+        this.channel = Grpc.newChannelBuilderForAddress(host, port, credentials)
+                .intercept(brave.grpc.GrpcTracing.create(tracing).newClientInterceptor())
+                .build();
         this.stub = LogisticaServiceGrpc.newBlockingStub(channel);
     }
 

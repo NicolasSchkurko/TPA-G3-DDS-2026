@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.notificaciones.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -22,7 +23,7 @@ public class RestTemplateConfig {
     private int readTimeoutMs;
 
     @Bean
-    public RestTemplate restTemplate() {
+    public RestTemplate restTemplate(RestTemplateBuilder builder) {
         if (connectTimeoutMs <= 0 || readTimeoutMs <= 0) {
             // En HttpURLConnection un timeout 0 significa "sin límite": reintroduciría el cuelgue.
             throw new IllegalStateException(
@@ -38,9 +39,10 @@ public class RestTemplateConfig {
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
 
-        RestTemplate restTemplate = new RestTemplate(factory);
-        // Correlaciona los logs de n8n con este request.
-        restTemplate.setInterceptors(java.util.List.of(new RequestIdInterceptor()));
-        return restTemplate;
+        return builder
+                .requestFactory(() -> factory)
+                // Correlaciona los logs de n8n con este request.
+                .additionalInterceptors(new RequestIdInterceptor())
+                .build();
     }
 }
