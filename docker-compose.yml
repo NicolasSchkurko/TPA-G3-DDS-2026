@@ -216,7 +216,7 @@ services:
       # apuntan al Keycloak del overlay local; en la VM pisar las URLs en el
       # `.env` de la raíz (auth pública + backchannel interno).
       GF_AUTH_GENERIC_OAUTH_ENABLED: "${GRAFANA_OIDC_ENABLED:-true}"
-      GF_AUTH_GENERIC_OAUTH_NAME: Keycloak
+      GF_AUTH_GENERIC_OAUTH_NAME: DonaTrack
       GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ${GRAFANA_OIDC_CLIENT_ID:-grafana}
       GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GRAFANA_OIDC_CLIENT_SECRET:-grafana-dev-secret}
       GF_AUTH_GENERIC_OAUTH_SCOPES: openid profile email

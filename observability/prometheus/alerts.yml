@@ -10,7 +10,9 @@ groups:
     rules:
       - alert: ServicioCaido
         expr: up{job="spring-services"} == 0
-        for: 2m
+        # 10m: un rebuild o una corrida de tests que reinicia los servicios no debe
+        # disparar la alerta (antes eran 2m y llenaba el mail en cada build).
+        for: 10m
         labels:
           severity: critical
           equipo: infra

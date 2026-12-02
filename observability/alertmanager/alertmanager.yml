@@ -12,11 +12,16 @@ route:
   group_interval: 5m
   repeat_interval: 4h
   routes:
+    # Infra (ServicioCaido, DiscoBajo) NO pasa por notificaciones-service: cada rebuild
+    # o corrida de tests tumba los targets y terminaba mandando mails. Queda visible en
+    # Alertmanager/Grafana. Para mail directo, usar el receiver infra-email de abajo.
     - matchers:
         - equipo="infra"
-      receiver: app-webhook
+      receiver: "null"
 
 receivers:
+  - name: "null"
+
   - name: app-webhook
     webhook_configs:
       - url: http://notificaciones-service:8083/api/notificaciones/alerta

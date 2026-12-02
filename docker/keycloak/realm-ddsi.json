@@ -2,6 +2,7 @@
   "realm": "ddsi",
   "enabled": true,
   "displayName": "DonaTrack",
+  "accountTheme": "donatrack",
   "internationalizationEnabled": true,
   "supportedLocales": ["es", "en"],
   "defaultLocale": "es",
