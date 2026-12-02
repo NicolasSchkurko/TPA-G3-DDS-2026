@@ -153,6 +153,50 @@ class GestorGeorefTest {
     }
 
     @Test
+    @DisplayName("Alta de entidad: si Georef no encuentra la dirección, se rechaza con un mensaje claro")
+    void exigirUbicableRechazaDireccionInexistente() {
+        when(georef.buscar(anyList()))
+                .thenReturn(List.of(new GeorefDTOs.Resultado(List.of())));
+        Direccion direccion = direccion("Calle Inexistente", 1, "Buenos Aires");
+
+        IllegalArgumentException error = org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class, () -> gestor.exigirUbicable(direccion));
+
+        assertTrue(error.getMessage().contains("Calle Inexistente 1, Buenos Aires"));
+    }
+
+    @Test
+    @DisplayName("Alta de entidad: si Georef la encuentra, quedan las coordenadas")
+    void exigirUbicableAceptaYGuardaCoordenadas() {
+        when(georef.buscar(anyList())).thenReturn(List.of(resultado(-34.6037, -58.3816)));
+        Direccion direccion = direccion("Av. Medrano", 951, "Buenos Aires");
+
+        gestor.exigirUbicable(direccion);
+
+        assertTrue(direccion.tieneCoordenadas());
+    }
+
+    @Test
+    @DisplayName("Alta de entidad: si Georef está caído no se bloquea el registro")
+    void exigirUbicableConGeorefCaidoNoBloquea() {
+        when(georef.buscar(anyList()))
+                .thenThrow(new GeorefException("caído", new RuntimeException("timeout")));
+        Direccion direccion = direccion("Av. Medrano", 951, "Buenos Aires");
+
+        gestor.exigirUbicable(direccion);
+
+        assertFalse(direccion.tieneCoordenadas());
+    }
+
+    @Test
+    @DisplayName("Alta de entidad: con la integración apagada no se consulta ni se bloquea")
+    void exigirUbicableApagadoNoConsulta() {
+        new GestorGeoref(georef, false).exigirUbicable(direccion("Calle Inexistente", 1, "Buenos Aires"));
+
+        verifyNoInteractions(georef);
+    }
+
+    @Test
     @DisplayName("Sin resultado no asigna coordenadas pero no es un fallo de infraestructura")
     void sinResultadoNoAsignaYDevuelveTrue() {
         when(georef.buscar(anyList()))

@@ -65,6 +65,7 @@
             <form th:action="@{/admin/donantes/importar}"
                   method="post"
                   enctype="multipart/form-data"
+                  data-loading-modal="Subiendo el archivo…"
                   id="formImportarCsv"
                   class="form-importar">
                 <input type="file"

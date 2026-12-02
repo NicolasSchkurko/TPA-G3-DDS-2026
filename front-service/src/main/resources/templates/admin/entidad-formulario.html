@@ -63,17 +63,17 @@
                            placeholder="Comedor Los Pinos" th:field="*{razonSocial}">
                 </div>
                 <div class="campo">
-                    <label for="cuit" class="form-label">CUIT</label>
+                    <label for="cuit" class="form-label">CUIT <span class="obligatorio">*</span></label>
                     <input type="text" class="form-control" id="cuit"
                            placeholder="30-12345678-9" th:field="*{cuit}">
                 </div>
                 <div class="campo">
-                    <label for="rubro" class="form-label">Rubro</label>
+                    <label for="rubro" class="form-label">Rubro <span class="obligatorio">*</span></label>
                     <input type="text" class="form-control" id="rubro"
                            placeholder="Comedor, merendero, hogar..." th:field="*{rubro}">
                 </div>
                 <div class="campo">
-                    <label for="tipoJuridico" class="form-label">Tipo jurídico</label>
+                    <label for="tipoJuridico" class="form-label">Tipo jurídico <span class="obligatorio">*</span></label>
                     <select class="form-select" id="tipoJuridico" th:field="*{tipoJuridico}">
                         <option value="ONG">ONG</option>
                         <option value="EMPRESA">Empresa</option>
@@ -93,13 +93,13 @@
             </p>
             <div class="grilla-campos">
                 <div class="campo">
-                    <label for="telefono" class="form-label">Teléfono</label>
+                    <label for="telefono" class="form-label">Teléfono <span class="opcional">(opcional)</span></label>
                     <input type="text" class="form-control" id="telefono"
                            placeholder="11 1234-5678" th:field="*{telefono}">
                 </div>
                 <div class="campo">
                     <label for="email" class="form-label">Correo electrónico</label>
-                    <input type="text" class="form-control" id="email"
+                    <input type="email" class="form-control" id="email"
                            placeholder="contacto@entidad.org" th:field="*{email}">
                 </div>
             </div>
@@ -114,39 +114,39 @@
             </p>
             <div class="grilla-campos">
                 <div class="campo campo-ancho">
-                    <label for="calleUno" class="form-label">Calle</label>
+                    <label for="calleUno" class="form-label">Calle <span class="obligatorio">*</span></label>
                     <input type="text" class="form-control" id="calleUno" th:field="*{calleUno}">
                 </div>
                 <div class="campo campo-chico">
-                    <label for="altura" class="form-label">Altura</label>
+                    <label for="altura" class="form-label">Altura <span class="obligatorio">*</span></label>
                     <input type="text" class="form-control" id="altura"
-                           inputmode="numeric" th:field="*{altura}">
+                           inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios." th:field="*{altura}">
                 </div>
                 <div class="campo">
                     <label for="calleDos" class="form-label">Entre calle / esquina</label>
                     <input type="text" class="form-control" id="calleDos" th:field="*{calleDos}">
                 </div>
                 <div class="campo campo-chico">
-                    <label for="piso" class="form-label">Piso</label>
+                    <label for="piso" class="form-label">Piso <span class="opcional">(opcional)</span></label>
                     <input type="text" class="form-control" id="piso"
-                           inputmode="numeric" th:field="*{piso}">
+                           inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios." th:field="*{piso}">
                 </div>
                 <div class="campo campo-chico">
-                    <label for="departamento" class="form-label">Depto.</label>
+                    <label for="departamento" class="form-label">Depto. <span class="opcional">(opcional)</span></label>
                     <input type="text" class="form-control" id="departamento" th:field="*{departamento}">
                 </div>
                 <div class="campo">
-                    <label for="ciudad" class="form-label">Ciudad</label>
+                    <label for="ciudad" class="form-label">Ciudad <span class="obligatorio">*</span></label>
                     <input type="text" class="form-control" id="ciudad"
                            placeholder="CABA" th:field="*{ciudad}">
                 </div>
                 <div class="campo">
-                    <label for="provincia" class="form-label">Provincia</label>
+                    <label for="provincia" class="form-label">Provincia <span class="obligatorio">*</span></label>
                     <input type="text" class="form-control" id="provincia"
                            placeholder="Buenos Aires" th:field="*{provincia}">
                 </div>
                 <div class="campo">
-                    <label for="pais" class="form-label">País</label>
+                    <label for="pais" class="form-label">País <span class="obligatorio">*</span></label>
                     <input type="text" class="form-control" id="pais"
                            placeholder="Argentina" th:field="*{pais}">
                 </div>

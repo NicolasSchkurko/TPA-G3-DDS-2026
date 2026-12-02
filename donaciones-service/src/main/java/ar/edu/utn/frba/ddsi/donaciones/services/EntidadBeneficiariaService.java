@@ -81,6 +81,8 @@ public class EntidadBeneficiariaService {
                         "Esa cuenta ya está vinculada a una entidad beneficiaria. Iniciá sesión y agregá el rol desde tu cuenta."); });
             entidad.setKeycloakSub(sub);
         }
+        // La entidad tiene que aparecer en el mapa para que el asignador y los donantes la ubiquen.
+        gestorGeoref.exigirUbicable(entidad.getDireccion());
         gestorGeoref.geocodificarAlta(entidad.getDireccion());
         if (entidad.getPersonaJuridica() != null) repositorioPersonas.registrarPersona(entidad.getPersonaJuridica());
         registrarEntidad(entidad);
@@ -95,6 +97,8 @@ public class EntidadBeneficiariaService {
         Ciudad ciudad = resolverCiudad(dto.getDireccion());
         EntidadBeneficiaria entidadActualizada = dto.toDomain(ciudad);
         gestorGeoref.geocodificarActualizacion(entidadActualizada.getDireccion(), existente.getDireccion());
+        // Si la dirección cambió (y no heredó coordenadas), tiene que existir en el mapa.
+        gestorGeoref.exigirUbicable(entidadActualizada.getDireccion());
 
         if (existente.getPersonaJuridica() != null && entidadActualizada.getPersonaJuridica() != null) {
             repositorioPersonas.modificarPersona(existente.getPersonaJuridica().getId(), entidadActualizada.getPersonaJuridica());
