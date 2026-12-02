@@ -10,7 +10,7 @@
           content="Mapa de donaciones de la red solidaria DonaTrack: entregadas, en camino y pendientes en la Ciudad de Buenos Aires.">
 
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" href="/css/landing.css?v=6" th:href="@{/css/landing.css(v=6)}">
+    <link rel="stylesheet" href="/css/landing.css?v=7" th:href="@{/css/landing.css(v=7)}">
 </head>
 <body class="landing">
 
@@ -50,7 +50,11 @@
     <div th:replace="~{fragments/app-shell :: appHeader}"></div>
 
     <main class="landing-shell" id="contenido" tabindex="-1">
-        <aside class="sidebar" aria-label="Donaciones destacadas">
+        <aside class="sidebar" id="donationPanel" aria-label="Donaciones destacadas">
+            <button class="sidebar-close" id="closeFeaturedDonations" type="button"
+                    aria-label="Cerrar donaciones destacadas">
+                <span aria-hidden="true">&times;</span>
+            </button>
             <div class="sidebar-intro">
                 <h1>Seguí las donaciones en el mapa.</h1>
                 <p>Entregadas, en camino y pendientes de la red solidaria de la Ciudad de Buenos Aires.</p>
@@ -126,8 +130,17 @@
 
         </aside>
 
+        <button class="sidebar-backdrop" id="closeFeaturedDonationsBackdrop" type="button"
+                aria-label="Cerrar donaciones destacadas"></button>
         <section class="map-pane" aria-label="Mapa de donaciones">
             <div id="map"></div>
+
+            <button class="map-corner-toggle" id="toggleFeaturedDonations" type="button"
+                    aria-expanded="false" aria-controls="donationPanel"
+                    aria-label="Mostrar donaciones destacadas">
+                <svg class="icon" aria-hidden="true"><use href="#i-gift"></use></svg>
+                <span>Donaciones</span>
+            </button>
 
             <div class="map-legend" aria-label="Referencias del mapa">
                 <span><i class="legend-dot delivered" aria-hidden="true"></i> Entregada</span>
@@ -178,7 +191,7 @@
     </div>
 
     <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
-    <script src="/js/landing.js?v=8" th:src="@{/js/landing.js(v=8)}"></script>
+    <script src="/js/landing.js?v=9" th:src="@{/js/landing.js(v=9)}"></script>
     <script th:src="@{/js/entity-search.js}"></script>
 </body>
 </html>

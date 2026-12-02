@@ -123,6 +123,46 @@
         }
     }
 
+    function initDonationDrawer() {
+        const layout = document.querySelector(".landing-shell");
+        const sidebar = document.getElementById("donationPanel");
+        const toggle = document.getElementById("toggleFeaturedDonations");
+        const closeButton = document.getElementById("closeFeaturedDonations");
+        const backdrop = document.getElementById("closeFeaturedDonationsBackdrop");
+        if (!layout || !sidebar || !toggle || !closeButton || !backdrop) return;
+
+        const mobileQuery = window.matchMedia("(max-width: 860px)");
+        let isMobile = mobileQuery.matches;
+
+        toggle.addEventListener("click", () => {
+            const shouldOpen = toggle.getAttribute("aria-expanded") !== "true";
+            setDonationDrawerOpen(shouldOpen);
+            if (shouldOpen) closeButton.focus();
+        });
+
+        function closeAndRestoreFocus() {
+            setDonationDrawerOpen(false);
+            toggle.focus();
+        }
+
+        closeButton.addEventListener("click", closeAndRestoreFocus);
+        backdrop.addEventListener("click", closeAndRestoreFocus);
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && layout.classList.contains("sidebar-open")) {
+                closeAndRestoreFocus();
+            }
+        });
+
+        window.addEventListener("resize", () => {
+            if (mobileQuery.matches !== isMobile) {
+                isMobile = mobileQuery.matches;
+                setDonationDrawerOpen(false);
+            }
+        });
+
+        setDonationDrawerOpen(false);
+    }
+
     function setActive(id) {
         activeId = id;
         const activeDonation = byId(id);
@@ -155,9 +195,31 @@
             card.addEventListener("click", (event) => {
                 if (!map || !markersById.has(id)) return;
                 event.preventDefault();
+                setDonationDrawerOpen(false);
+                if (window.matchMedia("(max-width: 860px)").matches) {
+                    document.getElementById("toggleFeaturedDonations").focus();
+                }
                 focusDonation(id);
             });
         });
+    }
+
+    function setDonationDrawerOpen(isOpen) {
+        const layout = document.querySelector(".landing-shell");
+        const sidebar = document.getElementById("donationPanel");
+        const toggle = document.getElementById("toggleFeaturedDonations");
+        if (!layout || !sidebar || !toggle) return;
+
+        const isMobile = window.matchMedia("(max-width: 860px)").matches;
+        const drawerOpen = isMobile && isOpen;
+        layout.classList.toggle("sidebar-open", drawerOpen);
+        sidebar.setAttribute("aria-hidden", String(isMobile && !drawerOpen));
+        sidebar.inert = isMobile && !drawerOpen;
+        toggle.setAttribute("aria-expanded", String(drawerOpen));
+        toggle.setAttribute(
+            "aria-label",
+            drawerOpen ? "Cerrar donaciones destacadas" : "Mostrar donaciones destacadas"
+        );
     }
 
     function focusDonation(id) {
@@ -172,18 +234,7 @@
             return;
         }
 
-        const isMobile = window.matchMedia("(max-width: 860px)").matches;
         const zoom = Math.max(map.getZoom(), 14);
-
-        if (isMobile) {
-            const mapPane = document.querySelector(".map-pane");
-            if (mapPane) {
-                mapPane.scrollIntoView({
-                    behavior: prefersReducedMotion() ? "auto" : "smooth",
-                    block: "center"
-                });
-            }
-        }
 
         map.flyTo(donation.coords, zoom, { duration: prefersReducedMotion() ? 0 : 0.7 });
 
@@ -391,6 +442,7 @@
     /* ----------------------------- Arranque ----------------------------- */
     function init() {
         renderList();
+        initDonationDrawer();
 
         if (window.DDSIMap && window.DDSIMap.isAvailable()) {
             initMap();
