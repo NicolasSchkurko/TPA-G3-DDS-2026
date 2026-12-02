@@ -12,7 +12,7 @@
 }
 
 .leaflet-control-zoom {
-    border-radius: 8px !important;
+    border-radius: 999px !important;
     overflow: hidden;
 }
 /* Popups de donación compartidos: misma burbuja en landing y mapas de donante/entidad. */

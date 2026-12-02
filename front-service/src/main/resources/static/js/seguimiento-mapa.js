@@ -30,7 +30,7 @@
             container: "map",
             center: [-34.6037, -58.3816],
             zoom: 12,
-            scrollWheelZoom: false
+            scrollWheelZoom: true
         });
         if (!map) return;
         MAPA = map;

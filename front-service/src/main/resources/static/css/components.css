@@ -38,13 +38,40 @@
     transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
 }
 
+/* Forma única de los botones en todo el portal: redondeados.
+   Va con !important porque admin, landing y los mapas traen sus propios botones. */
+.btn,
+button[class*="btn-"],
+a[class*="btn-"],
+label[class*="btn-"],
+.confirm-dialog-btn,
+.donate-cta,
+.in-progress-button,
+.entity-search-trigger,
+.entity-search-close,
+.entities-close,
+.modal-close,
+.toast-close,
+.photo-drop-button,
+.pagination-arrow,
+.pagination-current,
+.skip-link {
+    border-radius: var(--radius-pill) !important;
+}
+
+/* Zoom de los mapas: las dos mitades forman una sola cápsula. */
+.leaflet-container .leaflet-control-zoom {
+    overflow: hidden !important;
+    border-radius: var(--radius-pill) !important;
+}
+
 .btn svg { width: 18px; height: 18px; }
 
 .btn:active:not([disabled]) { transform: scale(.98); }
 
 .btn-sm {
     min-height: var(--hit);
-    padding: 0 var(--gap-3);
+    padding: 0 var(--gap-4);
     font-size: 13px;
 }
 
@@ -279,6 +306,78 @@
 }
 
 .modal:not(.fade) .modal-close:hover { background: var(--map-bg); color: var(--ink); }
+
+/* ---------- Modal de confirmación (core/confirm.js) ---------- */
+.confirm-dialog {
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: var(--gap-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    color: var(--ink);
+    font-family: var(--font);
+    box-shadow: var(--shadow-lg);
+}
+
+.confirm-dialog::backdrop { background: rgba(15, 18, 16, .55); }
+
+.confirm-dialog h2 {
+    margin: 0 0 var(--gap-2);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.confirm-dialog p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.confirm-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--gap-2);
+    margin-top: var(--gap-5);
+}
+
+.confirm-dialog-btn {
+    min-height: var(--hit);
+    padding: 0 var(--gap-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.confirm-dialog-btn:hover { background: var(--map-bg); }
+
+.confirm-dialog-btn.is-ok {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--white);
+}
+
+.confirm-dialog-btn.is-ok:hover { background: var(--accent-dark); }
+
+.confirm-dialog-btn.is-ok.is-danger {
+    border-color: var(--status-danger);
+    background: var(--status-danger);
+}
+
+.confirm-dialog-btn.is-ok.is-danger:hover { background: #991b1b; }
+
+@media (max-width: 480px) {
+    .confirm-dialog-btn { flex: 1 1 100%; }
+}
 
 /* ---------- Skeletons ---------- */
 .skeleton {

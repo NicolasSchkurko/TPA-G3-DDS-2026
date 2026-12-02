@@ -129,27 +129,23 @@
     }
 
     // ------------------------------------------------------------------
-    // Confirmaciones
+    // Confirmaciones (el modal lo abre core/confirm.js)
     // ------------------------------------------------------------------
     document.querySelectorAll('.form-eliminar').forEach(function (formulario) {
-        formulario.addEventListener('submit', function (evento) {
-            if (!window.confirm('¿Seguro que querés eliminar esta donación? No se puede deshacer.')) {
-                evento.preventDefault();
-            }
-        });
+        formulario.dataset.confirm = '¿Seguro que querés eliminar esta donación? No se puede deshacer.';
+        formulario.dataset.confirmTitle = 'Eliminar donación';
+        formulario.dataset.confirmOk = 'Eliminar';
+        formulario.dataset.confirmTone = 'danger';
     });
 
     // Asignar dispara la entrega a logística y descuenta la necesidad de la entidad: conviene
     // confirmar antes, porque desde el front no hay vuelta atrás.
     document.querySelectorAll('.form-asignar').forEach(function (formulario) {
-        formulario.addEventListener('submit', function (evento) {
-            const boton = formulario.querySelector('.btn-asignar');
-            const entidad = boton ? boton.getAttribute('data-entidad') : 'esta entidad';
-            const mensaje = '¿Asignar la donación a ' + entidad + '? Queda lista para entregar y '
-                + 'se le avisa a la entidad.';
-            if (!window.confirm(mensaje)) {
-                evento.preventDefault();
-            }
-        });
+        const boton = formulario.querySelector('.btn-asignar');
+        const entidad = boton ? boton.getAttribute('data-entidad') : 'esta entidad';
+        formulario.dataset.confirm = '¿Asignar la donación a ' + entidad + '? Queda lista para entregar y '
+            + 'se le avisa a la entidad.';
+        formulario.dataset.confirmTitle = 'Asignar donación';
+        formulario.dataset.confirmOk = 'Asignar';
     });
 })();

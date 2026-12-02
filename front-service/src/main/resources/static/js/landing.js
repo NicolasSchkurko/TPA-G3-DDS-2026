@@ -72,6 +72,22 @@
         return (STATUS[status] || STATUS.delivered).label;
     }
 
+    function sameLocation(first, second) {
+        return Boolean(first && second
+            && first.coords[0] === second.coords[0]
+            && first.coords[1] === second.coords[1]);
+    }
+
+    function setLocationMarkersActive(donation, isActive) {
+        markersById.forEach((marker, markerId) => {
+            const markerDonation = byId(markerId);
+            const element = markerElement(marker);
+            if (element && sameLocation(donation, markerDonation)) {
+                element.classList.toggle("is-active", isActive);
+            }
+        });
+    }
+
     function escapeHtml(value) {
         return String(value)
             .replace(/&/g, "&amp;")
@@ -109,6 +125,7 @@
 
     function setActive(id) {
         activeId = id;
+        const activeDonation = byId(id);
 
         document.querySelectorAll(".donation-card").forEach((card) => {
             card.classList.toggle("is-active", card.dataset.id === id);
@@ -116,25 +133,26 @@
 
         markersById.forEach((marker, markerId) => {
             const el = markerElement(marker);
-            if (el) el.classList.toggle("is-active", markerId === id);
+            const donation = byId(markerId);
+            if (el) el.classList.toggle("is-active", sameLocation(activeDonation, donation));
         });
     }
 
     function bindCardMarkerInteractions() {
         document.querySelectorAll(".donation-card").forEach((card) => {
-            const marker = markersById.get(card.dataset.id);
-            const element = markerElement(marker);
-            if (!element) return;
+            const id = card.dataset.id;
+            const donation = byId(id);
+            if (!donation) return;
 
-            card.addEventListener("mouseenter", () => element.classList.add("is-active"));
+            card.addEventListener("mouseenter", () => setLocationMarkersActive(donation, true));
             card.addEventListener("mouseleave", () => {
-                if (activeId !== card.dataset.id) {
-                    element.classList.remove("is-active");
+                const activeDonation = byId(activeId);
+                if (!sameLocation(donation, activeDonation)) {
+                    setLocationMarkersActive(donation, false);
                 }
             });
 
             card.addEventListener("click", (event) => {
-                const id = card.dataset.id;
                 if (!map || !markersById.has(id)) return;
                 event.preventDefault();
                 focusDonation(id);
@@ -183,7 +201,7 @@
             zoom: 13,
             minZoom: 11,
             maxZoom: 18,
-            scrollWheelZoom: false,
+            scrollWheelZoom: true,
             zoomControl: true,
             zoomControlPosition: "bottomright"
         });
