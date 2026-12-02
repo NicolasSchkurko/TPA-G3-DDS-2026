@@ -44,6 +44,7 @@ import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasRecientes;
 import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.EstrategiaDestacadas;
 import ar.edu.utn.frba.ddsi.incentivos.dto.Persona.ImpactoDonacionDTO;
 import com.fasterxml.jackson.databind.node.TextNode;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
 import java.time.LocalDate;
@@ -77,7 +78,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
     "spring.jpa.open-in-view=false"
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({PublicacionesN8nService.class, NotificacionesPendientesService.class, MetricasService.class, PerfilService.class, RankingService.class, SincronizacionPerfiles.class})
+@Import({PublicacionesN8nService.class, NotificacionesPendientesService.class, MetricasService.class, PerfilService.class, RankingService.class, SincronizacionPerfiles.class, SimpleMeterRegistry.class})
 class PersistenciaJpaTest {
     @Autowired
     private EntityManager entityManager;

@@ -194,11 +194,11 @@ services:
     image: prom/alertmanager:v0.27.0
     profiles: ["observability"]
     environment:
-      SMTP_SMARTHOST: ${SMTP_SMARTHOST}
-      SMTP_USERNAME: ${SMTP_USERNAME}
-      SMTP_PASSWORD: ${SMTP_PASSWORD}
-      SMTP_FROM: ${SMTP_FROM}
-      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO}
+      SMTP_SMARTHOST: ${SMTP_SMARTHOST:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
@@ -277,7 +277,7 @@ services:
   # Lee los logs de los contenedores y los manda a Loki. Monta el socket de Docker:
   # eso equivale a acceso root sobre la VM, asi que no se le agrega nada mas a este
   # contenedor. Para acotarlo, interponer `docker-socket-proxy` y apuntar el `host`
-  # de config.alloy a el (es el unico cambio necesario).
+  # de agent.alloy a el (es el unico cambio necesario).
   alloy:
     image: grafana/alloy:v1.5.1
     profiles: ["observability"]

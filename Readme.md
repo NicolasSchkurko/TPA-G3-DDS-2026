@@ -75,6 +75,12 @@ mvn spring-boot:run -pl incentivos-service
 
 Maven resuelve las dependencias entre módulos directamente desde el reactor.
 
+Ojo: los backends no leen su `.env` por sí solos; ese archivo lo carga Docker Compose con
+`env_file`. Para correrlos con Maven hay que definir las variables de conexión en el entorno
+(por ejemplo, con el plugin EnvFile de IntelliJ o exportándolas a mano). Sin `DB_USERNAME` y
+`DB_PASSWORD`, `donaciones-service` y `logisticas-service` no arrancan a propósito. El front es
+la excepción: importa `front-service/.env` desde `application.properties`.
+
 ## Tests
 
 ```bash
@@ -89,33 +95,59 @@ Los tests no necesitan infraestructura: los de persistencia de `incentivos-servi
 
 ## Docker Compose
 
+El `docker-compose.yml` construye los cinco servicios Spring (cuatro de dominio y el front). La
+infraestructura **no** está en ese archivo: MySQL, RabbitMQ, Keycloak y n8n viven en la VM
+compartida del grupo, y MongoDB en Atlas. Cada servicio toma las URLs y credenciales de su propio
+`.env` (no se versiona; ver `.env.example`).
 Compose construye y levanta los cinco servicios Spring. **No inicia MySQL, RabbitMQ, Keycloak, n8n ni MongoDB**: en el despliegue actual, los primeros cuatro corren en una VM de Oracle Cloud y MongoDB en Atlas. Antes de levantar la aplicación, creá un archivo `.env` en cada módulo a partir de su `.env.example` y configurá allí las direcciones de esos servicios y sus credenciales. No compartas ni subas los `.env` al repositorio.
 
 Desde la raíz del repositorio:
 
-```bash
-docker compose up --build
-```
-
-Para ejecutar en segundo plano:
+Con acceso a esa infraestructura, desde la raíz del repositorio:
 
 ```bash
 docker compose up --build -d
 docker compose ps
 ```
 
+Puertos publicados por los servicios:
 Puertos publicados por Compose en la máquina donde se ejecuta:
 
 | Componente | Puerto |
 |------------|--------|
+| Front | 8080 |
 | Incentivos | 8082 |
 | Notificaciones | 8083 |
 | Donaciones | 8084 |
 | Logísticas | 8086 |
+
+### Sin la infraestructura compartida
+
+Si no hay acceso a la VM, `docker-compose.local.yml` levanta todo en local: MySQL, RabbitMQ (con
+el plugin consistent-hash), MongoDB en replica set, Keycloak con el realm `ddsi` y n8n. También
+pisa las URLs y credenciales de los `.env` para que apunten a esos contenedores:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
+```
+
+Para levantar además el stack de observabilidad junto con la infra local:
 | Front | 8080 |
 Los puertos de MySQL, RabbitMQ, n8n y MongoDB no los publica este Compose: se configuran en los `.env` y deben ser accesibles desde el host o entorno donde corre cada servicio. Dentro de Compose, las llamadas entre microservicios usan los nombres de servicio y puertos internos; las conexiones a infraestructura externa usan sus hosts configurados.
 
 Los webhooks de `incentivos` y `notificaciones` deben estar configurados y activos en la instancia externa de n8n. La URL correspondiente se establece en el `.env` del servicio. Para desarrollo local, los `.env.example` muestran valores de ejemplo con `localhost`; reemplazalos por las direcciones de la infraestructura remota según el entorno.
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml --profile observability up -d
+```
+
+Puertos locales extra: MySQL 3306, MongoDB 27017, RabbitMQ 5672/15672, Keycloak 8180 y n8n 5678.
+Usuarios de prueba de Keycloak: `admin/admin123`, `donante/donante123`, `chofer/chofer123`,
+`entidad/entidad123`. La primera vez tarda: descarga imágenes, MySQL crea las bases y Keycloak
+importa el realm.
+
+Los contenedores se comunican usando los nombres de servicio de Compose y el puerto interno del
+contenedor. Los volúmenes mantienen los datos al recrear contenedores; no usar `docker compose
+down -v` salvo que se quiera borrar también esos datos.
 
 `logisticas-service` también escucha gRPC en el puerto interno `9090` para las llamadas de `front-service`; Compose no publica ese puerto hacia el host. El navegador sigue usando HTTP contra `front-service`.
 
@@ -147,9 +179,9 @@ Grafana queda en `http://localhost:3000` y los dashboards "TPA - Vista general" 
 servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
 
 Además de las métricas técnicas que da Micrometer, cada servicio publica contadores de
-dominio (`tpa.donaciones.creadas`, `tpa.entregas.estado`, `tpa.notificaciones.envios`,
-`tpa.misiones.completadas`, …) para detectar el caso en que todo responde 200 pero el
-negocio está detenido.
+dominio (`tpa.donaciones.creadas`, `tpa.donaciones.transiciones`, `tpa.entregas.estado`,
+`tpa.notificaciones.recibidas`, `tpa.notificaciones.envios`, `tpa.publicaciones`, …) para
+detectar el caso en que todo responde 200 pero el negocio está detenido.
 
 Los logs de los contenedores se centralizan en Loki (Alloy los recolecta de Docker,
 sin cambios en el código). Desde Grafana se puede seguir un request a través de los

@@ -281,6 +281,17 @@ services:
       keycloak:
         condition: service_started
 
+  alertmanager:
+    environment:
+      # Alertmanager valida el receiver de mail al arrancar: sin estos valores el
+      # perfil observability falla con "missing to address in email config".
+      # Son dummy para local; en la VM se configuran los SMTP reales en el .env.
+      SMTP_SMARTHOST: localhost:25
+      SMTP_USERNAME: local
+      SMTP_PASSWORD: local
+      SMTP_FROM: alertmanager@localhost
+      ALERT_EMAIL_TO: admin@localhost
+
 volumes:
   mysql-data:
   rabbit-data:
