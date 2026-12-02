@@ -168,13 +168,93 @@ alerta pendiente.
 
 ## Sumar Rabbit, MySQL y n8n (fase 2)
 
-Están comentados en `prometheus/prometheus.yml` porque dependen del compose de
-infraestructura, que hoy vive en la VM (`~/tpa`) y no está versionado. Al moverlo
-al repo:
+Objetivo: que Prometheus vea la salud de la infraestructura, no solo de los 5
+servicios Spring. Hoy están comentados en `prometheus/prometheus.yml` porque la
+infra vive en la VM `144.33.2.80` y su compose no está versionado en este repo.
 
-- Rabbit: `rabbitmq-plugins enable rabbitmq_prometheus` (puerto 15692) y agregar el job.
-- MySQL: `mysqld-exporter` con un usuario `exporter` (`PROCESS`, `REPLICATION CLIENT`, `SELECT`).
-- n8n: `N8N_METRICS=true` y scrape de `/metrics` (5678).
+### Qué se necesita en la VM
+
+| Exporter | Cambio en infra | Puerto | Qué aporta |
+|---|---|---|---|
+| RabbitMQ | `rabbitmq-plugins enable rabbitmq_prometheus` y exponerlo | 15692 | colas, consumers, mensajes ready/unacked, conexiones |
+| MySQL | Levantar `mysqld-exporter` con usuario de solo lectura | 9104 | conexiones, queries lentas, buffer pool, uptime |
+| n8n | `N8N_METRICS=true` en el entorno de n8n | 5678 `/metrics` | ejecuciones, fallos, cola interna de n8n |
+
+### RabbitMQ
+
+En la VM, donde corre RabbitMQ:
+
+```bash
+docker exec <rabbit-container> rabbitmq-plugins enable rabbitmq_prometheus
+```
+
+Verificar:
+
+```bash
+curl -fsS http://144.33.2.80:15692/metrics | head
+```
+
+Si el puerto no está publicado, hay que agregarlo en el compose de infra de la VM.
+Después descomentar el job `rabbitmq` en `observability/prometheus/prometheus.yml`
+y recrear Prometheus.
+
+### MySQL
+
+Crear un usuario de exportación (solo lectura de estado):
+
+```sql
+CREATE USER 'exporter'@'%' IDENTIFIED BY '<clave>' WITH MAX_USER_CONNECTIONS 3;
+GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'%';
+FLUSH PRIVILEGES;
+```
+
+Levantar el exporter en la VM (misma red Docker que MySQL, idealmente):
+
+```yaml
+mysqld-exporter:
+  image: prom/mysqld-exporter:v0.15.1
+  command:
+    - "--mysqld.address=mysql:3306"
+    - "--mysqld.username=exporter"
+  environment:
+    MYSQLD_EXPORTER_PASSWORD: <clave>
+  ports:
+    - "127.0.0.1:9104:9104"
+```
+
+O pasar el DSN por `DATA_SOURCE_NAME`. No exponer 9104 a internet; si Prometheus
+corre en otra máquina, usar túnel SSH o red privada.
+
+### n8n
+
+Agregar en el entorno de n8n:
+
+```env
+N8N_METRICS=true
+```
+
+Verificar:
+
+```bash
+curl -fsS http://144.33.2.80:5678/metrics | head
+```
+
+Si n8n está detrás de auth/proxy, el scrape necesita configuración extra. En la
+VM actual el puerto 5678 no está publicado al host; lo expuesto es el vhost nip.io.
+
+### Qué puedo dejar listo desde este repo
+
+- Jobs de Prometheus comentados con los targets cloud en `observability/prometheus/prometheus.yml`.
+- Documentación y checklist.
+
+### Qué no puedo hacer desde este repo
+
+- Modificar el compose de infraestructura de la VM: no está versionado acá.
+- Abrir puertos 15692/9104 en la VM o en su firewall.
+- Cambiar la configuración de n8n/Rabbit/MySQL en producción sin acceso a esa VM.
+
+Cuando la infra esté versionada, conviene agregar estos exporters al compose de
+infra y un dashboard simple de colas/DB/n8n.
 
 ## Métricas de negocio
 
