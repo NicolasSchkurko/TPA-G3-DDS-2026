@@ -97,20 +97,20 @@ La respuesta REST del Front a sus vistas no cambia; solo cambia el transporte de
 
 # Rate Limiting
 
-| Servicio / entrada | Prioridad | Qué limitar |
-|---|---|---|
-| `front-service` | Alta | Solicitudes por IP o usuario autenticado; priorizar login, consultas de seguimiento y operaciones que disparan procesos costosos. |
-| `donaciones-service` | Alta | Alta de donaciones e importación de CSV, por su impacto en bases de datos y procesamiento. |
-| `logisticas-service` | Media-alta | Planificación de rutas, cambios de estado y endpoints administrativos. El servidor gRPC también debería tener límites de concurrencia o llamadas. |
-| `incentivos-service` | Media | Endpoints que crean impactos o modifican perfiles; proteger especialmente llamadas internas si pueden reintentarse. |
-| `notificaciones-service` | Media | Creación de notificaciones para evitar que una ráfaga genere envíos o acumulación excesiva. |
+Los cinco servicios HTTP aplican un limite por IP de origen con `RateLimitFilter`: una rafaga de 120 solicitudes y reposicion a 120 tokens por minuto. Cuando se agota el bucket, responden `429 Too Many Requests` con `Retry-After`. Los health checks quedan excluidos. Se ajusta con `RATE_LIMIT_REQUESTS` y `RATE_LIMIT_WINDOW_SECONDS`.
 
-aplicaría el rate limiting en las entradas HTTP de los servicios, donde llegan solicitudes externas o acciones que pueden consumir recursos. En este sistema, lo más práctico es centralizarlo en Envoy delante de front-service y, si quieren proteger también las APIs internas, poner un límite adicional para el tráfico que llega directamente a los servicios.
+### Limite para gRPC a traves de Envoy
 
-## Dónde colocarlo:
-- Envoy a la entrada pública, antes de front-service, limita el tráfico externo a toda la aplicación.
-- Para limitar una API de dominio directamente, Envoy debe estar delante de ese servicio y ser el único camino de entrada. Si los puertos de los servicios siguen publicados y accesibles por fuera, el tráfico podría saltarse el proxy.
-- Para gRPC, Envoy puede aplicar límites a métodos específicos; por ejemplo, al RPC de actualización de estado en Logística.
-- RabbitMQ no se limita con el rate limiting HTTP/gRPC de Envoy. Para proteger esos consumidores se ajustan concurrencia, prefetch, colas y capacidad de procesamiento del broker.
+La configuracion esta en `docker/envoy/grpc-ratelimit.yaml` y se carga desde el servicio `grpc-proxy` de `docker-compose.yml`. Limita el trafico gRPC que va de `front-service` a `donaciones-service` y `logisticas-service`:
 
-Como los servicios de dominio también publican puertos en Compose, para que la protección sea efectiva habría que revisar qué puertos deben quedar accesibles desde el host y cuáles solo dentro de la red interna.
+- Front se conecta a Envoy por el listener `19091` para Donaciones y `19090` para Logistica.
+- Cada listener aplica su propio filtro `envoy.filters.http.local_ratelimit`, con un bucket de 60 tokens que repone 60 tokens cada 60 segundos. Permite una rafaga inicial de 60 RPC y luego un promedio de 60 por minuto, compartido entre todas las llamadas que pasan por ese listener.
+- Cuando se agota el bucket, Envoy rechaza la llamada con HTTP `429` e incluye `Retry-After`.
+- Envoy recibe la conexion de Front por mTLS, verificando la CA y la identidad SPIFFE. Luego establece mTLS hacia el servicio de destino con el certificado cliente de Front; los servidores siguen validando esa identidad.
+- Los puertos del proxy no se publican en el host.
+
+La observabilidad usa contadores separados: `tpa.http.rate_limit.rejected` para los rechazos HTTP y `envoy_http_local_rate_limit_enforced` para los RPC rechazados por Envoy. Prometheus recolecta ambos y el dashboard `TPA - Vista general` los muestra en paneles propios. El contador `tpa.notificaciones.envios{resultado="4xx_transitorio"}` sigue midiendo respuestas transitorias de n8n, incluidos sus `429`; no mide los rechazos de nuestros limitadores.
+
+RabbitMQ corre en una VM externa, por lo que no se agrega un proxy de mensajes en este Compose. Los consumidores usan prefetch y concurrencia acotados para limitar el trabajo simultaneo y los mensajes sin confirmar; en Front y Logistica el valor predeterminado queda en un mensaje en vuelo. Esto aplica backpressure al consumo, pero no fija un maximo de publicaciones por segundo. Un limite de entrada de publicaciones requiere una politica/plugin en el broker o limitacion en los productores, y debe configurarse en la VM de RabbitMQ.
+
+Los filtros HTTP y los buckets de Envoy son locales a cada proceso. Si se despliegan varias replicas, el limite agregado se multiplica; para mantener un presupuesto comun hace falta un gateway/limitador distribuido.
