@@ -88,6 +88,13 @@ body::before {
   display: none;
 }
 
+/* El template stock puede imprimir su propio wordmark dentro del header: se oculta para
+   que el nombre del producto aparezca una sola vez. */
+#kc-header-wrapper .kc-logo-text,
+#kc-header-wrapper > :not(:first-child) {
+  display: none !important;
+}
+
 /* ---------- Tarjeta ---------- */
 .pf-v5-c-login__main {
   overflow: hidden;

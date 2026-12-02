@@ -99,7 +99,7 @@
                 </div>
                 <div class="campo">
                     <label for="email" class="form-label">Correo electrónico</label>
-                    <input type="text" class="form-control" id="email"
+                    <input type="email" class="form-control" id="email"
                            placeholder="contacto@entidad.org" th:field="*{email}">
                 </div>
             </div>
@@ -120,7 +120,7 @@
                 <div class="campo campo-chico">
                     <label for="altura" class="form-label">Altura</label>
                     <input type="text" class="form-control" id="altura"
-                           inputmode="numeric" th:field="*{altura}">
+                           inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios." th:field="*{altura}">
                 </div>
                 <div class="campo">
                     <label for="calleDos" class="form-label">Entre calle / esquina</label>
@@ -129,7 +129,7 @@
                 <div class="campo campo-chico">
                     <label for="piso" class="form-label">Piso</label>
                     <input type="text" class="form-control" id="piso"
-                           inputmode="numeric" th:field="*{piso}">
+                           inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios." th:field="*{piso}">
                 </div>
                 <div class="campo campo-chico">
                     <label for="departamento" class="form-label">Depto.</label>

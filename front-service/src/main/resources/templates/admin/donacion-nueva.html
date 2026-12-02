@@ -71,7 +71,7 @@
                                  + ' ' + (donante.numeroDeDocumento != null ? donante.numeroDeDocumento : '')
                                  + ' ' + (donante.cuit != null ? donante.cuit : '')
                                  + ' ' + (donante.correoElectronico != null ? donante.correoElectronico : '')}">
-                    <input type="radio" th:field="*{idDonante}" th:value="${donante.id}">
+                    <input type="radio" th:field="*{idDonante}" th:value="${donante.id}" required data-label="Donante">
                     <span>
                         <i th:class="${donante.esJuridica()} ? 'bi bi-buildings' : 'bi bi-person'"></i>
                         <strong th:text="${donante.etiqueta()}">Nombre Apellido</strong>
@@ -146,7 +146,7 @@
                 <div th:each="bien, iter : *{bienes}" class="fila-repetible fila-bien">
 
                     <div class="campo">
-                        <label class="form-label">Descripción</label>
+                        <label class="form-label">Descripción <span class="obligatorio">*</span></label>
                         <input type="text" class="form-control" data-campo="descripcion"
                                placeholder="Arroz largo fino"
                                th:field="*{bienes[__${iter.index}__].descripcion}">
@@ -270,7 +270,7 @@
 <template id="moldeBien">
     <div class="fila-repetible fila-bien">
         <div class="campo">
-            <label class="form-label">Descripción</label>
+            <label class="form-label">Descripción <span class="obligatorio">*</span></label>
             <input type="text" class="form-control" data-campo="descripcion" placeholder="Arroz largo fino">
         </div>
         <div class="campo">

@@ -143,7 +143,7 @@
                     <div th:each="bien, iter : *{bienes}" class="fila-repetible fila-bien">
 
                         <div class="campo">
-                            <label class="form-label">Descripción</label>
+                            <label class="form-label">Descripción <span class="obligatorio">*</span></label>
                             <input type="text" class="form-control" data-campo="descripcion"
                                    th:field="*{bienes[__${iter.index}__].descripcion}">
                         </div>
@@ -316,7 +316,7 @@
 <template id="moldeBien">
     <div class="fila-repetible fila-bien">
         <div class="campo">
-            <label class="form-label">Descripción</label>
+            <label class="form-label">Descripción <span class="obligatorio">*</span></label>
             <input type="text" class="form-control" data-campo="descripcion" placeholder="Arroz largo fino">
         </div>
         <div class="campo">

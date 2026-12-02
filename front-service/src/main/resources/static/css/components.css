@@ -379,6 +379,59 @@ label[class*="btn-"],
     .confirm-dialog-btn { flex: 1 1 100%; }
 }
 
+/* ---------- Avisos de campos con error (core/form-validation.js) ---------- */
+input.dt-invalid,
+select.dt-invalid,
+textarea.dt-invalid,
+.dt-invalid-group.input-group,
+.dt-invalid-group.buscador {
+    border-color: var(--status-danger) !important;
+    box-shadow: 0 0 0 3px rgba(185, 28, 28, .12) !important;
+}
+
+input.dt-invalid:focus,
+select.dt-invalid:focus,
+textarea.dt-invalid:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(185, 28, 28, .2) !important;
+}
+
+.dt-invalid-group .dt-invalid {
+    box-shadow: none !important;
+}
+
+.dt-field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    width: 100%;
+    margin-top: 7px;
+    padding: 8px 11px;
+    border: 1px solid #f3c1c1;
+    border-radius: var(--radius);
+    background: #fdf0f0;
+    color: #8f1d1d;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    animation: dt-error-in .16s ease;
+}
+
+.dt-field-error svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    margin-top: 1px;
+    color: var(--status-danger);
+}
+
+@keyframes dt-error-in {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: none; }
+}
+
 /* ---------- Skeletons ---------- */
 .skeleton {
     border-radius: var(--radius);
