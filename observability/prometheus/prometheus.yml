@@ -35,6 +35,13 @@ scrape_configs:
     static_configs:
       - targets: ["node-exporter:9100"]
 
+  # Métricas de la VM de Oracle (infra-2), expuestas por su node-exporter.
+  - job_name: infra-2
+    static_configs:
+      - targets: ["144.33.2.80:9100"]
+        labels:
+          host: infra-2
+
   # Fase 2 (integrar cuando esten versionadas en el compose de infra):
   # - job_name: rabbitmq
   #   static_configs: [{targets: ["rabbitmq:15692"]}]

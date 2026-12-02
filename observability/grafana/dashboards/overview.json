@@ -86,7 +86,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": { "mode": "fixed", "fixedColor": "#1b7838" },
           "custom": {
             "axisCenteredZero": false,
             "axisColorMode": "text",
@@ -129,7 +129,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": { "mode": "fixed", "fixedColor": "#1b7838" },
           "custom": {
             "axisCenteredZero": false,
             "axisColorMode": "text",
@@ -179,7 +179,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": { "mode": "fixed", "fixedColor": "#1b7838" },
           "custom": {
             "axisCenteredZero": false,
             "axisColorMode": "text",
@@ -229,7 +229,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": { "mode": "fixed", "fixedColor": "#1b7838" },
           "custom": {
             "axisCenteredZero": false,
             "axisColorMode": "text",
@@ -275,7 +275,7 @@
       "description": "Volumen de logs por nivel. Un escalón en ERROR es la señal para abrir el panel de abajo y leer qué pasó. 'SIN NIVEL' son los contenedores que no imprimen el formato de Spring (mysql, rabbitmq, el propio Loki): se agrupan con ese nombre para que no aparezcan como una serie sin etiqueta en la leyenda.",
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": { "mode": "fixed", "fixedColor": "#1b7838" },
           "custom": {
             "axisCenteredZero": false,
             "axisColorMode": "text",
@@ -363,6 +363,37 @@
       ],
       "title": "Logs",
       "type": "logs"
+    },
+    {
+      "title": "Alertas activas",
+      "type": "table",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 43 },
+      "targets": [
+        {
+          "expr": "ALERTS{alertstate=\"firing\"}",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true, "__name__": true, "alertstate": true, "Value": true },
+            "renameByName": { "alertname": "Alerta", "application": "Servicio", "severity": "Severidad" }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto" } },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
     }
   ],
   "refresh": "30s",
