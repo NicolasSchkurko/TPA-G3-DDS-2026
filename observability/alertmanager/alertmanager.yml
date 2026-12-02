@@ -16,6 +16,15 @@ route:
         - equipo="infra"
       receiver: app-webhook
 
+# Si un servicio esta caido, sus alertas derivadas (5xx, latencia, JVM, Hikari)
+# son ruido: se silencian mientras dure ServicioCaido para el mismo servicio.
+inhibit_rules:
+  - source_matchers:
+      - alertname="ServicioCaido"
+    target_matchers:
+      - alertname=~"Errores5xx|LatenciaP95Alta|HeapJvmAlto|HikariPoolAgotado"
+    equal: ["application"]
+
 receivers:
   - name: app-webhook
     webhook_configs:

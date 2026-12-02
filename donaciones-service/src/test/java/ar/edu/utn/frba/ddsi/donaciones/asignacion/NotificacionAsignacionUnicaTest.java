@@ -28,6 +28,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorAsignaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeNecesidades;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -124,8 +126,8 @@ class NotificacionAsignacionUnicaTest {
       try {
         return GestorAsignaciones.class
             .getConstructor(RepositorioDeDonaciones.class, RepositorioDeNecesidades.class,
-                FabricaEstrategiasNotificacion.class)
-            .newInstance(repoDonaciones, repoNecesidades, fabrica);
+                FabricaEstrategiasNotificacion.class, MeterRegistry.class)
+            .newInstance(repoDonaciones, repoNecesidades, fabrica, new SimpleMeterRegistry());
       } catch (ReflectiveOperationException e) {
         throw new IllegalStateException("No se pudo construir GestorAsignaciones", e);
       }

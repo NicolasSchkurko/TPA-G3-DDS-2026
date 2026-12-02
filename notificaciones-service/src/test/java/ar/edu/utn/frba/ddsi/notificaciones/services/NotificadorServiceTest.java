@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.messaging.ProductorNotificaciones;
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorSolicitudes;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioNotificaciones;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
@@ -45,7 +46,8 @@ class NotificadorServiceTest {
     private final GestorEnvio gestorEnvio = mock(GestorEnvio.class);
     private final ProductorNotificaciones productor = mock(ProductorNotificaciones.class);
     private final NotificadorService service = new NotificadorService(
-            repositorio, gestorSolicitudes, gestorEnvio, productor, new NotificacionMapper());
+            repositorio, gestorSolicitudes, gestorEnvio, productor, new NotificacionMapper(),
+            new SimpleMeterRegistry());
 
     @AfterEach
     void limpiarSincronizacion() {

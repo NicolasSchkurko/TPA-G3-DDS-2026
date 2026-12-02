@@ -22,6 +22,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.Repositori
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeResultadosMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorCatalogo;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -110,6 +111,7 @@ class DonacionServiceTest {
         repoResultados,
         mock(RepositorioDeBienes.class),
         mock(ProductorLogistica.class),
-        mock(PlatformTransactionManager.class));
+        mock(PlatformTransactionManager.class),
+        new SimpleMeterRegistry());
   }
 }

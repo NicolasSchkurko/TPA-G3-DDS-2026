@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import ar.edu.utn.frba.ddsi.incentivos.dto.n8n.PerfilPublicacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.PublicacionPendienteN8n;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioPublicacionesPendientes;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -25,7 +26,7 @@ class PublicacionesN8nServiceTest {
     private final RepositorioPublicacionesPendientes repositorio =
             mock(RepositorioPublicacionesPendientes.class);
     private final PublicacionesN8nService service =
-            new PublicacionesN8nService(repositorio);
+            new PublicacionesN8nService(repositorio, new SimpleMeterRegistry());
 
     @Test
     @DisplayName("pide una sola publicación para no bloquear toda la outbox")

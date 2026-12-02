@@ -30,6 +30,12 @@ scrape_configs:
         regex: "([^:]+):.*"
         target_label: service
         replacement: "$1"
+      # Mismo valor que service, pero con el nombre que usa Micrometer. Permite
+      # inhibir alertas derivadas (5xx, latencia, JVM, Hikari) con ServicioCaido.
+      - source_labels: [__address__]
+        regex: "([^:]+):.*"
+        target_label: application
+        replacement: "$1"
 
   - job_name: node
     static_configs:

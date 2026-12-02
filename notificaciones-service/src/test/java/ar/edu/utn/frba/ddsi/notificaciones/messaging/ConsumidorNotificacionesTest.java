@@ -8,6 +8,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositorie
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioNotificaciones;
 import ar.edu.utn.frba.ddsi.notificaciones.services.NotificadorService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -67,7 +68,7 @@ class ConsumidorNotificacionesTest {
         final RepositorioNotificaciones repo;
 
         public StubServicio(RepositorioNotificaciones repo) {
-            super(repo, null, null, null, null);
+            super(repo, null, null, null, null, new SimpleMeterRegistry());
             this.repo = repo;
         }
 

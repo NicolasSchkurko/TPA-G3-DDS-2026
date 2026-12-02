@@ -46,6 +46,46 @@ groups:
           summary: "{{ $labels.application }} con p95 > 2s"
           description: "Latencia p95 sostenida durante 10 minutos."
 
+  - name: tpa-aplicacion
+    rules:
+      - alert: HeapJvmAlto
+        expr: |
+          (
+            sum by (application) (jvm_memory_used_bytes{area="heap"})
+            /
+            clamp_min(sum by (application) (jvm_memory_max_bytes{area="heap"}), 1)
+          ) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+          equipo: app
+        annotations:
+          summary: "{{ $labels.application }} con heap JVM > 85%"
+          description: "El heap usado supera el 85% del maximo durante 10 minutos."
+
+      - alert: HikariPoolAgotado
+        expr: |
+          sum by (application) (hikaricp_connections_pending) > 0
+          or
+          sum by (application) (increase(hikaricp_connections_timeout_total[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          equipo: app
+        annotations:
+          summary: "{{ $labels.application }} con pool Hikari agotado"
+          description: "Hay conexiones pendientes o timeouts en el pool durante 5 minutos."
+
+      - alert: SinMetricas
+        expr: absent(up{job="spring-services"})
+        for: 5m
+        labels:
+          severity: critical
+          equipo: infra
+        annotations:
+          summary: "Prometheus no ve targets de spring-services"
+          description: "No hay series up para el job spring-services: se perdio el scrape o la configuracion."
+
   - name: tpa-infra
     rules:
       - alert: DiscoBajo
