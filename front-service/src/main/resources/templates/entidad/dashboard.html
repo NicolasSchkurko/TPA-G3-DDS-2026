@@ -183,7 +183,7 @@
             </div>
         </div>
 
-        <p class="map-selection-notice" id="mapSelectionNotice" aria-live="polite"></p>
+        <p class="visually-hidden" id="mapSelectionNotice" aria-live="polite"></p>
 
         <div class="map-overlay" style="top: auto; bottom: 84px; left: var(--gap-3);">
             <div id="mapError" class="banner banner-error" role="alert" hidden
@@ -201,7 +201,7 @@
 <script th:src="@{/js/core/toast.js}" defer></script>
 <script th:src="@{/js/core/polling.js}" defer></script>
 <script th:src="@{/js/core/live-updates.js(v=1)}" defer></script>
-<script th:src="@{/js/entidad/dashboard.js(v=3)}" defer></script>
+<script th:src="@{/js/entidad/dashboard.js(v=5)}" defer></script>
 <script th:inline="javascript">
     window.ENTIDAD_SEGUIMIENTO = JSON.parse(/*[[${seguimientoJson}]]*/ '{}');
     window.ENTIDAD_DONACIONES = JSON.parse(/*[[${donacionesJson}]]*/ '[]');

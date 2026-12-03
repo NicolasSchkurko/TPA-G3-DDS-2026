@@ -59,6 +59,7 @@ public class GestorAsignaciones {
                 .orElseThrow(() -> new EntityNotFoundException("Donación no encontrada con ID: " + id));
 
         Estado estado = parseEstado(nuevoEstado);
+        validarCambioManualDeEstado(donacion, estado);
 
         donacion.actualizarEstado(estado, justificacion);
 
@@ -71,8 +72,28 @@ public class GestorAsignaciones {
 
         repositorioDonaciones.guardar(donacion);
         transiciones.get(estado).increment();
-
         return donacion;
+    }
+
+    private void validarCambioManualDeEstado(Donacion donacion, Estado nuevoEstado) {
+        Estado estadoActual = donacion.getEstado();
+        if (esEstadoControladoPorLogistica(estadoActual)) {
+            throw new IllegalArgumentException(
+                    "La donación está en un estado controlado por logística. Para modificarla, "
+                            + "continuá el flujo con la entidad y el chofer; si la entrega fue "
+                            + "rechazada, usá la acción de reingreso a depósito.");
+        }
+        if (esEstadoControladoPorLogistica(nuevoEstado)) {
+            throw new IllegalArgumentException(
+                    "Los estados de traslado y entrega se actualizan automáticamente desde el "
+                            + "flujo logístico.");
+        }
+    }
+
+    private boolean esEstadoControladoPorLogistica(Estado estado) {
+        return estado == Estado.EN_TRASLADO
+                || estado == Estado.ENTREGADO
+                || estado == Estado.ENTREGA_FALLIDA;
     }
 
     private Estado parseEstado(String nuevoEstado) {

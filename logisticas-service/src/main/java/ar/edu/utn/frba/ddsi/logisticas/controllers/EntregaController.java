@@ -66,8 +66,8 @@ public class EntregaController {
         return ResponseEntity.status(HttpStatus.CREATED).body("Petición procesada exitosamente mediante el proveedor: " + proveedor);
     }
 
-    @Operation(summary = "Trazabilidad: Actualizar estado de una entrega (Recepción, Rechazo, Reingreso)",
-            description = "Permite confirmar (requiere URL de foto), rechazar (requiere justificación) " +
+    @Operation(summary = "Trazabilidad: Actualizar estado de una entrega",
+            description = "Permite iniciar el traslado, confirmar recepción (requiere URL de foto), rechazar (requiere justificación) " +
                     "o reingresar a depósito una entrega NO_RECIBIDA tras revisión (estado PENDIENTE).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Estado modificado exitosamente."),

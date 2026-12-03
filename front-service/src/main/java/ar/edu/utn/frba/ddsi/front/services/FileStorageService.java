@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.ddsi.front.services;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
@@ -23,6 +25,8 @@ import java.util.UUID;
  */
 @Service
 public class FileStorageService {
+
+    private static final Logger log = LoggerFactory.getLogger(FileStorageService.class);
 
     private static final Set<String> EXTENSIONES_PERMITIDAS = Set.of("jpg", "jpeg", "png", "webp");
     private static final Set<String> CONTENT_TYPES_PERMITIDOS =
@@ -117,13 +121,22 @@ public class FileStorageService {
                     .retrieve()
                     .body(String.class);
         } catch (Exception e) {
-            throw new IllegalStateException("No se pudo subir la imagen al alojamiento externo.", e);
+            // El motivo real (timeout, 403, DNS, 503 del alojamiento) sólo vive en la causa, y los
+            // controllers muestran e.getMessage(). Sin loguear el stacktrace acá, una falla de subida
+            // queda indistinguible de una falla de gRPC, tanto en el toast como en el log.
+            log.error("Falló la subida de {} ({} bytes) a {}: {}",
+                    nombre, contenido.length, uploadUrl, e.toString(), e);
+            throw new IllegalStateException(
+                    "No se pudo subir la foto al alojamiento externo (" + e.getClass().getSimpleName() + ").", e);
         }
 
         String url = respuesta == null ? "" : respuesta.trim();
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            log.error("El alojamiento {} respondió algo que no es una URL para {} ({} bytes): {}",
+                    uploadUrl, nombre, contenido.length, recortar(url));
             throw new IllegalStateException("El alojamiento de imágenes rechazó el archivo: " + recortar(url));
         }
+        log.info("Imagen {} ({} bytes) subida a {}", nombre, contenido.length, url);
         return url;
     }
 

@@ -60,6 +60,7 @@ public final class LogisticaDTOs {
         private String estado;
         private LocalDateTime fechaCambioEstado;
         private String fotoComprobante;
+        private String fotoRecepcion;
         private DireccionLogistica entidadDestino;
         private List<EventoLogistica> eventos = List.of();
 
@@ -70,7 +71,7 @@ public final class LogisticaDTOs {
         public boolean estadoActivo() {
             if (estado == null) return false;
             return switch (estado.toUpperCase()) {
-                case "PENDIENTE", "EN_CAMINO" -> true;
+                case "PENDIENTE", "EN_CAMINO", "RECIBIDA" -> true;
                 default -> false;
             };
         }
@@ -80,6 +81,7 @@ public final class LogisticaDTOs {
             return switch (estado.toUpperCase()) {
                 case "PENDIENTE" -> "Pendiente";
                 case "EN_CAMINO" -> "En camino";
+                case "RECIBIDA" -> "Recepción confirmada · lista para cerrar";
                 case "ENTREGADA" -> "Entregada";
                 case "NO_RECIBIDA" -> "No recibida";
                 case "REINGRESADA" -> "Reingresada";

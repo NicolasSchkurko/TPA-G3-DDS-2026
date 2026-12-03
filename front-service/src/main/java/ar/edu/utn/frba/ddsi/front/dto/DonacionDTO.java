@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.front.dto;
 
+import ar.edu.utn.frba.ddsi.front.utils.ImagenesDonacion;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -48,6 +49,10 @@ public class DonacionDTO {
 
     public String imagenPrincipal() {
         return imagenesVisibles().stream().findFirst().orElse(null);
+    }
+
+    public String imagenRespaldo() {
+        return ImagenesDonacion.imagenRespaldo(id);
     }
 
     private boolean urlValida(String url) {

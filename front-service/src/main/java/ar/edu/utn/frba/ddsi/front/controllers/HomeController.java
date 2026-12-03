@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.front.config.PoliticaDeReclamo;
 import ar.edu.utn.frba.ddsi.front.dto.DireccionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDestacadaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDestacadaMapaDTO;
+import ar.edu.utn.frba.ddsi.front.utils.ImagenesDonacion;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.IdentidadDTO;
@@ -439,12 +440,21 @@ public class HomeController {
         // donaciones-service. Sólo publicamos como destacada una donación que ya está
         // entregada; una completada que sigue en viaje no debe aparecer en el landing.
         return destacadas.stream()
-                .map(destacada -> destacada.idDonacion() == null
-                        ? null : donacionesPorId.get(destacada.idDonacion()))
+                .map(destacada -> donacionCompleta(destacada.idDonacion(), donacionesPorId))
                 .filter(Objects::nonNull)
                 .filter(donacion -> "ENTREGADO".equalsIgnoreCase(donacion.getEstado()))
                 .map(donacion -> crearDonacionMapa(donacion, entidadesPorId))
                 .toList();
+    }
+
+    private DonacionDTO donacionCompleta(
+            UUID idDonacion,
+            Map<UUID, DonacionDTO> donacionesPorId) {
+        if (idDonacion == null) {
+            return null;
+        }
+        DonacionDTO detalle = donacionesClient.obtenerDonacionPorId(idDonacion);
+        return detalle != null ? detalle : donacionesPorId.get(idDonacion);
     }
 
     private List<DonacionDestacadaMapaDTO> enriquecerEntregadasConUbicacion(
@@ -493,7 +503,9 @@ public class HomeController {
                 donacion.getEstado(),
                 direccion != null ? direccion.getLatitud() : null,
                 direccion != null ? direccion.getLongitud() : null,
-                direccion != null ? nombreUbicacion(direccion) : null);
+                direccion != null ? nombreUbicacion(direccion) : null,
+                donacion.imagenPrincipal(),
+                ImagenesDonacion.imagenRespaldo(donacion.getId()));
     }
 
     private String nombreUbicacion(DireccionDTO direccion) {

@@ -18,6 +18,7 @@ static_resources:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
               common_tls_context:
+                alpn_protocols: ["h2"]
                 tls_certificates:
                   - certificate_chain:
                       filename: /etc/envoy/certs/grpc-proxy.crt
@@ -87,6 +88,7 @@ static_resources:
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
               common_tls_context:
+                alpn_protocols: ["h2"]
                 tls_certificates:
                   - certificate_chain:
                       filename: /etc/envoy/certs/grpc-proxy.crt

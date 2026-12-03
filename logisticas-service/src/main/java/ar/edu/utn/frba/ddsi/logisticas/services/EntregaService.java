@@ -73,13 +73,15 @@ public class EntregaService {
 
         String estado = request.getEstado().toUpperCase();
         switch (estado) {
+            case "EN_CAMINO" -> gestorCicloEntrega.iniciarEntrega(idDonacion);
+            case "RECIBIDA" -> gestorCicloEntrega.confirmarRecepcion(idDonacion, request.getFotoUrl());
             case "ENTREGADA" -> gestorCicloEntrega.confirmar(idDonacion, request.getFotoUrl());
             case "NO_RECIBIDA" -> gestorCicloEntrega.marcarFallida(idDonacion, request.getJustificacion());
             case "PENDIENTE" -> gestorCicloEntrega.reingresar(idDonacion);
             default -> throw new IllegalArgumentException(
-                    "Estado no válido. Use ENTREGADA, NO_RECIBIDA o PENDIENTE.");
+                    "Estado no válido. Use EN_CAMINO, RECIBIDA, ENTREGADA, NO_RECIBIDA o PENDIENTE.");
         }
-        // El tag queda acotado a los tres estados validos: los demas ya lanzaron arriba.
+        // El tag queda acotado a los estados válidos: los demás ya lanzaron arriba.
         metricas.counter("tpa.entregas.estado", "estado", estado).increment();
     }
 

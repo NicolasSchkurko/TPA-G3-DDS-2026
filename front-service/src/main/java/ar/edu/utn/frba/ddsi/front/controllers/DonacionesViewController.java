@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.front.controllers;
 
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
+import ar.edu.utn.frba.ddsi.front.utils.ImagenesDonacion;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,23 +15,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/donaciones")
 public class DonacionesViewController {
-
-    /** Portadas de ejemplo para donaciones que todavía no tienen foto propia. */
-    private static final List<String> IMAGENES_STOCK = List.of(
-            "/images/donaciones/abrigo.jpg",
-            "/images/donaciones/alimentos.jpg",
-            "/images/donaciones/conservas.jpg",
-            "/images/donaciones/higiene.jpg",
-            "/images/donaciones/juguetes.jpg",
-            "/images/donaciones/leche.jpg",
-            "/images/donaciones/utiles.jpg"
-    );
 
     private final DonacionesClient donacionesClient;
 
@@ -83,6 +72,9 @@ public class DonacionesViewController {
         int desde = paginaActual * pageSize;
         int hasta = Math.min(desde + pageSize, totalResultados);
         List<DonacionDTO> pagina = desde >= totalResultados ? List.of() : filtradas.subList(desde, hasta);
+        pagina = pagina.stream()
+                .map(this::obtenerDetalleConImagen)
+                .toList();
 
         model.addAttribute("donaciones", pagina);
         model.addAttribute("donacionesFiltradas", pagina);
@@ -95,6 +87,14 @@ public class DonacionesViewController {
         model.addAttribute("tienePaginaAnterior", paginaActual > 0);
         model.addAttribute("tienePaginaSiguiente", paginaActual + 1 < totalPaginas);
         return "donaciones/listar";
+    }
+
+    private DonacionDTO obtenerDetalleConImagen(DonacionDTO donacion) {
+        if (donacion.getId() == null) {
+            return donacion;
+        }
+        DonacionDTO detalle = donacionesClient.obtenerDonacionPorId(donacion.getId());
+        return detalle != null ? detalle : donacion;
     }
 
     private static boolean contieneTexto(DonacionDTO d, String q) {
@@ -119,8 +119,7 @@ public class DonacionesViewController {
         model.addAttribute("donacion", donacion);
         // Siempre disponible como fallback: si la imagen persistida existe pero el archivo
         // no se puede cargar, el navegador cae a esta portada de stock.
-        model.addAttribute("imagenStock",
-                IMAGENES_STOCK.get(ThreadLocalRandom.current().nextInt(IMAGENES_STOCK.size())));
+        model.addAttribute("imagenStock", ImagenesDonacion.imagenRespaldo(donacion.getId()));
         return "donacion/detalle-donacion";
     }
 

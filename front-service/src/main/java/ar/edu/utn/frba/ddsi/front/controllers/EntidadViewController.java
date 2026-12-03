@@ -197,10 +197,11 @@ public class EntidadViewController {
         model.addAttribute("donacion", donacion);
         model.addAttribute("entrega", entrega);
         model.addAttribute("timeline", timeline(donacion, entrega));
+        // La entidad confirma primero que recibió el paquete; el chofer cierra la entrega después.
         model.addAttribute("puedeConfirmar", entrega != null
-                && entrega.getEstado() != null
-                && ("EN_CAMINO".equalsIgnoreCase(entrega.getEstado()) || "PENDIENTE".equalsIgnoreCase(entrega.getEstado())));
+                && "EN_CAMINO".equalsIgnoreCase(entrega.getEstado()));
         model.addAttribute("yaConfirmada", entrega != null && "ENTREGADA".equalsIgnoreCase(entrega.getEstado()));
+        model.addAttribute("recepcionConfirmada", entrega != null && "RECIBIDA".equalsIgnoreCase(entrega.getEstado()));
         return "entidad/donacion-detalle";
     }
 
@@ -235,14 +236,15 @@ public class EntidadViewController {
 
         try {
             LogisticaDTOs.ActualizacionEntrega actualizacion = new LogisticaDTOs.ActualizacionEntrega();
-            actualizacion.setEstado("ENTREGADA");
+            actualizacion.setEstado("RECIBIDA");
             actualizacion.setFotoUrl(fileStorageService.guardarImagenDesdeDataUrl(fotoBase64));
             actualizacion.setJustificacion(observacion != null && !observacion.isBlank() ? observacion : null);
 
             logisticasClient.actualizarEstadoEntrega(id, actualizacion);
             flash.addFlashAttribute("toastTipo", "success");
             flash.addFlashAttribute("toastMensaje", "¡Recepción confirmada! Gracias por avisarnos.");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("No se pudo confirmar la recepción de {}: {}", id, e.getMessage());
             flash.addFlashAttribute("toastTipo", "error");
             flash.addFlashAttribute("toastMensaje", e.getMessage());
         } catch (Exception e) {
@@ -284,6 +286,10 @@ public class EntidadViewController {
             logisticasClient.actualizarEstadoEntrega(id, actualizacion);
             flash.addFlashAttribute("toastTipo", "success");
             flash.addFlashAttribute("toastMensaje", "Se registró que la donación no fue recibida.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("No se pudo registrar NO_RECIBIDA para {}: {}", id, e.getMessage());
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje", e.getMessage());
         } catch (Exception e) {
             log.warn("No se pudo registrar NO_RECIBIDA para {}: {}", id, e.getMessage());
             flash.addFlashAttribute("toastTipo", "error");
@@ -465,6 +471,8 @@ public class EntidadViewController {
             item.put("donante", donacion.getDonanteName());
             item.put("fechaEntrega", donacion.getFechaEntrega() != null ? donacion.getFechaEntrega().toString() : null);
             item.put("cantidad", donacion.getCantidadTotalBienes());
+            item.put("imagen", donacion.imagenPrincipal());
+            item.put("imagenRespaldo", donacion.imagenRespaldo());
             return item;
         }).toList();
     }
@@ -582,7 +590,7 @@ public class EntidadViewController {
                             evento.getJustificacion() != null ? evento.getJustificacion() : evento.getReferenciaId()));
                 }
             }
-            if (entrega.getFotoComprobante() != null && !entrega.getFotoComprobante().isBlank()) {
+            if (entrega.getFotoRecepcion() != null && !entrega.getFotoRecepcion().isBlank()) {
                 items.add(new TimelineItem(null, "Foto de recepción cargada", "Comprobante disponible en el depósito."));
             }
         }

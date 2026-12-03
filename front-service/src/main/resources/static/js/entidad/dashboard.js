@@ -121,17 +121,21 @@
         const estado = etiquetaEstado(donacion, entrega);
         const entidad = data.entidad && data.entidad.razonSocial ? data.entidad.razonSocial : "Mi entidad";
         const zona = data.entidad && data.entidad.zona ? data.entidad.zona : "";
+        const imagenRespaldo = donacion && donacion.imagenRespaldo ? donacion.imagenRespaldo : "";
+        const imagen = donacion && donacion.imagen ? donacion.imagen : imagenRespaldo;
         const href = donacion && donacion.id
             ? `/entidad/donaciones/${encodeURIComponent(donacion.id)}`
             : "/entidad/donaciones";
-        return `<img class="popup-image" src="/images/donaciones/ejemplo.png"
-                     alt="Imagen de ejemplo de una donación">`
+        return `<a class="popup-card-link" href="${href}" aria-label="Ver detalle de la donación ${escapeHtml(titulo)}">`
+            + (imagen ? `<img class="popup-image" src="${escapeHtml(imagen)}"
+                     data-fallback="${escapeHtml(imagenRespaldo || imagen)}"
+                     alt="Imagen de la donación"
+                     onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}">` : "")
+            + `<span class="popup-main-row"><span class="popup-title">${escapeHtml(titulo)}</span>`
             + `<span class="popup-eyebrow" style="color:${colorEstado(entrega && entrega.estado || donacion && donacion.estado)}">`
-            + `${escapeHtml(estado)}</span>`
-            + `<div class="popup-title">${escapeHtml(titulo)}</div>`
-            + `<div class="popup-meta">${escapeHtml(entidad)}`
-            + (zona ? ` · ${escapeHtml(zona)}` : "") + `</div>`
-            + `<a class="popup-link" href="${href}">Ver donación →</a>`;
+            + `${escapeHtml(estado)}</span></span>`
+            + `<span class="popup-meta">${escapeHtml(entidad)}`
+            + (zona ? ` · ${escapeHtml(zona)}` : "") + `</span></a>`;
     }
 
     function focusDonacion(id) {
