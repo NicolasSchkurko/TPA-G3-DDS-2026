@@ -915,7 +915,7 @@
 @media (max-width: 1024px) { .seguimiento-layout { grid-template-columns: minmax(0, 1fr) 320px; } }
 
 @media (max-width: 860px) {
-    .notif-item { grid-template-columns: 1fr; }
+    .notif-item { grid-template-columns: minmax(0, 1fr); }
     .notif-dot { display: none; }
     .notif-actions { justify-content: flex-start; }
     .seguimiento-layout { display: block; height: auto; }
@@ -1105,23 +1105,64 @@
 
 @media (max-width: 720px) {
     .notif-item {
-        grid-template-columns: 10px minmax(0, 1fr);
-        gap: var(--gap-2);
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--gap-3);
         padding: var(--gap-3);
     }
 
     .notif-actions {
-        grid-column: 2;
-        justify-content: flex-start;
+        grid-column: 1;
+        justify-content: flex-end;
     }
 
     .notif-item p {
-        -webkit-line-clamp: 2;
+        -webkit-line-clamp: 3;
+    }
+
+    .notif-section-head {
+        align-items: flex-start;
+    }
+
+    .notif-section-title {
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 }
 
 @media (max-width: 600px) {
     .notification-detail-header { flex-direction: column; }
+
+    .notif-page .page-header form,
+    .notif-page .page-header form .btn {
+        width: 100%;
+    }
+
+    .notif-page .segmented {
+        display: flex;
+        width: 100%;
+    }
+
+    .notif-page .segmented a {
+        flex: 1 1 0;
+        justify-content: center;
+        padding-inline: var(--gap-2);
+    }
+
+    .notif-item {
+        padding: var(--gap-3);
+    }
+
+    .notif-actions {
+        width: 100%;
+    }
+
+    .notif-actions form {
+        flex: 1 1 auto;
+    }
+
+    .notif-actions .btn {
+        min-height: var(--hit);
+    }
 }
 
 /* =========================================================
