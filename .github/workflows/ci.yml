@@ -38,4 +38,4 @@ jobs:
           cache: maven
 
       - name: Tests
-        run: mvn -B -ntp test -pl ${{ matrix.module }}
+        run: mvn -B -ntp test -pl ${{ matrix.module }} -am

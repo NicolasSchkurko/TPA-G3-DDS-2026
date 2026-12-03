@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.services.LecturasNotificacionesServic
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -58,6 +59,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** El borde HTTP de {@code POST /notificaciones}: validación del body y cuerpo de error uniforme. */
+@AutoConfigureObservability
 @WebMvcTest(NotificadorController.class)
 @Import(MedioDeEnvioFactory.class)
 class NotificadorControllerTest {
