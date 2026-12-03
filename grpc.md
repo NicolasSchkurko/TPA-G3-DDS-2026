@@ -61,7 +61,7 @@ La solicitud lleva `id_donacion`, `estado`, `foto_url` y `justificacion`; la res
 
 ### Docker Compose
 
-- `docker-compose.yml`: configura Logística en `9090` y Donaciones en `9091`; Front apunta a ambos servicios. Los puertos gRPC no se publican en el host y permanecen en la red interna de Compose.
+- `docker-compose.yml`: configura Logística en `9090` y Donaciones en `9091`; Front apunta a ambos servicios. Para desarrollo, Compose publica esos puertos solo en loopback (`19090`/`19091`); Envoy llama a los puertos internos por la red de Compose.
 
 ## Compilar y ejecutar
 
@@ -84,7 +84,7 @@ La respuesta REST del Front a sus vistas no cambia; solo cambia el transporte de
 - RabbitMQ sigue transportando nuevas entregas y eventos de trazabilidad.
 - Si se decide migrar más operaciones, se deben agregar métodos al `.proto` compartido y adaptar cliente/servidor en el mismo cambio.
 - TLS mutuo está configurado para Front → Donaciones y Front → Logística. Los certificados de `certs/grpc-dev` son solo para desarrollo; producción requiere emitirlos y rotarlos mediante la PKI/gestor de secretos del entorno.
-- Los puertos gRPC no se publican en Compose. No deben exponerse públicamente sin controles de acceso.
+- En local, los puertos gRPC publicados se limitan a loopback. En nube, el acceso remoto debe quedar restringido por firewall/security group al servidor de Envoy; no abrirlos a Internet.
 - Donaciones → Incentivos: Donaciones tiene un cliente HTTP para notificar el impacto de una donación. Podría migrarse a gRPC, pero es una llamada puntual y ya hay lógica de reintento/outbox. HTTP cumple bien ese caso; el valor de gRPC sería bajo. Considerar si aparece una necesidad concreta de más volumen, menor latencia o un contrato interno más estricto.
 
 ## Actualizacion en vivo de estados en el Front
@@ -97,20 +97,41 @@ La respuesta REST del Front a sus vistas no cambia; solo cambia el transporte de
 
 # Rate Limiting
 
-| Servicio / entrada | Prioridad | Qué limitar |
-|---|---|---|
-| `front-service` | Alta | Solicitudes por IP o usuario autenticado; priorizar login, consultas de seguimiento y operaciones que disparan procesos costosos. |
-| `donaciones-service` | Alta | Alta de donaciones e importación de CSV, por su impacto en bases de datos y procesamiento. |
-| `logisticas-service` | Media-alta | Planificación de rutas, cambios de estado y endpoints administrativos. El servidor gRPC también debería tener límites de concurrencia o llamadas. |
-| `incentivos-service` | Media | Endpoints que crean impactos o modifican perfiles; proteger especialmente llamadas internas si pueden reintentarse. |
-| `notificaciones-service` | Media | Creación de notificaciones para evitar que una ráfaga genere envíos o acumulación excesiva. |
+Los cinco servicios HTTP tienen `RateLimitFilter`, con una rafaga de 120 solicitudes y reposicion a 120 tokens por minuto por proceso. En el Compose, el filtro del Front se desactiva (`RATE_LIMIT_ENABLED=false`) porque Caddy limita el ingreso publico; los otros cuatro servicios mantienen su filtro activo. Si se ejecuta Front directamente fuera del Compose, el filtro queda activo por defecto. Al agotarse el bucket responden `429 Too Many Requests` con `Retry-After`; los health checks quedan excluidos. Se ajusta con `RATE_LIMIT_REQUESTS` y `RATE_LIMIT_WINDOW_SECONDS`.
 
-aplicaría el rate limiting en las entradas HTTP de los servicios, donde llegan solicitudes externas o acciones que pueden consumir recursos. En este sistema, lo más práctico es centralizarlo en Envoy delante de front-service y, si quieren proteger también las APIs internas, poner un límite adicional para el tráfico que llega directamente a los servicios.
+### Limite para gRPC a traves de Envoy
 
-## Dónde colocarlo:
-- Envoy a la entrada pública, antes de front-service, limita el tráfico externo a toda la aplicación.
-- Para limitar una API de dominio directamente, Envoy debe estar delante de ese servicio y ser el único camino de entrada. Si los puertos de los servicios siguen publicados y accesibles por fuera, el tráfico podría saltarse el proxy.
-- Para gRPC, Envoy puede aplicar límites a métodos específicos; por ejemplo, al RPC de actualización de estado en Logística.
-- RabbitMQ no se limita con el rate limiting HTTP/gRPC de Envoy. Para proteger esos consumidores se ajustan concurrencia, prefetch, colas y capacidad de procesamiento del broker.
+La configuracion esta en `docker/envoy/grpc-ratelimit.yaml` y se carga desde el servicio `grpc-proxy` de `docker-compose.yml`. Limita el trafico gRPC que va de `front-service` a `donaciones-service` y `logisticas-service`:
 
-Como los servicios de dominio también publican puertos en Compose, para que la protección sea efectiva habría que revisar qué puertos deben quedar accesibles desde el host y cuáles solo dentro de la red interna.
+- Front se conecta a Envoy por el listener `19091` para Donaciones y `19090` para Logistica.
+- Cada listener aplica su propio filtro `envoy.filters.http.local_ratelimit`, con un bucket de 60 tokens que repone 60 tokens cada 60 segundos. Permite una rafaga inicial de 60 RPC y luego un promedio de 60 por minuto, compartido entre todas las llamadas que pasan por ese listener.
+- Cuando se agota el bucket, Envoy rechaza la llamada con HTTP `429` e incluye `Retry-After`.
+- Envoy recibe la conexion de Front por mTLS, verificando la CA y la identidad SPIFFE. Luego establece mTLS hacia el servicio de destino con el certificado cliente de Front; los servidores siguen validando esa identidad.
+- Los puertos del proxy no se publican en el host.
+
+### Ubicacion en servidores separados
+
+Envoy conserva los nombres DNS `donaciones-service` y `logisticas-service` como identidades estables: son los destinos `STRICT_DNS` y coinciden con el SAN DNS de los certificados de servidor. Al mover un backend, actualizar esos registros DNS privados para que apunten a la nueva IP; no cambiar el cluster ni el SNI del certificado. El DNS debe ser resoluble desde el contenedor `grpc-proxy`.
+
+Si Envoy y los backends estan en servidores distintos, publicar `9091` para Donaciones y `9090` para Logistica. Compose los liga por defecto a loopback con puertos altos (`19091`/`19090`) para desarrollo; se configura con `DONACIONES_GRPC_BIND_ADDRESS`, `DONACIONES_GRPC_HOST_PORT`, `LOGISTICAS_GRPC_BIND_ADDRESS` y `LOGISTICAS_GRPC_HOST_PORT` en el `.env` raiz. En nube se puede usar `0.0.0.0` para que el binding sobreviva a un cambio de IP, siempre que el firewall/security group solo permita conexiones desde Envoy. Los DNS privados estables `donaciones-service` y `logisticas-service` se actualizan para apuntar a la nueva IP; Envoy re-resuelve esos destinos con `STRICT_DNS` y el SAN/SNI de los certificados no cambia.
+
+Ejemplo para ejecutar solo los componentes de cada host desde el Compose compartido:
+
+```bash
+# Host de Front: Caddy, Front y Envoy
+docker compose up -d --build caddy grpc-proxy front-service
+
+# Host de Donaciones
+docker compose up -d --build donaciones-service
+
+# Host de Logistica
+docker compose up -d --build logisticas-service
+```
+
+Caddy acepta `FRONT_DOMAIN` y `FRONT_UPSTREAM` desde el `.env` raiz. El primero fija el hostname publico (por defecto `localhost`) y el segundo el destino HTTP del Front; usar un nombre DNS privado estable para que un cambio de IP solo requiera actualizar DNS. Si Caddy corre en otro servidor, el Front publica el puerto 8080 con `FRONT_BIND_ADDRESS=0.0.0.0` y el firewall solo acepta conexiones desde Caddy. Para dominios publicos Caddy gestiona TLS automaticamente; para `localhost` usa su CA local. Keycloak debe tener permitido el callback HTTPS de ese hostname. La configuracion base coloca Caddy y Envoy junto al Front; los limites siguen siendo por proceso y requieren coordinacion distribuida si se escala cualquiera de los proxies.
+
+La observabilidad usa contadores separados: `tpa.http.rate_limit.rejected` para los rechazos HTTP y `envoy_http_local_rate_limit_enforced` para los RPC rechazados por Envoy. Prometheus recolecta ambos y el dashboard `TPA - Vista general` los muestra en paneles propios. El contador `tpa.notificaciones.envios{resultado="4xx_transitorio"}` sigue midiendo respuestas transitorias de n8n, incluidos sus `429`; no mide los rechazos de nuestros limitadores.
+
+RabbitMQ corre en una VM externa, por lo que no se agrega un proxy de mensajes en este Compose. Los consumidores usan prefetch y concurrencia acotados para limitar el trabajo simultaneo y los mensajes sin confirmar; en Front y Logistica el valor predeterminado queda en un mensaje en vuelo. Esto aplica backpressure al consumo, pero no fija un maximo de publicaciones por segundo. Un limite de entrada de publicaciones requiere una politica/plugin en el broker o limitacion en los productores, y debe configurarse en la VM de RabbitMQ.
+
+Los filtros HTTP y los buckets de Envoy son locales a cada proceso. Si se despliegan varias replicas, el limite agregado se multiplica; para mantener un presupuesto comun hace falta un gateway/limitador distribuido.

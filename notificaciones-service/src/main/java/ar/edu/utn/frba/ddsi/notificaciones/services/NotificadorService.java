@@ -73,7 +73,6 @@ public class NotificadorService {
                 dto.getCuerpoMensaje(),
                 dto.getUrlMapa());
         repositorioNotificaciones.save(notificacion);
-        notificacionesRecibidas.increment();
 
         log.info("[SERVICE] Notificación {} guardada como {} (medio='{}', destino='{}', idSolicitud='{}')",
                 notificacion.getId(), notificacion.getEstado(), dto.getMedioDeContacto(),
@@ -88,12 +87,15 @@ public class NotificadorService {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
+                    notificacionesRecibidas.increment();
                     log.info("[SERVICE] Transacción confirmada: publicando el aviso de la notificación {}",
                             notificacion.getId());
                     productorNotificaciones.enviar(notificacion);
                 }
             });
         } else {
+            // Sin transaccion Spring activa, save ya hizo commit al retornar.
+            notificacionesRecibidas.increment();
             productorNotificaciones.enviar(notificacion);
         }
     }

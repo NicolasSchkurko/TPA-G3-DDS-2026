@@ -37,6 +37,11 @@ scrape_configs:
         target_label: application
         replacement: "$1"
 
+  - job_name: envoy-grpc-proxy
+    metrics_path: /stats/prometheus
+    static_configs:
+      - targets: ["grpc-proxy:9901"]
+
   - job_name: node
     static_configs:
       - targets: ["node-exporter:9100"]
