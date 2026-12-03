@@ -8,7 +8,7 @@
       "id": 1,
       "type": "timeseries",
       "title": "Latencia p95 de llamadas salientes (por hop)",
-      "description": "Métricas del cliente HTTP instrumentado con tracing. Cada serie es un servicio llamando a otro endpoint. Hacé click en un exemplar para abrir la traza en Zipkin.",
+      "description": "Métricas del cliente HTTP instrumentado con tracing. Cada serie es un servicio llamando a otro endpoint. Hacé click en un exemplar para abrir la traza en Grafana.",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
       "targets": [
@@ -32,7 +32,7 @@
       "id": 2,
       "type": "timeseries",
       "title": "Latencia p95 de servidor (por servicio)",
-      "description": "http.server.requests de cada servicio. Los exemplars llevan a la traza en Zipkin.",
+      "description": "http.server.requests de cada servicio. Los exemplars llevan a la traza en Grafana.",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
       "targets": [
@@ -54,23 +54,59 @@
     },
     {
       "id": 3,
-      "type": "traces",
-      "title": "Traza por ID (Zipkin)",
-      "description": "Pegá un traceId (sale en los logs como [traceId/spanId]) para ver el waterfall completo.",
-      "datasource": { "type": "zipkin", "uid": "zipkin" },
-      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 9 },
+      "type": "table",
+      "title": "Últimas trazas del servicio",
+      "description": "Últimas 20 trazas del servicio elegido arriba. Click en el Trace ID para abrir el waterfall completo en Grafana.",
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 9 },
       "targets": [
-        { "refId": "A", "queryType": "traceID", "query": "$traceId" }
-      ]
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"$servicio\" && rootName !~ \".*(actuator|heartbeat|health).*\" }",
+          "limit": 20,
+          "filters": []
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": { "show": false, "reducer": ["sum"], "countRows": false, "fields": "" }
+      }
     },
     {
       "id": 4,
+      "type": "row",
+      "title": "Traza puntual por ID (opcional)",
+      "collapsed": true,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 19 },
+      "panels": [
+        {
+          "id": 5,
+          "type": "traces",
+          "title": "Traza por ID",
+          "description": "Pegá un traceId en la variable Trace ID (arriba) para ver el waterfall acá. Si está vacío, no muestra nada.",
+          "datasource": { "type": "tempo", "uid": "tempo" },
+          "gridPos": { "h": 12, "w": 24, "x": 0, "y": 20 },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceId",
+              "query": "$traceId",
+              "filters": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
       "type": "text",
       "title": "Cómo navegar las trazas",
-      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 21 },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 20 },
       "options": {
         "mode": "markdown",
-        "content": "**Buscar trazas por servicio:** [Zipkin UI](http://localhost:9411) (barra de búsqueda: elegí servicio, span y rango).\n\n**Desde los gráficos:** los pontos de exemplar de las métricas HTTP abren la traza en Zipkin.\n\n**Desde los logs:** el patrón de log incluye `[traceId/spanId]`; copiá el traceId de Loki y pegalo en la variable `Trace ID` de arriba."
+        "content": "**Elegí un servicio arriba**: la tabla muestra sus últimas 20 trazas. Click en el `Trace ID` abre el waterfall en Grafana.\n\n**Desde las métricas:** hacé click en un punto de exemplar de los gráficos de latencia y abre la traza en Grafana.\n\n**Desde los logs:** cada línea trae un link `traceId` (Loki → Tempo) que abre la traza sin copiar nada.\n\n**Traza puntual:** si ya tenés el ID, pegalo en la variable `Trace ID` y desplegá la fila \"Traza puntual por ID\"."
       }
     }
   ],
@@ -79,6 +115,24 @@
   "tags": ["tpa", "trazas", "observabilidad"],
   "templating": {
     "list": [
+      {
+        "name": "servicio",
+        "label": "Servicio",
+        "type": "custom",
+        "query": "front-service,donaciones-service,incentivos-service,logisticas-service,notificaciones-service",
+        "current": { "selected": true, "text": "front-service", "value": "front-service" },
+        "options": [
+          { "selected": true, "text": "front-service", "value": "front-service" },
+          { "selected": false, "text": "donaciones-service", "value": "donaciones-service" },
+          { "selected": false, "text": "incentivos-service", "value": "incentivos-service" },
+          { "selected": false, "text": "logisticas-service", "value": "logisticas-service" },
+          { "selected": false, "text": "notificaciones-service", "value": "notificaciones-service" }
+        ],
+        "includeAll": false,
+        "multi": false,
+        "hide": 0,
+        "skipUrlSync": false
+      },
       {
         "name": "traceId",
         "label": "Trace ID",

@@ -173,11 +173,14 @@ services:
       - "${FRONT_BIND_ADDRESS:-127.0.0.1}:8080:8080"
     environment:
       SERVER_PORT: 8080
+      # Detras de Caddy: usa X-Forwarded-Proto/Host para armar la redirect_uri
+      # de OAuth (https://localhost en local, https://front... en la VM).
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
       # El limite publico se aplica en Caddy para contar una sola vez y excluir assets.
       RATE_LIMIT_ENABLED: "false"
-      FRONT_BASE_URL: https://${FRONT_DOMAIN:-localhost}
-      KEYCLOAK_POST_LOGOUT_REDIRECT_URI: https://${FRONT_DOMAIN:-localhost}/
-      KEYCLOAK_ACCOUNT_RETURN_URI: https://${FRONT_DOMAIN:-localhost}/donante/mapa
+      FRONT_BASE_URL: ${FRONT_PUBLIC_URL:-http://localhost:8080}
+      KEYCLOAK_POST_LOGOUT_REDIRECT_URI: ${FRONT_PUBLIC_URL:-http://localhost:8080}/
+      KEYCLOAK_ACCOUNT_RETURN_URI: ${FRONT_PUBLIC_URL:-http://localhost:8080}/donante/mapa
       DONACIONES_URL: http://donaciones-service:8084
       INCENTIVOS_URL: http://incentivos-service:8082
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
@@ -249,14 +252,23 @@ services:
     restart: unless-stopped
     logging: *default-logging
 
-  # Zipkin: almacena los spans que exportan los 5 servicios. Grafana lo usa para
-  # abrir trazas por ID y para los exemplars de las métricas HTTP.
-  zipkin:
-    image: openzipkin/zipkin:3
+  # Tempo: almacena los spans que exportan los 5 servicios (los recibe en
+  # formato Zipkin, así que no cambia el exporter). Grafana lo consulta para
+  # listar trazas por servicio, abrirlas por ID y linkear los exemplars.
+  tempo:
+    image: grafana/tempo:2.7.1
     profiles: ["observability"]
+    command:
+      - -config.file=/etc/tempo/tempo.yml
+    volumes:
+      - ./observability/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo-data:/var/tempo
     ports:
+      # 9411 además del API: permite correr un servicio con Maven fuera de
+      # Compose apuntando ZIPKIN_URL a localhost.
+      - "127.0.0.1:3200:3200"
       - "127.0.0.1:9411:9411"
-    mem_limit: 256m
+    mem_limit: 384m
     restart: unless-stopped
     logging: *default-logging
 
@@ -301,7 +313,7 @@ services:
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:3000:3000"
-    mem_limit: 192m
+    mem_limit: 256m
     restart: unless-stopped
     logging: *default-logging
     depends_on:
@@ -372,3 +384,4 @@ volumes:
   alertmanager-data:
   loki-data:
   alloy-data:
+  tempo-data:

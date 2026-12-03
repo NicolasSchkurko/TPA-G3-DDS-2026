@@ -1,0 +1,28 @@
+# Tempo single-binary: recibe los spans en formato Zipkin (puerto 9411, mismo
+# camino que usaban los servicios con Zipkin) y los expone a Grafana por 3200.
+
+server:
+  http_listen_port: 3200
+
+distributor:
+  receivers:
+    zipkin:
+      endpoint: 0.0.0.0:9411
+
+storage:
+  trace:
+    backend: local
+    local:
+      path: /var/tempo/traces
+    wal:
+      path: /var/tempo/wal
+
+# Misma ventana que Prometheus/Loki (15 días) para poder mirar métrica, log y
+# traza del mismo episodio. Se puede bajar si la VM queda corta de disco.
+compactor:
+  compaction:
+    block_retention: 360h
+
+# No mandar telemetría de uso a Grafana Labs.
+usage_report:
+  reporting_enabled: false

@@ -1,7 +1,7 @@
 # Observabilidad
 
 Stack self-hosted: Prometheus, Alertmanager, Grafana, node-exporter, Loki + Alloy (logs) y
-Zipkin (trazas).
+Tempo (trazas).
 
 ## Levantarlo
 
@@ -14,15 +14,16 @@ docker compose --profile observability up -d --build
 | Grafana | http://localhost:3000 (admin/admin; SSO "DonaTrack") |
 | Prometheus | http://localhost:9090 |
 | Alertmanager | http://localhost:9093 |
-| Zipkin | http://localhost:9411 |
+| Tempo | http://localhost:3200 (solo API; las trazas se ven en Grafana) |
 | Loki | http://localhost:3100 |
 
 ## Dashboards
 
 - **TPA - Vista general**: servicios, requests, 5xx, latencia, logs y alertas.
 - **TPA - Métricas de negocio**: contadores de dominio de los servicios.
-- **TPA - Trazas**: p95 por hop (métricas cliente), p95 servidor con exemplars y traza por ID
-  (Zipkin). Los exemplars de las métricas abren la traza; el traceId sale de los logs.
+- **TPA - Trazas**: últimas trazas por servicio (se abren dentro de Grafana), p95 por hop y
+  p95 servidor con exemplars. Los exemplars de las métricas abren la traza; el link `traceId`
+  de los logs también.
 
 ## Alertas
 
@@ -268,14 +269,26 @@ Los servicios loguean `[servicio] [requestId] [traceId/spanId]`.
 
 ## Trazas
 
-Micrometer Tracing (Brave) + Zipkin, propagación B3, sampling 100%. HTTP, Rabbit y gRPC
-instrumentados. Búsqueda por servicio en `http://localhost:9411`.
+Micrometer Tracing (Brave) exporta los spans en formato Zipkin y los manda a Tempo
+(`ZIPKIN_URL`, default `http://tempo:9411/api/v2/spans`), el backend de trazas de
+Grafana. Propagación B3, sampling 100%; HTTP, Rabbit y gRPC instrumentados.
+
+Todo se consulta desde Grafana, sin otra UI:
+
+- **TPA - Trazas**: lista las últimas trazas del servicio elegido; el click en el Trace ID abre
+  el waterfall en Grafana (Explore).
+- **Exemplars**: click en un punto de las métricas HTTP abre la traza.
+- **Logs**: el campo derivado `traceId` de Loki convierte el `[traceId/spanId]` del log en
+  un link que abre la traza.
+
+Tempo no tiene UI propia: es solo storage. El formato de export sigue siendo Zipkin porque
+es el que habla Brave; si en el futuro se migra a OTLP, solo cambia el exporter.
 
 ## Troubleshooting
 
 - Target DOWN: verificar que el servicio esté `healthy` y que su hostname esté en
   `SERVICIOS_INTERNOS` (el ACL de los backends protege `/actuator/prometheus`).
-- Sin trazas: `ZIPKIN_URL` (default `http://zipkin:9411/api/v2/spans`).
+- Sin trazas: `ZIPKIN_URL` (default `http://tempo:9411/api/v2/spans`) y `docker compose logs tempo`.
 - Sin logs: `docker compose logs alloy loki`.
 - Grafana sin datos: revisar que Prometheus tenga el datasource `prometheus` (uid).
 - Alertmanager no notifica: `docker compose logs alertmanager`. Si el webhook responde

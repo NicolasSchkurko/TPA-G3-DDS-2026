@@ -29,12 +29,14 @@
         "http://localhost:8080/login/oauth2/code/keycloak",
         "http://localhost:8080/*",
         "https://localhost/login/oauth2/code/keycloak",
-        "https://localhost/*"
+        "https://localhost/*",
+        "http://127.0.0.1:8080/login/oauth2/code/keycloak",
+        "http://127.0.0.1:8080/*"
       ],
-      "webOrigins": ["http://localhost:8080", "https://localhost"],
+      "webOrigins": ["http://localhost:8080", "https://localhost", "http://127.0.0.1:8080"],
       "defaultClientScopes": ["profile", "email", "roles", "web-origins", "acr", "basic"],
       "attributes": {
-        "post.logout.redirect.uris": "http://localhost:8080/##https://localhost/"
+        "post.logout.redirect.uris": "http://localhost:8080/##https://localhost/##http://127.0.0.1:8080/##http://localhost:8080/*##https://localhost/*##http://127.0.0.1:8080/*"
       },
       "protocolMappers": [
         {
