@@ -57,12 +57,15 @@
         const name = card.dataset.name || "Entidad beneficiaria";
         const rubro = card.dataset.rubro;
         const address = card.querySelector(".entity-address")?.textContent.trim();
-        const content = [
+        const details = [
             `<strong>${escapeHtml(name)}</strong>`,
             rubro ? `<div>${escapeHtml(rubro)}</div>` : "",
-            address ? `<div>${escapeHtml(address)}</div>` : "",
-            id ? `<a class="popup-link" href="/perfil/entidad/${encodeURIComponent(id)}">Ver perfil público →</a>` : ""
+            address ? `<div>${escapeHtml(address)}</div>` : ""
         ].join("");
+        const content = id
+            ? `<a class="popup-card-link" href="/perfil/entidad/${encodeURIComponent(id)}"
+                 aria-label="Ver perfil público de ${escapeHtml(name)}">${details}</a>`
+            : details;
 
         let marker = markersByEntityId.get(id);
         if (marker) {
