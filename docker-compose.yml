@@ -184,18 +184,20 @@ services:
     image: prom/alertmanager:v0.27.0
     profiles: ["observability"]
     environment:
-      SMTP_SMARTHOST: ${SMTP_SMARTHOST:-}
-      SMTP_USERNAME: ${SMTP_USERNAME:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      SMTP_FROM: ${SMTP_FROM:-}
-      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+      # Servicio externo de heartbeats (Healthchecks.io, Cronitor, etc.). El
+      # default es un puerto cerrado: Alertmanager arranca, pero el Watchdog no
+      # tiene a donde mandar hasta que se configure. En el overlay local hay un
+      # sink de prueba; en la VM, apuntar a la URL real.
+      WATCHDOG_URL: ${WATCHDOG_URL:-http://127.0.0.1:9/heartbeat}
+    # Alertmanager no expande variables de entorno en el YAML. El entrypoint
+    # escribe la URL en /tmp/watchdog_url y el receiver la lee con url_file.
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        sed -e 's|$${SMTP_SMARTHOST}|'"$$SMTP_SMARTHOST"'|g' -e 's|$${SMTP_USERNAME}|'"$$SMTP_USERNAME"'|g' -e 's|$${SMTP_PASSWORD}|'"$$SMTP_PASSWORD"'|g' -e 's|$${SMTP_FROM}|'"$$SMTP_FROM"'|g' -e 's|$${ALERT_EMAIL_TO}|'"$$ALERT_EMAIL_TO"'|g' /etc/alertmanager/alertmanager.template.yml > /tmp/alertmanager.yml
-        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
+        printf '%s' "$$WATCHDOG_URL" > /tmp/watchdog_url
+        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager
     volumes:
-      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.template.yml:ro
+      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
     ports:
       - "127.0.0.1:9093:9093"

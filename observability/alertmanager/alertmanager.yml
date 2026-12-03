@@ -1,8 +1,11 @@
 # Ruteo de alertas.
 #
-# Las de la aplicacion van por el webhook de notificaciones-service, que las encola,
-# persiste y manda por n8n. Las de infraestructura van por mail directo (SMTP), sin
-# depender de notificaciones/n8n: si se cae el canal, la alerta igual sale.
+# Todas las alertas (aplicacion e infraestructura) van por el webhook de
+# notificaciones-service. Ese endpoint las persiste, las publica en Rabbit y las
+# manda por n8n; no hay SMTP directo en Alertmanager.
+#
+# Consecuencia asumida: si notificaciones-service o n8n estan caidos, tampoco sale
+# una alerta de infraestructura. El Watchdog (P1) es el que cubre ese punto ciego.
 
 route:
   receiver: app-webhook
@@ -11,10 +14,15 @@ route:
   group_interval: 5m
   repeat_interval: 4h
   routes:
-    # ServicioCaido (for: 10m) y DiscoBajo no dependen del webhook de notificaciones.
+    # Watchdog: heartbeat cada minuto a un servicio externo. No pasa por
+    # notificaciones/n8n a proposito: si ese canal se cae, el Watchdog tiene que
+    # seguir avisando. La URL sale de WATCHDOG_URL (ver compose).
     - matchers:
-        - equipo="infra"
-      receiver: infra-email
+        - alertname="Watchdog"
+      receiver: watchdog
+      group_wait: 0s
+      group_interval: 1m
+      repeat_interval: 1m
 
 receivers:
   - name: app-webhook
@@ -22,14 +30,13 @@ receivers:
       - url: http://notificaciones-service:8083/api/notificaciones/alerta
         send_resolved: true
 
-  - name: infra-email
-    email_configs:
-      - to: ${ALERT_EMAIL_TO}
-        from: ${SMTP_FROM}
-        smarthost: ${SMTP_SMARTHOST}
-        auth_username: ${SMTP_USERNAME}
-        auth_password: ${SMTP_PASSWORD}
-        require_tls: true
+  # url_file lo escribe el entrypoint del compose a partir de WATCHDOG_URL. Si se
+  # corre Alertmanager fuera de Docker, crear ese archivo a mano o usar `url`.
+  - name: watchdog
+    webhook_configs:
+      - url_file: /tmp/watchdog_url
+        send_resolved: false
+        max_alerts: 0
 
 inhibit_rules:
   # Si el servicio no responde, las alertas derivadas son ruido.

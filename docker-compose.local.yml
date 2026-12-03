@@ -281,16 +281,33 @@ services:
       keycloak:
         condition: service_started
 
+  # Mock local del servicio externo de heartbeats. Sirve para ver que el
+  # Watchdog late, pero no avisa si deja de recibir: en la VM, WATCHDOG_URL
+  # tiene que apuntar a Healthchecks.io/Cronitor o al servicio que usen.
+  watchdog-sink:
+    image: python:3.12-alpine
+    profiles: ["observability"]
+    command:
+      - python
+      - -c
+      - |
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                largo = int(self.headers.get('Content-Length', 0))
+                self.rfile.read(largo)
+                print('watchdog heartbeat', flush=True)
+                self.send_response(200)
+                self.end_headers()
+            def log_message(self, *args):
+                pass
+        HTTPServer(('0.0.0.0', 8080), Handler).serve_forever()
+    mem_limit: 32m
+    restart: unless-stopped
+
   alertmanager:
     environment:
-      # Alertmanager valida el receiver de mail al arrancar: sin estos valores el
-      # perfil observability falla con "missing to address in email config".
-      # Son dummy para local; en la VM se configuran los SMTP reales en el .env.
-      SMTP_SMARTHOST: localhost:25
-      SMTP_USERNAME: local
-      SMTP_PASSWORD: local
-      SMTP_FROM: alertmanager@localhost
-      ALERT_EMAIL_TO: admin@localhost
+      WATCHDOG_URL: ${WATCHDOG_URL:-http://watchdog-sink:8080/heartbeat}
 
 volumes:
   mysql-data:
