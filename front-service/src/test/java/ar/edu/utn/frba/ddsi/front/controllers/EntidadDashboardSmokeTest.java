@@ -68,9 +68,17 @@ class EntidadDashboardSmokeTest {
                 .andExpect(status().isOk())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                         .string(org.hamcrest.Matchers.containsString(
+                                "href=\"/entidad/donaciones/" + idDonacion + "\"")))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString("Ver el detalle de la donación")));
+
+        mockMvc.perform(get("/entidad/donaciones/" + idDonacion).session(sessionEntidad()))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString(
                                 "href=\"/entidad?donacion=" + idDonacion + "\"")))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
-                        .string(org.hamcrest.Matchers.containsString("Ver la donación en el mapa")));
+                        .string(org.hamcrest.Matchers.containsString("Seguimiento de la entrega")));
     }
 
     private static EntidadBeneficiariaDTO entidad(UUID id) {

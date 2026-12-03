@@ -75,6 +75,8 @@
                         <time th:if="${item.fecha != null}" th:text="${item.fecha}">2026-06-12</time>
                     </li>
                 </ol>
+                <a class="btn btn-secondary btn-block" style="margin-top: var(--gap-4);"
+                   th:href="@{/entidad(donacion=${donacion.id})}">Ver donación en el mapa</a>
             </section>
         </div>
 
@@ -146,6 +148,99 @@
                 </div>
             </div>
         </aside>
+    <section class="card donation-info-card" aria-labelledby="donationInfoTitle"
+             th:with="fotosDonacion=${donacion.imagenesVisibles()}">
+        <div class="donation-info-head">
+            <div>
+                <h2 id="donationInfoTitle">Información de la donación</h2>
+                <p th:if="${!#strings.isEmpty(donacion.descripcionVisible())}"
+                   th:text="${donacion.descripcionVisible()}">Descripción de la donación</p>
+            </div>
+            <span class="chip chip-info" th:classappend="${donacion.claseEstado()}"
+                  th:text="${donacion.etiquetaEstado()}">Estado</span>
+        </div>
+
+        <dl class="donation-info-facts">
+            <div>
+                <dt>Donante</dt>
+                <dd th:text="${donacion.donanteName != null and !#strings.isEmpty(donacion.donanteName)
+                        ? donacion.donanteName : 'No informado'}">Donante</dd>
+            </div>
+            <div>
+                <dt>Entidad</dt>
+                <dd th:text="${donacion.tieneEntidad() ? donacion.entidadBeneficiaria : 'No asignada'}">Entidad</dd>
+            </div>
+            <div>
+                <dt>Categoría / Subcategoría</dt>
+                <dd th:text="${(donacion.categoriaBienName != null ? donacion.categoriaBienName : 'Sin categoría')
+                        + (donacion.subcategoriaName != null and !#strings.isEmpty(donacion.subcategoriaName)
+                        ? ' / ' + donacion.subcategoriaName : '')}">Categoría</dd>
+            </div>
+            <div>
+                <dt>Cantidad total</dt>
+                <dd th:text="${donacion.cantidadTotalBienes != null ? donacion.cantidadTotalBienes : 0}">0</dd>
+            </div>
+            <div>
+                <dt>Fecha de entrega</dt>
+                <dd th:text="${donacion.fechaEntrega != null
+                        ? #temporals.format(donacion.fechaEntrega, 'dd/MM/yyyy') : 'Sin fecha'}">Sin fecha</dd>
+            </div>
+        </dl>
+
+        <div class="donation-info-section">
+            <div class="donation-info-section-head">
+                <h3>Bienes</h3>
+                <span class="chip" th:text="${#lists.size(donacion.bienes)} + ' ítem(s)'">0 ítems</span>
+            </div>
+            <p class="donation-info-empty" th:if="${#lists.isEmpty(donacion.bienes)}">
+                Esta donación no tiene bienes detallados.
+            </p>
+            <ul class="donation-info-items" th:unless="${#lists.isEmpty(donacion.bienes)}">
+                <li th:each="bien : ${donacion.bienes}">
+                    <span class="donation-info-item-image">
+                        <img th:if="${bien.urlFoto != null and !#strings.isEmpty(bien.urlFoto)}"
+                             th:src="${bien.urlFoto}"
+                             th:alt="${'Foto de ' + (bien.descripcion != null ? bien.descripcion : 'un bien')}"
+                             loading="lazy">
+                        <svg th:unless="${bien.urlFoto != null and !#strings.isEmpty(bien.urlFoto)}"
+                             viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                             stroke-width="1.1" aria-hidden="true">
+                            <path d="M2 4.5 8 2l6 2.5v7L8 14l-6-2.5zM2 4.5 8 7l6-2.5M8 7v7"/>
+                        </svg>
+                    </span>
+                    <div class="donation-info-item-copy">
+                        <strong th:text="${bien.descripcion != null and !#strings.isEmpty(bien.descripcion)
+                                ? bien.descripcion : 'Bien sin descripción'}">Bien</strong>
+                        <span>
+                            <span th:text="${(bien.categoria != null ? bien.categoria : 'Sin categoría')
+                                    + (bien.subcategoria != null and !#strings.isEmpty(bien.subcategoria)
+                                    ? ' / ' + bien.subcategoria : '')}">Categoría</span>
+                            <span th:if="${bien.fechaVencimiento != null}"
+                                  th:text="${' · Vence: ' + #temporals.format(bien.fechaVencimiento, 'dd/MM/yyyy')}"> · Vence</span>
+                            <span th:if="${bien.fechaVencimiento == null}"
+                                  th:text="${' · ' + (bien.usado != null and bien.usado ? 'Usado' : 'Nuevo')}"> · Nuevo</span>
+                        </span>
+                    </div>
+                    <span class="donation-info-quantity"
+                          th:text="${(bien.cantidad != null ? bien.cantidad : 0) + ' '
+                                  + (bien.unidadDeMedida != null ? bien.unidadDeMedida.toLowerCase() : 'unidades')}">0 unidades</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="donation-info-section"
+             th:if="${!#lists.isEmpty(fotosDonacion)}">
+            <div class="donation-info-section-head">
+                <h3>Fotos</h3>
+            </div>
+            <div class="donation-info-photos">
+                <img th:each="foto, fotoStat : ${fotosDonacion}"
+                     th:src="${foto}"
+                     th:alt="${'Foto ' + (fotoStat.index + 1) + ' de la donación'}"
+                     loading="lazy">
+            </div>
+        </div>
+    </section>
     </div>
 </main>
 
