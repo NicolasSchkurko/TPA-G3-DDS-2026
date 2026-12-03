@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.EstadoEntrega
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.ItemEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.Parada.Parada;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
@@ -51,11 +52,44 @@ class GestorCicloEntregaTest {
 
     private Ruta rutaCon(ItemEntrega item) {
         Ruta ruta = new Ruta(null);
+        ruta.setEstado(EstadoRuta.EN_CURSO);
         Parada parada = new Parada();
         parada.getItems().add(item);
         ruta.getParadas().add(parada);
         when(repoRutas.findFirstByParadasItemsIdDonacion(ID_DONACION)).thenReturn(Optional.of(ruta));
         return ruta;
+    }
+
+    @Test
+    @DisplayName("Iniciar entrega guarda el nuevo estado y sincroniza la ruta")
+    void iniciarEntregaSincronizaLaRuta() {
+        ItemEntrega item = item(EstadoEntrega.PENDIENTE);
+        ItemEntrega itemDeRuta = new ItemEntrega(ID_DONACION, 1, UnidadDeMedida.UNIDADES, null);
+        Ruta ruta = rutaCon(itemDeRuta);
+        when(gestorPublicacionEventos.publicarInicioEntrega(item)).thenAnswer(invocacion -> {
+            item.setEstado(EstadoEntrega.EN_CAMINO);
+            return item;
+        });
+
+        gestor().iniciarEntrega(ID_DONACION);
+
+        verify(repoItemEntrega).save(item);
+        verify(repoRutas).save(ruta);
+        assertThat(itemDeRuta.getEstado()).isEqualTo(EstadoEntrega.EN_CAMINO);
+    }
+
+    @Test
+    @DisplayName("No se puede iniciar una entrega fuera de una ruta en curso")
+    void iniciarEntregaRequiereRutaEnCurso() {
+        ItemEntrega item = item(EstadoEntrega.PENDIENTE);
+        Ruta ruta = rutaCon(item);
+        ruta.setEstado(EstadoRuta.PROGRAMADA);
+
+        assertThatThrownBy(() -> gestor().iniciarEntrega(ID_DONACION))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Iniciá la ruta");
+
+        verify(gestorPublicacionEventos, never()).publicarInicioEntrega(item);
     }
 
     @Test
@@ -117,7 +151,7 @@ class GestorCicloEntregaTest {
     @Test
     @DisplayName("Confirmar guarda el ítem y sincroniza la parada de la ruta")
     void confirmarSincronizaLaRuta() {
-        ItemEntrega item = item(EstadoEntrega.EN_CAMINO);
+        ItemEntrega item = item(EstadoEntrega.RECIBIDA);
         ItemEntrega itemDeRuta = new ItemEntrega(ID_DONACION, 1, UnidadDeMedida.UNIDADES, null);
         Ruta ruta = rutaCon(itemDeRuta);
         when(gestorPublicacionEventos.publicarEntregaConfirmada(item, ruta, "http://foto"))

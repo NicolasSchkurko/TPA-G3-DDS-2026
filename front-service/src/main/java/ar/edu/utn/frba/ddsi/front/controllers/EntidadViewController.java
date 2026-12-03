@@ -197,12 +197,11 @@ public class EntidadViewController {
         model.addAttribute("donacion", donacion);
         model.addAttribute("entrega", entrega);
         model.addAttribute("timeline", timeline(donacion, entrega));
-        // Solo EN_CAMINO: logística rechaza confirmar o rechazar una entrega que todavía está en
-        // depósito (ver GestorPublicacionEventos#publicarEntregaConfirmada). Si habilitamos PENDIENTE,
-        // la vista ofrece una acción que el servicio nunca va a aceptar.
+        // La entidad confirma primero que recibió el paquete; el chofer cierra la entrega después.
         model.addAttribute("puedeConfirmar", entrega != null
                 && "EN_CAMINO".equalsIgnoreCase(entrega.getEstado()));
         model.addAttribute("yaConfirmada", entrega != null && "ENTREGADA".equalsIgnoreCase(entrega.getEstado()));
+        model.addAttribute("recepcionConfirmada", entrega != null && "RECIBIDA".equalsIgnoreCase(entrega.getEstado()));
         return "entidad/donacion-detalle";
     }
 
@@ -237,7 +236,7 @@ public class EntidadViewController {
 
         try {
             LogisticaDTOs.ActualizacionEntrega actualizacion = new LogisticaDTOs.ActualizacionEntrega();
-            actualizacion.setEstado("ENTREGADA");
+            actualizacion.setEstado("RECIBIDA");
             actualizacion.setFotoUrl(fileStorageService.guardarImagenDesdeDataUrl(fotoBase64));
             actualizacion.setJustificacion(observacion != null && !observacion.isBlank() ? observacion : null);
 
@@ -589,7 +588,7 @@ public class EntidadViewController {
                             evento.getJustificacion() != null ? evento.getJustificacion() : evento.getReferenciaId()));
                 }
             }
-            if (entrega.getFotoComprobante() != null && !entrega.getFotoComprobante().isBlank()) {
+            if (entrega.getFotoRecepcion() != null && !entrega.getFotoRecepcion().isBlank()) {
                 items.add(new TimelineItem(null, "Foto de recepción cargada", "Comprobante disponible en el depósito."));
             }
         }

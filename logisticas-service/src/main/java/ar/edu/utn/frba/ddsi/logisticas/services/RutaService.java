@@ -112,12 +112,19 @@ public class RutaService {
     Ruta rutaActual = rutaDelChoferPorEstado(idChofer, EstadoRuta.EN_CURSO);
     rutaActual = gestorRutas.obtenerRutaActualizada(rutaActual.getIdRuta());
 
+    boolean recepcionPendienteDeCierre = rutaActual.getParadas().stream()
+            .flatMap(parada -> parada.getItems().stream())
+            .anyMatch(item -> item.getEstado() == EstadoEntrega.RECIBIDA);
+    if (recepcionPendienteDeCierre) {
+      throw new IllegalStateException("No se puede finalizar la ruta: cerrá primero las entregas cuya recepción confirmó la entidad.");
+    }
+
     for (Parada parada : rutaActual.getParadas()) {
       for (ItemEntrega item : parada.getItems()) {
-        if (item.getEstado() != EstadoEntrega.ENTREGADA) {
-          gestorPublicacionEventos.publicarReingresoDeposito(item);
-        } else {
+        if (item.getEstado() == EstadoEntrega.ENTREGADA) {
           gestorRutas.eliminarItemSiExiste(item.getIdDonacion());
+        } else if (item.getEstado() != EstadoEntrega.PENDIENTE) {
+          gestorPublicacionEventos.publicarReingresoDeposito(item);
         }
       }
     }

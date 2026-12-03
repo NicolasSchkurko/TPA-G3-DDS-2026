@@ -131,6 +131,29 @@ class GestorPublicacionEventosTest {
     }
 
     @Test
+    @DisplayName("Iniciar la ruta no inicia automáticamente cada entrega")
+    void iniciarRutaNoIniciaAutomaticamenteLasEntregas() {
+        ItemEntrega item = item(ID_DONACION_A);
+
+        gestor().publicarInicioRuta(rutaCon(item));
+
+        assertThat(item.getEstado()).isEqualTo(EstadoEntrega.PENDIENTE);
+    }
+
+    @Test
+    @DisplayName("El chofer puede iniciar una entrega pendiente")
+    void iniciarEntregaPasaAEnCamino() {
+        ItemEntrega item = item(ID_DONACION_A);
+
+        gestor().publicarInicioEntrega(item);
+
+        assertThat(item.getEstado()).isEqualTo(EstadoEntrega.EN_CAMINO);
+        assertThat(item.getEventos()).singleElement()
+                .extracting(EventoLogistica::getTipoEvento)
+                .isEqualTo("ENTREGA_EN_CAMINO");
+    }
+
+    @Test
     @DisplayName("Al broker sale un solo INICIO_RUTA, aunque la ruta lleve varios items")
     void alBrokerSaleUnSoloInicioDeRuta() {
         // El consumidor notifica una vez por mensaje: N mensajes serian N notificaciones del
@@ -144,7 +167,7 @@ class GestorPublicacionEventosTest {
     @DisplayName("Punto 69: el ítem conserva solo el último evento")
     void elItemConservaSoloElUltimoEvento() {
         ItemEntrega item = item(ID_DONACION_A);
-        item.setEstado(EstadoEntrega.EN_CAMINO);
+        item.setEstado(EstadoEntrega.RECIBIDA);
         item.getEventos().add(new EventoLogistica(
             "EVENTO_VIEJO", ID_DONACION_A.toString(), java.time.LocalDateTime.now(), null));
 
@@ -158,7 +181,7 @@ class GestorPublicacionEventosTest {
     @DisplayName("Punto 69: un ítem con eventos null (leído de Mongo) no rompe al guardar el último")
     void elItemConEventosNullNoRompe() {
         ItemEntrega item = item(ID_DONACION_A);
-        item.setEstado(EstadoEntrega.EN_CAMINO);
+        item.setEstado(EstadoEntrega.RECIBIDA);
         item.setEventos(null);
 
         gestor().publicarEntregaConfirmada(item, rutaCon(item), "http://foto.jpg");
@@ -171,7 +194,7 @@ class GestorPublicacionEventosTest {
     @DisplayName("Una entrega confirmada guarda su evento con la FK al item, no con la del otro")
     void laEntregaConfirmadaGuardaConSuFk() {
         ItemEntrega item = item(ID_DONACION_A);
-        item.setEstado(EstadoEntrega.EN_CAMINO);
+        item.setEstado(EstadoEntrega.RECIBIDA);
 
         gestor().publicarEntregaConfirmada(item, rutaCon(item), "http://foto.jpg");
 
@@ -184,7 +207,7 @@ class GestorPublicacionEventosTest {
     @DisplayName("Con transaccion abierta el evento NO se publica hasta el commit")
     void noSePublicaAntesDelCommit() {
         ItemEntrega item = item(ID_DONACION_A);
-        item.setEstado(EstadoEntrega.EN_CAMINO);
+        item.setEstado(EstadoEntrega.RECIBIDA);
 
         TransactionSynchronizationManager.initSynchronization();
         gestor().publicarEntregaConfirmada(item, rutaCon(item), "http://foto.jpg");
@@ -203,7 +226,7 @@ class GestorPublicacionEventosTest {
     @DisplayName("Un rollback deja el evento sin publicar: es el fantasma que se iba")
     void unRollbackNoPublica() {
         ItemEntrega item = item(ID_DONACION_A);
-        item.setEstado(EstadoEntrega.EN_CAMINO);
+        item.setEstado(EstadoEntrega.RECIBIDA);
 
         TransactionSynchronizationManager.initSynchronization();
         gestor().publicarEntregaConfirmada(item, rutaCon(item), "http://foto.jpg");
@@ -225,7 +248,7 @@ class GestorPublicacionEventosTest {
         // de afterCommit, el controller responde 500 por un cambio que en la base si ocurrio y el
         // reintento del cliente encuentra el estado ya avanzado.
         ItemEntrega item = item(ID_DONACION_A);
-        item.setEstado(EstadoEntrega.EN_CAMINO);
+        item.setEstado(EstadoEntrega.RECIBIDA);
 
         TransactionSynchronizationManager.initSynchronization();
         gestor().publicarEntregaConfirmada(item, rutaCon(item), "http://foto.jpg");
@@ -246,7 +269,7 @@ class GestorPublicacionEventosTest {
         // Agendar la publicacion para un commit que no existe la perderia: es lo que pasa con
         // las llamadas que no abren transaccion.
         ItemEntrega item = item(ID_DONACION_A);
-        item.setEstado(EstadoEntrega.EN_CAMINO);
+        item.setEstado(EstadoEntrega.RECIBIDA);
 
         gestor().publicarEntregaConfirmada(item, rutaCon(item), "http://foto.jpg");
 

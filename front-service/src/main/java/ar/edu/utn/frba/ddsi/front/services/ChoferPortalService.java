@@ -100,6 +100,27 @@ public class ChoferPortalService {
         logisticasClient.terminarRuta(chofer.getIdChofer());
     }
 
+    public void marcarEnCamino(Authentication authentication, UUID idDonacion) {
+        ChoferDTO chofer = choferRequerido(authentication);
+        LogisticaDTOs.Ruta ruta = logisticasClient.obtenerRutaActivaDelChofer(chofer.getIdChofer());
+        if (ruta == null) {
+            throw new IllegalArgumentException("No tenés una ruta activa para marcar entregas.");
+        }
+        if (!"EN_CURSO".equalsIgnoreCase(ruta.getEstado())) {
+            throw new IllegalArgumentException("Iniciá la ruta antes de marcar entregas.");
+        }
+        if (!rutaContiene(ruta, idDonacion)) {
+            throw new IllegalArgumentException("Esa entrega no pertenece a tu ruta activa.");
+        }
+        if (!esParadaActual(ruta, idDonacion)) {
+            throw new IllegalArgumentException("Primero terminá la parada actual antes de iniciar esta entrega.");
+        }
+
+        LogisticaDTOs.ActualizacionEntrega actualizacion = new LogisticaDTOs.ActualizacionEntrega();
+        actualizacion.setEstado("EN_CAMINO");
+        logisticasClient.actualizarEstadoEntrega(idDonacion, actualizacion);
+    }
+
     public void confirmarEntrega(Authentication authentication, UUID idDonacion,
                                  String fotoBase64, String observacion) {
         if (fotoBase64 == null || fotoBase64.length() < 100) {
@@ -122,6 +143,9 @@ public class ChoferPortalService {
         }
         if (!esParadaActual(ruta, idDonacion)) {
             throw new IllegalArgumentException("Primero terminá la parada actual antes de marcar esta entrega.");
+        }
+        if (!recepcionConfirmada(ruta, idDonacion)) {
+            throw new IllegalStateException("La entidad debe confirmar la recepción antes de cerrar esta entrega.");
         }
 
         LogisticaDTOs.ActualizacionEntrega actualizacion = new LogisticaDTOs.ActualizacionEntrega();
@@ -349,11 +373,28 @@ public class ChoferPortalService {
                 .anyMatch(idDonacion::equals);
     }
 
+    private static boolean recepcionConfirmada(LogisticaDTOs.Ruta ruta, UUID idDonacion) {
+        if (ruta.getParadas() == null) return false;
+        for (LogisticaDTOs.Parada parada : ruta.getParadas()) {
+            if (parada.getItems() == null || parada.getItems().getBienes() == null
+                    || parada.getItems().getIdsDonaciones() == null) continue;
+            List<UUID> ids = parada.getItems().getIdsDonaciones();
+            List<LogisticaDTOs.Bien> bienes = parada.getItems().getBienes();
+            for (int i = 0; i < Math.min(ids.size(), bienes.size()); i++) {
+                if (idDonacion.equals(ids.get(i))) {
+                    return "RECIBIDA".equalsIgnoreCase(bienes.get(i).getEstado());
+                }
+            }
+        }
+        return false;
+    }
+
     private static String etiquetaEstado(String estado) {
         if (estado == null) return "Pendiente";
         return switch (estado.toUpperCase(Locale.ROOT)) {
             case "PENDIENTE" -> "Pendiente";
             case "EN_CAMINO" -> "En camino";
+            case "RECIBIDA" -> "Recepción confirmada · lista para cerrar";
             case "ENTREGADA" -> "Entregada";
             case "NO_RECIBIDA" -> "No recibida";
             default -> estado;

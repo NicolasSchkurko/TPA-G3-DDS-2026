@@ -63,7 +63,7 @@ public class RutaController {
   }
 
   @Operation(summary = "El chofer informa el inicio de su ruta",
-      description = "Cambia el estado de la ruta a EN_CURSO y transiciona los ítems a EN_TRASLADO. Notifica vía eventos.")
+      description = "Cambia la ruta a EN_CURSO y notifica el traslado. Cada ítem pasa a EN_CAMINO cuando el chofer inicia esa entrega.")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Ruta iniciada con éxito."),
       @ApiResponse(responseCode = "400", description = "Payload inválido."),
@@ -73,7 +73,7 @@ public class RutaController {
   @PatchMapping("/chofer/{idChofer}/iniciar")
   public ResponseEntity<String> iniciarRuta(@PathVariable UUID idChofer) {
     rutaService.iniciarRuta(idChofer);
-    return ResponseEntity.ok("Ruta iniciada correctamente. Los paquetes asociados se encuentran en traslado.");
+    return ResponseEntity.ok("Ruta iniciada correctamente. Marcá cada paquete en camino al iniciar su entrega.");
   }
 
   @Operation(summary = "El chofer finaliza su jornada y ruta activa",
@@ -81,7 +81,7 @@ public class RutaController {
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Ruta finalizada con éxito."),
       @ApiResponse(responseCode = "404", description = "Chofer o ruta no encontrados."),
-      @ApiResponse(responseCode = "409", description = "El chofer no tiene una ruta EN_CURSO.")
+      @ApiResponse(responseCode = "409", description = "El chofer no tiene una ruta EN_CURSO o hay recepciones pendientes de cierre.")
   })
   @PatchMapping("/chofer/{idChofer}/terminar")
   public ResponseEntity<String> terminarRuta(@PathVariable UUID idChofer) {

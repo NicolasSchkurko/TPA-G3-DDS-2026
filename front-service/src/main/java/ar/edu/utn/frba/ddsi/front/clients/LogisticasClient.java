@@ -15,6 +15,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.util.List;
 import java.util.UUID;
@@ -84,7 +85,7 @@ public class LogisticasClient {
         }
     }
 
-    /** gRPC: confirmar (ENTREGADA) o rechazar (NO_RECIBIDA) una entrega. */
+    /** gRPC: actualizar el estado de una entrega dentro de su ciclo logístico. */
     public String actualizarEstadoEntrega(UUID idDonacion, LogisticaDTOs.ActualizacionEntrega dto) {
         try {
             return logisticaGrpcClient.actualizarEstadoEntrega(idDonacion, dto.getEstado(),
@@ -238,6 +239,9 @@ public class LogisticasClient {
                     .toBodilessEntity();
         } catch (Exception e) {
             log.error("Error al terminar la ruta del chofer {}: {}", idChofer, e.getMessage());
+            if (e instanceof RestClientResponseException response && response.getStatusCode().value() == 409) {
+                throw new IllegalStateException(response.getResponseBodyAsString());
+            }
             throw e;
         }
     }

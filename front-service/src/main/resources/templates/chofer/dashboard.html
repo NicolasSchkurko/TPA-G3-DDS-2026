@@ -104,7 +104,7 @@
                     <div>
                         <h2 id="paradasTitulo">Paradas de la ruta</h2>
                         <p class="panel-subtitle" th:if="${dashboard.rutaActiva != null}"
-                           th:text="${dashboard.rutaEnCurso ? 'Seguí el orden de las paradas y confirmá cada paquete al entregarlo.' : 'Iniciá la ruta para habilitar la confirmación de entregas.'}">
+                           th:text="${dashboard.rutaEnCurso ? 'Seguí el orden de las paradas: marcá cada paquete en camino y cerralo cuando la entidad confirme la recepción.' : 'Iniciá la ruta para habilitar las entregas.'}">
                             Seguí el orden de las paradas.
                         </p>
                     </div>
@@ -204,14 +204,22 @@
                                     <span class="chip"
                                           th:classappend="${bien.entregada ? ' chip-success' : (bien.estado == 'EN_CAMINO' ? ' chip-warning' : '')}"
                                           th:text="${bien.estadoEtiqueta}">Pendiente</span>
+                                    <form th:if="${bien.estado == 'PENDIENTE' and dashboard.rutaEnCurso and parada.actual and bien.idDonacion != null}"
+                                          method="post"
+                                          th:action="@{/chofer/entregas/{id}/en-camino(id=${bien.idDonacion})}">
+                                        <button class="btn btn-primary btn-sm" type="submit">
+                                            Marcar en camino
+                                        </button>
+                                    </form>
                                     <button class="btn btn-primary btn-sm entrega-trigger"
                                             type="button"
-                                            th:if="${!bien.entregada and dashboard.rutaEnCurso and parada.actual and bien.idDonacion != null}"
+                                            th:if="${bien.estado == 'RECIBIDA' and dashboard.rutaEnCurso and parada.actual and bien.idDonacion != null}"
                                             th:attr="data-action=@{/chofer/entregas/{id}/entregar(id=${bien.idDonacion})},
                                                      data-resumen=${'Parada ' + parada.numero + ' · ' + bien.cantidadConUnidad},
                                                      aria-label=${'Marcar como entregada la donación ' + bien.idCorto}">
-                                        Entregar
+                                        Cerrar entrega
                                     </button>
+                                    <span class="hint" th:if="${bien.estado == 'EN_CAMINO'}">Esperando confirmación de recepción de la entidad.</span>
                                 </div>
                             </li>
                         </ul>

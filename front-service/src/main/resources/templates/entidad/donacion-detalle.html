@@ -60,7 +60,7 @@
                         </dd>
                     </div>
                 </dl>
-                <p th:if="${entrega != null && entrega.fotoComprobante != null && !entrega.fotoComprobante.isBlank()}"
+                <p th:if="${entrega != null && entrega.fotoRecepcion != null && !entrega.fotoRecepcion.isBlank()}"
                    style="margin-bottom: 0; margin-top: var(--gap-4);">
                     <strong>Foto de recepción:</strong> comprobante disponible en el depósito.
                 </p>
@@ -82,9 +82,9 @@
         <aside class="card confirm-card" aria-labelledby="confirmTitle">
 
             <div th:if="${yaConfirmada}">
-                <h2 id="confirmTitle">Recepción confirmada</h2>
-                <p style="color: var(--muted);">Ya confirmaste la recepción de esta donación. Gracias por avisarnos.</p>
-                <span class="chip chip-success" style="font-size: 13px;">Entrega registrada como recibida</span>
+                <h2 id="confirmTitle">Entrega cerrada</h2>
+                <p style="color: var(--muted);">La entidad confirmó la recepción y el chofer cerró la entrega.</p>
+                <span class="chip chip-success" style="font-size: 13px;">Entrega completada</span>
                 <a class="btn btn-secondary btn-block" style="margin-top: var(--gap-4);" th:href="@{/entidad/donaciones}" data-back="true">Volver a mis donaciones</a>
             </div>
 
@@ -92,7 +92,8 @@
                 <h2 id="confirmTitle">Confirmar recepción</h2>
 
                 <div th:if="${!puedeConfirmar}">
-                    <p style="color: var(--muted);">Esta entrega todavía no está en camino o ya fue procesada, así que no se puede confirmar ahora.</p>
+                    <p style="color: var(--muted);" th:if="${recepcionConfirmada}">Ya confirmaste la recepción. Falta que el chofer cierre la entrega.</p>
+                    <p style="color: var(--muted);" th:unless="${recepcionConfirmada}">Esta entrega todavía no está en camino o ya fue procesada, así que no se puede confirmar ahora.</p>
                     <span class="chip chip-info"
                           th:text="${entrega != null ? 'Estado actual: ' + entrega.etiquetaEstado() : 'Sin ítems logísticos asociados'}">Estado actual: PENDIENTE</span>
                     <a class="btn btn-secondary btn-block" style="margin-top: var(--gap-4);" th:href="@{/entidad/donaciones}" data-back="true">Volver a mis donaciones</a>

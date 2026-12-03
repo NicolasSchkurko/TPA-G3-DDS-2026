@@ -42,7 +42,10 @@ public class ItemEntrega {
     private LocalDateTime fechaCambioEstado;
 
     @Field(name = "foto_comprobante")
-    private String fotoComprobante; // URL de la foto cargada por la entidad al confirmar recepción
+    private String fotoComprobante; // URL de la foto cargada por el chofer al cerrar la entrega
+
+    @Field(name = "foto_recepcion")
+    private String fotoRecepcion; // URL de la foto cargada por la entidad al confirmar recepción
 
     private Entidad entidadDestino;
 

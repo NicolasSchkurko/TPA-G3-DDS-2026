@@ -60,13 +60,34 @@ public class ChoferController {
             choferPortalService.terminarRuta(authentication);
             flash.addFlashAttribute("toastTipo", "success");
             flash.addFlashAttribute("toastMensaje", "Ruta finalizada. Las entregas confirmadas quedaron registradas.");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("No se pudo terminar la ruta: {}", e.getMessage());
             flash.addFlashAttribute("toastTipo", "error");
             flash.addFlashAttribute("toastMensaje", e.getMessage());
         } catch (Exception e) {
             log.warn("No se pudo terminar la ruta del chofer: {}", e.getMessage());
             flash.addFlashAttribute("toastTipo", "error");
             flash.addFlashAttribute("toastMensaje", "No se pudo terminar la ruta. Intentá de nuevo.");
+        }
+        return "redirect:/chofer";
+    }
+
+    @PostMapping("/entregas/{id}/en-camino")
+    public String marcarEnCamino(@PathVariable UUID id,
+                                 Authentication authentication,
+                                 RedirectAttributes flash) {
+        try {
+            choferPortalService.marcarEnCamino(authentication, id);
+            flash.addFlashAttribute("toastTipo", "success");
+            flash.addFlashAttribute("toastMensaje", "Entrega en camino. La entidad ya puede confirmar la recepción.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("No se pudo iniciar la entrega {}: {}", id, e.getMessage());
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje", e.getMessage());
+        } catch (Exception e) {
+            log.warn("No se pudo iniciar la entrega {}: {}", id, e.getMessage());
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje", "No se pudo iniciar la entrega. Intentá de nuevo.");
         }
         return "redirect:/chofer";
     }

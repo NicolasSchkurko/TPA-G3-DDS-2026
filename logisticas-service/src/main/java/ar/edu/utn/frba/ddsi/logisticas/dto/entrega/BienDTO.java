@@ -19,6 +19,7 @@ public class BienDTO {
     private String estado;
     private LocalDateTime fechaCambioEstado;
     private String fotoComprobante;
+    private String fotoRecepcion;
     private DireccionDTO entidadDestino;
     private List<EventoLogisticaDTO> eventos;
 
@@ -40,6 +41,7 @@ public class BienDTO {
         this.estado = item.getEstado() != null ? item.getEstado().toString() : null;
         this.fechaCambioEstado = item.getFechaCambioEstado();
         this.fotoComprobante = item.getFotoComprobante();
+        this.fotoRecepcion = item.getFotoRecepcion();
         this.entidadDestino = new DireccionDTO().aplicar(item.getEntidadDestino());
         this.eventos = item.getEventos() == null
                 ? List.of()

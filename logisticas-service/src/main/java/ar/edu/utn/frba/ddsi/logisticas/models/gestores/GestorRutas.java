@@ -124,6 +124,7 @@ public class GestorRutas {
                 if (item.getIdDonacion().equals(itemDeRuta.getIdDonacion())) {
                     itemDeRuta.setEstado(item.getEstado());
                     itemDeRuta.setFotoComprobante(item.getFotoComprobante());
+                    itemDeRuta.setFotoRecepcion(item.getFotoRecepcion());
                     itemDeRuta.setFechaCambioEstado(item.getFechaCambioEstado());
                     itemDeRuta.setEventos(item.getEventos() == null
                             ? new ArrayList<>()

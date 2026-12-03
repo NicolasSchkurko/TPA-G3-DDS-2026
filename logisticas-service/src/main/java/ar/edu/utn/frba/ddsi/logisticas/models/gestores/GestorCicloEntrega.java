@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.logisticas.models.gestores;
 import ar.edu.utn.frba.ddsi.logisticas.exceptions.RecursoNoEncontradoException;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.ItemEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
@@ -30,9 +31,37 @@ public class GestorCicloEntrega {
     }
 
     @Transactional
+    public ItemEntrega iniciarEntrega(UUID idDonacion) {
+        ItemEntrega item = buscarItem(idDonacion);
+        Ruta ruta = buscarRuta(idDonacion);
+        if (ruta.getEstado() != EstadoRuta.EN_CURSO) {
+            throw new IllegalStateException("Iniciá la ruta antes de marcar una entrega en camino.");
+        }
+
+        ItemEntrega actualizado = gestorPublicacionEventos.publicarInicioEntrega(item);
+        repoItemEntrega.save(actualizado);
+        gestorRutas.sincronizarItem(ruta, actualizado);
+        return actualizado;
+    }
+
+    @Transactional
+    public ItemEntrega confirmarRecepcion(UUID idDonacion, String foto) {
+        if (faltaTexto(foto)) {
+            throw new IllegalArgumentException("Se requiere una foto para confirmar la recepción.");
+        }
+
+        ItemEntrega item = buscarItem(idDonacion);
+        ItemEntrega actualizado = gestorPublicacionEventos.publicarRecepcionConfirmada(item, foto);
+        repoItemEntrega.save(actualizado);
+        repoRutas.findFirstByParadasItemsIdDonacion(idDonacion)
+                .ifPresent(ruta -> gestorRutas.sincronizarItem(ruta, actualizado));
+        return actualizado;
+    }
+
+    @Transactional
     public ItemEntrega confirmar(UUID idDonacion, String foto) {
         if (faltaTexto(foto)) {
-            throw new IllegalArgumentException("Se requiere una foto para confirmar la entrega exitosa.");
+            throw new IllegalArgumentException("Se requiere una foto para confirmar la entrega.");
         }
 
         ItemEntrega item = buscarItem(idDonacion);

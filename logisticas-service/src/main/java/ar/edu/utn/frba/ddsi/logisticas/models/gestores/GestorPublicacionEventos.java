@@ -23,7 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Publica los eventos de logística: alta de ruta, entrega confirmada, fallida y reingreso.
+ * Publica los eventos de logística: inicio de ruta/entrega, recepción, entrega confirmada,
+ * entrega fallida y reingreso.
  */
 @Component
 public class GestorPublicacionEventos {
@@ -54,14 +55,6 @@ public class GestorPublicacionEventos {
         String base = urlBaseSeguimiento.endsWith("/") ? urlBaseSeguimiento : urlBaseSeguimiento + "/";
         ruta.setUrlSeguimiento(base + ruta.getIdRuta());
 
-        ruta.getParadas().forEach(parada ->
-                parada.getItems().forEach(item -> {
-                    if (item.getEstado() == EstadoEntrega.PENDIENTE) {
-                        item.getEstado().cambiarEstado(item, EstadoEntrega.EN_CAMINO);
-                    }
-                })
-        );
-
         List<String> idsDonacion = ruta.obtenerTodosLosItems().stream()
                 .map(item -> item.getIdDonacion().toString())
                 .toList();
@@ -79,10 +72,40 @@ public class GestorPublicacionEventos {
         return ruta;
     }
 
-    public ItemEntrega publicarEntregaConfirmada(ItemEntrega item, Ruta ruta, String foto) {
+    public ItemEntrega publicarInicioEntrega(ItemEntrega item) {
+        if (item.getEstado() != EstadoEntrega.PENDIENTE) {
+            throw new IllegalStateException("Solo se puede iniciar una entrega pendiente (estado actual: "
+                    + item.getEstado() + ").");
+        }
+
+        item.getEstado().cambiarEstado(item, EstadoEntrega.EN_CAMINO);
+        EventoLogistica evento = new EventoLogistica(
+                "ENTREGA_EN_CAMINO", item.getIdDonacion().toString(), LocalDateTime.now(), null
+        );
+        guardarEventoDeItem(item, evento);
+        return item;
+    }
+
+    public ItemEntrega publicarRecepcionConfirmada(ItemEntrega item, String foto) {
         if (item.getEstado() != EstadoEntrega.EN_CAMINO) {
-            throw new IllegalStateException("No se puede confirmar la entrega: la donación "
+            throw new IllegalStateException("No se puede confirmar la recepción: la donación "
                     + item.getIdDonacion() + " no está en camino (estado actual: " + item.getEstado() + ").");
+        }
+
+        item.setFotoRecepcion(foto);
+        item.getEstado().cambiarEstado(item, EstadoEntrega.RECIBIDA);
+
+        EventoLogistica evento = new EventoLogistica(
+                "RECEPCION_CONFIRMADA", item.getIdDonacion().toString(), LocalDateTime.now(), null
+        );
+        guardarEventoDeItem(item, evento);
+        return item;
+    }
+
+    public ItemEntrega publicarEntregaConfirmada(ItemEntrega item, Ruta ruta, String foto) {
+        if (item.getEstado() != EstadoEntrega.RECIBIDA) {
+            throw new IllegalStateException("La entidad debe confirmar la recepción antes de cerrar la entrega (estado actual: "
+                    + item.getEstado() + ").");
         }
 
         item.setFotoComprobante(foto);

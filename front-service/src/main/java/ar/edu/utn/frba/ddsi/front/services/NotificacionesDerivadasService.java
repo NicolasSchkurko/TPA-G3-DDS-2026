@@ -66,9 +66,14 @@ public final class NotificacionesDerivadasService {
                         "El camión va en camino con " + descripcion + ". Revisá el mapa de seguimiento.",
                         format(entrega.getFechaCambioEstado()), donacionId, leidas.contains("camino-" + donacionId),
                         "actividad", null));
+                case "RECIBIDA" -> resultado.add(new Notificacion("recepcion-" + donacionId, "recepcion",
+                        "Recepción confirmada",
+                        "Confirmaste la recepción de " + descripcion + ". El chofer debe cerrar la entrega.",
+                        format(entrega.getFechaCambioEstado()), donacionId, leidas.contains("recepcion-" + donacionId),
+                        "actividad", null));
                 case "ENTREGADA" -> resultado.add(new Notificacion("recepcion-" + donacionId, "recepcion",
                         "Recepción confirmada",
-                        "Confirmaste la recepción de " + descripcion + ". ¡Gracias!",
+                        "El chofer confirmó el cierre de " + descripcion + ". ¡Gracias!",
                         format(entrega.getFechaCambioEstado()), donacionId, leidas.contains("recepcion-" + donacionId),
                         "actividad", null));
                 case "NO_RECIBIDA" -> resultado.add(new Notificacion("no-recibida-" + donacionId, "alerta",

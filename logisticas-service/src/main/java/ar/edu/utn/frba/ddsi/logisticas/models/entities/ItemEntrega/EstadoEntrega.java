@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 public enum EstadoEntrega {
     PENDIENTE,
     EN_CAMINO,
+    RECIBIDA,
     ENTREGADA,
     NO_RECIBIDA;
 

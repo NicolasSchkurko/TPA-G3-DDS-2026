@@ -74,6 +74,17 @@ class EntregaServiceTest {
         @InjectMocks private EntregaService servicio;
 
         @Test
+        @DisplayName("EN_CAMINO delega el inicio de la entrega en el gestor de ciclo")
+        void enCaminoDelegaEnElGestor() {
+            ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
+            dto.setEstado("EN_CAMINO");
+
+            servicio.actualizarEstado(ID_DONACION, dto);
+
+            verify(gestorCicloEntrega).iniciarEntrega(ID_DONACION);
+        }
+
+        @Test
         @DisplayName("ENTREGADA delega en el gestor de ciclo")
         void entregadaDelegaEnElGestor() {
             ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
