@@ -95,6 +95,14 @@ body::before {
   display: none !important;
 }
 
+#kc-header-wrapper::after {
+  content: "DonaTrack";
+  font-family: var(--dt-font);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: var(--dt-ink);
+}
 /* ---------- Tarjeta ---------- */
 .pf-v5-c-login__main {
   overflow: hidden;

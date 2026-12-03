@@ -1,0 +1,100 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Latencia p95 de llamadas salientes (por hop)",
+      "description": "Métricas del cliente HTTP instrumentado con tracing. Cada serie es un servicio llamando a otro endpoint. Hacé click en un exemplar para abrir la traza en Zipkin.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, application, client_name) (rate(http_client_requests_seconds_bucket[5m])))",
+          "legendFormat": "{{application}} → {{client_name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "s",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 8 }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Latencia p95 de servidor (por servicio)",
+      "description": "http.server.requests de cada servicio. Los exemplars llevan a la traza en Zipkin.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, application) (rate(http_server_requests_seconds_bucket[5m])))",
+          "legendFormat": "{{application}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "#1b7838" },
+          "unit": "s",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 8 }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "id": 3,
+      "type": "traces",
+      "title": "Traza por ID (Zipkin)",
+      "description": "Pegá un traceId (sale en los logs como [traceId/spanId]) para ver el waterfall completo.",
+      "datasource": { "type": "zipkin", "uid": "zipkin" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 9 },
+      "targets": [
+        { "refId": "A", "queryType": "traceID", "query": "$traceId" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "text",
+      "title": "Cómo navegar las trazas",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 21 },
+      "options": {
+        "mode": "markdown",
+        "content": "**Buscar trazas por servicio:** [Zipkin UI](http://localhost:9411) (barra de búsqueda: elegí servicio, span y rango).\n\n**Desde los gráficos:** los pontos de exemplar de las métricas HTTP abren la traza en Zipkin.\n\n**Desde los logs:** el patrón de log incluye `[traceId/spanId]`; copiá el traceId de Loki y pegalo en la variable `Trace ID` de arriba."
+      }
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["tpa", "trazas", "observabilidad"],
+  "templating": {
+    "list": [
+      {
+        "name": "traceId",
+        "label": "Trace ID",
+        "type": "textbox",
+        "query": "",
+        "current": { "selected": false, "text": "", "value": "" },
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "TPA - Trazas",
+  "uid": "tpa-trazas",
+  "version": 1
+}

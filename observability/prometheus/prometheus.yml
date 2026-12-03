@@ -53,10 +53,32 @@ scrape_configs:
         labels:
           host: infra-2
 
-  # Fase 2 (integrar cuando esten versionadas en el compose de infra):
+  # Fase 2: exporters de infraestructura. Requieren habilitar endpoints/credenciales
+  # en la VM 144.33.2.80 (la infra no esta versionada en este repo). Descomentar
+  # cuando esten disponibles y recrear Prometheus.
+  #
+  # RabbitMQ: habilitar rabbitmq_prometheus en la VM y exponer/publicar 15692.
   # - job_name: rabbitmq
-  #   static_configs: [{targets: ["rabbitmq:15692"]}]
+  #   static_configs:
+  #     - targets: ["144.33.2.80:15692"]
+  #       labels:
+  #         host: infra-2
+  #
+  # MySQL: levantar mysqld-exporter con un usuario de solo lectura (PROCESS,
+  # REPLICATION CLIENT, SELECT). No exponer 9104 publicamente; idealmente
+  # correrlo en la misma red/VM y publicar solo a loopback o por tunel.
   # - job_name: mysql
-  #   static_configs: [{targets: ["mysqld-exporter:9104"]}]
+  #   static_configs:
+  #     - targets: ["144.33.2.80:9104"]
+  #       labels:
+  #         host: infra-2
+  #
+  # n8n: setear N8N_METRICS=true en n8n y exponer /metrics. Si queda detras de
+  # auth/reverse proxy, ajustar el scrape (bearer token o allowlist).
   # - job_name: n8n
-  #   static_configs: [{targets: ["n8n:5678"]}]
+  #   metrics_path: /metrics
+  #   static_configs:
+  #     - targets: ["144.33.2.80:5678"]
+  #       labels:
+  #         host: infra-2
+

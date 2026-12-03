@@ -40,6 +40,8 @@ public class SecurityConfig {
                 // si no, un visitante sin sesión vería el login en vez del aviso.
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                 .requestMatchers("/error").permitAll()
+                // Probes de Docker y scrape interno; Caddy bloquea /actuator/** en el proxy publico.
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/prometheus").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/uploads/**", "/webjars/**", "/favicon.ico", "/favicon.svg").permitAll()
                 .requestMatchers("/", "/landing", "/login", "/register", "/sin-acceso", "/terminos",
                         "/verificar", "/seguimiento/**", "/oauth2/**", "/login/oauth2/**").permitAll()

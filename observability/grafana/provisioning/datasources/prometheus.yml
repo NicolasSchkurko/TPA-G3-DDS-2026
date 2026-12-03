@@ -11,3 +11,6 @@ datasources:
     jsonData:
       # Mostrar las reglas de alerta de Prometheus en la UI de Alerting de Grafana.
       manageAlerts: true
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: zipkin

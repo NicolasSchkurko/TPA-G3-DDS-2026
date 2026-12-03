@@ -1,104 +1,49 @@
 # Observabilidad
 
-Stack self-hosted para el TPA: métricas, dashboards, alertas y (fase 3) logs
-correlacionados. Corre en el mismo compose de los servicios, bajo el perfil
-`observability`, así comparte la red Docker y no hay que publicar puertos.
-
-## Qué incluye
-
-| Componente | Rol | Puerto (solo loopback) | Memoria |
-|---|---|---|---|
-| Prometheus | Scrape y reglas de alerta | 9090 | 256 MB |
-| Alertmanager | Agrupa y rutea alertas | 9093 | 64 MB |
-| Grafana | Dashboards | 3000 | 192 MB |
-| node-exporter | CPU/RAM/disco del host | 9100 | 64 MB |
-| Loki | Almacena y consulta logs | 3100 | 384 MB |
-| Alloy | Recolecta los logs de los contenedores | 12345 | 128 MB |
-
-Retención: 15 días o 2 GB en Prometheus, 15 días en Loki — la misma ventana en los
-dos, para que una métrica y su log se puedan mirar juntos. Los cinco servicios
-exponen `/actuator/prometheus` (Micrometer) y `/actuator/health/{liveness,readiness}`.
-
-El stack completo pide ~1 GB de RAM. Sumado a los cinco servicios (`mem_limit: 512m`
-cada uno) y a MySQL, RabbitMQ y n8n, entra en la VM de 6 GB pero no sobra: conviene
-mirar `docker stats` después de levantarlo.
+Stack self-hosted: Prometheus, Alertmanager, Grafana, node-exporter, Loki + Alloy (logs) y
+Zipkin (trazas).
 
 ## Levantarlo
 
 ```bash
-# Servicios + observabilidad
 docker compose --profile observability up -d --build
-
-# Solo observabilidad (con los servicios ya corriendo)
-docker compose --profile observability up -d
 ```
 
-Verificación rápida:
+| Servicio | URL local |
+|---|---|
+| Grafana | http://localhost:3000 (admin/admin; SSO "DonaTrack") |
+| Prometheus | http://localhost:9090 |
+| Alertmanager | http://localhost:9093 |
+| Zipkin | http://localhost:9411 |
+| Loki | http://localhost:3100 |
 
-```bash
-curl -fsS http://localhost:9090/-/ready
-curl -fsS http://localhost:3000/api/health
-curl -fsS http://localhost:3100/ready
-# targets UP (5 servicios + node)
-curl -fsS 'http://localhost:9090/api/v1/targets?state=active' | jq -r '.data.activeTargets[] | "\(.labels.job) \(.labels.instance) \(.health)"'
-# Alloy esta recolectando y Loki ya tiene labels de los 5 servicios
-curl -fsS 'http://localhost:3100/loki/api/v1/label/servicio/values' | jq -r '.data[]'
-```
+## Dashboards
 
-Grafana: `http://localhost:3000` (por defecto `admin` / `admin`; cambiar
-`GRAFANA_ADMIN_PASSWORD`). Los dashboards **TPA - Vista general** y **TPA - Métricas
-de negocio** se provisionan solos.
-
-### SSO con Keycloak
-
-Grafana acepta login con Keycloak (cliente OIDC `grafana` del realm `ddsi`).
-No crea usuarios de antemano: los aprovisiona la primera vez que cada persona
-entra con **Sign in with Keycloak**. El rol `ADMIN` de Keycloak se mapea a
-`Admin` de Grafana; los demás roles son rechazados (`role_attribute_strict`).
-El `admin` local sigue disponible como fallback.
-
-Si ya tenés una instancia de Keycloak con el realm importado (por ejemplo la VM),
-editar `docker/keycloak/realm-ddsi.json` no alcanza: el import solo corre con la
-base vacía. Hay que crear el cliente `grafana` a mano (redirect URI
-`http://localhost:3000/login/generic_oauth`, mapper de realm roles al userinfo)
-o recrear el volumen de Keycloak. En la VM, además, definir en el `.env` de la
-raíz las URLs públicas de `GRAFANA_OIDC_AUTH_URL` y el backchannel interno de
-`GRAFANA_OIDC_TOKEN_URL`/`GRAFANA_OIDC_API_URL`.
-
-## Acceso remoto
-
-Grafana escucha en loopback. Para verlo desde afuera, agregar al Caddyfile de la VM:
-
-```
-grafana.144.33.2.80.nip.io {
-    reverse_proxy 127.0.0.1:3000
-}
-```
-
-Y bloquear los endpoints de management en el vhost público del front:
-
-```
-@actuator path /actuator/*
-respond @actuator 404
-```
-
-Prometheus y Alertmanager no se publican: se consultan por SSH o desde Grafana.
+- **TPA - Vista general**: servicios, requests, 5xx, latencia, logs y alertas.
+- **TPA - Métricas de negocio**: contadores de dominio de los servicios.
+- **TPA - Trazas**: p95 por hop (métricas cliente), p95 servidor con exemplars y traza por ID
+  (Zipkin). Los exemplars de las métricas abren la traza; el traceId sale de los logs.
 
 ## Alertas
 
-`prometheus/alerts.yml` define las reglas; `alertmanager/alertmanager.yml` tiene un
-único receiver:
+`prometheus/alerts.yml` define las reglas; `alertmanager/alertmanager.yml` tiene dos
+receivers:
 
 - Todas las alertas (`equipo="app"` e `equipo="infra"`) → webhook
   `POST /api/notificaciones/alerta` del servicio de notificaciones. Ese endpoint arma
   una notificación por destinatario, la persiste y la publica en Rabbit; el envío real
   lo hace n8n. Queda en el historial y usa los reintentos/DLQ existentes.
-- No hay SMTP directo en Alertmanager. El único camino de mail es
-  notificaciones-service → n8n → proveedor de correo.
+- `Watchdog` → webhook directo a un servicio externo de heartbeats. Es la única
+  alerta que no pasa por notificaciones/n8n: si ese canal se cae, el Watchdog tiene
+  que seguir latiendo.
 
-> **Punto ciego asumido:** si notificaciones-service o n8n están caídos, las alertas
-> de infraestructura tampoco salen. Es la decisión del equipo de tener un solo canal;
-> el Watchdog (P1) cubre ese caso con un chequeo externo.
+No hay SMTP directo en Alertmanager. El único camino de mail es
+notificaciones-service → n8n → proveedor de correo.
+
+> **Punto ciego:** si notificaciones-service o n8n están caídos, las alertas de
+> infraestructura tampoco salen. El Watchdog cubre que Prometheus y Alertmanager
+> sigan vivos, pero no la caída de notificaciones/n8n; para eso hace falta un
+> chequeo externo adicional.
 
 ### Alertas P0 de recursos
 
@@ -108,6 +53,10 @@ Además de `ServicioCaido`, `Errores5xx`, `LatenciaP95Alta` y `DiscoBajo`:
 - `HikariPoolAgotado`: conexiones pendientes o timeouts en el pool durante 5 minutos.
 - `SinMetricas`: no hay ninguna serie `up` del job `spring-services` (se perdió el
   scrape o la configuración).
+
+`ServicioCaido` usa `for: 10m` para que un rebuild o una corrida de tests que reinicia
+los servicios no dispare la alerta. Grafana muestra las reglas de Prometheus y el
+Alertmanager externo.
 
 Cuando `ServicioCaido` está activo, Alertmanager inhibe `Errores5xx`, `LatenciaP95Alta`,
 `HeapJvmAlto` y `HikariPoolAgotado` para el mismo `application`: si el servicio no
@@ -135,15 +84,121 @@ La clave de la notificación es `alerta:<fingerprint>:<status>:<startsAt>`. Un m
 episodio genera un solo mail por admin aunque Alertmanager repita el webhook; si la
 alerta se resuelve y vuelve a dispararse, `startsAt` cambia y se notifica de nuevo.
 
+### Watchdog (P1)
+
+`Watchdog` es una regla que siempre está firing (`vector(1)`). Alertmanager la manda
+cada minuto a un servicio externo de heartbeats. Si Prometheus o Alertmanager se caen,
+los heartbeats dejan de llegar y el servicio externo avisa por su propio canal.
+
+Configuración:
+
+1. Crear un check en Healthchecks.io (o Cronitor, UptimeRobot, etc.) con período 2
+   minutos y gracia 2 minutos.
+2. Copiar la URL de ping (`https://hc-ping.com/<uuid>`) en `WATCHDOG_URL` del `.env`
+   de la raíz.
+3. Recrear Alertmanager: `docker compose --profile observability up -d alertmanager`.
+
+Sin `WATCHDOG_URL`, Alertmanager arranca pero el heartbeat va a un puerto cerrado
+(`127.0.0.1:9`) y solo queda el error en los logs. En el overlay local,
+`docker-compose.local.yml` levanta un `watchdog-sink` que imprime los heartbeats;
+sirve para probar el circuito, no para alertar.
+
+El Watchdog cubre Prometheus/Alertmanager. No cubre una caída de
+notificaciones-service/n8n: para eso haría falta un segundo heartbeat que salga de
+ese canal, o monitorear el servicio por fuera.
+
+El panel "Alertas activas" excluye `Watchdog` para que no aparezca siempre como
+alerta pendiente.
+
 ## Sumar Rabbit, MySQL y n8n (fase 2)
 
-Están comentados en `prometheus/prometheus.yml` porque dependen del compose de
-infraestructura, que hoy vive en la VM (`~/tpa`) y no está versionado. Al moverlo
-al repo:
+Objetivo: que Prometheus vea la salud de la infraestructura, no solo de los 5
+servicios Spring. Hoy están comentados en `prometheus/prometheus.yml` porque la
+infra vive en la VM `144.33.2.80` y su compose no está versionado en este repo.
 
-- Rabbit: `rabbitmq-plugins enable rabbitmq_prometheus` (puerto 15692) y agregar el job.
-- MySQL: `mysqld-exporter` con un usuario `exporter` (`PROCESS`, `REPLICATION CLIENT`, `SELECT`).
-- n8n: `N8N_METRICS=true` y scrape de `/metrics` (5678).
+### Qué se necesita en la VM
+
+| Exporter | Cambio en infra | Puerto | Qué aporta |
+|---|---|---|---|
+| RabbitMQ | `rabbitmq-plugins enable rabbitmq_prometheus` y exponerlo | 15692 | colas, consumers, mensajes ready/unacked, conexiones |
+| MySQL | Levantar `mysqld-exporter` con usuario de solo lectura | 9104 | conexiones, queries lentas, buffer pool, uptime |
+| n8n | `N8N_METRICS=true` en el entorno de n8n | 5678 `/metrics` | ejecuciones, fallos, cola interna de n8n |
+
+### RabbitMQ
+
+En la VM, donde corre RabbitMQ:
+
+```bash
+docker exec <rabbit-container> rabbitmq-plugins enable rabbitmq_prometheus
+```
+
+Verificar:
+
+```bash
+curl -fsS http://144.33.2.80:15692/metrics | head
+```
+
+Si el puerto no está publicado, hay que agregarlo en el compose de infra de la VM.
+Después descomentar el job `rabbitmq` en `observability/prometheus/prometheus.yml`
+y recrear Prometheus.
+
+### MySQL
+
+Crear un usuario de exportación (solo lectura de estado):
+
+```sql
+CREATE USER 'exporter'@'%' IDENTIFIED BY '<clave>' WITH MAX_USER_CONNECTIONS 3;
+GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'%';
+FLUSH PRIVILEGES;
+```
+
+Levantar el exporter en la VM (misma red Docker que MySQL, idealmente):
+
+```yaml
+mysqld-exporter:
+  image: prom/mysqld-exporter:v0.15.1
+  command:
+    - "--mysqld.address=mysql:3306"
+    - "--mysqld.username=exporter"
+  environment:
+    MYSQLD_EXPORTER_PASSWORD: <clave>
+  ports:
+    - "127.0.0.1:9104:9104"
+```
+
+O pasar el DSN por `DATA_SOURCE_NAME`. No exponer 9104 a internet; si Prometheus
+corre en otra máquina, usar túnel SSH o red privada.
+
+### n8n
+
+Agregar en el entorno de n8n:
+
+```env
+N8N_METRICS=true
+```
+
+Verificar:
+
+```bash
+curl -fsS http://144.33.2.80:5678/metrics | head
+```
+
+Si n8n está detrás de auth/proxy, el scrape necesita configuración extra. En la
+VM actual el puerto 5678 no está publicado al host; lo expuesto es el vhost nip.io.
+
+### Qué puedo dejar listo desde este repo
+
+- Jobs de Prometheus comentados con los targets cloud en `observability/prometheus/prometheus.yml`.
+- Documentación y checklist.
+
+### Qué no puedo hacer desde este repo
+
+- Modificar el compose de infraestructura de la VM: no está versionado acá.
+- Abrir puertos 15692/9104 en la VM o en su firewall.
+- Cambiar la configuración de n8n/Rabbit/MySQL en producción sin acceso a esa VM.
+
+Cuando la infra esté versionada, conviene agregar estos exporters al compose de
+infra y un dashboard simple de colas/DB/n8n.
 
 ## Métricas de negocio
 
@@ -206,110 +261,22 @@ se rompen sin que falle nada.
 | `NotificadorServiceTest` | una solicitud idempotente no debe inflar `tpa.notificaciones.recibidas` |
 | `PublicacionesN8nServiceTest` | cada resultado de la outbox (`encolada`, `confirmada`, `reintentada`, `descartada`) tiene que caer en su propio tag |
 
-## Logs (fase 3)
+## Logs
 
-Alloy descubre los contenedores por la API de Docker, parsea cada línea y la manda a
-Loki. **No hay cambios en el código Java**: el patrón de `logging.pattern.level` ya
-emite `[servicio] [requestId]`, así que alcanza con leerlo.
+Alloy lee los logs de Docker, agrega `job=docker`, `servicio` y `nivel`, y los manda a Loki.
+Los servicios loguean `[servicio] [requestId] [traceId/spanId]`.
 
-Lo que extrae `alloy/agent.alloy` de cada línea:
+## Trazas
 
-| Campo | Cómo queda en Loki | Por qué |
-|---|---|---|
-| servicio de Compose | label `servicio` | cardinalidad fija (un valor por contenedor) |
-| nivel (`INFO`, `ERROR`…) | label `nivel` | cardinalidad fija, y es el filtro más usado |
-| `requestId` | structured metadata `request_id` | **nunca como label**: es ilimitado y haría explotar el índice |
-
-Las excepciones de Java se reagrupan con `stage.multiline`: Docker entrega el stack
-trace de a una línea y sin eso cada línea sería una entrada suelta, sin nivel ni
-servicio. También se usa el timestamp que escribió la aplicación y no el de ingesta,
-para que el orden sea el real aunque Alloy se reinicie.
-
-Consultas típicas en Grafana (datasource **Loki**):
-
-```logql
-{servicio="donaciones-service"}                  # todo un servicio
-{nivel="ERROR"}                                  # errores de todo el sistema
-{job="docker"} | request_id = "8f3c1e2a-..."     # un request a través de los servicios
-```
-
-La tercera es la que demuestra el requerimiento: una sola consulta devuelve las
-líneas de todos los servicios que tocó ese request.
-
-> **Acceso al socket de Docker:** Alloy monta `/var/run/docker.sock`, que equivale a
-> acceso root sobre la VM (el flag `:ro` no sirve en un socket: no bloquea las
-> llamadas a la API). Por eso ese contenedor no recibe ningún otro permiso. Para
-> acotarlo, interponer `docker-socket-proxy` y apuntar el `host` de `agent.alloy` a
-> él; es el único cambio necesario.
-
-### El `requestId` cruza también por Rabbit
-
-Sobre HTTP lo propagan `RequestIdFilter` (entrada) y `RequestIdInterceptor` (salida).
-Para el salto por cola está `CorrelacionAmqp`, con el header `x-request-id`:
-
-- **Al publicar**: un `RabbitTemplateCustomizer` engancha un `MessagePostProcessor` al
-  `RabbitTemplate` autoconfigurado. Ningún productor cambió, y convive con el
-  `MessagePostProcessor` por llamada que `ProductorLogistica` ya usaba para
-  `x-id-donacion` (se aplican los dos).
-- **Al consumir**: cada listener (`EventosListener`, `DonacionListener`,
-  `ConsumidorNotificaciones`) abre y cierra el contexto MDC en un `try/finally`. Si el
-  header no vino, o vino con algo que no matchea `[A-Za-z0-9._-]{1,64}`, se genera un id
-  nuevo: así las líneas de ese consumo quedan por lo menos correlacionadas entre sí, y un
-  mensaje no puede inyectar saltos de línea en el log.
-
-> **Por qué a mano y no con un advice en el container factory.** Sería menos repetitivo,
-> pero `getAdviceChain()` es `protected` y `setAdviceChain()` sobreescribiría la cadena de
-> reintentos y DLQ que Spring Boot ya armó (notificaciones además tiene su propio
-> `RabbitRetryTemplateCustomizer`). Romper eso en silencio sale mucho más caro que tres
-> `try/finally`.
-
-Como `CorrelacionAmqp` es código transversal y `common-lib` está vacío y fuera del POM
-padre, hay una copia por servicio (cuatro: front no habla AMQP). Es el mismo criterio que
-ya seguían `RequestIdFilter` y `RequestIdInterceptor`.
-
-Lo que todavía falta no es la correlación sino los tiempos de cada tramo, que van con las
-trazas distribuidas (fase 4).
-
-## Panel de logs en Grafana
-
-El dashboard **TPA - Vista general** tiene abajo dos paneles sobre el datasource Loki:
-
-| Panel | Qué muestra |
-|---|---|
-| **Logs por nivel** | barras apiladas de volumen por nivel. Un escalón en ERROR (rojo) es la señal para bajar al panel siguiente |
-| **Logs** | las líneas en sí, con el detalle expandible de labels y structured metadata |
-
-Los dos comparten tres variables: `$servicio` (se puebla sola desde los label values de
-Loki), `$nivel` y `$buscar`. **`$buscar` es la que demuestra el requerimiento**: pegando
-un `requestId` salen las líneas de todos los servicios que tocó ese request, incluidos
-los saltos por cola.
-
-Dos detalles de las consultas que conviene no "arreglar" sin pensarlo:
-
-- El `allValue` de las dos variables de label es `.*` y no `.+`. En Loki un regex que
-  acepta vacío también matchea los streams que no tienen la label, así que con *All*
-  entran los contenedores que no son Spring (MySQL, Rabbit, el propio Loki). Con `.+`
-  quedarían invisibles.
-- Por eso mismo aparece una serie sin nombre, y el `label_replace` del panel la renombra
-  a `SIN NIVEL` en vez de dejar un hueco en la leyenda.
-- El filtro de texto es ``|~ `(?i)$buscar` ``. Con el cuadro vacío queda
-  ``|~ `(?i)` ``, que es un regex válido y trae todo; no hace falta un panel distinto
-  para el caso "sin búsqueda".
-
-## Trazas (fase 4)
-
-Pendiente: `micrometer-tracing-bridge-otel` + exporter OTLP en el POM padre y Tempo
-como backend, sumado como tercer datasource de Grafana. Lo que agrega sobre el
-`requestId` que ya tenemos no es la correlación —eso ya se ve— sino el **tiempo de cada
-tramo**: hoy sabemos que un request pasó por donaciones, una cola y logística, pero no
-dónde se fueron los 800 ms. Al hacerlo, `spring.rabbitmq.*.observation-enabled` propaga
-el contexto por Rabbit y `CorrelacionAmqp` se puede retirar; hay que agregar
-`traceId`/`spanId` al patrón de log para enlazar log ↔ traza.
+Micrometer Tracing (Brave) + Zipkin, propagación B3, sampling 100%. HTTP, Rabbit y gRPC
+instrumentados. Búsqueda por servicio en `http://localhost:9411`.
 
 ## Troubleshooting
 
 - Target DOWN: verificar que el servicio esté `healthy` y que su hostname esté en
   `SERVICIOS_INTERNOS` (el ACL de los backends protege `/actuator/prometheus`).
+- Sin trazas: `ZIPKIN_URL` (default `http://zipkin:9411/api/v2/spans`).
+- Sin logs: `docker compose logs alloy loki`.
 - Grafana sin datos: revisar que Prometheus tenga el datasource `prometheus` (uid).
 - Alertmanager no notifica: `docker compose logs alertmanager`. Si el webhook responde
   202, revisar `docker compose logs notificaciones-service` y que el workflow

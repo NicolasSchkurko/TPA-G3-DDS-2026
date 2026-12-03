@@ -1,0 +1,317 @@
+# Overlay para correr el TPA completo en una sola máquina, sin la infraestructura
+# compartida de la VM (MySQL, RabbitMQ, MongoDB, Keycloak y n8n).
+#
+# Uso, desde la raíz del repo:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
+#
+# Los `.env` de cada módulo siguen siendo obligatorios (el compose base los carga con
+# `env_file`), pero acá se pisan las URLs y credenciales que apuntan a la VM para que
+# los servicios usen los contenedores de este archivo.
+#
+# La primera vez tarda: descarga imágenes, MySQL ejecuta docker/mysql/init y Keycloak
+# importa el realm `ddsi` de docker/keycloak/realm-ddsi.json. Los datos quedan en
+# volúmenes; para borrarlos: `docker compose ... down -v`.
+#
+# Credenciales locales (solo para desarrollo, no salen de esta máquina):
+#   MySQL      ddsi_app / ddsi-app-local-only
+#   RabbitMQ   tpa / tpa-local        (panel: http://localhost:15672)
+#   Mongo      mongodb://localhost:27017/logistica (replica set rs0)
+#   Keycloak   admin / admin-local-only  (http://localhost:8180)
+#   Usuarios   admin/admin123, donante/donante123, chofer/chofer123, entidad/entidad123
+#   n8n        http://localhost:5678 (arranca sin workflows)
+
+x-logging: &local-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-healthcheck: &local-healthcheck
+  interval: 15s
+  timeout: 5s
+  retries: 20
+  start_period: 60s
+
+services:
+
+  # --- Infraestructura local -----------------------------------------------
+
+  mysql:
+    image: mysql:8.0
+    container_name: tpa-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      # Expuesto para poder correr un servicio con `mvn spring-boot:run` desde el IDE.
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      # La primera inicialización (mysqld --initialize) puede tardar varios minutos
+      # en discos lentos; sin este margen Compose aborta el resto del stack.
+      start_period: 300s
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *local-logging
+
+  # El exchange consistent-hash de logística no viene en la imagen oficial: el
+  # Dockerfile de docker/rabbitmq lo habilita offline.
+  rabbitmq:
+    build: ./docker/rabbitmq
+    container_name: tpa-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: tpa
+      RABBITMQ_DEFAULT_PASS: tpa-local
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      # El primer arranque crea el volumen y puede reiniciarse una vez mientras
+      # ajusta los permisos de /var/lib/rabbitmq.
+      start_period: 240s
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *local-logging
+
+  # Logística usa MongoTransactionManager, que necesita replica set. El healthcheck
+  # lo inicia la primera vez.
+  mongodb:
+    image: mongo:7
+    container_name: tpa-mongodb
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongodb:27017'}]}).ok }"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *local-logging
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: tpa-keycloak
+    command: ["start-dev", "--import-realm"]
+    ports:
+      - "8180:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-local-only
+      # El issuer que viaja en los tokens es el que ve el navegador.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HTTP_ENABLED: "true"
+      KC_SPI_THEME_DEFAULT_LOGIN: donatrack
+      KC_SPI_THEME_DEFAULT_ACCOUNT: donatrack
+      KC_SPI_THEME_DEFAULT_EMAIL: donatrack
+      KC_SPI_THEME_DEFAULT_ADMIN: donatrack
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_APPEND: "-XX:MaxRAMPercentage=70 -XX:ActiveProcessorCount=2"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./docker/keycloak/realm-ddsi.json:/opt/keycloak/data/import/realm-ddsi.json:ro
+      - ./docker/keycloak/themes:/opt/keycloak/themes:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c \"{ printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&0; grep 'HTTP/1.0 200'; } 0<>/dev/tcp/localhost/9000\""]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    mem_limit: 1g
+    restart: unless-stopped
+    logging: *local-logging
+
+  # n8n arranca sin workflows: para que se envíen notificaciones hay que crear y
+  # activar los webhooks `incentivos` y `notificaciones` en http://localhost:5678.
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: tpa-n8n
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_EDITOR_BASE_URL: http://localhost:5678/
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+      # El default de Node con 512 MB de límite quedaba en ~256 MB de heap y n8n
+      # moría con "JavaScript heap out of memory" al arrancar.
+      NODE_OPTIONS: --max-old-space-size=768
+    volumes:
+      - n8n-data:/home/node/.n8n
+    mem_limit: 1g
+    restart: unless-stopped
+    logging: *local-logging
+
+  # --- Servicios de dominio: conexiones locales -----------------------------
+
+  notificaciones-service:
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/notificaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: ddsi_app
+      DB_PASSWORD: ddsi-app-local-only
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: tpa
+      RABBITMQ_PASSWORD: tpa-local
+      N8N_URL: http://n8n:5678/webhook/notificaciones
+      # Pedidos desde el host (curl/Postman) hacia el puerto publicado: el
+      # remoteAddr es la gateway de Docker, no loopback.
+      IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12
+      # El healthcheck usa localhost, que en los contenedores resuelve a ::1.
+      # Sin el loopback IPv6, /actuator/health devuelve 403 y el servicio queda unhealthy.
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1
+      # La clave del mapa tiene puntos, por eso se usa JSON y no un nombre de variable aplanado.
+      SPRING_APPLICATION_JSON: '{"management":{"metrics":{"distribution":{"percentiles-histogram":{"http.server.requests":true}}}}}'
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      n8n:
+        condition: service_started
+
+  incentivos-service:
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/incentivos_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: ddsi_app
+      DB_PASSWORD: ddsi-app-local-only
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: tpa
+      RABBITMQ_PASSWORD: tpa-local
+      N8N_URL: http://n8n:5678/webhook/incentivos
+      IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1
+      # Habilitado también en application.properties; acá se aplica sin rebuild de la imagen.
+      # La clave del mapa tiene puntos, por eso se usa JSON y no un nombre de variable aplanado.
+      SPRING_APPLICATION_JSON: '{"management":{"metrics":{"distribution":{"percentiles-histogram":{"http.server.requests":true}}}}}'
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      n8n:
+        condition: service_started
+
+  donaciones-service:
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/donaciones_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: ddsi_app
+      DB_PASSWORD: ddsi-app-local-only
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: tpa
+      RABBITMQ_PASSWORD: tpa-local
+      INTERNAL_TOKEN: ddsi-internal-token-local-only
+      IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1
+      # La clave del mapa tiene puntos, por eso se usa JSON y no un nombre de variable aplanado.
+      SPRING_APPLICATION_JSON: '{"management":{"metrics":{"distribution":{"percentiles-histogram":{"http.server.requests":true}}}}}'
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  logisticas-service:
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/logistica?replicaSet=rs0
+      MONGODB_DB_NAME: logistica
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: tpa
+      RABBITMQ_PASSWORD: tpa-local
+      IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1
+      # La clave del mapa tiene puntos, por eso se usa JSON y no un nombre de variable aplanado.
+      SPRING_APPLICATION_JSON: '{"management":{"metrics":{"distribution":{"percentiles-histogram":{"http.server.requests":true}}}}}'
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  front-service:
+    environment:
+      KEYCLOAK_CLIENT_ID: front-service
+      KEYCLOAK_CLIENT_SECRET: front-service-dev-secret
+      KEYCLOAK_REALM: ddsi
+      KEYCLOAK_ADMIN_BASE_URI: http://keycloak:8080/admin
+      KEYCLOAK_REGISTRATION_CLIENT_ID: front-registration
+      KEYCLOAK_REGISTRATION_CLIENT_SECRET: front-registration-dev-secret
+      KEYCLOAK_ACCOUNT_RETURN_URI: http://localhost:8080/donante/mapa
+      # Issuer y URLs del navegador: localhost:8180. Backchannel dentro de Docker: keycloak:8080.
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/ddsi
+      KEYCLOAK_AUTHORIZATION_URI: http://localhost:8180/realms/ddsi/protocol/openid-connect/auth
+      KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/ddsi/protocol/openid-connect/token
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ddsi/protocol/openid-connect/certs
+      KEYCLOAK_USER_INFO_URI: http://keycloak:8080/realms/ddsi/protocol/openid-connect/userinfo
+      KEYCLOAK_LOGOUT_URI: http://localhost:8180/realms/ddsi/protocol/openid-connect/logout
+      KEYCLOAK_POST_LOGOUT_REDIRECT_URI: http://localhost:8080/
+      # Keycloak local no tiene SMTP; los usuarios del realm ya vienen verificados.
+      KEYCLOAK_VERIFICATION_ENABLED: "false"
+      INTERNAL_TOKEN: ddsi-internal-token-local-only
+      SEGUIMIENTO_TOKEN_SECRET: donatrack-seguimiento-local
+      FRONT_BASE_URL: http://localhost:8080
+      SPRING_THYMELEAF_CACHE: "false"
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1
+      # La clave del mapa tiene puntos, por eso se usa JSON y no un nombre de variable aplanado.
+      SPRING_APPLICATION_JSON: '{"management":{"metrics":{"distribution":{"percentiles-histogram":{"http.server.requests":true}}}}}'
+    depends_on:
+      keycloak:
+        condition: service_started
+
+  # Mock local del servicio externo de heartbeats. Sirve para ver que el
+  # Watchdog late, pero no avisa si deja de recibir: en la VM, WATCHDOG_URL
+  # tiene que apuntar a Healthchecks.io/Cronitor o al servicio que usen.
+  watchdog-sink:
+    image: python:3.12-alpine
+    profiles: ["observability"]
+    command:
+      - python
+      - -c
+      - |
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                largo = int(self.headers.get('Content-Length', 0))
+                self.rfile.read(largo)
+                print('watchdog heartbeat', flush=True)
+                self.send_response(200)
+                self.end_headers()
+            def log_message(self, *args):
+                pass
+        HTTPServer(('0.0.0.0', 8080), Handler).serve_forever()
+    mem_limit: 32m
+    restart: unless-stopped
+
+  alertmanager:
+    environment:
+      WATCHDOG_URL: ${WATCHDOG_URL:-http://watchdog-sink:8080/heartbeat}
+
+volumes:
+  mysql-data:
+  rabbit-data:
+  mongodb-data:
+  keycloak-data:
+  n8n-data:

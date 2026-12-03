@@ -11,16 +11,7 @@ import java.util.Set;
 
 /**
  * Formulario de alta y edición de donantes del panel de administración (/admin/donantes).
- *
- * <p>Las secciones repetibles (medios de contacto y representantes) se bindean como <em>arrays
- * paralelos</em> de strings en vez de listas indexadas estilo {@code medios[0].tipo}. El motivo es
- * que las filas se agregan y se borran con JavaScript: con índices, borrar la fila del medio hace
- * que lleguen índices con huecos (0, 2, 3) y Spring falla o crea elementos vacíos. Con arrays
- * paralelos el navegador manda sólo los inputs que existen, en orden, y la correlación entre
- * {@code medioTipo[i]} y {@code medioValor[i]} se mantiene sola.
- *
- * <p>Todos los numéricos entran como String porque el admin puede dejarlos vacíos; la conversión
- * (y el default) se hace acá y no con el binder de Spring, que rechazaría "" para un int.
+ * Los repetibles viajan como arrays paralelos de strings para que borrar filas no deje huecos.
  */
 @Getter
 @Setter

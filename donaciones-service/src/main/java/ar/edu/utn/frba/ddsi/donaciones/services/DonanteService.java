@@ -346,17 +346,9 @@ public class DonanteService {
   }
 
   /**
-   * Da de baja a un donante del sistema mediante soft delete y anonimización (Punto 69).
-   *
-   * <p>Punto 69: Aplica borrado lógico (activo = false, fechaBaja = now()) y anonimización de datos
-   * personales sensibles (persona y dirección), preservando intacta la clave foránea del donante
-   * en donaciones y formularios para evitar NullPointerExceptions en trazabilidad logística.
-   *
-   * <p>Punto 35: Encola la baja en la outbox durable de incentivos dentro de la misma
-   * transacción del soft delete; después del commit intenta enviarla. Si incentivos está caído,
-   * el scheduler de la outbox la reintenta con backoff. Así la baja local no se pierde ni
-   * aborta por una falla remota.
-   */
+ * Baja de donante con soft delete y anonimización (Puntos 35 y 69): conserva la FK para
+ * logística y encola la baja en la outbox de incentivos en la misma transacción.
+ */
   @Transactional(rollbackFor = Exception.class)
   public void eliminarPersona(UUID id) {
     Donante donante = repositorioDonantes.buscarPorId(id).orElse(null);

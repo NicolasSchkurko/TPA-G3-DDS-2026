@@ -7,16 +7,8 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
- * Repositorio Spring Data JPA para SubcategoriaBien.
- * RepositorioDeSubcategoriasDeBienes actúa como fachada sobre esta interfaz (ver RepositorioDeEntidadesBeneficiarias).
- *
- * Las búsquedas vienen en dos sabores a propósito:
- *  - exacta (findByNombreAndCategoriaNombre), que es la que usa el alta de catálogo para decidir
- *    si tiene que crear la fila;
- *  - laxa (...IgnoreCase...), que es la que usa la resolución de bienes de una donación. Acá no
- *    queremos crear nada: "frazadas" y "Frazadas" tienen que terminar en la MISMA subcategoría,
- *    porque Necesidad.esCompatibleCon compara los nombres con equals() y una diferencia de
- *    mayúsculas alcanza para que el asignador no encuentre la necesidad.
+ * Repositorio JPA de SubcategoriaBien, expuesto a través de la fachada de repositorios.
+ * Las búsquedas exactas son para el alta; las laxa (IgnoreCase) para resolver bienes.
  */
 public interface RepositorioDeSubcategoriasDeBienes extends JpaRepository<SubcategoriaBien, UUID> {
     Optional<SubcategoriaBien> findByNombreAndCategoriaNombre(String nombre, String categoriaNombre);

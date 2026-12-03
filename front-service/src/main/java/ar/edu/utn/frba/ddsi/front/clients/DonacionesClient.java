@@ -177,15 +177,9 @@ public class DonacionesClient {
     }
 
     /**
-     * Mapeo de columnas por defecto para la importación de donantes por CSV. El backend
-     * (PersonaDonanteFilaConverter.CampoLogico) sólo entiende estos siete campos lógicos, así que
-     * acá se listan los nombres de columna más habituales para que el admin pueda subir el archivo
-     * sin tener que configurar nada. La búsqueda de encabezados es case-insensitive y sin espacios.
-     *
-     * <p>Ojo con NOMBRE_RAZON_SOCIAL: el converter <em>concatena</em> todas las columnas que
-     * matcheen, en el orden de esta lista. Por eso "nombre" va antes que "apellido" (un CSV con
-     * ambas columnas arma "Juan Perez" y el backend lo vuelve a partir por el último espacio).
-     */
+ * Mapeo de columnas por defecto para la importación de donantes por CSV (los siete campos
+ * lógicos que entiende el backend; la búsqueda de encabezados es case-insensitive).
+ */
     private static final String MAPEOS_CSV_POR_DEFECTO = """
             [
               {"campo":"TIPO_PERSONA","nombresColumnas":["tipo_persona","tipoPersona","tipo persona","tipo"]},
@@ -214,18 +208,9 @@ public class DonacionesClient {
     }
 
     /**
-     * Actualiza los campos indicados preservando los que no se mandan.
-     *
-     * <p>El PUT de donaciones-service hace {@code dto.toDomain(...)} y pisa la persona entera con lo
-     * que venga en el body, así que mandar sólo el formulario borraría todo lo que no viaje (edad,
-     * numeroDeDocumento, genero, cuit, direccion, representantes, activo...). Por eso se lee el JSON
-     * crudo como Map, se superponen los cambios y se devuelve completo: los campos que el formulario
-     * no toca viajan de ida y vuelta intactos.
-     *
-     * <p>Toda clave presente en {@code cambios} se escribe, incluso con valor null o lista vacía: así
-     * el admin puede efectivamente borrar un domicilio o dejar al donante sin medios de contacto.
-     * Para no modificar un campo, no incluir la clave.
-     */
+ * Actualiza los campos indicados preservando los que no se mandan: el PUT del backend
+ * reemplaza la persona entera, así que se lee el JSON crudo y se devuelve completo.
+ */
     public void actualizarDonanteCampos(UUID id, Map<String, Object> cambios) {
         try {
             Map<String, Object> actual = restClient.get()
@@ -716,20 +701,9 @@ public class DonacionesClient {
     }
 
     /**
-     * Actualiza la entidad con el payload completo del formulario.
-     *
-     * <p>Acá <em>no</em> hace falta el leer-modificar-escribir que sí necesita
-     * {@link #actualizarDonanteCampos(UUID, Map)}: el PUT de donaciones-service no reemplaza la
-     * entidad entera. Su {@code EntidadBeneficiariaService.actualizarEntidad} pisa sólo los datos
-     * de la persona jurídica (razón social, rubro, CUIT, tipo jurídico y medios de contacto) y
-     * después llama a {@code RepositorioEntidadesBeneficiarias.modificarEntidad}, que únicamente
-     * hace {@code setDireccion(...)}. Las necesidades y las donaciones de la entidad sobreviven.
-     *
-     * <p>Ojo con un efecto colateral del backend: {@code modificarPersona} reemplaza la lista de
-     * representantes por la que venga en el body, y el DTO de entidades siempre construye la
-     * jurídica con la lista vacía. Como el panel de entidades no edita representantes, en la
-     * práctica no hay nada que perder, pero si alguna vez se cargan habría que mandarlos acá.
-     */
+ * Actualiza la entidad con el payload completo del formulario. El backend pisa solo los datos
+ * de la persona jurídica; necesidades y donaciones de la entidad sobreviven.
+ */
     public void actualizarEntidad(UUID id, Map<String, Object> payload) {
         try {
             restClient.put()

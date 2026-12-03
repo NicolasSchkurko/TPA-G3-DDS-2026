@@ -12,17 +12,8 @@ import java.util.Properties;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Las credenciales de la base no viven en el codigo.
- *
- * <p>Vienen del {@code .env} del modulo, que Docker Compose lee con {@code env_file} y que el
- * {@code .gitignore} mantiene afuera del repo. Con un default en el placeholder — {@code
- * ${DB_USERNAME:algo}} — estas lineas conectan igual cuando la variable no esta: un despliegue se
- * levanta contra la credencial que quedo escrita en el fuente en vez de fallar y delatar que le
- * falta la suya.
- *
- * <p>La comprobacion es estructural a proposito. Un test que verifica "no aparece tal contrasena"
- * tiene que escribirla para nombrarla, y entonces la deja en el repo, que es justo lo que se
- * quiere evitar. Asi, en cambio, detecta cualquier default, sin conocer ninguno.
+ * Verifica que las credenciales de la base no tengan defaults en el código ni en los
+ * `.env` versionados; la comprobación es estructural para no escribir secretos.
  */
 @DisplayName("La configuracion no deja credenciales por defecto")
 class ConfiguracionArranqueTest {

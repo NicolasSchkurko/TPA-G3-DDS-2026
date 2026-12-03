@@ -1,18 +1,7 @@
-# Servicios de dominio del TPA.
-#
-# La infraestructura NO se levanta en este compose: MySQL, RabbitMQ, Keycloak y n8n
-# corren en la VM de Oracle, y MongoDB en Atlas. Cada servicio toma esas URLs y
-# credenciales de su propio `.env`. Con `docker compose up --build` se construyen y
-# levantan los cinco Spring y Caddy, que aplica rate limiting al trafico del front.
-#
-# La cadena de integración que exige el enunciado va por RabbitMQ, no por HTTP entre
-# contenedores: `donaciones-service` publica en `logistica.integracion.hash`,
-# `logisticas-service` publica en `logistica.eventos.exchange`, y los dos servicios de
-# dominio publican en `notificaciones.exchange`. Todos son consumidores de esas colas.
-#
-# Requiere que exista el `.env` de cada módulo (no se commitea).
+# Servicios de dominio del TPA. La infraestructura (MySQL, RabbitMQ, Keycloak, n8n)
+# vive en la VM de Oracle; cada servicio toma sus URLs de su propio `.env`.
 
-# Rotacion de logs: el incidente de la cola que reintentaba sin fin genero 1.9 GB de log.
+# Rotacion de logs por contenedor.
 x-logging: &default-logging
   driver: json-file
   options:
@@ -222,6 +211,7 @@ services:
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
       - --storage.tsdb.retention.size=2GB
+      - --enable-feature=exemplar-storage
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
@@ -237,13 +227,36 @@ services:
   alertmanager:
     image: prom/alertmanager:v0.27.0
     profiles: ["observability"]
-    command: ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager"]
+    environment:
+      # Servicio externo de heartbeats (Healthchecks.io, Cronitor, etc.). El
+      # default es un puerto cerrado: Alertmanager arranca, pero el Watchdog no
+      # tiene a donde mandar hasta que se configure. En el overlay local hay un
+      # sink de prueba; en la VM, apuntar a la URL real.
+      WATCHDOG_URL: ${WATCHDOG_URL:-http://127.0.0.1:9/heartbeat}
+    # Alertmanager no expande variables de entorno en el YAML. El entrypoint
+    # escribe la URL en /tmp/watchdog_url y el receiver la lee con url_file.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '%s' "$$WATCHDOG_URL" > /tmp/watchdog_url
+        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager
     volumes:
       - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
     ports:
       - "127.0.0.1:9093:9093"
     mem_limit: 64m
+    restart: unless-stopped
+    logging: *default-logging
+
+  # Zipkin: almacena los spans que exportan los 5 servicios. Grafana lo usa para
+  # abrir trazas por ID y para los exemplars de las métricas HTTP.
+  zipkin:
+    image: openzipkin/zipkin:3
+    profiles: ["observability"]
+    ports:
+      - "127.0.0.1:9411:9411"
+    mem_limit: 256m
     restart: unless-stopped
     logging: *default-logging
 

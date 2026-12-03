@@ -13,17 +13,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Publica las donaciones asignadas para que logística las planifique (el enunciado exige
- * integración por broker y con más de un servicio de logística).
- *
- * <p>Publica al exchange y no a la cola: declarar la cola del otro lado dejaba mensajes
- * perdidos en silencio si el nombre no coincidía. El encabezado de partición es la clave del
- * exchange consistent-hash: todos los mensajes de la misma donación caen en la misma cola
- * y los procesa la misma instancia en orden. Por eso se manda el MENOR de los ids y no el
- * primero: es estable para el mismo conjunto.
- *
- * <p>El fallo de publicación se relanza: si no se publica, la donación queda asignada en
- * la base y nadie la entrega nunca.
+ * Publica las donaciones asignadas hacia logística por el exchange consistent-hash,
+ * con el menor id como clave de partición para preservar el orden por donación.
  */
 @Component
 public class ProductorLogistica {

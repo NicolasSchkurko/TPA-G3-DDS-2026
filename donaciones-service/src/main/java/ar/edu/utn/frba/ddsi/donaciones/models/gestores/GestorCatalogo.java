@@ -17,12 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Resuelve las entidades de catálogo compartidas: país/provincia/ciudad y
- * categoría/subcategoría. Es coordinación entre repositorios, no persistencia de una entidad.
- *
- * Para subcategorías hay dos operaciones y la diferencia importa: obtenerOCrearSubcategoria crea
- * lo que falte (alta de catálogo, o sea necesidades) y obtenerSubcategoriaExistente falla si no
- * está (alta de bienes de una donación). Ver el comentario de cada una.
+ * Resuelve el catálogo compartido (país/provincia/ciudad y categoría/subcategoría).
+ * Crear subcategorías es solo para necesidades; las donaciones usan una existente.
  */
 @Service
 public class GestorCatalogo {
@@ -68,12 +64,8 @@ public class GestorCatalogo {
     }
 
     /**
-     * Resuelve la subcategoría y, si no existe, la crea. Es la vía del ALTA DE CATÁLOGO: la usan
-     * las necesidades, que son las que definen qué se puede pedir. Una entidad que necesita algo
-     * que nadie donó todavía tiene que poder nombrarlo.
-     *
-     * No la uses para resolver los bienes de una donación: ver obtenerSubcategoriaExistente.
-     */
+ * Resuelve o crea la subcategoría. Es la vía del alta de catálogo (necesidades).
+ */
     @Transactional
     public SubcategoriaBien obtenerOCrearSubcategoria(String nombreCategoria, String nombreSubcategoria) {
         String catNombre = normalizar(nombreCategoria, "General");
@@ -88,19 +80,9 @@ public class GestorCatalogo {
     }
 
     /**
-     * Resuelve la subcategoría contra el catálogo existente y falla si no está. Es la vía de las
-     * DONACIONES.
-     *
-     * Por qué no alcanza con obtenerOCrearSubcategoria: el asignador empareja donaciones con
-     * necesidades por nombre de subcategoría (Necesidad.esCompatibleCon usa equals()). Si el alta
-     * de una donación puede inventar subcategorías, un simple error de tipeo —"Frazada" por
-     * "Frazadas"— crea una subcategoría nueva, el alta responde OK y la donación queda para
-     * siempre en depósito sin match posible y sin un solo mensaje de error. El síntoma aparece
-     * recién al correr el asignador, lejos de la causa.
-     *
-     * Así que acá se resuelve o se explota, y el mensaje lista las opciones válidas para que el
-     * error sea accionable.
-     */
+ * Resuelve una subcategoría existente o falla. Es la vía de las donaciones: un typo no
+ * debe crear una subcategoría paralela que deje la donación sin match.
+ */
     @Transactional(readOnly = true)
     public SubcategoriaBien obtenerSubcategoriaExistente(String nombreCategoria, String nombreSubcategoria) {
         String subNombre = normalizar(nombreSubcategoria, null);

@@ -27,6 +27,7 @@ public class DonacionesGrpcServer {
     private final Server server;
 
     public DonacionesGrpcServer(DonacionService donacionService,
+                                brave.Tracing tracing,
                                 @Value("${grpc.server.port:9091}") int port,
                                 @Value("${grpc.tls.ca-file}") String caFile,
                                 @Value("${grpc.tls.server-cert-file}") String serverCertFile,
@@ -37,6 +38,7 @@ public class DonacionesGrpcServer {
                 .clientAuth(TlsServerCredentials.ClientAuth.REQUIRE)
                 .build();
         this.server = Grpc.newServerBuilderForPort(port, credentials)
+                .intercept(brave.grpc.GrpcTracing.create(tracing).newServerInterceptor())
                 .addService(new DonacionesServiceGrpc.DonacionesServiceImplBase() {
                     @Override
                     public void cambiarEstadoDonacion(CambiarEstadoDonacionRequest request,

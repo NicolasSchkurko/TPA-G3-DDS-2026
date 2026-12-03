@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.config;
 import ar.edu.utn.frba.ddsi.donaciones.DonacionesServiceApplication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.InterceptingClientHttpRequestFactory;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -22,7 +23,7 @@ public class RestTemplateConfigTest {
     @DisplayName("Punto 49: El bean RestTemplate configura connectTimeout y readTimeout")
     void restTemplate_configuraTimeoutsCorrectamente() throws Exception {
         DonacionesServiceApplication app = new DonacionesServiceApplication();
-        RestTemplate restTemplate = app.restTemplate(3, 7);
+        RestTemplate restTemplate = app.restTemplate(new RestTemplateBuilder(), 3, 7);
 
         assertNotNull(restTemplate);
 

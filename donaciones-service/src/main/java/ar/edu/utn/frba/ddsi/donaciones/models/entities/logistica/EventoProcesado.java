@@ -10,18 +10,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Registro de deduplicación de eventos de logística (Punto 75).
- *
- * <p>Cada fila representa un evento que ya fue procesado con éxito por este servicio.
- * La clave primaria es el id del evento ({@code id_evento}); al ser un {@code Long}
- * monotónico y compartido por todas las réplicas del clúster, la tabla sirve como
- * guardián de idempotencia duradero: sobrevive a los reinicios del servicio y no depende
- * del estado de memoria de cada contenedor.
- *
- * <p>La fila se inserta al comienzo de la transacción de procesamiento (ver {@code
- * RepositorioDeEventosProcesados.reclamar}). Si el evento falla, el rollback la borra y el
- * mecanismo de reintentos puede reprocesarlo; si la transacción commitea, la fila queda
- * como constancia de que el evento ya fue procesado con éxito.
+ * Deduplicación de eventos de logística (Punto 75): una fila por evento procesado.
+ * Se inserta al inicio de la transacción; el rollback permite el reintento.
  */
 @Entity
 @Table(name = "eventos_logistica_procesados")

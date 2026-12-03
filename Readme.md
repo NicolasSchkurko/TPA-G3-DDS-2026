@@ -95,25 +95,16 @@ Los tests no necesitan infraestructura: los de persistencia de `incentivos-servi
 
 ## Docker Compose
 
-`docker-compose.yml` construye y levanta los cinco servicios Spring junto con Caddy. MySQL, RabbitMQ, Keycloak y n8n viven en la VM compartida del grupo; MongoDB está en Atlas. Cada servicio toma las URLs y credenciales de su propio `.env` (no se versiona; ver `.env.example`). Antes de iniciar, creá los `.env` a partir de los ejemplos y configurá las direcciones y credenciales de la infraestructura.
+El `docker-compose.yml` construye y levanta los cinco servicios Spring. La infraestructura
+(MySQL, RabbitMQ, Keycloak y n8n) vive en la VM de Oracle, y MongoDB en Atlas: cada servicio
+toma sus URLs y credenciales de su propio `.env` (no versionado; ver `.env.example`).
 
-Con acceso a esa infraestructura, desde la raíz del repositorio:
+Desde la raíz del repositorio:
 
 ```bash
 docker compose up --build -d
 docker compose ps
 ```
-
-El front se accede por `https://localhost`, a través de Caddy. Caddy aplica rate limiting y redirige HTTP a HTTPS. El certificado usa la CA interna de Caddy, que hay que confiar en el navegador. El front también publica `127.0.0.1:8080` solo en loopback para diagnóstico local; acceder directamente por ese puerto omite el rate limiting del proxy. En Keycloak debe estar permitido el callback `https://localhost/login/oauth2/code/keycloak` si se usa el login con ese origen.
-
-| Componente | Puerto publicado |
-|------------|------------------|
-| Caddy (HTTP/HTTPS) | 80, 443 |
-| Front directo (solo loopback) | 127.0.0.1:8080 |
-| Incentivos | 8082 |
-| Notificaciones | 8083 |
-| Donaciones | 8084 |
-| Logísticas | 8086 |
 
 La infraestructura compartida del grupo está en la VM `144.33.2.80`:
 
@@ -124,43 +115,19 @@ La infraestructura compartida del grupo está en la VM `144.33.2.80`:
 | Keycloak | `https://auth.144.33.2.80.nip.io` (realm `ddsi`) |
 | n8n | `https://n8n.144.33.2.80.nip.io` |
 
-MySQL, RabbitMQ, Keycloak, n8n y MongoDB no se publican desde este Compose. Sus direcciones deben ser accesibles desde el host donde corre cada servicio. Dentro de Compose, las llamadas entre microservicios usan los nombres de servicio y sus puertos internos.
+Los cinco servicios Spring siguen corriendo en local y toman esas URLs de los `.env`. El
+overlay `docker-compose.local.yml` queda solo para cuando no hay acceso a la VM. Las alertas y
+las notificaciones salen por `notificaciones-service` → n8n; Alertmanager no manda mail directo.
 
-Los webhooks `incentivos` y `notificaciones` deben estar configurados y activos en n8n. Las alertas de Prometheus también llegan a notificaciones-service por webhook y el correo se envía desde n8n; Alertmanager no usa SMTP directo.
+Puertos publicados por los servicios:
 
-`logisticas-service` escucha gRPC en el puerto interno `9090` y `donaciones-service` en `9091`. En local, Compose los liga a loopback en `19090`/`19091`; para servidores separados, se pueden ligar a la interfaz privada y a `9090`/`9091` con las variables del `.env` raíz. RabbitMQ es el canal de integración: donaciones publica las asignaciones para logística y consume eventos de trazabilidad para notificar.
-
-### Sin la infraestructura compartida
-
-Si no hay acceso a la VM, `docker-compose.local.yml` levanta MySQL, RabbitMQ, MongoDB en replica set, Keycloak y n8n en local. Caddy ya está incluido en el Compose base:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
-```
-
-Puertos locales extra: MySQL 3306, MongoDB 27017, RabbitMQ 5672/15672, Keycloak 8180 y n8n 5678. Usuarios de prueba de Keycloak: `admin/admin123`, `donante/donante123`, `chofer/chofer123`, `entidad/entidad123`. La primera vez tarda mientras descarga imágenes, inicializa las bases e importa el realm.
-
-Los volúmenes conservan los datos al recrear contenedores. No uses `docker compose down -v` salvo que quieras borrarlos. n8n arranca sin workflows; hay que configurar y activar `incentivos` y `notificaciones` para procesar publicaciones.
-
-## Documentación por servicio
-
-Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios). Para probar contra la infraestructura compartida, asegurate de usar las URLs del entorno y contar con acceso de red y credenciales válidas.
-
-Los cuatro mantienen un `PENDIENTES.md` propio con los problemas técnicos conocidos que quedaron abiertos. Los IDs nunca se renumeran, así que hay huecos: cada punto dice su severidad, los archivos afectados y una propuesta concreta. Lo que ya se corrigió queda en la sección `# Corregidos` de cada archivo, con el motivo por el que se cambió.
-
-
-Puertos del compose que se movieron a una nube:
 | Componente | Puerto |
 |------------|--------|
-| RabbitMQ AMQP | 5672 |
-| Panel de RabbitMQ | 15672 |
-| n8n | 5678 |
-| MySQL Incentivos | 3309 |
-| MySQL Notificaciones | 3310 |
-| MySQL Donaciones | 3311 |
-| MongoDB Logísticas | 3312 |
-Los contenedores se comunicaban usando los nombres de servicio de Compose y el puerto interno del contenedor. Los volúmenes mantenian los datos al recrear contenedores; no usar `docker compose down -v` salvo que se quiera borrar también esos datos.
-n8n arranca sin workflows. Para que se procesen publicaciones, hay que configurar y activar los webhooks `incentivos` y `notificaciones`; los servicios apuntaban a `http://n8n:5678/webhook/<ruta>` dentro de Compose.
+| Front | 8080 |
+| Incentivos | 8082 |
+| Notificaciones | 8083 |
+| Donaciones | 8084 |
+| Logísticas | 8086 |
 
 ### Sin la infraestructura compartida
 
@@ -173,7 +140,6 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
 ```
 
 Para levantar además el stack de observabilidad junto con la infra local:
-
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.local.yml --profile observability up -d
 ```
@@ -187,7 +153,7 @@ Los contenedores se comunican usando los nombres de servicio de Compose y el pue
 contenedor. Los volúmenes mantienen los datos al recrear contenedores; no usar `docker compose
 down -v` salvo que se quiera borrar también esos datos.
 
-n8n arranca sin workflows. Para que se procesen publicaciones, hay que configurar y activar los webhooks `incentivos` y `notificaciones`; los servicios ya apuntan a `http://n8n:5678/webhook/<ruta>` dentro de Compose.
+`logisticas-service` también escucha gRPC en el puerto interno `9090` para las llamadas de `front-service`; Compose no publica ese puerto hacia el host. El navegador sigue usando HTTP contra `front-service`.
 
 RabbitMQ es el canal de integración entre servicios: donaciones publica las donaciones asignadas para logística y consume los eventos de trazabilidad para notificar. Las colas y los listeners viven en el código de cada servicio; configurar el broker en Compose por sí solo no los reemplaza.
 
@@ -205,16 +171,17 @@ Los cinco servicios exponen health probes y métricas Prometheus vía Actuator:
 Cada request lleva `X-Request-Id` (se genera si no viene) y aparece en los logs junto al
 servicio: `INFO [donaciones-service] [8f3c...] ...`.
 
-El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter, Loki y Alloy)
+El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter, Loki, Alloy y Zipkin)
 se levanta con:
 
 ```bash
 docker compose --profile observability up -d --build
 ```
 
-Grafana queda en `http://localhost:3000` y los dashboards "TPA - Vista general" y
-"TPA - Métricas de negocio" se provisionan solos. Las alertas de aplicación llegan al
-servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
+Grafana queda en `http://localhost:3000` y se provisionan los dashboards "TPA - Vista general",
+"TPA - Métricas de negocio" y "TPA - Trazas". Las trazas (Micrometer + Zipkin) se buscan en
+`http://localhost:9411`, y los exemplars de las métricas abren la traza desde Grafana. Las
+alertas de aplicación llegan al servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
 
 Además de las métricas técnicas que da Micrometer, cada servicio publica contadores de
 dominio (`tpa.donaciones.creadas`, `tpa.donaciones.transiciones`, `tpa.entregas.estado`,
@@ -231,6 +198,22 @@ pendientes en [`observability/README.md`](observability/README.md).
 Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios). Para probar contra la infraestructura compartida, asegurate de usar las URLs del entorno y contar con acceso de red y credenciales válidas.
 
 Los cuatro mantienen un `PENDIENTES.md` propio con los problemas técnicos conocidos que quedaron abiertos. Los IDs nunca se renumeran, así que hay huecos: cada punto dice su severidad, los archivos afectados y una propuesta concreta. Lo que ya se corrigió queda en la sección `# Corregidos` de cada archivo, con el motivo por el que se cambió.
+
+
+Puertos del compose que se movieron a una nube:
+| Componente | Puerto |
+|------------|--------|
+| RabbitMQ AMQP | 5672 |
+| Panel de RabbitMQ | 15672 |
+| n8n | 5678 |
+| MySQL Incentivos | 3309 |
+| MySQL Notificaciones | 3310 |
+| MySQL Donaciones | 3311 |
+| MySQL Logísticas | 3312 |
+Los contenedores se comunicaban usando los nombres de servicio de Compose y el puerto interno del contenedor. Los volúmenes mantenian los datos al recrear contenedores; no usar `docker compose down -v` salvo que se quiera borrar también esos datos.
+n8n arranca sin workflows. Para que se procesen publicaciones, hay que configurar y activar los webhooks `incentivos` y `notificaciones`; los servicios apuntaban a `http://n8n:5678/webhook/<ruta>` dentro de Compose.
+
+
 
 ### Qué hay que hacer
 
