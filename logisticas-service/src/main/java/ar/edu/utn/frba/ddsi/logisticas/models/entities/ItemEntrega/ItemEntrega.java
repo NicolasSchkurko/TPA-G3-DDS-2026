@@ -12,6 +12,7 @@ import org.springframework.data.annotation.Version;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -32,6 +33,8 @@ public class ItemEntrega {
 
     private UnidadDeMedida unidad;
 
+    // findByEstado() lo usa obtenerEntregasNoRecibidas(); sin índice es un COLLSCAN.
+    @Indexed
     @Field(name = "estado")
     private EstadoEntrega estado;
 

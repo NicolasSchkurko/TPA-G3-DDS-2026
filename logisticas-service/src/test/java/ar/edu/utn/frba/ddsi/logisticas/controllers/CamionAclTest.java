@@ -9,11 +9,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ar.edu.utn.frba.ddsi.logisticas.config.SecurityConfig;
 import ar.edu.utn.frba.ddsi.logisticas.dto.camion.CamionDTO;
 import ar.edu.utn.frba.ddsi.logisticas.services.CamionService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
@@ -21,13 +25,27 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(controllers = CamionController.class)
-@Import(SecurityConfig.class)
 @TestPropertySource(properties = {
         "seguridad.ips-internas=10.10.10.10",
         "seguridad.servicios-internos="
 })
+@Import({SecurityConfig.class, CamionAclTest.MetricasDePrueba.class})
 @DisplayName("ACL de la gestión de camiones")
 class CamionAclTest {
+
+    /**
+     * {@code @WebMvcTest} levanta los beans de tipo Filter pero no la autoconfiguración de métricas,
+     * así que {@link ar.edu.utn.frba.ddsi.logisticas.config.RateLimitFilter} se queda sin
+     * {@code MeterRegistry} y el contexto no arranca. Va un registry real y no un mock: el filtro
+     * resuelve sus Counter en el constructor, y un mock devolvería null en {@code counter(...)}.
+     */
+    @TestConfiguration
+    static class MetricasDePrueba {
+        @Bean
+        MeterRegistry meterRegistry() {
+            return new SimpleMeterRegistry();
+        }
+    }
 
     @Autowired
     private MockMvc mockMvc;
