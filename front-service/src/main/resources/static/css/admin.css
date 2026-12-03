@@ -684,7 +684,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 38px;
+    /* Misma área táctil (48px) que la regla global de button/.btn: los <a> no
+       deben quedar más bajos que los <button> de la misma fila de acciones. */
+    min-height: var(--hit);
     padding: 0 16px;
     border: none;
     border-radius: 19px;

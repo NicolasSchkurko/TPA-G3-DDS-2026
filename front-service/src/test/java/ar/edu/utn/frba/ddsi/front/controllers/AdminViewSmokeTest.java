@@ -37,6 +37,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -93,9 +94,9 @@ class AdminViewSmokeTest {
         for (String path : List.of("/admin", "/admin/donaciones", "/admin/donaciones?vista=matchmaking",
                 "/admin/entidades", "/admin/donantes", "/admin/donaciones/nuevo",
                 "/admin/donaciones/" + ID_DONACION + "/editar",
-                "/admin/donantes/nuevo", "/admin/entidades/nuevo", "/admin/camiones",
-                "/admin/camiones/nuevo", "/admin/choferes", "/admin/choferes/nuevo",
-                "/admin/rutas", "/admin/entregas-no-recibidas",
+                "/admin/donantes/nuevo", "/admin/entidades/nuevo", "/admin/logistica",
+                "/admin/camiones/nuevo", "/admin/choferes/nuevo",
+                "/admin/rutas", "/admin/rutas?vista=no-recibidas",
                 "/admin/donaciones?vista=vencidas", "/admin/donantes/importar/" + java.util.UUID.randomUUID(),
                 "/admin/incentivos", "/admin/incentivos/rankings")) {
             mockMvc.perform(get(path).session(sessionAdmin()))
@@ -208,18 +209,26 @@ class AdminViewSmokeTest {
         when(seguimientoTokenService.generar(ruta.getIdRuta())).thenReturn("token-opaco");
         when(logisticasClient.obtenerEntregasNoRecibidas()).thenReturn(bienes);
 
-        assertThat(mockMvc.perform(get("/admin/camiones").session(sessionAdmin()))
+        assertThat(mockMvc.perform(get("/admin/logistica").session(sessionAdmin()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
-                .contains("AA123BB").contains("Disponible");
-        assertThat(mockMvc.perform(get("/admin/choferes").session(sessionAdmin()))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
-                .contains("Ana Chofer").contains("ana@ddsi.local");
+                .contains("AA123BB").contains("Disponible").contains("Ana Chofer").contains("ana@ddsi.local");
+        // Las URLs viejas se conservan como redirects a las tabs de Logística.
+        mockMvc.perform(get("/admin/camiones").session(sessionAdmin()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/logistica#camiones"));
+        mockMvc.perform(get("/admin/choferes").session(sessionAdmin()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/logistica#choferes"));
         assertThat(mockMvc.perform(get("/admin/rutas").session(sessionAdmin()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
                 .contains("AB123CD").contains("/seguimiento/token-opaco").contains("13/11/2026");
-        assertThat(mockMvc.perform(get("/admin/entregas-no-recibidas").session(sessionAdmin()))
+        assertThat(mockMvc.perform(get("/admin/rutas?vista=no-recibidas").session(sessionAdmin()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
                 .contains("Av. Perito Moreno 2400").contains("Reingresar");
+        // La URL vieja se conserva como redirect a la vista dentro de Rutas.
+        mockMvc.perform(get("/admin/entregas-no-recibidas").session(sessionAdmin()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/rutas?vista=no-recibidas"));
     }
 
     @Test

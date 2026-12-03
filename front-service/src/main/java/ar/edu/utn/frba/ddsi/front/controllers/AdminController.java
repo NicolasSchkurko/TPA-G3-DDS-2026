@@ -98,13 +98,20 @@ public class AdminController {
 
     @GetMapping("/camiones")
     public String listarCamionesLegacy() {
-        return "redirect:/admin/camiones";
+        return "redirect:/admin/logistica#camiones";
+    }
+
+    @GetMapping("/admin/logistica")
+    public String mostrarLogistica(Model model) {
+        model.addAttribute("camiones", logisticasClient.obtenerCamiones());
+        model.addAttribute("choferes", logisticasClient.obtenerChoferes());
+        return "admin/logistica";
     }
 
     @GetMapping("/admin/camiones")
-    public String listarCamiones(Model model) {
-        model.addAttribute("camiones", logisticasClient.obtenerCamiones());
-        return "admin/camiones";
+    public String listarCamiones() {
+        // La lista vive en Logística; se conserva la URL por compatibilidad.
+        return "redirect:/admin/logistica#camiones";
     }
 
     @GetMapping("/admin/camiones/nuevo")
@@ -125,7 +132,7 @@ public class AdminController {
             log.error("Falló el alta del camión: {}", e.getMessage());
             redirect.addFlashAttribute("error", "No se pudo registrar el camión: " + e.getMessage());
         }
-        return "redirect:/admin/camiones";
+        return "redirect:/admin/logistica#camiones";
     }
 
     @GetMapping("/admin/camiones/{patente}/editar")
@@ -136,7 +143,7 @@ public class AdminController {
                 .findFirst().orElse(null);
         if (camion == null) {
             redirect.addFlashAttribute("error", "No encontramos el camión que querés editar.");
-            return "redirect:/admin/camiones";
+            return "redirect:/admin/logistica#camiones";
         }
         model.addAttribute("camion", camion);
         model.addAttribute("edicion", true);
@@ -156,7 +163,7 @@ public class AdminController {
             log.error("Falló la actualización del camión {}: {}", patente, e.getMessage());
             redirect.addFlashAttribute("error", mensajeDeError(e, "No se pudo actualizar el camión"));
         }
-        return "redirect:/admin/camiones";
+        return "redirect:/admin/logistica#camiones";
     }
 
     @PostMapping("/admin/camiones/{patente}/eliminar")
@@ -168,7 +175,7 @@ public class AdminController {
             log.error("Falló la baja del camión {}: {}", patente, e.getMessage());
             redirect.addFlashAttribute("error", "No se pudo eliminar el camión: " + e.getMessage());
         }
-        return "redirect:/admin/camiones";
+        return "redirect:/admin/logistica#camiones";
     }
 
     @PostMapping("/admin/camiones/{patente}/estado")
@@ -182,13 +189,13 @@ public class AdminController {
             log.error("Falló el cambio de estado del camión {}: {}", patente, e.getMessage());
             redirect.addFlashAttribute("error", "No se pudo cambiar la disponibilidad: " + e.getMessage());
         }
-        return "redirect:/admin/camiones";
+        return "redirect:/admin/logistica#camiones";
     }
 
     @GetMapping("/admin/choferes")
-    public String listarChoferes(Model model) {
-        model.addAttribute("choferes", logisticasClient.obtenerChoferes());
-        return "admin/choferes";
+    public String listarChoferes() {
+        // La lista vive en Logística; se conserva la URL por compatibilidad.
+        return "redirect:/admin/logistica#choferes";
     }
 
     @GetMapping("/admin/choferes/nuevo")
@@ -261,7 +268,7 @@ public class AdminController {
             return formularioChoferConError(chofer, model,
                     "No se pudo registrar el chofer: " + e.getMessage());
         }
-        return "redirect:/admin/choferes";
+        return "redirect:/admin/logistica#choferes";
     }
 
     private String formularioChoferConError(ChoferDTO chofer, Model model, String mensaje) {
@@ -317,7 +324,7 @@ public class AdminController {
                 .findFirst().orElse(null);
         if (chofer == null) {
             redirect.addFlashAttribute("error", "No encontramos el chofer que querés editar.");
-            return "redirect:/admin/choferes";
+            return "redirect:/admin/logistica#choferes";
         }
         model.addAttribute("chofer", chofer);
         model.addAttribute("edicion", true);
@@ -335,7 +342,7 @@ public class AdminController {
             log.error("Falló la actualización del chofer {}: {}", id, e.getMessage());
             redirect.addFlashAttribute("error", "No se pudo actualizar el chofer: " + e.getMessage());
         }
-        return "redirect:/admin/choferes";
+        return "redirect:/admin/logistica#choferes";
     }
 
     @PostMapping("/admin/choferes/{id}/eliminar")
@@ -347,11 +354,25 @@ public class AdminController {
             log.error("Falló la baja del chofer {}: {}", id, e.getMessage());
             redirect.addFlashAttribute("error", "No se pudo eliminar el chofer: " + e.getMessage());
         }
-        return "redirect:/admin/choferes";
+        return "redirect:/admin/logistica#choferes";
     }
 
+    /**
+     * Dos vistas sobre la misma pantalla: por defecto el listado de rutas y, con
+     * {@code ?vista=no-recibidas}, las entregas rechazadas para revisar y reingresar.
+     */
     @GetMapping("/admin/rutas")
-    public String mostrarRutas(Model model) {
+    public String mostrarRutas(@RequestParam(name = "vista", required = false) String vista,
+                               Model model) {
+        boolean vistaNoRecibidas = "no-recibidas".equalsIgnoreCase(vista);
+        model.addAttribute("vistaNoRecibidas", vistaNoRecibidas);
+
+        // Se carga siempre: la vista de rutas muestra el contador en el toggle.
+        LogisticaDTOs.Bienes bienes = logisticasClient.obtenerEntregasNoRecibidas();
+        List<LogisticaDTOs.Bien> entregasNoRecibidas = (bienes == null || bienes.getBienes() == null)
+                ? List.of() : bienes.getBienes();
+        model.addAttribute("entregasNoRecibidas", entregasNoRecibidas);
+
         List<LogisticaDTOs.Ruta> rutas = logisticasClient.obtenerRutas();
         if (rutas == null) rutas = List.of();
         // Genera token opaco por ruta para el link público de seguimiento.
@@ -391,12 +412,9 @@ public class AdminController {
     }
 
     @GetMapping("/admin/entregas-no-recibidas")
-    public String mostrarEntregasNoRecibidas(Model model) {
-        LogisticaDTOs.Bienes bienes = logisticasClient.obtenerEntregasNoRecibidas();
-        List<LogisticaDTOs.Bien> lista = (bienes == null || bienes.getBienes() == null)
-                ? List.of() : bienes.getBienes();
-        model.addAttribute("entregas", lista);
-        return "admin/entregas-no-recibidas";
+    public String mostrarEntregasNoRecibidas() {
+        // La vista vive dentro de Rutas; se conserva la URL por compatibilidad.
+        return "redirect:/admin/rutas?vista=no-recibidas";
     }
 
     @PostMapping("/admin/entregas-no-recibidas/{id}/reingresar")
@@ -410,7 +428,7 @@ public class AdminController {
             log.error("Falló el reingreso de la entrega {}: {}", id, e.getMessage());
             redirect.addFlashAttribute("error", "No se pudo reingresar la entrega: " + e.getMessage());
         }
-        return "redirect:/admin/entregas-no-recibidas";
+        return "redirect:/admin/rutas?vista=no-recibidas";
     }
 
     // ---------------------------------------------------------------------

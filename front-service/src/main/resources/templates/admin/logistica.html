@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <title>Logística — DonaTrack</title>
+    <meta name="description" content="Administración de la flota y el personal de reparto de DonaTrack">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-lists.css(v=2)}">
+    <!-- Se reutiliza el componente de tabs de incentivos: mismo look, cero CSS nuevo. -->
+    <link rel="stylesheet" th:href="@{/css/incentivos-admin.css(v=3)}">
+</head>
+
+<body class="app admin-lists-page incentivos-page">
+<div th:replace="~{fragments/app-shell :: appHeader}"></div>
+
+<header class="admin-page-head">
+    <div>
+        <h1>Logística</h1>
+        <p class="admin-page-lead">Flota y personal de reparto: camiones, choferes y disponibilidad.</p>
+    </div>
+    <a class="btn btn-secondary" th:href="@{/admin}" data-back="true">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al panel
+    </a>
+</header>
+
+<main class="main-admin" id="contenido" tabindex="-1">
+    <div th:if="${exito}" class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span th:text="${exito}">Operación completada.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span th:text="${error}">No se pudo completar la operación.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+
+    <div class="incentivos-tabs" role="tablist" aria-label="Secciones de logística">
+        <button class="incentivos-tab" id="tab-camiones" type="button" role="tab"
+                aria-selected="true" aria-controls="panel-camiones" tabindex="0"
+                data-logistica-tab="camiones">
+            <i class="bi bi-truck" aria-hidden="true"></i>
+            <span>Camiones</span>
+            <span class="incentivos-tab-count"
+                  th:text="${camiones != null ? #lists.size(camiones) : 0}">0</span>
+        </button>
+        <button class="incentivos-tab" id="tab-choferes" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-choferes" tabindex="-1"
+                data-logistica-tab="choferes">
+            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            <span>Choferes</span>
+            <span class="incentivos-tab-count"
+                  th:text="${choferes != null ? #lists.size(choferes) : 0}">0</span>
+        </button>
+    </div>
+
+    <!-- ==================================================================
+         PANEL 1: camiones
+    =================================================================== -->
+    <section class="incentivos-panel" id="panel-camiones" role="tabpanel"
+             aria-labelledby="tab-camiones" tabindex="0" data-admin-search-scope>
+        <div class="barra-herramientas">
+            <div class="buscador">
+                <i class="bi bi-search buscador-icono" aria-hidden="true"></i>
+                <input type="search" id="buscadorCamiones" class="buscador-input"
+                       placeholder="Buscar por patente o estado..." autocomplete="off"
+                       aria-label="Buscar camiones" data-admin-search>
+                <button type="button" class="buscador-limpiar" data-admin-search-clear
+                        aria-label="Limpiar búsqueda" hidden>
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="acciones-barra">
+                <a th:href="@{/admin/camiones/nuevo}" class="btn-nuevo">
+                    <i class="bi bi-truck" aria-hidden="true"></i> Registrar camión
+                </a>
+            </div>
+        </div>
+
+        <div class="admin-list-card">
+            <div class="table-responsive" th:if="${!#lists.isEmpty(camiones)}">
+                <table class="table admin-list-table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Camión</th>
+                        <th scope="col">Dimensiones</th>
+                        <th scope="col">Capacidad</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="camion : ${camiones}" data-admin-row
+                        th:attr="data-search=${(camion.patente ?: '') + ' ' + (camion.disponible == true ? 'disponible' : 'ocupado')}">
+                        <td>
+                            <div class="admin-list-identity">
+                                <span class="admin-list-avatar" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                                <span>
+                                    <span class="admin-list-primary" th:text="${camion.patente ?: 'Sin patente'}">AB123CD</span>
+                                    <span class="admin-list-secondary" th:if="${camion.idChofer != null}">Chofer asignado</span>
+                                    <span class="admin-list-secondary" th:unless="${camion.idChofer != null}">Sin chofer asignado</span>
+                                </span>
+                            </div>
+                        </td>
+                        <td th:text="${(camion.capacidadVolumen != null ? camion.capacidadVolumen : '—') + ' m³ · '
+                                + (camion.altura != null ? camion.altura : '—') + ' m'}">12 m³ · 2 m</td>
+                        <td th:text="${camion.capacidadCarga != null ? camion.capacidadCarga : '—'}">800</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${camion.disponible == true ? ' text-bg-success' : ' text-bg-secondary'}"
+                                  th:text="${camion.disponible == true ? 'Disponible' : 'Ocupado'}">Disponible</span>
+                        </td>
+                        <td>
+                            <div class="admin-list-actions">
+                                <a class="btn-actualizar" th:href="@{/admin/camiones/{p}/editar(p=${camion.patente})}">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
+                                </a>
+                                <form th:action="@{/admin/camiones/{p}/estado(p=${camion.patente})}" method="post">
+                                    <input type="hidden" name="disponible" th:value="${camion.disponible == true ? 'false' : 'true'}">
+                                    <button class="btn-accion" type="submit"
+                                            th:text="${camion.disponible == true ? 'Marcar ocupado' : 'Marcar disponible'}">
+                                        Cambiar estado
+                                    </button>
+                                </form>
+                                <form th:action="@{/admin/camiones/{p}/eliminar(p=${camion.patente})}" method="post"
+                                      data-confirm-title="Eliminar camión" data-confirm-ok="Eliminar" data-confirm-tone="danger"
+                                      th:attr="data-confirm=${'¿Eliminar el camión ' + (camion.patente ?: '') + '?'}">
+                                    <button class="btn-eliminar" type="submit">
+                                        <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="fila-vacia" th:if="${#lists.isEmpty(camiones)}">
+                <i class="bi bi-truck" aria-hidden="true"></i>
+                <p>Todavía no hay camiones registrados. Sumá el primero para planificar rutas.</p>
+                <a class="btn-nuevo" th:href="@{/admin/camiones/nuevo}">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar camión
+                </a>
+            </div>
+
+            <div class="fila-vacia admin-list-no-results" data-admin-no-results hidden th:if="${!#lists.isEmpty(camiones)}">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <p>No encontramos camiones con esa búsqueda.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================================================================
+         PANEL 2: choferes
+    =================================================================== -->
+    <section class="incentivos-panel" id="panel-choferes" role="tabpanel"
+             aria-labelledby="tab-choferes" tabindex="0" hidden data-admin-search-scope>
+        <div class="barra-herramientas">
+            <div class="buscador">
+                <i class="bi bi-search buscador-icono" aria-hidden="true"></i>
+                <input type="search" id="buscadorChoferes" class="buscador-input"
+                       placeholder="Buscar por nombre o email..." autocomplete="off"
+                       aria-label="Buscar choferes" data-admin-search>
+                <button type="button" class="buscador-limpiar" data-admin-search-clear
+                        aria-label="Limpiar búsqueda" hidden>
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="acciones-barra">
+                <a th:href="@{/admin/choferes/nuevo}" class="btn-nuevo">
+                    <i class="bi bi-person-plus" aria-hidden="true"></i> Registrar chofer
+                </a>
+            </div>
+        </div>
+
+        <div class="admin-list-card">
+            <div class="table-responsive" th:if="${!#lists.isEmpty(choferes)}">
+                <table class="table admin-list-table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Chofer</th>
+                        <th scope="col">Disponibilidad</th>
+                        <th scope="col">Cuenta</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="chofer : ${choferes}" data-admin-row
+                        th:attr="data-search=${(chofer.nombre ?: '') + ' ' + (chofer.email ?: '')}">
+                        <td>
+                            <div class="admin-list-identity">
+                                <span class="admin-list-avatar" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
+                                <span>
+                                    <span class="admin-list-primary" th:text="${chofer.nombre ?: 'Sin nombre'}">Nombre</span>
+                                    <span class="admin-list-secondary" th:text="${chofer.email ?: 'Sin email'}">chofer@ejemplo.com</span>
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${chofer.disponible == true ? ' text-bg-success' : ' text-bg-secondary'}"
+                                  th:text="${chofer.disponible == true ? 'Disponible' : 'No disponible'}">Disponible</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${chofer.activo == false ? ' text-bg-secondary' : ' text-bg-success'}"
+                                  th:text="${chofer.activo == false ? 'Inactiva' : 'Activa'}">Activa</span>
+                        </td>
+                        <td>
+                            <div class="admin-list-actions">
+                                <a class="btn-actualizar" th:href="@{/admin/choferes/{id}/editar(id=${chofer.idChofer})}">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
+                                </a>
+                                <form th:action="@{/admin/choferes/{id}/eliminar(id=${chofer.idChofer})}" method="post"
+                                      data-confirm-title="Eliminar chofer" data-confirm-ok="Eliminar" data-confirm-tone="danger"
+                                      th:attr="data-confirm=${'¿Eliminar a ' + (chofer.nombre ?: 'este chofer') + '?'}">
+                                    <button class="btn-eliminar" type="submit">
+                                        <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="fila-vacia" th:if="${#lists.isEmpty(choferes)}">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                <p>Todavía no hay choferes registrados. El alta crea la cuenta y envía las credenciales temporales.</p>
+                <a class="btn-nuevo" th:href="@{/admin/choferes/nuevo}">
+                    <i class="bi bi-person-plus" aria-hidden="true"></i> Registrar chofer
+                </a>
+            </div>
+
+            <div class="fila-vacia admin-list-no-results" data-admin-no-results hidden th:if="${!#lists.isEmpty(choferes)}">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <p>No encontramos choferes con esa búsqueda.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/app-shell :: appFooter}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/admin-lists.js(v=2)}"></script>
+<script>
+    /* Tabs Camiones / Choferes: mismo comportamiento que las tabs de Incentivos. */
+    (function () {
+        const tabs = Array.from(document.querySelectorAll('[data-logistica-tab]'));
+        const panels = Array.from(document.querySelectorAll('.incentivos-panel'));
+
+        function activarTab(nombre, actualizarHash) {
+            const valido = tabs.some(tab => tab.dataset.logisticaTab === nombre) ? nombre : 'camiones';
+            tabs.forEach(tab => {
+                const activo = tab.dataset.logisticaTab === valido;
+                tab.setAttribute('aria-selected', String(activo));
+                tab.tabIndex = activo ? 0 : -1;
+            });
+            panels.forEach(panel => {
+                panel.hidden = panel.id !== `panel-${valido}`;
+            });
+            if (actualizarHash) {
+                history.replaceState(null, '', `#${valido}`);
+                const activo = tabs.find(tab => tab.dataset.logisticaTab === valido);
+                if (activo) activo.focus({ preventScroll: true });
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => activarTab(tab.dataset.logisticaTab, true));
+            tab.addEventListener('keydown', event => {
+                const index = tabs.indexOf(tab);
+                let destino = null;
+                if (event.key === 'ArrowRight') destino = tabs.at((index + 1) % tabs.length);
+                if (event.key === 'ArrowLeft') destino = tabs.at((index - 1 + tabs.length) % tabs.length);
+                if (event.key === 'Home') destino = tabs.at(0);
+                if (event.key === 'End') destino = tabs.at(tabs.length - 1);
+                if (!destino) return;
+                event.preventDefault();
+                activarTab(destino.dataset.logisticaTab, true);
+            });
+        });
+
+        window.addEventListener('hashchange', () => {
+            activarTab(location.hash.replace('#', ''), false);
+        });
+        activarTab(location.hash.replace('#', ''), false);
+    })();
+</script>
+</body>
+</html>

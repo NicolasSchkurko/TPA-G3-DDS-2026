@@ -37,9 +37,12 @@ groups:
           description: "Tasa de errores 5xx sostenida durante 5 minutos."
 
       - alert: LatenciaP95Alta
+        # Solo trafico de negocio: con trafico bajo, los /actuator (health y
+        # scrape) dominan el p95 y disparan falsas alarmas ante blips de la
+        # infra remota (MySQL/Rabbit en la VM).
         expr: |
           histogram_quantile(0.95,
-            sum by (le, application) (rate(http_server_requests_seconds_bucket[5m]))
+            sum by (le, application) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m]))
           ) > 2
         for: 10m
         labels:

@@ -56,14 +56,9 @@
                 <span class="admin-tile-copy"><strong>Donantes</strong><span>Alta, edición, importación CSV.</span></span>
                 <i class="bi bi-arrow-right"></i>
             </a>
-            <a th:href="@{/admin/camiones}" class="admin-tile">
+            <a th:href="@{/admin/logistica}" class="admin-tile">
                 <span class="admin-tile-icon"><i class="bi bi-truck"></i></span>
-                <span class="admin-tile-copy"><strong>Camiones</strong><span>Flota y disponibilidad.</span></span>
-                <i class="bi bi-arrow-right"></i>
-            </a>
-            <a th:href="@{/admin/choferes}" class="admin-tile">
-                <span class="admin-tile-icon"><i class="bi bi-person-badge"></i></span>
-                <span class="admin-tile-copy"><strong>Choferes</strong><span>Personal de reparto y disponibilidad.</span></span>
+                <span class="admin-tile-copy"><strong>Logística</strong><span>Camiones, choferes y disponibilidad.</span></span>
                 <i class="bi bi-arrow-right"></i>
             </a>
             <a th:href="@{/admin/incentivos}" class="admin-tile">
@@ -73,12 +68,7 @@
             </a>
             <a th:href="@{/admin/rutas}" class="admin-tile">
                 <span class="admin-tile-icon"><i class="bi bi-signpost-2"></i></span>
-                <span class="admin-tile-copy"><strong>Rutas</strong><span>Listado y seguimiento.</span></span>
-                <i class="bi bi-arrow-right"></i>
-            </a>
-            <a th:href="@{/admin/entregas-no-recibidas}" class="admin-tile">
-                <span class="admin-tile-icon"><i class="bi bi-x-octagon"></i></span>
-                <span class="admin-tile-copy"><strong>Entregas no recibidas</strong><span>Revisión y reingreso.</span></span>
+                <span class="admin-tile-copy"><strong>Rutas</strong><span>Listado, seguimiento y entregas no recibidas.</span></span>
                 <i class="bi bi-arrow-right"></i>
             </a>
             <a th:href="${metricasUrl}" target="_blank" rel="noopener noreferrer" class="admin-tile">
@@ -174,7 +164,7 @@
             <li th:if="${resumen.entregasNoRecibidas > 0}">
                 <i class="bi bi-x-octagon"></i>
                 <span th:text="${resumen.entregasNoRecibidas} + ' entregas no recibidas'">0</span>
-                <a th:href="@{/admin/entregas-no-recibidas}">Revisar</a>
+                <a th:href="@{/admin/rutas(vista='no-recibidas')}">Revisar</a>
             </li>
             <li th:if="${resumen.donacionesPorEstado.get('VENCIDO') != null and resumen.donacionesPorEstado.get('VENCIDO') > 0}">
                 <i class="bi bi-clock-history"></i>
@@ -184,7 +174,7 @@
             <li th:if="${resumen.camionesDisponibles == 0}">
                 <i class="bi bi-truck"></i>
                 <span>Sin camiones disponibles</span>
-                <a th:href="@{/admin/camiones}">Gestionar</a>
+                <a th:href="@{/admin/logistica}">Gestionar</a>
             </li>
             <li th:if="${sinAtencion}">
                 <i class="bi bi-check2-circle"></i>

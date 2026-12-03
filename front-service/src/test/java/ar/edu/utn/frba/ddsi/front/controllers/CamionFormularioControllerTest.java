@@ -50,7 +50,7 @@ class CamionFormularioControllerTest {
 
         String view = controller.crearCamion(camion, new RedirectAttributesModelMap());
 
-        assertEquals("redirect:/admin/camiones", view);
+        assertEquals("redirect:/admin/logistica#camiones", view);
         verify(logisticasClient).crearCamion(any(CamionDTO.class));
     }
 
@@ -83,7 +83,7 @@ class CamionFormularioControllerTest {
 
         String view = controller.actualizarCamion("ABC123", new CamionDTO(), new RedirectAttributesModelMap());
 
-        assertEquals("redirect:/admin/camiones", view);
+        assertEquals("redirect:/admin/logistica#camiones", view);
         verify(logisticasClient).actualizarCamion(org.mockito.ArgumentMatchers.eq("ABC123"), any(CamionDTO.class));
     }
 }

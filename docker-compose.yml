@@ -304,6 +304,14 @@ services:
       # Branding DonaTrack: home directo al dashboard y tema claro.
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/overview.json
       GF_USERS_DEFAULT_THEME: light
+      # MySQL de la app para los paneles de totales del dashboard de negocio
+      # (Grafana solo ejecuta SELECT; idealmente usar un usuario de lectura).
+      MYSQL_HOST: ${MYSQL_HOST:-}
+      MYSQL_PORT: ${MYSQL_PORT:-3306}
+      MYSQL_USER: ${MYSQL_USER:-}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-}
+      MYSQL_DATABASE_DONACIONES: ${MYSQL_DATABASE_DONACIONES:-donaciones_db}
+      MYSQL_DATABASE_INCENTIVOS: ${MYSQL_DATABASE_INCENTIVOS:-incentivos_db}
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
