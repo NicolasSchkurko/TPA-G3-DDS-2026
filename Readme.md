@@ -171,7 +171,7 @@ Los cinco servicios exponen health probes y métricas Prometheus vía Actuator:
 Cada request lleva `X-Request-Id` (se genera si no viene) y aparece en los logs junto al
 servicio: `INFO [donaciones-service] [8f3c...] ...`.
 
-El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter, Loki, Alloy y Zipkin)
+El stack self-hosted (Prometheus, Alertmanager, Grafana, node-exporter, Loki, Alloy y Tempo)
 se levanta con:
 
 ```bash
@@ -179,9 +179,10 @@ docker compose --profile observability up -d --build
 ```
 
 Grafana queda en `http://localhost:3000` y se provisionan los dashboards "TPA - Vista general",
-"TPA - Métricas de negocio" y "TPA - Trazas". Las trazas (Micrometer + Zipkin) se buscan en
-`http://localhost:9411`, y los exemplars de las métricas abren la traza desde Grafana. Las
-alertas de aplicación llegan al servicio de notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
+"TPA - Métricas de negocio" y "TPA - Trazas". Las trazas (Micrometer → Tempo) se ven en el
+dashboard "TPA - Trazas": se eligen por servicio, desde un exemplar o desde el traceId de un
+log, y el waterfall se abre dentro de Grafana. Las alertas de aplicación llegan al servicio de
+notificaciones (`ALERTAS_EMAILS`) y se envían por n8n.
 
 Además de las métricas técnicas que da Micrometer, cada servicio publica contadores de
 dominio (`tpa.donaciones.creadas`, `tpa.donaciones.transiciones`, `tpa.entregas.estado`,

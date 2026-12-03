@@ -7,3 +7,13 @@ datasources:
     access: proxy
     url: http://loki:3100
     editable: false
+    jsonData:
+      # El patrón de log de los servicios es "[traceId/spanId]". Este campo
+      # derivado convierte el traceId en un link que abre la traza en Tempo,
+      # sin copiar el ID a mano.
+      derivedFields:
+        - name: traceId
+          matcherRegex: '\[([0-9a-f]{32})/[0-9a-f]{16}\]'
+          matcherType: regex
+          url: "$${__value.raw}"
+          datasourceUid: tempo

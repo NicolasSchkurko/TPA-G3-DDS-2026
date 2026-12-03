@@ -13,4 +13,4 @@ datasources:
       manageAlerts: true
       exemplarTraceIdDestinations:
         - name: trace_id
-          datasourceUid: zipkin
+          datasourceUid: tempo

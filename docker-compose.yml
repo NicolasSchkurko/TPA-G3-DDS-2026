@@ -205,14 +205,23 @@ services:
     restart: unless-stopped
     logging: *default-logging
 
-  # Zipkin: almacena los spans que exportan los 5 servicios. Grafana lo usa para
-  # abrir trazas por ID y para los exemplars de las métricas HTTP.
-  zipkin:
-    image: openzipkin/zipkin:3
+  # Tempo: almacena los spans que exportan los 5 servicios (los recibe en
+  # formato Zipkin, así que no cambia el exporter). Grafana lo consulta para
+  # listar trazas por servicio, abrirlas por ID y linkear los exemplars.
+  tempo:
+    image: grafana/tempo:2.7.1
     profiles: ["observability"]
+    command:
+      - -config.file=/etc/tempo/tempo.yml
+    volumes:
+      - ./observability/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo-data:/var/tempo
     ports:
+      # 9411 además del API: permite correr un servicio con Maven fuera de
+      # Compose apuntando ZIPKIN_URL a localhost.
+      - "127.0.0.1:3200:3200"
       - "127.0.0.1:9411:9411"
-    mem_limit: 256m
+    mem_limit: 384m
     restart: unless-stopped
     logging: *default-logging
 
@@ -257,7 +266,7 @@ services:
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:3000:3000"
-    mem_limit: 192m
+    mem_limit: 256m
     restart: unless-stopped
     logging: *default-logging
     depends_on:
@@ -326,3 +335,4 @@ volumes:
   alertmanager-data:
   loki-data:
   alloy-data:
+  tempo-data:
