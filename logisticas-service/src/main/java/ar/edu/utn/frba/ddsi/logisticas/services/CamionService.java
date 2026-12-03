@@ -8,22 +8,36 @@ import ar.edu.utn.frba.ddsi.logisticas.models.entities.Chofer.Chofer;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCamiones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioCamiones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioChoferes;
+import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.EstadoRuta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.Ruta;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.EnumSet;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class CamionService {
   private final GestorCamiones gestorCamiones;
   private final RepositorioCamiones repoCamiones;
   private final RepositorioChoferes repoChoferes;
+  private final RepositorioRutas repoRutas;
 
-  public CamionService(GestorCamiones gestorCamiones, RepositorioCamiones repoCamiones, RepositorioChoferes repoChoferes) {
+  /** Estados en los que la ruta todavía está en juego: ahí no se puede cambiar quién maneja. */
+  private static final Set<EstadoRuta> RUTA_ACTIVA = EnumSet.of(EstadoRuta.PROGRAMADA, EstadoRuta.EN_CURSO);
+
+  public CamionService(GestorCamiones gestorCamiones, RepositorioCamiones repoCamiones,
+                       RepositorioChoferes repoChoferes, RepositorioRutas repoRutas) {
     this.gestorCamiones = gestorCamiones;
     this.repoCamiones = repoCamiones;
     this.repoChoferes = repoChoferes;
+    this.repoRutas = repoRutas;
   }
 
   // --- MÉTODOS CRUD ---
@@ -61,10 +75,42 @@ public class CamionService {
     Camion camionExistente = repoCamiones.findById(patente)
             .orElseThrow(() -> new RecursoNoEncontradoException("Camión no encontrado"));
 
+    validarCambioDeChofer(camionExistente, nuevoChofer);
+
     Camion camionActualizado = gestorCamiones.actualizarCamion(camionExistente, nuevoChofer,
             dto.getCapacidadVolumen(), dto.getAltura(), dto.getCapacidadCarga(), dto.getDisponible());
     repoCamiones.save(camionActualizado);
     return new CamionDTO().aplicar(camionActualizado);
+  }
+
+  /**
+   * El chofer de un camión con una ruta programada o en curso no se puede cambiar: la ruta ya se
+   * le asignó a esa persona. Tampoco se puede asignar un chofer que ya maneja otra ruta activa.
+   */
+  private void validarCambioDeChofer(Camion camion, Chofer nuevoChofer) {
+    if (nuevoChofer == null || repoRutas == null) {
+      return;
+    }
+    UUID actual = camion.getChofer() != null ? camion.getChofer().getIdChofer() : null;
+    if (Objects.equals(actual, nuevoChofer.getIdChofer())) {
+      return;
+    }
+    Optional<Ruta> rutaDelCamion = repoRutas.findFirstByCamionAsignadoPatenteAndEstadoIn(camion.getPatente(), RUTA_ACTIVA);
+    if (rutaDelCamion.isPresent()) {
+      throw new IllegalStateException("No se puede cambiar el chofer del camión " + camion.getPatente()
+              + ": tiene una ruta " + etiqueta(rutaDelCamion.get().getEstado())
+              + ". Esperá a que la ruta termine para reasignarlo.");
+    }
+    Optional<Ruta> rutaDelChofer = repoRutas.findFirstByCamionAsignadoChoferIdChoferAndEstadoIn(
+            nuevoChofer.getIdChofer(), RUTA_ACTIVA);
+    if (rutaDelChofer.isPresent()) {
+      throw new IllegalStateException("No se puede asignar a " + nuevoChofer.getNombre()
+              + ": ya tiene una ruta " + etiqueta(rutaDelChofer.get().getEstado()) + " con otro camión.");
+    }
+  }
+
+  private static String etiqueta(EstadoRuta estado) {
+    return estado == EstadoRuta.EN_CURSO ? "en curso" : "programada";
   }
 
   public void delete(String patente) {

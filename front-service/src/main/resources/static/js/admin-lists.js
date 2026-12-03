@@ -44,12 +44,4 @@
         });
     }
 
-    document.querySelectorAll("form[data-submit-lock]").forEach(function (form) {
-        form.addEventListener("submit", function () {
-            const button = form.querySelector("button[type='submit']");
-            if (!button || button.disabled) return;
-            button.disabled = true;
-            button.textContent = form.dataset.submitLock || "Procesando...";
-        });
-    });
 })();

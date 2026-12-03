@@ -24,7 +24,8 @@
             <p th:if="${mostrarRegistro}">
                 Para donar necesitás un perfil donante cuyo correo de contacto coincida con el correo de tu cuenta.
             </p>
-            <div class="d-flex justify-content-center gap-2">
+            <div class="d-flex justify-content-center gap-2"
+                 th:classappend="${mostrarRegistro} ? ' flex-column-reverse flex-sm-row' : ''">
                 <a class="btn btn-outline-secondary" th:href="@{/}">Volver al inicio</a>
                 <a th:if="${mostrarRegistro}" class="btn btn-primary"
                    th:href="@{/register(tipoRegistro='DONANTE')}">

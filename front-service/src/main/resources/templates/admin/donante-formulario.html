@@ -86,12 +86,12 @@
                 <div class="campo">
                     <label for="numeroDeDocumento" class="form-label">Número de documento</label>
                     <input type="text" class="form-control" id="numeroDeDocumento"
-                           inputmode="numeric" placeholder="41222333" th:field="*{numeroDeDocumento}">
+                           inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios." placeholder="41222333" th:field="*{numeroDeDocumento}">
                 </div>
                 <div class="campo campo-chico">
                     <label for="edad" class="form-label">Edad</label>
                     <input type="text" class="form-control" id="edad"
-                           inputmode="numeric" placeholder="22" th:field="*{edad}">
+                           inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios." placeholder="22" th:field="*{edad}">
                 </div>
                 <div class="campo">
                     <label for="genero" class="form-label">Género</label>
@@ -148,7 +148,7 @@
                 <div class="campo campo-chico">
                     <label for="altura" class="form-label">Altura</label>
                     <input type="text" class="form-control" id="altura"
-                           inputmode="numeric" th:field="*{altura}">
+                           inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios." th:field="*{altura}">
                 </div>
                 <div class="campo">
                     <label for="calleDos" class="form-label">Entre calle / esquina</label>
@@ -157,7 +157,7 @@
                 <div class="campo campo-chico">
                     <label for="piso" class="form-label">Piso</label>
                     <input type="text" class="form-control" id="piso"
-                           inputmode="numeric" th:field="*{piso}">
+                           inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios." th:field="*{piso}">
                 </div>
                 <div class="campo campo-chico">
                     <label for="departamento" class="form-label">Depto.</label>
@@ -211,7 +211,7 @@
                     </div>
                     <div class="campo">
                         <label class="form-label">Valor</label>
-                        <input type="text" class="form-control" name="medioValor"
+                        <input type="text" class="form-control" name="medioValor" required data-label="Valor del medio de contacto"
                                th:value="${medio.valor}" placeholder="mail@ejemplo.com / 11 1234-5678">
                     </div>
                     <div class="campo-predeterminado">
@@ -254,13 +254,13 @@
                     </div>
                     <div class="campo campo-chico">
                         <label class="form-label">Documento</label>
-                        <input type="text" class="form-control" name="repDocumento" inputmode="numeric"
+                        <input type="text" class="form-control" name="repDocumento" inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios."
                                th:value="${representante.numeroDeDocumento == null or representante.numeroDeDocumento == 0
                                             ? '' : representante.numeroDeDocumento}">
                     </div>
                     <div class="campo campo-chico">
                         <label class="form-label">Edad</label>
-                        <input type="text" class="form-control" name="repEdad" inputmode="numeric"
+                        <input type="text" class="form-control" name="repEdad" inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios."
                                th:value="${representante.edad == null or representante.edad == 0
                                             ? '' : representante.edad}">
                     </div>
@@ -317,7 +317,7 @@
         </div>
         <div class="campo">
             <label class="form-label">Valor</label>
-            <input type="text" class="form-control" name="medioValor" placeholder="mail@ejemplo.com / 11 1234-5678">
+            <input type="text" class="form-control" name="medioValor" required data-label="Valor del medio de contacto" placeholder="mail@ejemplo.com / 11 1234-5678">
         </div>
         <div class="campo-predeterminado">
             <label class="form-label">Predeterminado</label>
@@ -341,11 +341,11 @@
         </div>
         <div class="campo campo-chico">
             <label class="form-label">Documento</label>
-            <input type="text" class="form-control" name="repDocumento" inputmode="numeric">
+            <input type="text" class="form-control" name="repDocumento" inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios.">
         </div>
         <div class="campo campo-chico">
             <label class="form-label">Edad</label>
-            <input type="text" class="form-control" name="repEdad" inputmode="numeric">
+            <input type="text" class="form-control" name="repEdad" inputmode="numeric" pattern="[0-9]+" title="solo números, sin puntos ni espacios.">
         </div>
         <div class="campo campo-chico">
             <label class="form-label">Género</label>

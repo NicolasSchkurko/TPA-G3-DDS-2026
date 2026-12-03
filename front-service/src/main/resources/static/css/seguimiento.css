@@ -418,6 +418,11 @@
         min-height: 560px;
     }
 
+    .seguimiento-drawer-fab {
+        right: auto;
+        left: var(--gap-3);
+    }
+
     .seguimiento-topbar {
         top: var(--gap-3);
         left: var(--gap-3);

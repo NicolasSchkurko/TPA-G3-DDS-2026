@@ -2456,3 +2456,134 @@ input[type="text"], input[type="search"], input[type="number"], select, .paginat
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Resumen del panel: en escritorio conserva su lugar en el flujo. */
+.admin-summary-drawer {
+    display: contents;
+}
+
+.admin-summary-toggle,
+.admin-summary-backdrop,
+.admin-summary-drawer-head,
+.admin-summary-close {
+    display: none;
+}
+
+@media (max-width: 800px) {
+    .admin-summary-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: var(--hit);
+        margin-bottom: 12px;
+        padding: 0 14px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-pill);
+        background: var(--white);
+        color: var(--accent-dark);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .admin-summary-backdrop {
+        position: fixed;
+        z-index: 1020;
+        inset: var(--header-h) 0 0;
+        display: block;
+        width: 100%;
+        height: auto;
+        padding: 0;
+        border: 0;
+        background: rgb(15 18 16 / 38%);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 200ms ease, visibility 0s linear 200ms;
+    }
+
+    .main-admin.admin-summary-open .admin-summary-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+    }
+
+    .admin-summary-drawer {
+        position: fixed;
+        z-index: 1030;
+        top: var(--header-h);
+        right: 0;
+        bottom: 0;
+        display: block;
+        width: min(460px, 94vw);
+        padding: 18px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--white);
+        box-shadow: -8px 0 28px rgb(15 18 16 / 18%);
+        transform: translateX(100%);
+        visibility: hidden;
+        transition: transform 220ms ease, visibility 0s linear 220ms;
+    }
+
+    .main-admin.admin-summary-open .admin-summary-drawer {
+        transform: translateX(0);
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    .admin-summary-drawer-head {
+        position: sticky;
+        z-index: 1;
+        top: -18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: -18px -18px 18px;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+        background: var(--white);
+    }
+
+    .admin-summary-drawer-head h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink-2);
+    }
+
+    .admin-summary-close {
+        display: inline-flex;
+        flex: 0 0 40px;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid var(--line-strong);
+        border-radius: 50%;
+        background: var(--white);
+        color: var(--ink-2);
+        cursor: pointer;
+    }
+
+    .admin-summary-drawer .admin-cards {
+        grid-template-columns: minmax(0, 1fr);
+        margin-bottom: 18px;
+    }
+
+    .admin-summary-drawer .admin-section {
+        margin-bottom: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-summary-backdrop,
+    .admin-summary-drawer {
+        transition-duration: 0.001ms;
+    }
+}

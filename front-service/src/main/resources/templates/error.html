@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!--
+  Página de error común. Spring Boot la usa para cualquier error que no maneje un controlador
+  (404, 500, un servicio caído...). Recibe status, error y path del ErrorController.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="es"
+      th:with="codigo=${status != null ? status : 500},
+               noEncontrada=${codigo == 404},
+               sinPermiso=${codigo == 403},
+               pedidoInvalido=${codigo >= 400 and codigo < 500 and codigo != 404 and codigo != 403}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <title th:text="${noEncontrada ? 'Página no encontrada' : 'Algo salió mal'} + ' — DonaTrack'">Algo salió mal — DonaTrack</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <style>
+        .error-page { display: grid; place-items: center; padding: var(--gap-7) var(--gap-4); }
+        .error-card {
+            width: min(560px, 100%);
+            padding: clamp(28px, 5vw, 44px);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            background: var(--white);
+            box-shadow: var(--shadow-md);
+            text-align: center;
+        }
+        .error-icon {
+            display: grid;
+            place-items: center;
+            width: 64px;
+            height: 64px;
+            margin: 0 auto var(--gap-4);
+            border-radius: 50%;
+            background: #fdf0e1;
+            color: #b45309;
+        }
+        .error-icon svg { width: 30px; height: 30px; }
+        .error-code {
+            margin: 0 0 var(--gap-2);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .error-card h1 { margin: 0 0 var(--gap-3); color: var(--ink); font-size: clamp(22px, 3vw, 28px); }
+        .error-card p { margin: 0 0 var(--gap-2); color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+        .error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-3); margin-top: var(--gap-5); }
+    </style>
+</head>
+<body class="app">
+<div th:replace="~{fragments/app-shell :: appHeader}"></div>
+
+<main class="error-page" id="contenido" tabindex="-1">
+    <section class="error-card" aria-labelledby="errorTitulo">
+        <div class="error-icon" aria-hidden="true">
+            <svg th:if="${noEncontrada}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 11h5"/>
+            </svg>
+            <svg th:unless="${noEncontrada}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+            </svg>
+        </div>
+        <p class="error-code" th:text="'Error ' + ${codigo}">Error 500</p>
+
+        <th:block th:if="${noEncontrada}">
+            <h1 id="errorTitulo">No encontramos esta página</h1>
+            <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+        </th:block>
+        <th:block th:if="${sinPermiso}">
+            <h1 id="errorTitulo">No tenés permiso para ver esta página</h1>
+            <p>Si creés que es un error, iniciá sesión con otra cuenta o pedile acceso a una persona administradora.</p>
+        </th:block>
+        <th:block th:if="${pedidoInvalido}">
+            <h1 id="errorTitulo">No pudimos procesar lo que mandaste</h1>
+            <p>Volvé a la página anterior, revisá los datos y probá de nuevo.</p>
+        </th:block>
+        <th:block th:if="${codigo >= 500}">
+            <h1 id="errorTitulo">Algo salió mal de nuestro lado</h1>
+            <p>Uno de los servicios de DonaTrack no respondió a tiempo. No es un problema tuyo.</p>
+            <p>Esperá unos segundos y volvé a intentar. Si sigue pasando, avisale a una persona administradora.</p>
+        </th:block>
+
+        <div class="error-actions">
+            <button type="button" class="btn btn-primary" onclick="window.location.reload()"
+                    th:unless="${noEncontrada}">Reintentar</button>
+            <a class="btn btn-secondary" href="javascript:history.back()"
+               th:unless="${noEncontrada}">Volver atrás</a>
+            <a class="btn" th:classappend="${noEncontrada} ? ' btn-primary' : ' btn-secondary'" th:href="@{/}">Ir al inicio</a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/app-shell :: appFooter}"></div>
+</body>
+</html>
