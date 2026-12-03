@@ -1,9 +1,4 @@
-{
-    local_certs
-}
-
-https://localhost {
-    tls internal
+{$FRONT_DOMAIN:localhost} {
 
     @actuator path /actuator /actuator/*
     handle @actuator {
@@ -13,7 +8,7 @@ https://localhost {
     # Los recursos estaticos no consumen cuota del proxy.
     @assets path /css/* /images/* /js/* /favicon.ico
     handle @assets {
-        reverse_proxy front-service:8080 {
+        reverse_proxy {$FRONT_UPSTREAM:front-service:8080} {
             header_up X-Forwarded-For {remote_host}
         }
     }
@@ -38,7 +33,7 @@ https://localhost {
                 }
             }
 
-            reverse_proxy front-service:8080 {
+            reverse_proxy {$FRONT_UPSTREAM:front-service:8080} {
                 header_up X-Forwarded-For {remote_host}
             }
         }

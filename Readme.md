@@ -128,7 +128,7 @@ MySQL, RabbitMQ, Keycloak, n8n y MongoDB no se publican desde este Compose. Sus 
 
 Los webhooks `incentivos` y `notificaciones` deben estar configurados y activos en n8n. Las alertas de Prometheus también llegan a notificaciones-service por webhook y el correo se envía desde n8n; Alertmanager no usa SMTP directo.
 
-`logisticas-service` escucha gRPC en el puerto interno `9090` para las llamadas del front; Compose no publica ese puerto hacia el host. RabbitMQ es el canal de integración: donaciones publica las asignaciones para logística y consume eventos de trazabilidad para notificar.
+`logisticas-service` escucha gRPC en el puerto interno `9090` y `donaciones-service` en `9091`. En local, Compose los liga a loopback en `19090`/`19091`; para servidores separados, se pueden ligar a la interfaz privada y a `9090`/`9091` con las variables del `.env` raíz. RabbitMQ es el canal de integración: donaciones publica las asignaciones para logística y consume eventos de trazabilidad para notificar.
 
 ### Sin la infraestructura compartida
 

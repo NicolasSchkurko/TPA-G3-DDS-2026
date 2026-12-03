@@ -57,8 +57,9 @@ services:
       - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
-    depends_on:
-      - front-service
+    environment:
+      FRONT_DOMAIN: ${FRONT_DOMAIN:-localhost}
+      FRONT_UPSTREAM: ${FRONT_UPSTREAM:-front-service:8080}
     restart: unless-stopped
     logging: *default-logging
 
@@ -118,6 +119,7 @@ services:
       - ./donaciones-service/.env
     ports:
       - "8084:8084"
+      - "${DONACIONES_GRPC_BIND_ADDRESS:-127.0.0.1}:${DONACIONES_GRPC_HOST_PORT:-19091}:9091"
     environment:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
       SERVICIOS_INTERNOS: incentivos-service,front-service,prometheus
@@ -149,6 +151,7 @@ services:
       - ./logisticas-service/.env
     ports:
       - "8086:8086"
+      - "${LOGISTICAS_GRPC_BIND_ADDRESS:-127.0.0.1}:${LOGISTICAS_GRPC_HOST_PORT:-19090}:9090"
     environment:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
       SERVICIOS_INTERNOS: front-service,prometheus
@@ -178,14 +181,14 @@ services:
     depends_on:
       - grpc-proxy
     ports:
-      - "127.0.0.1:8080:8080"
+      - "${FRONT_BIND_ADDRESS:-127.0.0.1}:8080:8080"
     environment:
       SERVER_PORT: 8080
       # El limite publico se aplica en Caddy para contar una sola vez y excluir assets.
       RATE_LIMIT_ENABLED: "false"
-      FRONT_BASE_URL: ${FRONT_PUBLIC_URL:-https://localhost}
-      KEYCLOAK_POST_LOGOUT_REDIRECT_URI: ${FRONT_PUBLIC_URL:-https://localhost}/
-      KEYCLOAK_ACCOUNT_RETURN_URI: ${FRONT_PUBLIC_URL:-https://localhost}/donante/mapa
+      FRONT_BASE_URL: https://${FRONT_DOMAIN:-localhost}
+      KEYCLOAK_POST_LOGOUT_REDIRECT_URI: https://${FRONT_DOMAIN:-localhost}/
+      KEYCLOAK_ACCOUNT_RETURN_URI: https://${FRONT_DOMAIN:-localhost}/donante/mapa
       DONACIONES_URL: http://donaciones-service:8084
       INCENTIVOS_URL: http://incentivos-service:8082
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api

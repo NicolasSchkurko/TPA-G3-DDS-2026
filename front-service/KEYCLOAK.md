@@ -10,7 +10,7 @@ Desde la raÃ­z del repositorio:
 docker compose up -d --build
 ```
 
-Abrir `http://localhost:8080` y seleccionar **Ingresar**. La autenticaciÃ³n continÃºa en Keycloak. La consola de administraciÃ³n estÃ¡ en `http://localhost:8180/admin`.
+Abrir `https://localhost` y seleccionar **Ingresar** para pasar por Caddy y su rate limiting. `http://localhost:8080` queda disponible solo en loopback para diagnostico y omite el limite del proxy. La autenticaciÃ³n continÃºa en Keycloak. La consola de administraciÃ³n estÃ¡ en `http://localhost:8180/admin`.
 
 ## Cuentas locales de demostraciÃ³n
 

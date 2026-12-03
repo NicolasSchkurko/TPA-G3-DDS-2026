@@ -145,6 +145,8 @@ static_resources:
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
 
+  # Nombres DNS estables: en nube sus registros privados apuntan a la IP actual
+  # del servidor. Los SAN/SNI de los certificados usan esos mismos nombres.
   clusters:
     - name: donaciones_grpc
       type: STRICT_DNS
