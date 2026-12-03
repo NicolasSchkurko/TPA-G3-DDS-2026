@@ -14,7 +14,9 @@ public record DonacionDestacadaMapaDTO(
         String estado,
         Double latitud,
         Double longitud,
-        String ubicacion) {
+        String ubicacion,
+        String imagenPrincipal,
+        String imagenRespaldo) {
 
     /** Etiqueta del estado real de la donación en donaciones-service. */
     public String estadoEtiqueta() {

@@ -61,10 +61,13 @@ public class CuentaRolesController {
         String email = emailDe(authentication);
         model.addAttribute("emailCuenta", email != null ? email : "");
 
-        List<String> actuales = rolesDe(authentication).stream().filter(ROLES_AUTOSERVICIO::contains).toList();
+        List<String> rolesUsuario = rolesDe(authentication);
+        List<String> actuales = rolesUsuario.stream().filter(ROLES_AUTOSERVICIO::contains).toList();
         List<String> faltantes = ROLES_AUTOSERVICIO.stream().filter(r -> !actuales.contains(r)).toList();
         model.addAttribute("rolesActuales", actuales);
         model.addAttribute("faltantes", faltantes);
+        model.addAttribute("mostrarSelectorRoles",
+                rolesUsuario.contains("ADMIN") && faltantes.size() > 1);
 
         String userId = userIdDe(authentication);
         IdentidadDTO identidad = userId != null
