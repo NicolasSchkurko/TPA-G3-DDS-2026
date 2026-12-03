@@ -162,6 +162,12 @@ class FrontApplicationTest {
     void donationDetailFallsBackToStockWhenPersistedImageFails() throws Exception {
         mockMvc.perform(get("/donaciones/{id}", FEATURED_DONATION_ID))
                 .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "class=\"donation-gallery-item\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "id=\"donationLightbox\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "aria-label=\"Foto anterior\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("onerror=")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/images/donaciones/")));
     }
@@ -227,6 +233,10 @@ class FrontApplicationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Pedido de donaciones")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("donaciones-filters")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Entregada")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "class=\"donacion-card\" href=\"/donaciones/" + MAP_ONLY_DONATION_ID + "\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString(">Ver donación</a>"))))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "src=\"https://example.com/featured-entrega.jpg\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(

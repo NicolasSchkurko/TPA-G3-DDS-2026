@@ -129,18 +129,40 @@
                         <h2 id="fotosDonacionTitle">Fotos de la donación</h2>
                     </div>
                     <div class="donation-gallery">
-                        <a th:each="foto : ${donacion.imagenesVisibles()}"
-                           th:href="${foto}" target="_blank" rel="noopener noreferrer">
+                        <button class="donation-gallery-item" type="button"
+                                th:each="foto, fotoStat : ${donacion.imagenesVisibles()}"
+                                th:attr="data-gallery-index=${fotoStat.index},
+                                         aria-label=${'Ampliar foto ' + (fotoStat.index + 1) + ' de ' + #lists.size(donacion.imagenesVisibles())}">
                             <img th:src="${foto}" alt="Foto de la donación"
+                                 th:data-fallback="${imagenStock}"
                                  th:attr="onerror=|this.onerror=null;this.src='${imagenStock}'|"
                                  loading="lazy">
-                        </a>
+                        </button>
                     </div>
                 </section>
             </div>
         </article>
+
+        <div class="donation-lightbox" id="donationLightbox" hidden>
+            <button class="donation-lightbox-backdrop" type="button" data-lightbox-close
+                    aria-label="Cerrar visor de fotos"></button>
+            <section class="donation-lightbox-dialog" role="dialog" aria-modal="true"
+                     aria-label="Fotos de la donación" tabindex="-1">
+                <button class="donation-lightbox-close" type="button" data-lightbox-close
+                        aria-label="Cerrar">&times;</button>
+                <button class="donation-lightbox-nav donation-lightbox-prev" type="button"
+                        aria-label="Foto anterior">&#10094;</button>
+                <div class="donation-lightbox-viewport">
+                    <img class="donation-lightbox-image" alt="Foto ampliada de la donación">
+                </div>
+                <button class="donation-lightbox-nav donation-lightbox-next" type="button"
+                        aria-label="Foto siguiente">&#10095;</button>
+                <p class="donation-lightbox-counter" aria-live="polite"></p>
+            </section>
+        </div>
     </main>
 
     <div th:replace="~{fragments/app-shell :: appFooter}"></div>
+    <script th:src="@{/js/donacion-galeria.js(v=1)}"></script>
 </body>
 </html>
