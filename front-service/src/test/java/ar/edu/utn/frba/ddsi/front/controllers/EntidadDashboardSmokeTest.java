@@ -49,6 +49,7 @@ class EntidadDashboardSmokeTest {
         donacion.setId(idDonacion);
         donacion.setDescripcion("Alimentos para el comedor");
         donacion.setEstado("ENTREGADO");
+        donacion.setImagenes(List.of("/uploads/foto-donacion.jpg"));
 
         SeguimientoDTO seguimiento = new SeguimientoDTO();
         when(entidadContext.entidad(any(), any())).thenReturn(entidad);
@@ -62,7 +63,9 @@ class EntidadDashboardSmokeTest {
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                         .string(org.hamcrest.Matchers.containsString("ENTIDAD_DONACIONES")))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
-                        .string(org.hamcrest.Matchers.containsString(idDonacion.toString())));
+                        .string(org.hamcrest.Matchers.containsString(idDonacion.toString())))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString("/uploads/foto-donacion.jpg")));
 
         mockMvc.perform(get("/entidad/donaciones").session(sessionEntidad()))
                 .andExpect(status().isOk())

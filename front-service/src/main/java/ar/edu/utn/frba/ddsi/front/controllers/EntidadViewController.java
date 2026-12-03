@@ -471,6 +471,8 @@ public class EntidadViewController {
             item.put("donante", donacion.getDonanteName());
             item.put("fechaEntrega", donacion.getFechaEntrega() != null ? donacion.getFechaEntrega().toString() : null);
             item.put("cantidad", donacion.getCantidadTotalBienes());
+            item.put("imagen", donacion.imagenPrincipal());
+            item.put("imagenRespaldo", donacion.imagenRespaldo());
             return item;
         }).toList();
     }

@@ -38,6 +38,17 @@
     color: var(--muted-2);
 }
 
+.leaflet-popup-content a.popup-card-link {
+    display: block;
+    color: inherit !important;
+    text-decoration: none;
+}
+
+.leaflet-popup-content a.popup-card-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
 .popup-image {
     display: block;
     width: 100%;
@@ -51,15 +62,26 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    flex: 0 0 auto;
     font-size: 12px;
     font-weight: 500;
+    white-space: nowrap;
+}
+
+.popup-main-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .popup-title {
-    margin: 6px 0 2px;
+    min-width: 0;
+    margin: 0 0 4px;
     color: var(--ink);
     font-size: 14px;
     font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .popup-meta {

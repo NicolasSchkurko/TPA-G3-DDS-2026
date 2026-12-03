@@ -360,17 +360,21 @@
     function popupHtml(donation) {
         const image = donation.image || donation.imageFallback;
         return `
-            ${image ? `<img class="popup-image" src="${escapeHtml(image)}"
-                 data-fallback="${escapeHtml(donation.imageFallback || image)}"
-                 alt="Imagen de la donación"
-                 onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}">` : ""}
-            <span class="popup-eyebrow" style="color:${statusColor(donation.status)}">
-                <i class="legend-dot ${donation.status}" aria-hidden="true"></i>
-                ${escapeHtml(donation.estadoEtiqueta || statusLabel(donation.status))}
-            </span>
-            <div class="popup-title">${escapeHtml(donation.title)}</div>
-            <div class="popup-meta">${escapeHtml(donation.org)} · ${escapeHtml(donation.area)}</div>
-            <a class="popup-link" href="${escapeHtml(donation.url || "/donaciones")}">Ver donación ${iconSvg("arrow-right")}</a>
+            <a class="popup-card-link" href="${escapeHtml(donation.url || "/donaciones")}"
+               aria-label="Ver detalle de la donación ${escapeHtml(donation.title)}">
+                ${image ? `<img class="popup-image" src="${escapeHtml(image)}"
+                     data-fallback="${escapeHtml(donation.imageFallback || image)}"
+                     alt="Imagen de la donación"
+                     onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}">` : ""}
+                <span class="popup-main-row">
+                    <span class="popup-title">${escapeHtml(donation.title)}</span>
+                    <span class="popup-eyebrow" style="color:${statusColor(donation.status)}">
+                        <i class="legend-dot ${donation.status}" aria-hidden="true"></i>
+                        ${escapeHtml(donation.estadoEtiqueta || statusLabel(donation.status))}
+                    </span>
+                </span>
+                <span class="popup-meta">${escapeHtml(donation.org)} · ${escapeHtml(donation.area)}</span>
+            </a>
         `;
     }
 

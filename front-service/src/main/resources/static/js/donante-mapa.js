@@ -193,14 +193,14 @@
         const href = card.dataset.id
             ? `/donaciones/${encodeURIComponent(card.dataset.id)}`
             : "/donaciones";
-        return `<img class="popup-image" src="/images/donaciones/ejemplo.png"
+        return `<a class="popup-card-link" href="${href}" aria-label="Ver detalle de la donación ${escapeHtml(title)}">`
+            + `<img class="popup-image" src="/images/donaciones/ejemplo.png"
                      alt="Imagen de ejemplo de una donación">`
+            + `<span class="popup-main-row"><span class="popup-title">${escapeHtml(title)}</span>`
             + `<span class="popup-eyebrow" style="color:${colorEstado(card.dataset.status)}">`
-            + `${escapeHtml(status)}</span>`
-            + `<div class="popup-title">${escapeHtml(title)}</div>`
-            + `<div class="popup-meta">${escapeHtml(entity)}`
-            + (area ? ` · ${escapeHtml(area)}` : "") + `</div>`
-            + `<a class="popup-link" href="${href}">Ver donación →</a>`;
+            + `${escapeHtml(status)}</span></span>`
+            + `<span class="popup-meta">${escapeHtml(entity)}`
+            + (area ? ` · ${escapeHtml(area)}` : "") + `</span></a>`;
     }
 
     function initEntityDialog() {
