@@ -236,7 +236,9 @@
             <div class="donation-info-photos">
                 <img th:each="foto, fotoStat : ${fotosDonacion}"
                      th:src="${foto}"
+                     th:data-fallback="${donacion.imagenRespaldo()}"
                      th:alt="${'Foto ' + (fotoStat.index + 1) + ' de la donación'}"
+                     onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}"
                      loading="lazy">
             </div>
         </div>
