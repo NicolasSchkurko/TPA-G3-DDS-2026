@@ -203,6 +203,14 @@ class FrontApplicationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "data-image=\"https://example.com/featured-entrega.jpg\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "id=\"openEntitySearch\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "id=\"entitySearchModal\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "data-name=\"Entidad Renombrada\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "data-id=\"" + ENTITY_ID + "\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "href=\"/donaciones/" + featuredId + "\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("MERCEARIA")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Últimas donaciones destacadas")))

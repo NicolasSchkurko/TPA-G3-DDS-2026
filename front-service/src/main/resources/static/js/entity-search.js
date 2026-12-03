@@ -5,10 +5,12 @@
         const input = document.getElementById("entitySearchInput");
         if (!modal || !trigger || !input) return;
 
+        const searchButton = document.getElementById("entitySearchSubmit");
         const results = document.getElementById("entitySearchResults");
         const emptyState = document.getElementById("entitySearchEmpty");
         const sortOrder = document.getElementById("entitySortOrder");
         let lastFocusedElement = null;
+        let selectedEntityId = null;
 
         function updateResults() {
             const query = input.value.trim().toLocaleLowerCase();
@@ -26,6 +28,15 @@
             }).forEach((entity) => results.appendChild(entity));
 
             emptyState.hidden = entities.some((entity) => !entity.hidden);
+        }
+
+        function selectEntity(entity) {
+            if (!entity || entity.hidden || !entity.dataset.id) return;
+            input.value = entity.dataset.name;
+            selectedEntityId = entity.dataset.id;
+            searchButton.disabled = false;
+            updateResults();
+            input.focus();
         }
 
         function openModal() {
@@ -49,7 +60,26 @@
         modal.querySelectorAll("[data-close-entity-search]").forEach((button) => {
             button.addEventListener("click", closeModal);
         });
-        input.addEventListener("input", updateResults);
+        results.addEventListener("click", (event) => {
+            const entity = event.target.closest(".entity-search-result");
+            selectEntity(entity);
+        });
+        results.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            const entity = event.target.closest(".entity-search-result");
+            if (!entity) return;
+            event.preventDefault();
+            selectEntity(entity);
+        });
+        input.addEventListener("input", () => {
+            selectedEntityId = null;
+            searchButton.disabled = true;
+            updateResults();
+        });
+        searchButton.addEventListener("click", () => {
+            if (!selectedEntityId) return;
+            window.location.assign(`/perfil/entidad/${encodeURIComponent(selectedEntityId)}`);
+        });
         sortOrder.addEventListener("change", updateResults);
 
         document.addEventListener("keydown", (event) => {
