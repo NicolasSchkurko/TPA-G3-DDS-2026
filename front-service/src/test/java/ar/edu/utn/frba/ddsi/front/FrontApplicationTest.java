@@ -195,6 +195,8 @@ class FrontApplicationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "data-id=\"" + featuredId + "\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "data-image=\"https://example.com/featured-entrega.jpg\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "href=\"/donaciones/" + featuredId + "\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("MERCEARIA")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Últimas donaciones destacadas")))
@@ -225,8 +227,12 @@ class FrontApplicationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Pedido de donaciones")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("donaciones-filters")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Entregada")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "src=\"https://example.com/featured-entrega.jpg\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString(">ENTREGADO<"))))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "https://example.com/camisas.jpg")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString(">EN_TRASLADO<"))));
     }

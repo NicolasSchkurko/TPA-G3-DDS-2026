@@ -62,12 +62,12 @@
         <div class="donaciones-grid" th:if="${!#lists.isEmpty(donacionesFiltradas)}">
             <article class="donacion-card" th:each="donacion : ${donacionesFiltradas}">
                 <div class="donacion-card-media"
-                     th:classappend="${'ENTREGADO'.equalsIgnoreCase(donacion.estado) and donacion.imagenPrincipal() != null ? '' : ' donacion-card-media--empty'}">
-                    <img th:if="${'ENTREGADO'.equalsIgnoreCase(donacion.estado) and donacion.imagenPrincipal() != null}"
-                         th:src="${donacion.imagenPrincipal()}" alt="Foto de la donación"
-                         onerror="this.onerror=null;this.src='/images/donaciones/ejemplo.png'">
-                    <i th:unless="${'ENTREGADO'.equalsIgnoreCase(donacion.estado) and donacion.imagenPrincipal() != null}"
-                       class="bi bi-gift" aria-hidden="true"></i>
+                     th:classappend="${donacion.imagenPrincipal() != null ? '' : ' donacion-card-media--empty'}">
+                    <img th:src="${donacion.imagenPrincipal() != null
+                            ? donacion.imagenPrincipal() : donacion.imagenRespaldo()}"
+                         th:data-fallback="${donacion.imagenRespaldo()}"
+                         alt="Foto de la donación"
+                         onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}">
                 </div>
                 <div class="donacion-card-body">
                     <h2 class="donacion-card-title"

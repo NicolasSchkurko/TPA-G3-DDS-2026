@@ -51,6 +51,8 @@
                 area: card.dataset.area || "",
                 status: card.dataset.estado || "delivered",
                 estadoEtiqueta: card.dataset.estadoLabel || null,
+                image: card.dataset.image || null,
+                imageFallback: card.dataset.imageFallback || null,
                 icon: "gift",
                 coords: [lat, lng],
                 url: card.getAttribute("href") || card.dataset.url || null
@@ -356,9 +358,12 @@
     }
 
     function popupHtml(donation) {
+        const image = donation.image || donation.imageFallback;
         return `
-            <img class="popup-image" src="/images/donaciones/ejemplo.png"
-                 alt="Imagen de ejemplo de una donación">
+            ${image ? `<img class="popup-image" src="${escapeHtml(image)}"
+                 data-fallback="${escapeHtml(donation.imageFallback || image)}"
+                 alt="Imagen de la donación"
+                 onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}">` : ""}
             <span class="popup-eyebrow" style="color:${statusColor(donation.status)}">
                 <i class="legend-dot ${donation.status}" aria-hidden="true"></i>
                 ${escapeHtml(donation.estadoEtiqueta || statusLabel(donation.status))}

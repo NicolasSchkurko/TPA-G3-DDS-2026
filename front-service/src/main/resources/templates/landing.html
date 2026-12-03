@@ -94,7 +94,9 @@
                                     : (donacion.categoria ?: 'Donación')},
                                 data-organization=${donacion.entidadBeneficiaria ?: 'Entidad beneficiaria'},
                                 data-estado=${donacion.estadoMapa()},
-                                data-estado-label=${donacion.estadoEtiqueta()}">
+                                data-estado-label=${donacion.estadoEtiqueta()},
+                                data-image=${donacion.imagenPrincipal() ?: donacion.imagenRespaldo()},
+                                data-image-fallback=${donacion.imagenRespaldo()}">
                         <span class="card-icon" aria-hidden="true">
                             <svg class="icon"><use href="#i-gift"></use></svg>
                         </span>
@@ -190,7 +192,7 @@
     </div>
 
     <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
-    <script src="/js/landing.js?v=9" th:src="@{/js/landing.js(v=9)}"></script>
+    <script src="/js/landing.js?v=11" th:src="@{/js/landing.js(v=11)}"></script>
     <script th:src="@{/js/entity-search.js}"></script>
 </body>
 </html>
