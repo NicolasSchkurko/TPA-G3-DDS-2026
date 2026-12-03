@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.front.dto.ChoferDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PageResponse;
 import ar.edu.utn.frba.ddsi.front.dto.logistica.LogisticaDTOs;
 import com.fasterxml.jackson.databind.JsonNode;
+import io.grpc.StatusRuntimeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -88,10 +89,35 @@ public class LogisticasClient {
         try {
             return logisticaGrpcClient.actualizarEstadoEntrega(idDonacion, dto.getEstado(),
                     dto.getFotoUrl(), dto.getJustificacion());
+        } catch (StatusRuntimeException e) {
+            log.error("Error gRPC al actualizar el estado de la entrega {}: {} [{}]",
+                    idDonacion, e.getStatus().getDescription(), e.getStatus().getCode());
+            throw traducir(e);
         } catch (Exception e) {
             log.error("Error gRPC al actualizar el estado de la entrega {}: {}", idDonacion, e.getMessage());
             throw e;
         }
+    }
+
+    /**
+     * Las vistas muestran el mensaje de las excepciones de dominio, así que el motivo que devuelve
+     * logística tiene que viajar en el mensaje. Sin esta traducción, cualquier rechazo (estado
+     * inválido, ruta inexistente, proxy caído) terminaba en el mismo "Intentá de nuevo" genérico.
+     */
+    private static RuntimeException traducir(StatusRuntimeException e) {
+        String detalle = e.getStatus().getDescription();
+        boolean hayDetalle = detalle != null && !detalle.isBlank();
+        return switch (e.getStatus().getCode()) {
+            case INVALID_ARGUMENT, FAILED_PRECONDITION, NOT_FOUND -> new IllegalArgumentException(
+                    hayDetalle ? detalle : "Logística rechazó el cambio de estado de la entrega.");
+            case UNAVAILABLE, DEADLINE_EXCEEDED -> new IllegalStateException(
+                    "Logística no respondió a tiempo. Reintentá en unos segundos.");
+            case RESOURCE_EXHAUSTED -> new IllegalStateException(
+                    "Se alcanzó el límite de llamadas internas. Esperá unos segundos y reintentá.");
+            case PERMISSION_DENIED, UNAUTHENTICATED -> new IllegalStateException(
+                    "El canal interno con logística rechazó la identidad del front.");
+            default -> new IllegalStateException("No se pudo actualizar la entrega en logística.");
+        };
     }
 
     /** Camiones de la flota. Devuelve lista vacía si el servicio no responde. */

@@ -81,7 +81,8 @@ public class ChoferController {
             choferPortalService.confirmarEntrega(authentication, id, fotoBase64, observacion);
             flash.addFlashAttribute("toastTipo", "success");
             flash.addFlashAttribute("toastMensaje", "Entrega confirmada. Si la parada quedó completa, seguí con la próxima.");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("No se pudo confirmar la entrega {}: {}", id, e.getMessage());
             flash.addFlashAttribute("toastTipo", "error");
             flash.addFlashAttribute("toastMensaje", e.getMessage());
         } catch (Exception e) {

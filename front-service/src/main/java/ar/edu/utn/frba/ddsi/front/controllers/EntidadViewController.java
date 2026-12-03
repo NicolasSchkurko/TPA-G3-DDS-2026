@@ -197,9 +197,11 @@ public class EntidadViewController {
         model.addAttribute("donacion", donacion);
         model.addAttribute("entrega", entrega);
         model.addAttribute("timeline", timeline(donacion, entrega));
+        // Solo EN_CAMINO: logística rechaza confirmar o rechazar una entrega que todavía está en
+        // depósito (ver GestorPublicacionEventos#publicarEntregaConfirmada). Si habilitamos PENDIENTE,
+        // la vista ofrece una acción que el servicio nunca va a aceptar.
         model.addAttribute("puedeConfirmar", entrega != null
-                && entrega.getEstado() != null
-                && ("EN_CAMINO".equalsIgnoreCase(entrega.getEstado()) || "PENDIENTE".equalsIgnoreCase(entrega.getEstado())));
+                && "EN_CAMINO".equalsIgnoreCase(entrega.getEstado()));
         model.addAttribute("yaConfirmada", entrega != null && "ENTREGADA".equalsIgnoreCase(entrega.getEstado()));
         return "entidad/donacion-detalle";
     }
@@ -242,7 +244,8 @@ public class EntidadViewController {
             logisticasClient.actualizarEstadoEntrega(id, actualizacion);
             flash.addFlashAttribute("toastTipo", "success");
             flash.addFlashAttribute("toastMensaje", "¡Recepción confirmada! Gracias por avisarnos.");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("No se pudo confirmar la recepción de {}: {}", id, e.getMessage());
             flash.addFlashAttribute("toastTipo", "error");
             flash.addFlashAttribute("toastMensaje", e.getMessage());
         } catch (Exception e) {
@@ -284,6 +287,10 @@ public class EntidadViewController {
             logisticasClient.actualizarEstadoEntrega(id, actualizacion);
             flash.addFlashAttribute("toastTipo", "success");
             flash.addFlashAttribute("toastMensaje", "Se registró que la donación no fue recibida.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            log.warn("No se pudo registrar NO_RECIBIDA para {}: {}", id, e.getMessage());
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje", e.getMessage());
         } catch (Exception e) {
             log.warn("No se pudo registrar NO_RECIBIDA para {}: {}", id, e.getMessage());
             flash.addFlashAttribute("toastTipo", "error");
