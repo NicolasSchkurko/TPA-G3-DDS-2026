@@ -518,6 +518,11 @@ body.app > main {
     border-color: var(--accent-dark);
 }
 
+body.login-page .header-login,
+body.register-page .header-register {
+    display: none;
+}
+
 /* ---------- Footer global ---------- */
 .app-footer {
     display: block;
