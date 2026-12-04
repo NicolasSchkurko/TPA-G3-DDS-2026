@@ -7,7 +7,7 @@
     <title>Seguimiento de ruta — DonaTrack</title>
     <meta name="description" content="Seguimiento del recorrido de una ruta de donaciones en el mapa.">
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/seguimiento.css}">
+    <link rel="stylesheet" th:href="@{/css/seguimiento.css(v=3)}">
 </head>
 <body class="app seguimiento-body">
 
@@ -40,14 +40,6 @@
                     <p class="eyebrow">Recorrido</p>
                     <h2>Paradas</h2>
                 </div>
-                <button class="drawer-toggle" id="toggleDrawer" type="button"
-                        aria-expanded="true" aria-controls="drawerBody">
-                    <span class="visually-hidden">Contraer panel de paradas</span>
-                    <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M6 3l5 5-5 5"/>
-                    </svg>
-                </button>
             </header>
 
             <div class="seguimiento-drawer-body" id="drawerBody">
@@ -94,10 +86,10 @@
             </div>
         </aside>
 
-        <button class="seguimiento-drawer-fab" id="toggleDrawerFab" type="button"
-                aria-expanded="true" aria-controls="seguimientoDrawer">
-            <span aria-hidden="true">☰</span>
-            <span class="visually-hidden">Mostrar u ocultar paradas</span>
+        <button class="seguimiento-stops-toggle" id="toggleDrawer" type="button"
+                aria-expanded="true" aria-controls="seguimientoDrawer" aria-label="Cerrar paradas">
+            <span>Paradas</span>
+            <span class="seguimiento-stops-chevron" aria-hidden="true">‹</span>
         </button>
 
         <div class="seguimiento-legend" aria-label="Referencias del mapa">
@@ -115,6 +107,6 @@
 <script th:inline="javascript">
     window.SEGUIMIENTO_GEOJSON = JSON.parse(/*[[${geojson}]]*/ '{"type":"FeatureCollection","features":[]}');
 </script>
-<script th:src="@{/js/seguimiento-mapa.js(v=2)}"></script>
+<script th:src="@{/js/seguimiento-mapa.js(v=3)}"></script>
 </body>
 </html>

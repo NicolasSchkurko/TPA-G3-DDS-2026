@@ -110,7 +110,6 @@
     function iniciarDrawer() {
         const drawer = document.getElementById("seguimientoDrawer");
         const toggle = document.getElementById("toggleDrawer");
-        const fab = document.getElementById("toggleDrawerFab");
         if (!drawer) return;
 
         function actualizar(abierto) {
@@ -119,10 +118,9 @@
             if (shell) shell.classList.toggle("drawer-collapsed", !abierto);
             if (toggle) {
                 toggle.setAttribute("aria-expanded", String(abierto));
-                const label = toggle.querySelector(".visually-hidden");
-                if (label) label.textContent = abierto ? "Contraer panel de paradas" : "Expandir panel de paradas";
+                toggle.setAttribute("aria-label", abierto ? "Cerrar paradas" : "Abrir paradas");
+                toggle.classList.toggle("is-open", abierto);
             }
-            if (fab) fab.setAttribute("aria-expanded", String(abierto));
         }
 
         function alternar() {
@@ -130,7 +128,6 @@
         }
 
         if (toggle) toggle.addEventListener("click", alternar);
-        if (fab) fab.addEventListener("click", alternar);
 
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape" && window.matchMedia("(max-width: 900px)").matches) {
