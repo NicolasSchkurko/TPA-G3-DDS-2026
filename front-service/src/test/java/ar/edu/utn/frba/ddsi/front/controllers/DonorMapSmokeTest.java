@@ -80,7 +80,12 @@ class DonorMapSmokeTest {
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                         .string(org.hamcrest.Matchers.containsString("Ana")))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
-                        .string(org.hamcrest.Matchers.containsString("#1")));
+                        .string(org.hamcrest.Matchers.containsString("#1")))
+                // La card del historial lleva la imagen real y su respaldo para el popup del mapa.
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString("data-image=\"/uploads/foto-real.jpg\"")))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString("data-image-fallback=\"/images/donaciones/")));
     }
 
     private static EntidadBeneficiariaDTO entidad() {
@@ -104,6 +109,7 @@ class DonorMapSmokeTest {
         donacion.setDescripcion("Alimentos no perecederos");
         donacion.setEstado("EN_TRASLADO");
         donacion.setEntidadBeneficiaria("Comedor Los Piletones");
+        donacion.setImagenes(List.of("/uploads/foto-real.jpg"));
         return donacion;
     }
 
@@ -122,6 +128,11 @@ class DonorMapSmokeTest {
         camion.setTrazado(List.of(
                 List.of(-58.4226973, -34.5986317),
                 List.of(-58.4478, -34.6538)));
+        SeguimientoDTO.DetalleDonacion detalle = new SeguimientoDTO.DetalleDonacion();
+        detalle.setId(UUID.randomUUID());
+        detalle.setImagen("/uploads/foto-real.jpg");
+        detalle.setImagenRespaldo("/images/donaciones/conservas.jpg");
+        camion.setDetalleDonaciones(List.of(detalle));
         dto.setCamiones(List.of(camion));
         return dto;
     }

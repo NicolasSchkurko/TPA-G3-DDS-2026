@@ -86,8 +86,6 @@ class DonacionServiceTest {
       RepositorioDeResultadosMatchmaking repoResultados =
           mock(RepositorioDeResultadosMatchmaking.class);
       UUID id = UUID.randomUUID();
-      ResultadoMatchmaking resultado = mock(ResultadoMatchmaking.class);
-      when(repoResultados.findByDonacionId(id)).thenReturn(Optional.of(resultado));
 
       DonacionService service = service(
           repoDonaciones, mock(RepositorioDeEntidadesBeneficiarias.class), repoResultados);
@@ -95,7 +93,8 @@ class DonacionServiceTest {
       service.eliminarDonacion(id);
 
       InOrder orden = inOrder(repoResultados, repoDonaciones);
-      orden.verify(repoResultados).eliminarResultado(resultado);
+      // El servicio limpia todos los resultados (incluidos duplicados históricos) antes del DELETE.
+      orden.verify(repoResultados).eliminarResultadosPorDonacionId(id);
       orden.verify(repoDonaciones).eliminarPorId(id);
     }
   }

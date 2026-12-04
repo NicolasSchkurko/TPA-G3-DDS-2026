@@ -77,7 +77,8 @@ public class SeguimientoService {
 
         List<SeguimientoDTO.EntregaActiva> activas = entregasActivas(idEntidad);
         dto.setEntregas(activas);
-        dto.setCamiones(camionesPara(idEntidad, activas, rutas));
+        dto.setCamiones(camionesPara(idEntidad, activas, rutas,
+                indexarDonaciones(donacionesEntidad)));
         return dto;
     }
 
@@ -113,7 +114,7 @@ public class SeguimientoService {
                 }
             }
             if (donacionesDeRuta.isEmpty()) continue;
-            camiones.add(camionDeRuta(ruta, donacionesDeRuta));
+            camiones.add(camionDeRuta(ruta, donacionesDeRuta, indexarDonaciones(donaciones)));
         }
 
         dto.setCamiones(camiones);
@@ -121,9 +122,40 @@ public class SeguimientoService {
         return dto;
     }
 
+    private Map<UUID, DonacionDTO> indexarDonaciones(List<DonacionDTO> donaciones) {
+        Map<UUID, DonacionDTO> porId = new LinkedHashMap<>();
+        if (donaciones != null) {
+            for (DonacionDTO donacion : donaciones) {
+                if (donacion != null && donacion.getId() != null) {
+                    porId.putIfAbsent(donacion.getId(), donacion);
+                }
+            }
+        }
+        return porId;
+    }
+
+    private List<SeguimientoDTO.DetalleDonacion> detalleDeDonaciones(
+            List<UUID> donaciones, Map<UUID, DonacionDTO> donacionesPorId) {
+        List<SeguimientoDTO.DetalleDonacion> detalle = new ArrayList<>();
+        if (donaciones == null || donacionesPorId == null) {
+            return detalle;
+        }
+        for (UUID id : donaciones) {
+            DonacionDTO donacion = donacionesPorId.get(id);
+            if (donacion == null) {
+                continue;
+            }
+            SeguimientoDTO.DetalleDonacion item = new SeguimientoDTO.DetalleDonacion();
+            item.setId(id);
+            item.setImagen(donacion.imagenPrincipal());
+            item.setImagenRespaldo(donacion.imagenRespaldo());
+            detalle.add(item);
+        }
+        return detalle;
+    }
+
     /** Mapa donacionId -> entrega (estado y fecha) para la bandeja de notificaciones y el detalle. */
-    public Map<UUID, LogisticaDTOs.Bien> entregasPorDonacion() {
-        Map<UUID, LogisticaDTOs.Bien> resultado = new LinkedHashMap<>();
+    public Map<UUID, LogisticaDTOs.Bien> entregasPorDonacion() {        Map<UUID, LogisticaDTOs.Bien> resultado = new LinkedHashMap<>();
         LogisticaDTOs.Bienes bienes = logisticasClient.obtenerBienes();
         if (bienes == null || bienes.getBienes() == null) {
             return resultado;
@@ -166,7 +198,8 @@ public class SeguimientoService {
 
     private List<SeguimientoDTO.CamionEnRuta> camionesPara(UUID idEntidad,
                                                            List<SeguimientoDTO.EntregaActiva> activas,
-                                                           List<LogisticaDTOs.Ruta> rutas) {
+                                                           List<LogisticaDTOs.Ruta> rutas,
+                                                           Map<UUID, DonacionDTO> donacionesPorId) {
         List<SeguimientoDTO.CamionEnRuta> camiones = new ArrayList<>();
         for (LogisticaDTOs.Ruta ruta : rutas) {
             if (!ruta.contieneEntidad(idEntidad)) continue;
@@ -177,13 +210,14 @@ public class SeguimientoService {
                     donacionesDeEstaEntidad.addAll(parada.getItems().getIdsDonaciones());
                 }
             }
-            camiones.add(camionDeRuta(ruta, donacionesDeEstaEntidad));
+            camiones.add(camionDeRuta(ruta, donacionesDeEstaEntidad, donacionesPorId));
         }
 
         return camiones;
     }
 
-    private SeguimientoDTO.CamionEnRuta camionDeRuta(LogisticaDTOs.Ruta ruta, List<UUID> donaciones) {
+    private SeguimientoDTO.CamionEnRuta camionDeRuta(LogisticaDTOs.Ruta ruta, List<UUID> donaciones,
+                                                     Map<UUID, DonacionDTO> donacionesPorId) {
         SeguimientoDTO.CamionEnRuta camion = new SeguimientoDTO.CamionEnRuta();
         camion.setPatente(ruta.patente());
         camion.setChofer(ruta.getCamionAsignado() != null && ruta.getCamionAsignado().getIdChofer() != null
@@ -195,6 +229,7 @@ public class SeguimientoService {
             camion.setTokenSeguimiento(tokenService.generar(ruta.getIdRuta()));
         }
         camion.setDonaciones(donaciones);
+        camion.setDetalleDonaciones(detalleDeDonaciones(donaciones, donacionesPorId));
         camion.setTrazado(trazadoDe(ruta));
 
         int indice = indiceParadaActual(ruta);

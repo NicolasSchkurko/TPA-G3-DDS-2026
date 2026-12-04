@@ -30,8 +30,6 @@ class AsignadorDonacionesReMatchmakingTest {
         donacion.setId(donacionId);
 
         RepositorioDeResultadosMatchmaking repo = mock(RepositorioDeResultadosMatchmaking.class);
-        ResultadoMatchmaking existente = mock(ResultadoMatchmaking.class);
-        when(repo.findByDonacionId(donacionId)).thenReturn(Optional.of(existente));
 
         AsignadorDonaciones asignador = new AsignadorDonaciones(
                 mock(GestorMatchmaking.class),
@@ -42,7 +40,7 @@ class AsignadorDonacionesReMatchmakingTest {
         // Sin entidades compatibles → sin propuestas → early return, pero el cleanup ya ocurrió en el bucle.
         asignador.ejecutarMatchmakingBatch(List.of(donacion), List.of());
 
-        verify(repo, times(1)).eliminarResultado(existente);
+        verify(repo, times(1)).eliminarResultadosPorDonacionId(donacionId);
         verify(repo, never()).guardar(org.mockito.ArgumentMatchers.any());
     }
 }

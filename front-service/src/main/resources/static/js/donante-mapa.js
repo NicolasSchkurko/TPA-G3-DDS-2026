@@ -10,6 +10,23 @@
     let depotMarker = null;
 
     const TRUCK_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 3.5A1.5 1.5 0 0 1 1.5 2h9A1.5 1.5 0 0 1 12 3.5V5h1.02a1.5 1.5 0 0 1 1.17.56l1.48 1.85a1.5 1.5 0 0 1 .33.94v3.15a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 1 1-4 0H6a2 2 0 1 1-4 0H1.5A1.5 1.5 0 0 1 0 10.5z"/></svg>';
+
+    /** Imagen real de una donación con respaldo; vacío si no tiene ninguna. */
+    function imagenDeDonacion(donacion) {
+        if (!donacion) return "";
+        const principal = donacion.imagen || "";
+        const respaldo = donacion.imagenRespaldo || "";
+        const src = principal || respaldo;
+        if (!src) return "";
+        const fallback = respaldo && respaldo !== src
+            ? ' data-fallback="' + escapeHtml(respaldo) + '"'
+            : "";
+        const onerror = fallback
+            ? " onerror=\"if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.removeAttribute('src')}\""
+            : "";
+        return '<img class="popup-image" src="' + escapeHtml(src) + '"' + fallback + onerror
+            + ' alt="Imagen de la donación">';
+    }
     const ENTITY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9.2C1.2 8.6 3.4 5 7 5c2.2 0 3.8 1.2 5 3 1.2-1.8 2.8-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.3 12 21 12 21z"/></svg>';
 
     function initMap() {
@@ -113,7 +130,10 @@
             const lng = camion.lng != null ? Number(camion.lng) : NaN;
             if (!camion.patente || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
+            const detalle = Array.isArray(camion.detalleDonaciones) ? camion.detalleDonaciones : [];
+            const conImagen = detalle.find(function (d) { return d && d.imagen; }) || detalle[0];
             const popupParts = [
+                imagenDeDonacion(conImagen),
                 "<strong>Camión " + escapeHtml(camion.patente) + "</strong>",
                 "En camino a: " + escapeHtml(camion.destino || "próxima parada"),
                 (camion.donaciones ? camion.donaciones.length + " donación(es)" : "")
@@ -196,9 +216,19 @@
         const href = card.dataset.id
             ? `/donaciones/${encodeURIComponent(card.dataset.id)}`
             : "/donaciones";
+        const imagenReal = card.dataset.image || "";
+        const imagenRespaldo = card.dataset.imageFallback || "";
+        const imagen = imagenReal || imagenRespaldo || "/images/donaciones/ejemplo.png";
+        // Sin imagen propia: recién ahí se usa el respaldo genérico.
+        const fallbackAttr = imagenRespaldo && imagenRespaldo !== imagen
+            ? ` data-fallback="${escapeHtml(imagenRespaldo)}"`
+            : "";
+        const onerror = imagen === imagenRespaldo
+            ? ""
+            : ` onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.removeAttribute('src')}"`;
         return `<a class="popup-card-link" href="${href}" aria-label="Ver detalle de la donación ${escapeHtml(title)}">`
-            + `<img class="popup-image" src="/images/donaciones/ejemplo.png"
-                     alt="Imagen de ejemplo de una donación">`
+            + `<img class="popup-image" src="${escapeHtml(imagen)}"${fallbackAttr}${onerror}
+                     alt="Imagen de la donación">`
             + `<span class="popup-main-row"><span class="popup-title">${escapeHtml(title)}</span>`
             + `<span class="popup-eyebrow" style="color:${colorEstado(card.dataset.status)}">`
             + `${escapeHtml(status)}</span></span>`

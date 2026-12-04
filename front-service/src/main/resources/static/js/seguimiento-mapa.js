@@ -8,6 +8,10 @@
     const MARKERS = new Map();
     let MAPA = null;
 
+    // Mismo camión que usan los mapas de donante y entidad (Bootstrap Icons), en blanco
+    // por el color: #fff del pin .ruta-pin.
+    const TRUCK_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 3.5A1.5 1.5 0 0 1 1.5 2h9A1.5 1.5 0 0 1 12 3.5V5h1.02a1.5 1.5 0 0 1 1.17.56l1.48 1.85a1.5 1.5 0 0 1 .33.94v3.15a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 1 1-4 0H6a2 2 0 1 1-4 0H1.5A1.5 1.5 0 0 1 0 10.5z"/></svg>';
+
     function escapeHtml(value) {
         return String(value == null ? "" : value)
             .replace(/&/g, "&amp;")
@@ -44,7 +48,7 @@
                 if (p.camion) {
                     const truckIcon = L.divIcon({
                         className: "",
-                        html: '<span class="ruta-pin is-camion" aria-hidden="true">&#128666;</span>',
+                        html: '<span class="ruta-pin is-camion">' + TRUCK_SVG + '</span>',
                         iconSize: [40, 40],
                         iconAnchor: [20, 20],
                         popupAnchor: [0, -22]

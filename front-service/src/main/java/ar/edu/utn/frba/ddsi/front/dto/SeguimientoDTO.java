@@ -49,5 +49,14 @@ public class SeguimientoDTO {
         private String destino;
         private List<List<Double>> trazado = new ArrayList<>();
         private List<UUID> donaciones = new ArrayList<>();
+        /** Imágenes reales de las donaciones de la ruta (para el popup del camión en los mapas). */
+        private List<DetalleDonacion> detalleDonaciones = new ArrayList<>();
+    }
+
+    @Getter @Setter @NoArgsConstructor
+    public static class DetalleDonacion {
+        private UUID id;
+        private String imagen;
+        private String imagenRespaldo;
     }
 }

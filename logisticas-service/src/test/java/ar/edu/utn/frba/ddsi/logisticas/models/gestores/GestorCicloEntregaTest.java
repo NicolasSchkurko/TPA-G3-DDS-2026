@@ -56,7 +56,8 @@ class GestorCicloEntregaTest {
         Parada parada = new Parada();
         parada.getItems().add(item);
         ruta.getParadas().add(parada);
-        when(repoRutas.findFirstByParadasItemsIdDonacion(ID_DONACION)).thenReturn(Optional.of(ruta));
+        when(repoRutas.findFirstByParadasItemsIdDonacionAndEstado(ID_DONACION, EstadoRuta.EN_CURSO))
+                .thenReturn(Optional.of(ruta));
         return ruta;
     }
 
@@ -82,12 +83,13 @@ class GestorCicloEntregaTest {
     @DisplayName("No se puede iniciar una entrega fuera de una ruta en curso")
     void iniciarEntregaRequiereRutaEnCurso() {
         ItemEntrega item = item(EstadoEntrega.PENDIENTE);
-        Ruta ruta = rutaCon(item);
-        ruta.setEstado(EstadoRuta.PROGRAMADA);
+        // El repositorio filtra por EN_CURSO: con la ruta PROGRAMADA el lookup vuelve vacío.
+        when(repoRutas.findFirstByParadasItemsIdDonacionAndEstado(ID_DONACION, EstadoRuta.EN_CURSO))
+                .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> gestor().iniciarEntrega(ID_DONACION))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Iniciá la ruta");
+                .hasMessageContaining("no pertenece a una ruta en curso");
 
         verify(gestorPublicacionEventos, never()).publicarInicioEntrega(item);
     }

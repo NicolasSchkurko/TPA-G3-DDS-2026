@@ -55,6 +55,7 @@ class SeguimientoServiceTest {
         DonacionDTO donacion = new DonacionDTO();
         donacion.setId(idDonacion);
         donacion.setEstado("EN_TRASLADO");
+        donacion.setImagenes(List.of("/uploads/foto-real.jpg"));
 
         SeguimientoDTO dto = new SeguimientoService(logisticasClient)
                 .construirDonante(List.of(donacion));
@@ -62,6 +63,12 @@ class SeguimientoServiceTest {
         assertThat(dto.getCamiones()).hasSize(1);
         assertThat(dto.getCamiones().get(0).getDonaciones()).containsExactly(idDonacion);
         assertThat(dto.getCamiones().get(0).getDestino()).isEqualTo("Av. La Plata 1500");
+        // El popup del camión arma la imagen con las donaciones reales de la ruta.
+        assertThat(dto.getCamiones().get(0).getDetalleDonaciones()).hasSize(1);
+        SeguimientoDTO.DetalleDonacion detalle = dto.getCamiones().get(0).getDetalleDonaciones().get(0);
+        assertThat(detalle.getId()).isEqualTo(idDonacion);
+        assertThat(detalle.getImagen()).isEqualTo("/uploads/foto-real.jpg");
+        assertThat(detalle.getImagenRespaldo()).isNotBlank();
     }
 
     @Test

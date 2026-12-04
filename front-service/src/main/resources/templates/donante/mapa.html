@@ -95,7 +95,9 @@
                                  data-subcategory=${donacion.subcategoriaName ?: ''},
                                  data-status=${donacion.estado ?: 'N/A'},
                                  data-entity=${donacion.entidadBeneficiaria ?: ''},
-                                 data-date=${donacion.fechaEntrega != null ? donacion.fechaEntrega : ''}">
+                                 data-date=${donacion.fechaEntrega != null ? donacion.fechaEntrega : ''},
+                                 data-image=${donacion.imagenPrincipal() ?: ''},
+                                 data-image-fallback=${donacion.imagenRespaldo() ?: ''}">
                     <span class="history-card-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
                     <span class="history-card-content">
                         <span class="history-card-title"
@@ -291,7 +293,7 @@
     <script th:inline="javascript">
         window.DONANTE_SEGUIMIENTO = JSON.parse(/*[[${seguimientoDonanteJson}]]*/ '{}');
     </script>
-    <script th:src="@{/js/donante-mapa.js(v=7)}"></script>
+    <script th:src="@{/js/donante-mapa.js(v=8)}"></script>
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 </body>
 </html>
