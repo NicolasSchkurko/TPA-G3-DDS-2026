@@ -142,7 +142,7 @@
                 popupParts.push("Última actualización: " + escapeHtml(camion.ultimaActualizacion));
             }
             if (camion.tokenSeguimiento) {
-                popupParts.push('<a href="/seguimiento/' + encodeURIComponent(camion.tokenSeguimiento) + '" target="_blank" rel="noopener noreferrer">Ver mapa completo</a>');
+                popupParts.push('<a href="/seguimiento/' + encodeURIComponent(camion.tokenSeguimiento) + '">Ver mapa completo</a>');
             }
             const popup = popupParts.filter(Boolean).join("<br>");
 
@@ -476,8 +476,8 @@
             }
         }
 
-        sidebarToggle.addEventListener("click", () => {
-            const collapsed = layout.classList.toggle("sidebar-collapsed");
+        function setSidebarCollapsed(collapsed) {
+            layout.classList.toggle("sidebar-collapsed", collapsed);
             sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
             donorPanel.setAttribute("aria-hidden", String(collapsed));
             donorPanel.inert = collapsed;
@@ -497,6 +497,10 @@
             if (map) {
                 window.setTimeout(() => map.invalidateSize(), 220);
             }
+        }
+
+        sidebarToggle.addEventListener("click", () => {
+            setSidebarCollapsed(!layout.classList.contains("sidebar-collapsed"));
         });
 
         search.addEventListener("input", updateHistory);
@@ -526,8 +530,18 @@
                 }
                 mapNotice.textContent = `Destino: ${card.dataset.entity}.`;
                 marker.setPopupContent(popupDonacion(card));
-                map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 14), { duration: 0.6 });
-                window.setTimeout(() => marker.openPopup(), 650);
+                const cerrarPanel = !layout.classList.contains("sidebar-collapsed")
+                    && window.matchMedia("(max-width: 860px)").matches;
+                if (cerrarPanel) {
+                    setSidebarCollapsed(true);
+                    window.setTimeout(() => {
+                        map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 14), { duration: 0.6 });
+                        window.setTimeout(() => marker.openPopup(), 650);
+                    }, 230);
+                } else {
+                    map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 14), { duration: 0.6 });
+                    window.setTimeout(() => marker.openPopup(), 650);
+                }
             });
         });
 

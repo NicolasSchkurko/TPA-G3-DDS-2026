@@ -126,7 +126,7 @@
                 <a class="btn btn-primary" th:if="${puedeEditar}" th:href="@{/perfil/editar}">
                     <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar mis datos
                 </a>
-                <a class="btn btn-secondary" th:if="${urlPublica != null}" th:href="${urlPublica}" target="_blank" rel="noopener">
+                <a class="btn btn-secondary" th:if="${urlPublica != null}" th:href="${urlPublica}">
                     <i class="bi bi-eye" aria-hidden="true"></i> Ver como público
                 </a>
                 <a class="btn btn-secondary" th:href="${cuentaSeguridadUrl}">

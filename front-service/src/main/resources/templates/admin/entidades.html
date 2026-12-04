@@ -144,8 +144,7 @@
 
                     <div class="col-acciones">
                         <a th:href="@{/perfil/entidad/{id}(id=${entidad.id})}"
-                           class="btn-accion" target="_blank" rel="noopener noreferrer"
-                           th:if="${entidad.id != null}">
+                           class="btn-accion" th:if="${entidad.id != null}">
                             <i class="bi bi-building"></i> Perfil público
                         </a>
 

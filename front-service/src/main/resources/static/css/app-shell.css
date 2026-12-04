@@ -803,7 +803,7 @@ body.site-info-open {
         justify-content: space-around;
         gap: 0;
         border-top: 1px solid var(--line);
-        padding-top: 0;
+        padding-top: var(--gap-1);
     }
 
     .app-footer-tagline {

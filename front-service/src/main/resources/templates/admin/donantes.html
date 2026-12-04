@@ -166,8 +166,7 @@
 
                 <div class="col-acciones">
                     <a th:href="@{/perfil/donante/{id}(id=${donante.id})}"
-                       class="btn-accion" target="_blank" rel="noopener noreferrer"
-                       th:if="${donante.id != null}">
+                       class="btn-accion" th:if="${donante.id != null}">
                         <i class="bi bi-person-badge"></i> Perfil público
                     </a>
 

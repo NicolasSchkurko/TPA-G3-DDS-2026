@@ -924,10 +924,36 @@
     .notif-item { grid-template-columns: minmax(0, 1fr); }
     .notif-dot { display: none; }
     .notif-actions { justify-content: flex-start; }
-    .seguimiento-layout { display: block; height: auto; }
+    .seguimiento-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1.2fr) minmax(0, .8fr);
+        height: calc(100dvh - var(--header-h) - 150px);
+        min-height: 400px;
+    }
+
     .seguimiento-layout .map-wrap {
-        height: calc(100dvh - var(--header-h) - 64px);
+        height: auto;
         min-height: 0;
+    }
+
+    .seguimiento-layout .seguimiento-side {
+        min-height: 0;
+        border-top: 1px solid var(--line);
+        border-left: 0;
+        padding: var(--gap-3) var(--gap-4);
+    }
+}
+
+@media (max-width: 520px) {
+    .seguimiento-layout {
+        grid-template-rows: minmax(0, 1fr) minmax(0, .9fr);
+        height: calc(100dvh - var(--header-h) - 120px);
+        min-height: 340px;
+    }
+
+    .seguimiento-layout .seguimiento-side {
+        padding: var(--gap-2) var(--gap-3);
     }
 }
 

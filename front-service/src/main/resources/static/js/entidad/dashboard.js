@@ -49,6 +49,7 @@
         if (!rightPanel || !rightToggle) return;
         rightToggle.setAttribute("aria-expanded", String(open));
         rightPanel.setAttribute("aria-hidden", String(!open));
+        rightPanel.inert = !open;
         rightPanel.classList.toggle("is-open", open);
         const mapSection = rightToggle.closest(".beneficiary-map");
         if (mapSection) mapSection.classList.toggle("options-open", open);
@@ -194,11 +195,17 @@
         return true;
     }
 
-    document.querySelectorAll("[data-donacion]").forEach((link) => {
+    document.querySelectorAll(".delivery-item[data-donacion]").forEach((link) => {
         link.addEventListener("click", (event) => {
             if (!ctx || !ctx.map || !link.dataset.donacion) return;
             event.preventDefault();
-            focusDonacion(link.dataset.donacion);
+            if (rightPanel && rightPanel.classList.contains("is-open")
+                    && window.matchMedia("(max-width: 860px)").matches) {
+                setRightOpen(false);
+                window.setTimeout(() => focusDonacion(link.dataset.donacion), 230);
+            } else {
+                focusDonacion(link.dataset.donacion);
+            }
         });
     });
 
