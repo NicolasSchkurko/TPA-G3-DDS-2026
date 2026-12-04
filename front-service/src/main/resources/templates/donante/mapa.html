@@ -11,13 +11,14 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/donante-mapa.css(v=7)}">
+    <link rel="stylesheet" th:href="@{/css/donante-mapa.css(v=9)}">
 </head>
 <body class="beneficiary-map-page">
     <div th:replace="~{fragments/app-shell :: appHeader}"></div>
 
     <main class="map-main sidebar-collapsed" id="contenido" tabindex="-1">
-        <aside class="donor-sidebar" id="donorInfoPanel" aria-label="Donaciones">
+        <aside class="donor-sidebar" id="donorInfoPanel" aria-label="Donaciones"
+               aria-hidden="true" inert>
             <header class="sidebar-heading">
                 <div>
                     <p class="sidebar-eyebrow">Mi actividad</p>
@@ -27,9 +28,6 @@
                 <div class="sidebar-heading-actions">
                     <span class="history-count" id="historyCount"
                           th:text="${#lists.size(historialDonaciones)}">0</span>
-                    <button class="sidebar-close" id="closeDonorInfo" type="button" aria-label="Cerrar donaciones">
-                        <i class="bi bi-x-lg" aria-hidden="true"></i>
-                    </button>
                 </div>
             </header>
 

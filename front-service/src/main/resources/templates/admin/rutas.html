@@ -95,7 +95,7 @@
                     <th scope="col">Estado</th>
                     <th scope="col">Paradas</th>
                     <th scope="col">Fecha</th>
-                    <th scope="col" class="text-end">Seguimiento</th>
+                    <th scope="col">Seguimiento</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -136,8 +136,7 @@
                         <div class="admin-list-actions">
                             <a th:if="${ruta.tokenSeguimiento != null}"
                                class="btn-actualizar"
-                               th:href="@{/seguimiento/{t}(t=${ruta.tokenSeguimiento})}"
-                               target="_blank" rel="noopener noreferrer">
+                               th:href="@{/seguimiento/{t}(t=${ruta.tokenSeguimiento})}">
                                 <i class="bi bi-geo-alt" aria-hidden="true"></i> Ver seguimiento
                             </a>
                             <span th:unless="${ruta.tokenSeguimiento != null}" class="admin-list-secondary">

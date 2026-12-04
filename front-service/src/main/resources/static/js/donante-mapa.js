@@ -366,7 +366,8 @@
     function initDonationHistory() {
         const layout = document.querySelector(".map-main");
         const sidebarToggle = document.getElementById("toggleDonorInfo");
-        const sidebarClose = document.getElementById("closeDonorInfo");
+        const donorPanel = document.getElementById("donorInfoPanel");
+        const mapOptionsToggle = document.getElementById("toggleMapOptions");
         const list = document.getElementById("historyList");
         const search = document.getElementById("historySearch");
         const status = document.getElementById("historyStatus");
@@ -376,7 +377,7 @@
         const inProgressToggle = document.getElementById("toggleInProgress");
         const notice = document.getElementById("historyFilterNotice");
         const mapNotice = document.getElementById("mapSelectionNotice");
-        if (!layout || !sidebarToggle || !list || !search || !status || !sort || !inProgressToggle) return;
+        if (!layout || !sidebarToggle || !donorPanel || !list || !search || !status || !sort || !inProgressToggle) return;
 
         const cards = Array.from(list.querySelectorAll(".history-card"));
         const noResults = document.getElementById("historyNoResults");
@@ -475,21 +476,16 @@
             }
         }
 
-        if (sidebarClose) {
-            sidebarClose.addEventListener("click", () => {
-                layout.classList.add("sidebar-collapsed");
-                sidebarToggle.setAttribute("aria-expanded", "false");
-                sidebarToggle.setAttribute("aria-label", "Mostrar donaciones");
-                sidebarToggle.querySelector("i").className = "bi bi-chevron-right";
-                const label = sidebarToggle.querySelector(".map-corner-toggle-label");
-                if (label) label.textContent = "Donaciones";
-                if (map) window.setTimeout(() => map.invalidateSize(), 220);
-            });
-        }
-
         sidebarToggle.addEventListener("click", () => {
             const collapsed = layout.classList.toggle("sidebar-collapsed");
             sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+            donorPanel.setAttribute("aria-hidden", String(collapsed));
+            donorPanel.inert = collapsed;
+            if (!collapsed && mapOptionsToggle
+                    && window.matchMedia("(max-width: 860px)").matches
+                    && mapOptionsToggle.getAttribute("aria-expanded") === "true") {
+                mapOptionsToggle.click();
+            }
             sidebarToggle.setAttribute("aria-label", collapsed
                 ? "Mostrar donaciones"
                 : "Ocultar donaciones");
@@ -539,6 +535,8 @@
     }
 
     function initMapDrawers() {
+        const layout = document.querySelector(".map-main");
+        const donorToggle = document.getElementById("toggleDonorInfo");
         const controls = [
             {
                 button: document.getElementById("toggleMapOptions"),
@@ -565,6 +563,11 @@
                 if (isOpen) {
                     close();
                 } else {
+                    if (layout && donorToggle
+                            && window.matchMedia("(max-width: 860px)").matches
+                            && donorToggle.getAttribute("aria-expanded") === "true") {
+                        donorToggle.click();
+                    }
                     item.button.setAttribute("aria-expanded", "true");
                     item.panel.setAttribute("aria-hidden", "false");
                     item.panel.classList.add("is-open");

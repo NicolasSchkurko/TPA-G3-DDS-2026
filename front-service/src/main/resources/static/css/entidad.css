@@ -475,7 +475,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--gap-1);
-    padding-bottom: 60px;
+}
+
+@media (max-width: 860px) {
+    .summary-actions {
+        padding-bottom: 60px;
+    }
 }
 
 .summary-actions .btn {
@@ -1215,6 +1220,16 @@
     box-shadow: var(--shadow-lg);
 }
 
+.beneficiary-map .leaflet-bottom.leaflet-left {
+    bottom: 64px;
+}
+
+@media (min-width: 861px) {
+    .map-main:not(.sidebar-collapsed) #toggleNecesidades {
+        left: calc(var(--donor-sidebar-width) + 12px);
+    }
+}
+
 @media (max-width: 860px) {
     .map-main {
         display: block;
@@ -1223,24 +1238,5 @@
     .beneficiary-map-page .map-main {
         height: calc(100dvh - var(--header-h) - 180px);
         min-height: 0;
-    }
-
-    .donor-sidebar {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        max-height: 70dvh;
-        z-index: 800;
-        border-right: 0;
-        border-top: 1px solid var(--line);
-        border-radius: 16px 16px 0 0;
-        transform: translateY(100%);
-        transition: transform .25s ease;
-    }
-
-    .map-main:not(.sidebar-collapsed) .donor-sidebar {
-        transform: translateY(0);
     }
 }

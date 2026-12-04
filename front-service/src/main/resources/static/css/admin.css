@@ -2307,6 +2307,10 @@
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
 }
 
+.configuracion-clave {
+    overflow-wrap: anywhere;
+}
+
 .admin-section h2 {
     margin: 0 0 14px;
     font-size: 17px;

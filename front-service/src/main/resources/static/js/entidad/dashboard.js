@@ -8,7 +8,6 @@
     const main = document.getElementById("contenido");
     const leftPanel = document.getElementById("necesidadesPanel");
     const leftToggle = document.getElementById("toggleNecesidades");
-    const closeLeftPanel = document.getElementById("closeNecesidades");
     const rightPanel = document.getElementById("entidadDataPanel");
     const rightToggle = document.getElementById("toggleEntidadData");
     const mapError = document.getElementById("mapError");
@@ -18,6 +17,10 @@
     function setLeftCollapsed(collapsed) {
         if (!main) return;
         main.classList.toggle("sidebar-collapsed", collapsed);
+        if (leftPanel) {
+            leftPanel.setAttribute("aria-hidden", String(collapsed));
+            leftPanel.inert = collapsed;
+        }
         if (leftToggle) {
             leftToggle.setAttribute("aria-expanded", String(!collapsed));
             leftToggle.setAttribute("aria-label", collapsed ? "Mostrar necesidades de la entidad" : "Ocultar necesidades de la entidad");
@@ -30,22 +33,19 @@
 
     if (leftToggle) {
         leftToggle.addEventListener("click", function () {
-            setLeftCollapsed(!main.classList.contains("sidebar-collapsed"));
+            const collapsed = !main.classList.contains("sidebar-collapsed");
+            if (!collapsed && rightToggle && window.matchMedia("(max-width: 860px)").matches
+                    && rightToggle.getAttribute("aria-expanded") === "true") {
+                setRightOpen(false, false);
+            }
+            setLeftCollapsed(collapsed);
             if (ctx && window.EntidadMap) window.setTimeout(function () { /* noop */ }, 0);
             invalidateMap();
         });
     }
 
-    if (closeLeftPanel) {
-        closeLeftPanel.addEventListener("click", function () {
-            setLeftCollapsed(true);
-            if (leftToggle) leftToggle.focus();
-            invalidateMap();
-        });
-    }
-
     /* ---------- Drawer derecho (datos de entidad) ---------- */
-    function setRightOpen(open) {
+    function setRightOpen(open, restoreFocus) {
         if (!rightPanel || !rightToggle) return;
         rightToggle.setAttribute("aria-expanded", String(open));
         rightPanel.setAttribute("aria-hidden", String(!open));
@@ -60,7 +60,7 @@
         if (open) {
             const first = rightPanel.querySelector("a, button, input, [tabindex]:not([tabindex='-1'])");
             if (first) first.focus();
-        } else {
+        } else if (restoreFocus !== false) {
             rightToggle.focus();
         }
         invalidateMap();
@@ -68,7 +68,12 @@
 
     if (rightToggle) {
         rightToggle.addEventListener("click", function () {
-            setRightOpen(rightToggle.getAttribute("aria-expanded") !== "true");
+            const open = rightToggle.getAttribute("aria-expanded") !== "true";
+            if (open && main && !main.classList.contains("sidebar-collapsed")
+                    && window.matchMedia("(max-width: 860px)").matches) {
+                setLeftCollapsed(true);
+            }
+            setRightOpen(open);
         });
     }
 
