@@ -85,6 +85,29 @@ La clave de la notificación es `alerta:<fingerprint>:<status>:<startsAt>`. Un m
 episodio genera un solo mail por admin aunque Alertmanager repita el webhook; si la
 alerta se resuelve y vuelve a dispararse, `startsAt` cambia y se notifica de nuevo.
 
+### Alertas creadas en Grafana
+
+Las reglas creadas desde la UI de Grafana no pasan por Alertmanager: Grafana las evalúa
+y notifica por su cuenta. El provisioning del repo las cablea al **mismo circuito** que
+las de Prometheus:
+
+```
+regla de Grafana ─→ contact point webhook ─→ POST /api/notificaciones/alerta
+                 ─→ dedup + historial + Rabbit ─→ n8n
+```
+
+- Contact point y política raíz versionados en `grafana/provisioning/alerting/`
+  (`contact-points.yml`, `policies.yml`). El receiver `notificaciones-service` es el
+  default: cualquier regla de Grafana notifica ahí sin configurar nada.
+- Mismo dedup (`alerta:<fingerprint>:<status>:<startsAt>`), mismos destinatarios
+  (`ALERTAS_EMAILS`) y mismo historial que las alertas de Alertmanager.
+- Las reglas de `prometheus/alerts.yml` siguen yendo por Alertmanager → no hay doble
+  notificación: los orígenes son disjuntos.
+- No usar el contact point **Email** de Grafana: no hay SMTP configurado y no llega a
+  nada.
+- El provisioning de políticas **reemplaza el árbol editado a mano** en la UI: si se
+  cambia la política desde Grafana, se pierde al reiniciar/reprovisionar.
+
 ### Watchdog (P1)
 
 `Watchdog` es una regla que siempre está firing (`vector(1)`). Alertmanager la manda
@@ -100,9 +123,12 @@ Configuración:
 3. Recrear Alertmanager: `docker compose --profile observability up -d alertmanager`.
 
 Sin `WATCHDOG_URL`, Alertmanager arranca pero el heartbeat va a un puerto cerrado
-(`127.0.0.1:9`) y solo queda el error en los logs. En el overlay local,
-`docker-compose.local.yml` levanta un `watchdog-sink` que imprime los heartbeats;
-sirve para probar el circuito, no para alertar.
+(`127.0.0.1:9`) y solo queda el error en los logs. Para probar el circuito sin
+servicio externo, el repo versiona el servicio `watchdog-sink` (perfil
+`observability`): responde 200 e imprime cada heartbeat en stdout. Apuntarlo con
+`WATCHDOG_URL=http://watchdog-sink:8080/heartbeat` y recrear Alertmanager. Sirve
+para probar el cableado, no para alertar: si la máquina muere, el sink muere con
+Alertmanager.
 
 El Watchdog cubre Prometheus/Alertmanager. No cubre una caída de
 notificaciones-service/n8n: para eso haría falta un segundo heartbeat que salga de
@@ -151,11 +177,13 @@ Blast radius a tener en cuenta antes de cada reinicio:
 - **RabbitMQ**: se frenan entregas y outboxes; al volver, los reintentos programados
   retoman lo pendiente.
 
-## Sumar Rabbit, MySQL y n8n (fase 2)
+## Métricas de infraestructura (VM `infra-2`)
 
 Objetivo: que Prometheus vea la salud de la infraestructura, no solo de los 5
-servicios Spring. Hoy están comentados en `prometheus/prometheus.yml` porque la
-infra vive en la VM `144.33.2.80` y su compose no está versionado en este repo.
+servicios Spring. La infra vive en la VM `144.33.2.80` y su compose no está
+versionado acá. Estado actual: **RabbitMQ y n8n ya están scrapeados** en
+`prometheus/prometheus.yml`; **MySQL** queda pendiente de levantar
+`mysqld-exporter` en la VM (job comentado).
 
 ### Qué se necesita en la VM
 
@@ -167,21 +195,23 @@ infra vive en la VM `144.33.2.80` y su compose no está versionado en este repo.
 
 ### RabbitMQ
 
-En la VM, donde corre RabbitMQ:
+El plugin viene habilitado en el `docker/rabbitmq/Dockerfile` versionado en este
+repo: si la VM buildea Rabbit desde ese Dockerfile, el endpoint ya queda disponible
+en 15692. Si corre la imagen stock, habilitarlo en la VM:
 
 ```bash
 docker exec <rabbit-container> rabbitmq-plugins enable rabbitmq_prometheus
 ```
 
-Verificar:
+Verificar desde donde corre Prometheus:
 
 ```bash
 curl -fsS http://144.33.2.80:15692/metrics | head
 ```
 
-Si el puerto no está publicado, hay que agregarlo en el compose de infra de la VM.
-Después descomentar el job `rabbitmq` en `observability/prometheus/prometheus.yml`
-y recrear Prometheus.
+El job `rabbitmq` de `prometheus.yml` ya apunta a ese target. Si el puerto no está
+publicado en la VM o el firewall lo bloquea, el target queda DOWN: es un tema de la
+infra, no del repo.
 
 ### MySQL
 
@@ -226,11 +256,19 @@ curl -fsS http://144.33.2.80:5678/metrics | head
 
 Si n8n está detrás de auth/proxy, el scrape necesita configuración extra. En la
 VM actual el puerto 5678 no está publicado al host; lo expuesto es el vhost nip.io.
+El job `n8n` ya está activo en `prometheus.yml`; mientras el puerto no sea
+alcanzable desde Prometheus, el target queda DOWN.
 
-### Qué puedo dejar listo desde este repo
+### Qué deja listo este repositorio
 
-- Jobs de Prometheus comentados con los targets cloud en `observability/prometheus/prometheus.yml`.
-- Documentación y checklist.
+- Jobs `rabbitmq` y `n8n` activos en `observability/prometheus/prometheus.yml`
+  apuntando a la VM.
+- `docker/rabbitmq/Dockerfile` con `rabbitmq_prometheus` habilitado para builds
+  propios.
+- `watchdog-sink` versionado para probar el circuito del Watchdog sin servicio
+  externo.
+- Documentación y checklist de lo que falta del lado de la VM (MySQL exporter y
+  publicación de puertos).
 
 ### Qué no puedo hacer desde este repo
 

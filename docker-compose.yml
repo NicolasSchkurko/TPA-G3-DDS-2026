@@ -63,7 +63,7 @@ services:
     environment:
       SERVER_PORT: 8083
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
-      SERVICIOS_INTERNOS: incentivos-service,front-service,donaciones-service,prometheus,alertmanager
+      SERVICIOS_INTERNOS: incentivos-service,front-service,donaciones-service,prometheus,alertmanager,grafana
     # El heap se calcula contra este límite (MaxRAMPercentage=70 en el Dockerfile).
     mem_limit: 512m
     restart: unless-stopped
@@ -249,6 +249,19 @@ services:
     ports:
       - "127.0.0.1:9093:9093"
     mem_limit: 64m
+    restart: unless-stopped
+    logging: *default-logging
+
+  # Sink de heartbeats para probar el circuito del Watchdog sin un servicio externo.
+  # Alertmanager le pega si WATCHDOG_URL=http://watchdog-sink:8080/heartbeat.
+  # No se publica al host: solo lo alcanza Alertmanager por la red interna.
+  watchdog-sink:
+    image: python:3.12-alpine
+    profiles: ["observability"]
+    command: ["python3", "/app/server.py"]
+    volumes:
+      - ./docker/watchdog-sink/server.py:/app/server.py:ro
+    mem_limit: 32m
     restart: unless-stopped
     logging: *default-logging
 

@@ -1,0 +1,10 @@
+apiVersion: 1
+
+# Política raíz sin matchers: cualquier regla creada desde la UI de Grafana
+# notifica al webhook de notificaciones-service sin configuración adicional.
+# Ojo: este árbol reemplaza el que se edite a mano en la UI; los cambios hechos
+# en Grafana se pierden al reiniciar/reprovisionar.
+policies:
+  - orgId: 1
+    receiver: notificaciones-service
+    group_by: ['alertname']

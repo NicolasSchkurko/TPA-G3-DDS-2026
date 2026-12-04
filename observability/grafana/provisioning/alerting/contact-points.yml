@@ -1,0 +1,15 @@
+apiVersion: 1
+
+# Contact point único del circuito: todo lo que evalúe Grafana se entrega al mismo
+# webhook que reciben las alertas de Prometheus/Alertmanager. notificaciones-service
+# se encarga del dedup, el historial y la publicación en Rabbit hacia n8n.
+contactPoints:
+  - orgId: 1
+    name: notificaciones-service
+    receivers:
+      - uid: notificaciones-service-webhook
+        type: webhook
+        disableResolveMessage: false
+        settings:
+          url: http://notificaciones-service:8083/api/notificaciones/alerta
+          httpMethod: POST
