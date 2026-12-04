@@ -4,10 +4,11 @@
 .donaciones-head h1 { margin: 0; font-size: 28px; font-weight: 700; color: var(--ink); }
 .donaciones-head p { margin: var(--gap-1) 0 0; color: var(--muted); }
 
-.donaciones-filters { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--gap-4); box-shadow: var(--shadow-sm); margin-bottom: var(--gap-5); display: grid; grid-template-columns: 2fr 1fr 1fr auto auto; gap: var(--gap-3); align-items: end; }
+.donaciones-filters { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--gap-4); box-shadow: var(--shadow-sm); margin-bottom: var(--gap-5); display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: var(--gap-3); align-items: end; }
 .donaciones-filters label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: var(--gap-1); }
 .donaciones-filters input, .donaciones-filters select { width: 100%; min-height: var(--hit); padding: 0 var(--gap-3); border: 1px solid var(--line-strong); border-radius: var(--radius); font-family: var(--font); font-size: 14px; }
 .donaciones-filters .btn { min-height: var(--hit); }
+.donaciones-filter-actions { display: flex; align-items: center; gap: var(--gap-2); }
 
 .donaciones-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--gap-4); }
 .donacion-card { color: inherit; text-decoration: none; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: box-shadow .15s ease, transform .15s ease; }
@@ -39,6 +40,7 @@
 
 @media (max-width: 768px) {
     .donaciones-filters { grid-template-columns: 1fr; }
+    .donaciones-filter-actions { justify-content: flex-end; }
     .donacion-card-media--empty { display: none; }
 }
 
