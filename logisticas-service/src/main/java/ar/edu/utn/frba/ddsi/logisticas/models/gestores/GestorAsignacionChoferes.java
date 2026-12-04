@@ -93,9 +93,23 @@ public class GestorAsignacionChoferes {
             }
 
             Chofer candidato = choferesDisponibles.remove(random.nextInt(choferesDisponibles.size()));
+            // Revalidar justo antes de reservarlo: otra planificación pudo haberle asignado
+            // una ruta PROGRAMADA después de construir la lista inicial de disponibles.
+            if (yaTieneRutaActiva(candidato.getIdChofer())) {
+                rutasPendientes.add(rutaElegida);
+                continue;
+            }
             Chofer choferElegido = buscarChofer(candidato.getIdChofer());
 
             if (choferElegido == null) {
+                rutasPendientes.add(rutaElegida);
+                continue;
+            }
+
+            // Cierra la carrera entre la validación anterior y la reserva atómica: si otra
+            // planificación alcanzó a persistir una ruta mientras tanto, se libera el chofer.
+            if (yaTieneRutaActiva(choferElegido.getIdChofer())) {
+                liberarChofer(choferElegido.getIdChofer(), choferElegido.getVersion());
                 rutasPendientes.add(rutaElegida);
                 continue;
             }
@@ -106,6 +120,10 @@ public class GestorAsignacionChoferes {
             try {
                 repoCamiones.save(camion);
                 persistirRutaAsignada(rutaElegida);
+                // La reserva durante el cálculo evita dobles asignaciones concurrentes. Una vez
+                // persistida la ruta PROGRAMADA, vuelve a estar disponible hasta que la inicie.
+                choferElegido.disponible();
+                repoChoferes.save(choferElegido);
             } catch (RuntimeException e) {
                 try {
                     liberarChofer(choferElegido.getIdChofer(), choferElegido.getVersion());
@@ -129,6 +147,16 @@ public class GestorAsignacionChoferes {
         }
 
         return rutasAsignadas;
+    }
+
+    private boolean yaTieneRutaActiva(UUID idChofer) {
+        return repoRutas.findByEstadoIn(List.of(EstadoRuta.PROGRAMADA, EstadoRuta.EN_CURSO))
+                .stream()
+                .map(Ruta::getCamionAsignado)
+                .filter(Objects::nonNull)
+                .map(Camion::getChofer)
+                .filter(Objects::nonNull)
+                .anyMatch(chofer -> Objects.equals(chofer.getIdChofer(), idChofer));
     }
 
     private Chofer buscarChofer(UUID idChofer) {

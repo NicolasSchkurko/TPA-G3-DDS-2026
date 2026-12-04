@@ -8,6 +8,7 @@
     const main = document.getElementById("contenido");
     const leftPanel = document.getElementById("necesidadesPanel");
     const leftToggle = document.getElementById("toggleNecesidades");
+    const closeLeftPanel = document.getElementById("closeNecesidades");
     const rightPanel = document.getElementById("entidadDataPanel");
     const rightToggle = document.getElementById("toggleEntidadData");
     const mapError = document.getElementById("mapError");
@@ -31,6 +32,14 @@
         leftToggle.addEventListener("click", function () {
             setLeftCollapsed(!main.classList.contains("sidebar-collapsed"));
             if (ctx && window.EntidadMap) window.setTimeout(function () { /* noop */ }, 0);
+            invalidateMap();
+        });
+    }
+
+    if (closeLeftPanel) {
+        closeLeftPanel.addEventListener("click", function () {
+            setLeftCollapsed(true);
+            if (leftToggle) leftToggle.focus();
             invalidateMap();
         });
     }

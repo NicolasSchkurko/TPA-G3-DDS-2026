@@ -393,7 +393,7 @@ public class HomeController {
                 enriquecerDestacadasConUbicacion(destacadas, entidades, donacionesPorId));
         model.addAttribute("entregadasMapa",
                 enriquecerEntregadasConUbicacion(destacadas, donaciones, entidades));
-        model.addAttribute("entidades", esDonante ? entidades : Collections.emptyList());
+        model.addAttribute("entidades", entidades);
         return "landing";
     }
 

@@ -95,6 +95,7 @@ body.app > main {
 }
 
 .app-header-inner {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--gap-4);
@@ -150,12 +151,16 @@ body.app > main {
 }
 
 /* ---------- Tabs de rol ---------- */
-.role-tabs {
+.app-header-inner > .role-tabs {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: var(--gap-2);
-    flex: 1 1 auto;
+    position: absolute;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 440px);
+    transform: translateX(-50%);
     margin: 0;
     overflow-x: auto;
     scrollbar-width: none;
@@ -278,6 +283,19 @@ body.app > main {
 .icon-btn svg {
     width: 22px;
     height: 22px;
+}
+
+.header-donate-link {
+    width: auto;
+    gap: var(--gap-2);
+    padding: 0 var(--gap-3);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.header-donate-link svg {
+    flex: 0 0 auto;
 }
 
 .icon-btn-badge {
@@ -436,6 +454,10 @@ body.app > main {
         padding: 0 var(--gap-2);
     }
 
+    .app-header-inner > .role-tabs {
+        max-width: calc(100% - 112px);
+    }
+
     .role-add .role-add-label {
         display: none;
     }
@@ -452,7 +474,7 @@ body.app > main {
         display: none;
     }
 
-    .icon-btn-donate {
+    .header-donate-link {
         display: none;
     }
 
@@ -516,6 +538,11 @@ body.app > main {
 .header-register:focus-visible {
     background: var(--accent-dark);
     border-color: var(--accent-dark);
+}
+
+body.login-page .header-login,
+body.register-page .header-register {
+    display: none;
 }
 
 /* ---------- Footer global ---------- */

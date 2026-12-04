@@ -15,6 +15,13 @@
     border-radius: 999px !important;
     overflow: hidden;
 }
+
+@media (max-width: 860px) {
+    .leaflet-control-zoom {
+        display: none !important;
+    }
+}
+
 /* Popups de donación compartidos: misma burbuja en landing y mapas de donante/entidad. */
 .leaflet-popup-content-wrapper {
     padding: 0;

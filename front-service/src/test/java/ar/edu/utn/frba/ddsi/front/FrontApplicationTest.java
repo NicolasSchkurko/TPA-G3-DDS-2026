@@ -203,6 +203,14 @@ class FrontApplicationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "data-image=\"https://example.com/featured-entrega.jpg\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "id=\"openEntitySearch\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "id=\"entitySearchModal\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "data-name=\"Entidad Renombrada\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "data-id=\"" + ENTITY_ID + "\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "href=\"/donaciones/" + featuredId + "\"")))
                 // Desde c0109306 la card se arma con la donación canónica de donaciones-service
                 // (subcategoría "Fideos" en el mock), no con el payload de incentivos.

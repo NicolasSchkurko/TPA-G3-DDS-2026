@@ -67,7 +67,8 @@ public class CuentaRolesController {
         model.addAttribute("rolesActuales", actuales);
         model.addAttribute("faltantes", faltantes);
         model.addAttribute("mostrarSelectorRoles",
-                rolesUsuario.contains("ADMIN") && faltantes.size() > 1);
+                (rolesUsuario.contains("ADMIN") || rolesUsuario.contains("CHOFER"))
+                        && faltantes.size() > 1);
 
         String userId = userIdDe(authentication);
         IdentidadDTO identidad = userId != null

@@ -527,12 +527,23 @@ body.landing .header-register {
 }
 
 .entity-search-input {
-    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
     padding: 11px 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
     color: var(--ink);
     font: inherit;
+}
+
+.entity-search-input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.entity-search-input-row .btn {
+    flex: 0 0 auto;
 }
 
 .entity-search-toolbar {
@@ -568,6 +579,14 @@ body.landing .header-register {
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.entity-search-result:hover,
+.entity-search-result:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    outline: none;
 }
 
 .entity-search-result h3 {

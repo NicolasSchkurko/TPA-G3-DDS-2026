@@ -100,6 +100,15 @@ public class ChoferPortalService {
         logisticasClient.terminarRuta(chofer.getIdChofer());
     }
 
+    public void cambiarDisponibilidad(Authentication authentication, boolean disponible) {
+        ChoferDTO chofer = choferRequerido(authentication);
+        LogisticaDTOs.Ruta ruta = logisticasClient.obtenerRutaActivaDelChofer(chofer.getIdChofer());
+        if (disponible && ruta != null && "EN_CURSO".equalsIgnoreCase(ruta.getEstado())) {
+            throw new IllegalStateException("Finalizá tu ruta antes de volver a estar disponible.");
+        }
+        logisticasClient.cambiarDisponibilidadChofer(chofer.getIdChofer(), disponible);
+    }
+
     public void marcarEnCamino(Authentication authentication, UUID idDonacion) {
         ChoferDTO chofer = choferRequerido(authentication);
         LogisticaDTOs.Ruta ruta = logisticasClient.obtenerRutaActivaDelChofer(chofer.getIdChofer());

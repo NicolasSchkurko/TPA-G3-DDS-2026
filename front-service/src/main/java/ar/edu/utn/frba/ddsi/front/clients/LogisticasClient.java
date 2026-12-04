@@ -17,6 +17,7 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -138,11 +139,24 @@ public class LogisticasClient {
     /** Rutas generadas. El listado es global; filtrar por chofer o paradas[].direccion.idEntidad en el front. */
     public List<LogisticaDTOs.Ruta> obtenerRutas() {
         try {
-            PageResponse<LogisticaDTOs.Ruta> page = restClient.get()
-                    .uri(baseUrl + "/rutas?page=0&size=200")
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<PageResponse<LogisticaDTOs.Ruta>>() {});
-            return page != null && page.getContent() != null ? page.getContent() : List.of();
+            int pageNumber = 0;
+            int pageSize = 200;
+            List<LogisticaDTOs.Ruta> rutas = new ArrayList<>();
+            while (true) {
+                PageResponse<LogisticaDTOs.Ruta> page = restClient.get()
+                        .uri(baseUrl + "/rutas?page={page}&size={size}", pageNumber, pageSize)
+                        .retrieve()
+                        .body(new ParameterizedTypeReference<PageResponse<LogisticaDTOs.Ruta>>() {});
+                if (page == null || page.getContent() == null || page.getContent().isEmpty()) {
+                    break;
+                }
+                rutas.addAll(page.getContent());
+                if (pageNumber + 1 >= page.getTotalPages()) {
+                    break;
+                }
+                pageNumber++;
+            }
+            return rutas;
         } catch (Exception e) {
             log.error("Error al obtener rutas desde {}: {}", baseUrl, e.getMessage());
             return List.of();
@@ -226,6 +240,21 @@ public class LogisticasClient {
                     .toBodilessEntity();
         } catch (Exception e) {
             log.error("Error al iniciar la ruta del chofer {}: {}", idChofer, e.getMessage());
+            throw e;
+        }
+    }
+
+    /** El chofer actualiza su disponibilidad desde su perfil. */
+    public void cambiarDisponibilidadChofer(UUID idChofer, boolean disponible) {
+        java.util.Map<String, Boolean> body = java.util.Map.of("disponible", disponible);
+        try {
+            clientePatch.patch()
+                    .uri(baseUrl + "/choferes/{id}/estado", idChofer)
+                    .body(body)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (Exception e) {
+            log.error("Error al cambiar disponibilidad del chofer {}: {}", idChofer, e.getMessage());
             throw e;
         }
     }

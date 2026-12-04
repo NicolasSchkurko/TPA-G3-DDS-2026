@@ -44,11 +44,9 @@
                             th:selected="${filtros != null and filtros.get('categoria') == c}">Categoría</option>
                 </select>
             </div>
-            <div>
-                <button type="submit" class="btn btn-primary">Filtrar</button>
-            </div>
-            <div>
+            <div class="donaciones-filter-actions">
                 <a class="btn btn-secondary" th:href="@{/donaciones}">Limpiar</a>
+                <button type="submit" class="btn btn-primary">Filtrar</button>
             </div>
         </form>
 
