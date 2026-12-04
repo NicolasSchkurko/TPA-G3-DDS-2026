@@ -475,6 +475,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--gap-1);
+    padding-bottom: 60px;
 }
 
 .summary-actions .btn {
@@ -919,7 +920,10 @@
     .notif-dot { display: none; }
     .notif-actions { justify-content: flex-start; }
     .seguimiento-layout { display: block; height: auto; }
-    .seguimiento-layout .map-wrap { height: 52dvh; min-height: 300px; }
+    .seguimiento-layout .map-wrap {
+        height: calc(100dvh - var(--header-h) - 64px);
+        min-height: 0;
+    }
 }
 
 @media (max-width: 520px) {
@@ -1214,6 +1218,11 @@
 @media (max-width: 860px) {
     .map-main {
         display: block;
+    }
+
+    .beneficiary-map-page .map-main {
+        height: calc(100dvh - var(--header-h) - 180px);
+        min-height: 0;
     }
 
     .donor-sidebar {
