@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.Resul
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Sort;
 import java.util.List;
 
 /**
@@ -13,6 +14,8 @@ import java.util.List;
  */
 public interface RepositorioDeResultadosMatchmaking extends JpaRepository<ResultadoMatchmaking, UUID> {
     Optional<ResultadoMatchmaking> findByDonacion_Id(UUID donacionId);
+
+    List<ResultadoMatchmaking> findAllByDonacion_IdOrderByIdAsc(UUID donacionId);
 
     default void guardar(ResultadoMatchmaking resultado) {
         if (resultado == null || resultado.getDonacion() == null || resultado.getDonacion().getId() == null) {
@@ -28,8 +31,22 @@ public interface RepositorioDeResultadosMatchmaking extends JpaRepository<Result
         flush();
     }
 
+    default void eliminarResultadosPorDonacionId(UUID donacionId) {
+        List<ResultadoMatchmaking> resultados = findAllByDonacion_IdOrderByIdAsc(donacionId);
+        if (!resultados.isEmpty()) {
+            deleteAll(resultados);
+            flush();
+        }
+    }
+
     default Optional<ResultadoMatchmaking> findByDonacionId(UUID donacionId) {
-        return findByDonacion_Id(donacionId);
+        // Puede haber filas duplicadas históricas/concurrentes. Mantener orden estable para que
+        // el listado y la selección utilicen la misma versión de las propuestas.
+        return findAllByDonacion_IdOrderByIdAsc(donacionId).stream().findFirst();
+    }
+
+    default List<ResultadoMatchmaking> obtenerTodosOrdenados() {
+        return findAll(Sort.by(Sort.Direction.ASC, "id"));
     }
 
 }

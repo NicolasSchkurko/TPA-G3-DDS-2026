@@ -288,8 +288,7 @@ public class DonacionService {
   public void eliminarDonacion(UUID id) {
     // Punto 54: el resultado de matchmaking referencia la donación por FK y no tiene
     // cascade REMOVE. Se borra primero para que el DELETE no termine en 409.
-    repositorioDeResultadosMatchmaking.findByDonacionId(id)
-        .ifPresent(repositorioDeResultadosMatchmaking::eliminarResultado);
+    repositorioDeResultadosMatchmaking.eliminarResultadosPorDonacionId(id);
     repositorioDonaciones.eliminarPorId(id);
   }
 
@@ -305,13 +304,23 @@ public class DonacionService {
 
   @Transactional(readOnly = true)
   public List<ResultadoMatchmakingDTO> obtenerTodosLosResultadosMatchmaking() {
-    return repositorioDeResultadosMatchmaking.findAll().stream()
-                            .map(ResultadoMatchmakingDTO::from).collect(Collectors.toList());
+    Map<UUID, ResultadoMatchmaking> unoPorDonacion = new LinkedHashMap<>();
+    repositorioDeResultadosMatchmaking.obtenerTodosOrdenados().forEach(resultado -> {
+      if (resultado.getDonacion() != null && resultado.getDonacion().getId() != null) {
+        unoPorDonacion.putIfAbsent(resultado.getDonacion().getId(), resultado);
+      }
+    });
+    return unoPorDonacion.values().stream()
+            .map(ResultadoMatchmakingDTO::from).collect(Collectors.toList());
   }
 
   @Transactional(readOnly = true)
   public Page<ResultadoMatchmakingDTO> obtenerTodosLosResultadosMatchmaking(Pageable pageable) {
-    return repositorioDeResultadosMatchmaking.findAll(pageable).map(ResultadoMatchmakingDTO::from);
+    List<ResultadoMatchmakingDTO> resultados = obtenerTodosLosResultadosMatchmaking();
+    int inicio = (int) Math.min(pageable.getOffset(), resultados.size());
+    int fin = Math.min(inicio + pageable.getPageSize(), resultados.size());
+    return new org.springframework.data.domain.PageImpl<>(resultados.subList(inicio, fin), pageable,
+            resultados.size());
   }
 
   @Transactional(rollbackFor = Exception.class)
@@ -416,10 +425,6 @@ public class DonacionService {
   }
 
   private void eliminarResultadoMatchmaking(UUID donacionId){
-    ResultadoMatchmaking resultado = repositorioDeResultadosMatchmaking.findByDonacionId(donacionId).orElseThrow(() -> new IllegalArgumentException(
-                    "No hay resultado de matchmaking para la donación " + donacionId
-            )
-    );
-    repositorioDeResultadosMatchmaking.eliminarResultado(resultado);
+    repositorioDeResultadosMatchmaking.eliminarResultadosPorDonacionId(donacionId);
   }
 }

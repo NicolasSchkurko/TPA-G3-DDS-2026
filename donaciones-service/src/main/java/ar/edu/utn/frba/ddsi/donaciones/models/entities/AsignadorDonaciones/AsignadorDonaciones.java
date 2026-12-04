@@ -75,8 +75,9 @@ public class AsignadorDonaciones {
      */
     public void procesarMatchmaking(Donacion donacion, List<EntidadBeneficiaria> todasLasEntidades) {
         if (donacion != null && donacion.getId() != null) {
-            repositorioDeResultadosMatchmaking.findByDonacionId(donacion.getId())
-                    .ifPresent(repositorioDeResultadosMatchmaking::eliminarResultado);
+            // Un rerun debe limpiar también duplicados históricos. La consulta singular fallaba
+            // cuando una donación ya tenía más de un resultado de matchmaking.
+            repositorioDeResultadosMatchmaking.eliminarResultadosPorDonacionId(donacion.getId());
         }
 
         validarAlgoritmosConfigurados();
