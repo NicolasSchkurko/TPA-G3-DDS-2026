@@ -449,24 +449,25 @@
 
     .seguimiento-drawer {
         position: absolute;
-        top: auto;
+        top: 0;
         right: 0;
         bottom: 0;
-        left: 0;
-        width: auto;
-        max-height: min(82dvh, calc(100% - 120px));
-        border-top: 1px solid var(--line);
-        border-left: 0;
-        border-radius: 18px 18px 0 0;
-        box-shadow: 0 -12px 36px rgb(15 18 16 / 20%);
+        left: auto;
+        width: min(380px, calc(100% - 54px));
+        max-height: none;
+        border-top: 0;
+        border-left: 1px solid var(--line);
+        border-radius: 0;
+        box-shadow: -8px 0 28px rgb(15 18 16 / 18%);
     }
 
     .seguimiento-drawer.is-collapsed {
-        transform: translateY(100%);
+        transform: translateX(100%);
     }
 
     .seguimiento-drawer-head {
         padding-top: var(--gap-3);
+        padding-right: 140px;
     }
 
     .seguimiento-legend {

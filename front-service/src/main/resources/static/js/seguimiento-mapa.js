@@ -114,12 +114,15 @@
 
         function actualizar(abierto) {
             drawer.classList.toggle("is-collapsed", !abierto);
+            drawer.setAttribute("aria-hidden", String(!abierto));
             const shell = drawer.closest(".seguimiento-map-shell");
             if (shell) shell.classList.toggle("drawer-collapsed", !abierto);
             if (toggle) {
                 toggle.setAttribute("aria-expanded", String(abierto));
                 toggle.setAttribute("aria-label", abierto ? "Cerrar paradas" : "Abrir paradas");
                 toggle.classList.toggle("is-open", abierto);
+                const label = toggle.querySelector(".seguimiento-stops-label");
+                if (label) label.textContent = abierto ? "Cerrar" : "Paradas";
             }
         }
 
@@ -128,6 +131,7 @@
         }
 
         if (toggle) toggle.addEventListener("click", alternar);
+        actualizar(!window.matchMedia("(max-width: 900px)").matches);
 
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape" && window.matchMedia("(max-width: 900px)").matches) {

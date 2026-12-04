@@ -7,7 +7,7 @@
     <title>Seguimiento de ruta — DonaTrack</title>
     <meta name="description" content="Seguimiento del recorrido de una ruta de donaciones en el mapa.">
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/seguimiento.css(v=3)}">
+    <link rel="stylesheet" th:href="@{/css/seguimiento.css(v=4)}">
 </head>
 <body class="app seguimiento-body">
 
@@ -87,8 +87,8 @@
         </aside>
 
         <button class="seguimiento-stops-toggle" id="toggleDrawer" type="button"
-                aria-expanded="true" aria-controls="seguimientoDrawer" aria-label="Cerrar paradas">
-            <span>Paradas</span>
+                aria-expanded="false" aria-controls="seguimientoDrawer" aria-label="Abrir paradas">
+            <span class="seguimiento-stops-label">Paradas</span>
             <span class="seguimiento-stops-chevron" aria-hidden="true">‹</span>
         </button>
 
@@ -107,6 +107,6 @@
 <script th:inline="javascript">
     window.SEGUIMIENTO_GEOJSON = JSON.parse(/*[[${geojson}]]*/ '{"type":"FeatureCollection","features":[]}');
 </script>
-<script th:src="@{/js/seguimiento-mapa.js(v=3)}"></script>
+<script th:src="@{/js/seguimiento-mapa.js(v=4)}"></script>
 </body>
 </html>
