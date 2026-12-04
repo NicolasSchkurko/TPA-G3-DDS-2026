@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/tokens.css}">
-    <link rel="stylesheet" th:href="@{/css/app-shell.css(v=4)}">
+    <link rel="stylesheet" th:href="@{/css/app-shell.css(v=7)}">
     <link rel="stylesheet" th:href="@{/css/components.css(v=7)}">
     <script th:src="@{/js/core/header.js}" defer></script>
     <script th:src="@{/js/core/back.js(v=2)}" defer></script>
@@ -87,11 +87,12 @@
 
                 <th:block sec:authorize="!isAnonymous()">
                     <a th:if="${rolesDisponibles != null and rolesDisponibles.contains('DONANTE')}"
-                       class="icon-btn icon-btn-donate" th:href="@{/realizar-donacion}"
+                       class="icon-btn icon-btn-donate header-donate-link" th:href="@{/realizar-donacion}"
                        aria-label="Realizar donación" title="Realizar donación">
                         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                             <path d="M8 13s-5.4-3.2-5.4-7A3 3 0 0 1 8 4a3 3 0 0 1 5.4 2c0 3.8-5.4 7-5.4 7z"/>
                         </svg>
+                        <span>Realizar donación</span>
                     </a>
                     <a th:if="${usuarioNombre != null and !usuarioNombre.isBlank()}"
                        class="icon-btn icon-btn-bell" th:href="${notifUrl != null ? notifUrl : '/notificaciones'}"
