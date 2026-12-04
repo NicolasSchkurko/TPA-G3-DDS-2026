@@ -1216,11 +1216,18 @@ body {
     }
 }
 
-/* En las páginas map-first el mapa ocupa la pantalla; el footer se evita en mobile
-   para no competir con los bottom sheets. En desktop sigue visible. */
+/* En mobile se reserva espacio para que el footer asome bajo el mapa. */
 @media (max-width: 860px) {
+    .beneficiary-map-page {
+        height: auto;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
     .beneficiary-map-page .map-main {
-        height: calc(100dvh - var(--header-h));
+        flex: 0 0 auto;
+        height: calc(100dvh - var(--header-h) - 64px);
         min-height: 0;
     }
 
@@ -1235,7 +1242,10 @@ body {
     }
 
     .beneficiary-map-page .app-footer {
-        display: none;
+        display: block;
+        position: relative;
+        z-index: 1;
+        flex: 0 0 auto;
     }
 }
 

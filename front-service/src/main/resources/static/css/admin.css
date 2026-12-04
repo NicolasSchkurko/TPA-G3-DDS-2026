@@ -1948,6 +1948,18 @@
 
 /* RESPONSIVE */
 @media (max-width: 800px) {
+    body.admin-home-page {
+        height: auto;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    body.admin-home-page .app-footer {
+        display: block;
+        position: relative;
+        flex: 0 0 auto;
+    }
 
     .main-admin {
         margin: 25px auto;

@@ -850,14 +850,18 @@ body.entity-search-open {
 
 @media (max-width: 860px) {
     body.landing {
-        height: 100dvh;
+        height: auto;
         min-height: 100dvh;
-        overflow: hidden;
+        overflow-x: hidden;
+        overflow-y: auto;
     }
 
     .landing-shell {
         position: relative;
         display: block;
+        flex: 0 0 auto;
+        height: calc(100dvh - var(--header-h) - 64px);
+        min-height: 0;
         overflow: hidden;
     }
 

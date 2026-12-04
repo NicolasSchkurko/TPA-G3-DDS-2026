@@ -424,9 +424,19 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
+    .seguimiento-body {
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .seguimiento-shell {
+        flex: 0 0 auto;
+    }
+
     .seguimiento-map-shell {
-        height: calc(100dvh - 64px);
-        min-height: 560px;
+        height: calc(100dvh - var(--header-h) - 64px);
+        min-height: 0;
     }
 
     .seguimiento-topbar {
