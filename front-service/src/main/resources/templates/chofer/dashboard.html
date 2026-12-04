@@ -245,8 +245,7 @@
                     </div>
                     <a class="btn btn-secondary btn-sm"
                        th:if="${dashboard.rutaActiva != null and dashboard.rutaActiva.tokenSeguimiento != null}"
-                       th:href="@{/seguimiento/{token}(token=${dashboard.rutaActiva.tokenSeguimiento})}"
-                       target="_blank" rel="noopener">
+                       th:href="@{/seguimiento/{token}(token=${dashboard.rutaActiva.tokenSeguimiento})}">
                         Mapa completo
                     </a>
                 </header>
@@ -299,8 +298,7 @@
                           th:classappend="${ruta.estado == 'FINALIZADA' ? ' chip-success' : (ruta.estado == 'PROGRAMADA' ? ' chip-info' : ' chip-warning')}"
                           th:text="${ruta.estadoEtiqueta()}">Finalizada</span>
                     <a class="btn btn-secondary btn-sm" th:if="${ruta.tokenSeguimiento != null}"
-                       th:href="@{/seguimiento/{token}(token=${ruta.tokenSeguimiento})}"
-                       target="_blank" rel="noopener">Ver mapa</a>
+                       th:href="@{/seguimiento/{token}(token=${ruta.tokenSeguimiento})}">Ver mapa</a>
                 </li>
             </ul>
 

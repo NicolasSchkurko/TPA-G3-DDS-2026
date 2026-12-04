@@ -1239,12 +1239,8 @@ body {
     }
 }
 
-/* Mobile: el zoom y la leyenda suben para no quedar tapados por el botón inferior. */
+/* En mobile mantenemos el aviso y la leyenda fuera del botón inferior. */
 @media (max-width: 860px) {
-    .beneficiary-map-page .leaflet-bottom.leaflet-left .leaflet-control-zoom {
-        margin-bottom: calc(148px + env(safe-area-inset-bottom));
-    }
-
     .beneficiary-map-page .map-notice {
         bottom: calc(88px + env(safe-area-inset-bottom));
     }
