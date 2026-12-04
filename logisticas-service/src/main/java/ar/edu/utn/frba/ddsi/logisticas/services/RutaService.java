@@ -105,6 +105,11 @@ public class RutaService {
     rutaActual = gestorRutas.obtenerRutaActualizada(rutaActual.getIdRuta());
     rutaActual.setEstado(EstadoRuta.EN_CURSO);
     repoRutas.save(rutaActual);
+
+    Chofer chofer = repoChoferes.findById(idChofer)
+            .orElseThrow(() -> new RecursoNoEncontradoException("Chofer no encontrado"));
+    chofer.ocupado();
+    repoChoferes.save(chofer);
   }
 
   @Transactional

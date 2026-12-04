@@ -111,8 +111,6 @@ public class AdminController {
     public String nuevoCamion(Model model) {
         model.addAttribute("camion", new CamionDTO());
         model.addAttribute("edicion", false);
-        var choferes = logisticasClient.obtenerChoferes();
-        model.addAttribute("choferes", choferes != null ? choferes : List.of());
         return "admin/camion-formulario";
     }
 
@@ -141,8 +139,6 @@ public class AdminController {
         model.addAttribute("camion", camion);
         model.addAttribute("edicion", true);
         model.addAttribute("patente", patente);
-        var choferes = logisticasClient.obtenerChoferes();
-        model.addAttribute("choferes", choferes != null ? choferes : List.of());
         return "admin/camion-formulario";
     }
 

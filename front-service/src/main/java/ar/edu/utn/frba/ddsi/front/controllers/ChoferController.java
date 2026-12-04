@@ -72,6 +72,27 @@ public class ChoferController {
         return "redirect:/chofer";
     }
 
+    @PostMapping("/disponibilidad")
+    public String cambiarDisponibilidad(@RequestParam boolean disponible,
+                                        Authentication authentication,
+                                        RedirectAttributes flash) {
+        try {
+            choferPortalService.cambiarDisponibilidad(authentication, disponible);
+            flash.addFlashAttribute("toastTipo", "success");
+            flash.addFlashAttribute("toastMensaje", disponible
+                    ? "Ahora figurás como disponible para nuevas rutas."
+                    : "Quedaste marcado como no disponible. No te asignaremos nuevas rutas.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje", e.getMessage());
+        } catch (Exception e) {
+            log.warn("No se pudo cambiar la disponibilidad del chofer: {}", e.getMessage());
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje", "No se pudo actualizar tu disponibilidad. Intentá de nuevo.");
+        }
+        return "redirect:/chofer";
+    }
+
     @PostMapping("/entregas/{id}/en-camino")
     public String marcarEnCamino(@PathVariable UUID id,
                                  Authentication authentication,

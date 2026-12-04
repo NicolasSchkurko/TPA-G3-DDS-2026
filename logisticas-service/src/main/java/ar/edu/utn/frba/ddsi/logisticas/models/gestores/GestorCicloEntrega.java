@@ -53,7 +53,7 @@ public class GestorCicloEntrega {
         ItemEntrega item = buscarItem(idDonacion);
         ItemEntrega actualizado = gestorPublicacionEventos.publicarRecepcionConfirmada(item, foto);
         repoItemEntrega.save(actualizado);
-        repoRutas.findFirstByParadasItemsIdDonacion(idDonacion)
+        repoRutas.findFirstByParadasItemsIdDonacionAndEstado(idDonacion, EstadoRuta.EN_CURSO)
                 .ifPresent(ruta -> gestorRutas.sincronizarItem(ruta, actualizado));
         return actualizado;
     }
@@ -96,7 +96,7 @@ public class GestorCicloEntrega {
 
         ItemEntrega actualizado = gestorPublicacionEventos.publicarReingresoDeposito(item);
         repoItemEntrega.save(actualizado);
-        repoRutas.findFirstByParadasItemsIdDonacion(idDonacion)
+        repoRutas.findFirstByParadasItemsIdDonacionAndEstado(idDonacion, EstadoRuta.EN_CURSO)
                 .ifPresent(ruta -> gestorRutas.sincronizarItem(ruta, actualizado));
         return actualizado;
     }
@@ -108,9 +108,9 @@ public class GestorCicloEntrega {
     }
 
     private Ruta buscarRuta(UUID idDonacion) {
-        return repoRutas.findFirstByParadasItemsIdDonacion(idDonacion)
+        return repoRutas.findFirstByParadasItemsIdDonacionAndEstado(idDonacion, EstadoRuta.EN_CURSO)
                 .orElseThrow(() -> new IllegalStateException(
-                        "No se encontró la ruta correspondiente a la donación " + idDonacion));
+                        "La donación " + idDonacion + " no pertenece a una ruta en curso."));
     }
 
     private boolean faltaTexto(String elemento) {

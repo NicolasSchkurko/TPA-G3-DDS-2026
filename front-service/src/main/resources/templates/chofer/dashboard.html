@@ -57,6 +57,15 @@
             </div>
 
             <div class="chofer-actions">
+                <form th:if="${dashboard.chofer.disponible == true}" method="post" th:action="@{/chofer/disponibilidad}">
+                    <input type="hidden" name="disponible" value="false">
+                    <button class="btn btn-secondary" type="submit">Marcarme no disponible</button>
+                </form>
+                <form th:if="${dashboard.chofer.disponible != true and !dashboard.rutaEnCurso}"
+                      method="post" th:action="@{/chofer/disponibilidad}">
+                    <input type="hidden" name="disponible" value="true">
+                    <button class="btn btn-secondary" type="submit">Volver a estar disponible</button>
+                </form>
                 <form th:if="${dashboard.rutaProgramada}" method="post" th:action="@{/chofer/ruta/iniciar}">
                     <button class="btn btn-primary" type="submit">Iniciar ruta</button>
                 </form>
