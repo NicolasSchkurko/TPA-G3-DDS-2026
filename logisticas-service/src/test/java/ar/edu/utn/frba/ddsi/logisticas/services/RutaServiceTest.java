@@ -60,8 +60,14 @@ class RutaServiceTest {
     @BeforeEach
     void setUp() {
         GestorRutas gestorRutas = new GestorRutas(repoRutas, repoItemEntrega);
+        ar.edu.utn.frba.ddsi.logisticas.services.configuracion.ConfiguracionService configuracion =
+                mock(ar.edu.utn.frba.ddsi.logisticas.services.configuracion.ConfiguracionService.class);
+        when(configuracion.decimal(any(String.class), org.mockito.ArgumentMatchers.anyDouble()))
+                .thenAnswer(invocacion -> invocacion.getArgument(1));
+        when(configuracion.obtener(any(String.class), any(String.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(1));
         rutaService = new RutaService(repoRutas, repoChoferes, gestorCamiones,
-                repoCamiones, gestorPublicacionEventos, gestorRutas);
+                repoCamiones, gestorPublicacionEventos, gestorRutas, configuracion);
     }
 
     // --- iniciar ruta ---

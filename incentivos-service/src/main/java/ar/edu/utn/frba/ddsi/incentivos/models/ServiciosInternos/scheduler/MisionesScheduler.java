@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.ServiciosInternos.scheduler;
 
 import ar.edu.utn.frba.ddsi.incentivos.services.PerfilService;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,9 +17,9 @@ public class MisionesScheduler {
 
     /**
      * Recorre los perfiles con una misión en curso y recalcula su racha. Corre a medianoche
-     * para que el día que se mira sea siempre el mismo.
+     * para que el día que se mira sea siempre el mismo. El horario se registra desde
+     * {@code ConfiguracionJobsConfig}.
      */
-    @Scheduled(cron = "0 0 0 * * ?")
     public void evaluarProgresosConstantes() {
         service.evaluarConstanciaPerfiles();
     }

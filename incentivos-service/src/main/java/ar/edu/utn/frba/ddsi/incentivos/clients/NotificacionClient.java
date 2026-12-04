@@ -15,7 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.TaskExecutor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -102,12 +101,9 @@ public class NotificacionClient {
 
     /**
      * Reintenta las notificaciones que quedaron en la outbox. Publica fuera de la transacción
-     * de reclamo, igual que la outbox de n8n.
+     * de reclamo, igual que la outbox de n8n. El intervalo se registra desde
+     * {@code ConfiguracionJobsConfig}.
      */
-    @Scheduled(
-            fixedDelayString = "${servicio.notificaciones.outbox.intervalo-reintento-ms:30000}",
-            initialDelayString = "${servicio.notificaciones.outbox.retraso-inicial-ms:10000}"
-    )
     public void procesarNotificacionesPendientes() {
         for (int procesadas = 0; procesadas < MAX_POR_CICLO; procesadas++) {
             Optional<NotificacionReclamada> siguiente =

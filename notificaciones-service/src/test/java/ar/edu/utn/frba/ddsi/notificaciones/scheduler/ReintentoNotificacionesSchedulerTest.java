@@ -4,6 +4,7 @@ import ar.edu.utn.frba.ddsi.notificaciones.messaging.ProductorNotificaciones;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.NotificacionReintentable;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioNotificaciones;
+import ar.edu.utn.frba.ddsi.notificaciones.services.configuracion.ConfiguracionService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +16,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -27,8 +29,16 @@ class ReintentoNotificacionesSchedulerTest {
 
     private final RepositorioNotificaciones repositorio = mock(RepositorioNotificaciones.class);
     private final ProductorNotificaciones productor = mock(ProductorNotificaciones.class);
+    private final ConfiguracionService configuracion = configuracionConDefaults();
     private final ReintentoNotificacionesScheduler scheduler =
-            new ReintentoNotificacionesScheduler(repositorio, productor, 10, 3, 2);
+            new ReintentoNotificacionesScheduler(repositorio, productor, configuracion);
+
+    private static ConfiguracionService configuracionConDefaults() {
+        ConfiguracionService configuracion = mock(ConfiguracionService.class);
+        when(configuracion.entero(any(String.class), anyInt()))
+                .thenAnswer(invocacion -> invocacion.getArgument(1));
+        return configuracion;
+    }
 
     @Test
     void republicaLasPendientesAntiguasQueReclama() {

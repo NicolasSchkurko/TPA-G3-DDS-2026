@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioDonaciones;
 import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.EstrategiaDestacadas;
 import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.FabricaEstrategiasDestacadas;
+import ar.edu.utn.frba.ddsi.incentivos.services.configuracion.ConfiguracionService;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,14 +25,17 @@ public class DestacadasService {
     private final FabricaEstrategiasDestacadas fabrica;
     private final String estrategiaPredeterminada;
     private final int limitePredeterminado;
+    private final ConfiguracionService configuracion;
 
     public DestacadasService(
             RepositorioDonaciones repositorio,
             FabricaEstrategiasDestacadas fabrica,
+            ConfiguracionService configuracion,
             @Value("${incentivos.destacadas.estrategia:mision}") String estrategiaPredeterminada,
             @Value("${incentivos.destacadas.limite:30}") int limitePredeterminado) {
         this.repositorio = repositorio;
         this.fabrica = fabrica;
+        this.configuracion = configuracion;
         this.estrategiaPredeterminada = estrategiaPredeterminada;
         this.limitePredeterminado = limitePredeterminado;
     }
@@ -45,7 +49,9 @@ public class DestacadasService {
      */
     @Transactional(readOnly = true)
     public List<DonacionDestacadaDTO> obtenerDestacadas(Integer limite, String estrategia) {
-        int efectivo = limite == null ? limitePredeterminado : limite;
+        int efectivo = limite == null
+                ? configuracion.entero(ConfiguracionService.DESTACADAS_LIMITE, limitePredeterminado)
+                : limite;
 
         if (efectivo < 1 || efectivo > LIMITE_MAXIMO) {
             throw new IllegalArgumentException(
@@ -53,7 +59,7 @@ public class DestacadasService {
         }
 
         String elegida = estrategia == null || estrategia.isBlank()
-                ? estrategiaPredeterminada
+                ? configuracion.obtener(ConfiguracionService.DESTACADAS_ESTRATEGIA, estrategiaPredeterminada)
                 : estrategia;
         String nombre = elegida.trim().toLowerCase(Locale.ROOT);
 

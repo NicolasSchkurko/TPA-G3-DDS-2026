@@ -2,21 +2,22 @@ package ar.edu.utn.frba.ddsi.donaciones.models.scheduler;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorGeoref;
+import ar.edu.utn.frba.ddsi.donaciones.services.configuracion.ConfiguracionService;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
  * Backfill nocturno de coordenadas (Punto 75).
  *
  * <p>No reemplaza el geocoding del alta: solo reintenta lo que quedó nulo porque Georef estaba
- * caído o no encontró la dirección en ese momento. Corre a las 00:30 para no competir con
- * {@code ActividadDonanteScheduler} ni {@code AsignacionScheduler}, que arrancan a las 00:00
- * sobre el scheduler de un solo hilo de Spring.
+ * caído o no encontró la dirección en ese momento. El horario se registra desde
+ * {@code ConfiguracionJobsConfig}; el toggle y el tope se leen de la configuracion en cada
+ * corrida.
  *
  * <p>No lleva {@code @Transactional} sobre todo el método a propósito: cada lote se persiste
  * por separado (Punto 74). Una fila que falle no revierte las anteriores.
@@ -34,6 +35,7 @@ public class GeocodingScheduler {
     private final int maxPorCorrida;
     private final int reintentoDias;
     private final int intentosMaximos;
+    private ConfiguracionService configuracion;
 
     public GeocodingScheduler(
             GestorGeoref gestorGeoref,
@@ -48,8 +50,26 @@ public class GeocodingScheduler {
         this.intentosMaximos = intentosMaximos;
     }
 
-    @Scheduled(cron = "${geocoding.cron.cron:0 30 0 * * ?}")
+    @Autowired
+    public GeocodingScheduler(
+            GestorGeoref gestorGeoref,
+            ConfiguracionService configuracion,
+            @Value("${geocoding.cron.enabled:true}") boolean habilitado,
+            @Value("${geocoding.cron.max-por-corrida:1000}") int maxPorCorrida,
+            @Value("${geocoding.cron.reintento-dias:7}") int reintentoDias,
+            @Value("${geocoding.cron.intentos-maximos:3}") int intentosMaximos) {
+        this(gestorGeoref, habilitado, maxPorCorrida, reintentoDias, intentosMaximos);
+        this.configuracion = configuracion;
+    }
+
     public void geocodificarPendientes() {
+        boolean habilitado = configuracion != null
+                ? configuracion.booleano(ConfiguracionService.GEOCODING_ENABLED, this.habilitado)
+                : this.habilitado;
+        int maxPorCorrida = configuracion != null
+                ? configuracion.entero(ConfiguracionService.GEOCODING_MAX, this.maxPorCorrida)
+                : this.maxPorCorrida;
+
         if (!habilitado || !gestorGeoref.isEnabled() || maxPorCorrida <= 0) {
             return;
         }

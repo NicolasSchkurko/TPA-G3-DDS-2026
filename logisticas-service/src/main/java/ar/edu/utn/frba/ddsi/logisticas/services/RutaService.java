@@ -16,6 +16,7 @@ import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRutas;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioCamiones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioChoferes;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
+import ar.edu.utn.frba.ddsi.logisticas.services.configuracion.ConfiguracionService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,6 +35,7 @@ public class RutaService {
   private final RepositorioCamiones repoCamiones;
   private final GestorPublicacionEventos gestorPublicacionEventos;
   private final GestorRutas gestorRutas;
+  private final ConfiguracionService configuracion;
 
   @Value("${logistica.deposito.latitud:-34.5986317}")
   private double depositoLatitud = -34.5986317;
@@ -49,13 +51,15 @@ public class RutaService {
                      GestorCamiones gestorCamiones,
                      RepositorioCamiones repoCamiones,
                      GestorPublicacionEventos gestorPublicacionEventos,
-                     GestorRutas gestorRutas) {
+                     GestorRutas gestorRutas,
+                     ConfiguracionService configuracion) {
     this.repoRutas = repoRutas;
     this.repoChoferes = repoChoferes;
     this.gestorCamiones = gestorCamiones;
     this.repoCamiones = repoCamiones;
     this.gestorPublicacionEventos = gestorPublicacionEventos;
     this.gestorRutas = gestorRutas;
+    this.configuracion = configuracion;
   }
 
   public Page<RutaDTO> findAll(Pageable pageable) {
@@ -159,10 +163,13 @@ public class RutaService {
                     "No se encontró una ruta en estado " + estado + " para el chofer " + idChofer));
   }
 
-  /** Arma el DTO con el depósito fijo configurado por entorno. */
+  /** Arma el DTO con el depósito configurado (override en base o default por entorno). */
   private RutaDTO toDto(Ruta ruta) {
     RutaDTO dto = new RutaDTO().aplicar(ruta);
-    dto.setDeposito(new DepositoDTO(depositoLatitud, depositoLongitud, depositoEtiqueta));
+    double latitud = configuracion.decimal(ConfiguracionService.DEPOSITO_LATITUD, depositoLatitud);
+    double longitud = configuracion.decimal(ConfiguracionService.DEPOSITO_LONGITUD, depositoLongitud);
+    String etiqueta = configuracion.obtener(ConfiguracionService.DEPOSITO_ETIQUETA, depositoEtiqueta);
+    dto.setDeposito(new DepositoDTO(latitud, longitud, etiqueta));
     return dto;
   }
 }

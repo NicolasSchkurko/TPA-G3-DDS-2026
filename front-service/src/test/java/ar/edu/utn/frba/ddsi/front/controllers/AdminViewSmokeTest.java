@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.front.controllers;
 
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.front.clients.ConfiguracionApiClient;
 import ar.edu.utn.frba.ddsi.front.clients.IncentivosClient;
 import ar.edu.utn.frba.ddsi.front.clients.LogisticasClient;
 import ar.edu.utn.frba.ddsi.front.dto.CamionDTO;
@@ -35,6 +36,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -62,6 +64,9 @@ class AdminViewSmokeTest {
     @MockBean
     private SeguimientoTokenService seguimientoTokenService;
 
+    @MockBean
+    private ConfiguracionApiClient configuracionApiClient;
+
     @Test
     void adminViewsRenderWithoutBrokenTemplates() throws Exception {
         UUID idMision = UUID.randomUUID();
@@ -85,6 +90,7 @@ class AdminViewSmokeTest {
         when(logisticasClient.obtenerRutas()).thenReturn(List.of());
         when(logisticasClient.obtenerEntregasNoRecibidas()).thenReturn(null);
         when(logisticasClient.obtenerRutasActivas()).thenReturn(List.of());
+        when(configuracionApiClient.listar(anyString())).thenReturn(List.of());
 
         when(donacionesClient.obtenerResultadosMatchmaking()).thenReturn(List.of());
         when(adminResumenService.obtenerResumen()).thenReturn(new AdminResumenService.Resumen());
@@ -97,6 +103,7 @@ class AdminViewSmokeTest {
                 "/admin/donantes/nuevo", "/admin/entidades/nuevo", "/admin/logistica",
                 "/admin/camiones/nuevo", "/admin/choferes/nuevo",
                 "/admin/rutas", "/admin/rutas?vista=no-recibidas",
+                "/admin/configuraciones",
                 "/admin/donaciones?vista=vencidas", "/admin/donantes/importar/" + java.util.UUID.randomUUID(),
                 "/admin/incentivos", "/admin/incentivos/rankings")) {
             mockMvc.perform(get(path).session(sessionAdmin()))

@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.scheduler;
 
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +12,12 @@ public class ActividadDonanteScheduler {
         this.service = service;
     }
 
-    @Scheduled(cron = "0 0 0 * * ?") // una vez por día
+    /**
+     * Revisión diaria de donantes inactivos. El horario y los días de inactividad se
+     * configuran desde {@code ConfiguracionJobsConfig}.
+     */
     @Transactional(rollbackFor = Exception.class)
-    public void revisarActividadDonantes() {
-        service.revisarActividades();
+    public void revisarActividadDonantes(int diasInactividad) {
+        service.revisarActividades(diasInactividad);
     }
 }

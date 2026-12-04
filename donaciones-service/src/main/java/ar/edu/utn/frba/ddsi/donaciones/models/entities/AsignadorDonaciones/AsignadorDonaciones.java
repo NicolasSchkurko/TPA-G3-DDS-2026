@@ -40,13 +40,26 @@ public class AsignadorDonaciones {
     }
 
     public AsignadorDonaciones(GestorMatchmaking gestorMatchmaking, GestorAsignaciones gestorAsignaciones, RepositorioDeResultadosMatchmaking repositorioDeResultadosMatchmaking, Map<UUID, Integer> donacionesUltimoTrimestrePorEntidad, Map<UUID, Integer> cantidadesVigentesPorNecesidad) {
+        this(gestorMatchmaking, gestorAsignaciones, repositorioDeResultadosMatchmaking,
+            donacionesUltimoTrimestrePorEntidad, cantidadesVigentesPorNecesidad, null);
+    }
+
+    /**
+     * Variante con algoritmos elegidos por configuracion (admin). Con {@code null} corren
+     * ambos algoritmos, como históricamente.
+     */
+    public AsignadorDonaciones(GestorMatchmaking gestorMatchmaking, GestorAsignaciones gestorAsignaciones, RepositorioDeResultadosMatchmaking repositorioDeResultadosMatchmaking, Map<UUID, Integer> donacionesUltimoTrimestrePorEntidad, Map<UUID, Integer> cantidadesVigentesPorNecesidad, List<AlgoritmoAsignacion> algoritmosElegidos) {
         this.repositorioDeResultadosMatchmaking = repositorioDeResultadosMatchmaking;
         this.algoritmos = new ArrayList<>();
         this.gestorMatchmaking = gestorMatchmaking;
         this.gestorAsignaciones = gestorAsignaciones;
         this.cantidadesVigentesPorNecesidad = cantidadesVigentesPorNecesidad;
-        algoritmos.add(new CompatibilidadSemantica());
-        algoritmos.add(new SubAtendidos(donacionesUltimoTrimestrePorEntidad));
+        if (algoritmosElegidos == null) {
+            algoritmos.add(new CompatibilidadSemantica());
+            algoritmos.add(new SubAtendidos(donacionesUltimoTrimestrePorEntidad));
+        } else {
+            algoritmos.addAll(algoritmosElegidos);
+        }
     }
 
     public List<AlgoritmoAsignacion> getAlgoritmos() {

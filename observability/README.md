@@ -93,8 +93,8 @@ los heartbeats dejan de llegar y el servicio externo avisa por su propio canal.
 
 Configuración:
 
-1. Crear un check en Healthchecks.io (o Cronitor, UptimeRobot, etc.) con período 2
-   minutos y gracia 2 minutos.
+1. Crear un check en Healthchecks.io (o Cronitor, UptimeRobot, etc.) con período 2-5
+   minutos y gracia 5 minutos.
 2. Copiar la URL de ping (`https://hc-ping.com/<uuid>`) en `WATCHDOG_URL` del `.env`
    de la raíz.
 3. Recrear Alertmanager: `docker compose --profile observability up -d alertmanager`.
@@ -110,6 +110,46 @@ ese canal, o monitorear el servicio por fuera.
 
 El panel "Alertas activas" excluye `Watchdog` para que no aparezca siempre como
 alerta pendiente.
+
+## Salud y reinicio de servicios
+
+Cadena de defensa, de adentro hacia afuera:
+
+| Capa | Qué hace | Dónde está |
+|---|---|---|
+| Probes | Cada contenedor prueba `/actuator/health/readiness` (30s, 3 reintentos) | `docker-compose.yml` (`x-healthcheck`) |
+| Restart policy | `restart: unless-stopped` en los 5 servicios y la observabilidad (local y VM) | `docker-compose.yml` |
+| JVM | `-XX:+ExitOnOutOfMemoryError`: ante OOM el proceso sale y Docker lo levanta | Dockerfiles de los servicios |
+| Alertas | `Errores5xx`, `LatenciaP95Alta` (sin actuator), `HeapJvmAlto`, `HikariPoolAgotado`, `ServicioCaido` | `prometheus/alerts.yml` |
+| Watchdog externo | Heartbeat cada minuto; si cesa, el servicio de heartbeats avisa por su propio canal | Alertmanager + Healthchecks.io |
+| Reinicio administrado | Botón por servicio en el panel; `POST /api/config/reinicio` responde 202 y el proceso sale para que Docker lo levante | `/admin/configuraciones` → Servicios |
+
+El reinicio desde el panel está pensado para tareas de operación (aplicar un cambio de
+`.env`, destrabar un servicio). No reemplaza al Watchdog: si el front no responde, el
+panel tampoco.
+
+### Runbook de la VM (`infra-2`)
+
+n8n, Keycloak, MySQL y RabbitMQ viven en la VM y **no** se reinician desde el panel
+(no son servicios Spring). Para operarlos:
+
+```bash
+ssh infra-2
+cd <directorio-del-compose-de-infra>
+docker compose restart n8n       # o keycloak | mysql | rabbitmq
+```
+
+Blast radius a tener en cuenta antes de cada reinicio:
+
+- **n8n**: dejan de salir mails de alertas y avisos por n8n. Alertmanager sigue firing
+  y notificaciones-service responde 202: las notificaciones quedan `PENDIENTE` y el
+  reintento las republica cuando n8n vuelve.
+- **Keycloak**: nadie puede loguearse ni registrarse mientras esté caído; las sesiones
+  existentes del front siguen hasta expirar.
+- **MySQL**: donaciones, incentivos y notificaciones devuelven 500 y el front degrada
+  (los listados pueden quedar vacíos). Reiniciar en una ventana sin demo.
+- **RabbitMQ**: se frenan entregas y outboxes; al volver, los reintentos programados
+  retoman lo pendiente.
 
 ## Sumar Rabbit, MySQL y n8n (fase 2)
 

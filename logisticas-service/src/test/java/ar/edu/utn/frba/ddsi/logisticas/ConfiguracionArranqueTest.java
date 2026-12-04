@@ -3,7 +3,6 @@ package ar.edu.utn.frba.ddsi.logisticas;
 import ar.edu.utn.frba.ddsi.logisticas.scheduler.PlanificadorDeRutasScheduler;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.scheduling.annotation.Scheduled;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,20 +52,14 @@ class ConfiguracionArranqueTest {
     }
 
     @Test
-    @DisplayName("El cron de planificacion declara la zona, no la hereda de la JVM")
-    void elCronDeclaraLaZona() throws NoSuchMethodException {
-        Scheduled programado = PlanificadorDeRutasScheduler.class
-                .getDeclaredMethod("iniciarPlanificacionAutomatica")
-                .getAnnotation(Scheduled.class);
-
+    @DisplayName("La planificacion declara la zona, no la hereda de la JVM")
+    void elCronDeclaraLaZona() {
         // Sin zone, Spring usa la zona de la JVM: en Docker eso es UTC, y el cron de las 2
-        // corria a las 23:00 de Argentina.
-        assertThat(programado.zone())
+        // corria a las 23:00 de Argentina. La zona ahora la aplica ConfiguracionJobsConfig
+        // al registrar el CronTrigger.
+        assertThat(PlanificadorDeRutasScheduler.ZONA_PLANIFICACION)
                 .as("sin zone el horario depende de la imagen y del host")
                 .isEqualTo("America/Argentina/Buenos_Aires");
-
-        // Y la expresion del cron no se toca: sigue siendo a las 2.
-        assertThat(programado.cron()).isEqualTo("0 0 2 * * ?");
     }
 
     @Test

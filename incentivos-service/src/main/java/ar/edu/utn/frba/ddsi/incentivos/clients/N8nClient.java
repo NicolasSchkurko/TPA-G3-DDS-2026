@@ -15,7 +15,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.task.TaskExecutor;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -78,12 +77,9 @@ public class N8nClient {
 
     /**
      * Envía filas reclamadas fuera de la transaccion de persistencia. Un lease vencido
-     * permite recuperar el trabajo tras una caida del proceso.
+     * permite recuperar el trabajo tras una caida del proceso. El intervalo se registra desde
+     * {@code ConfiguracionJobsConfig}.
      */
-    @Scheduled(
-            fixedDelayString = "${servicio.n8n.intervalo-reintento-ms:30000}",
-            initialDelayString = "${servicio.n8n.retraso-inicial-ms:5000}"
-    )
     public void procesarPendientes() {
         for (int procesadas = 0; procesadas < MAX_PUBLICACIONES_POR_CICLO; procesadas++) {
             Optional<PublicacionReclamada> siguiente =

@@ -204,7 +204,9 @@ class FrontApplicationTest {
                         "data-image=\"https://example.com/featured-entrega.jpg\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "href=\"/donaciones/" + featuredId + "\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("MERCEARIA")))
+                // Desde c0109306 la card se arma con la donación canónica de donaciones-service
+                // (subcategoría "Fideos" en el mock), no con el payload de incentivos.
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Fideos")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Últimas donaciones destacadas")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("map-only-donations"))));

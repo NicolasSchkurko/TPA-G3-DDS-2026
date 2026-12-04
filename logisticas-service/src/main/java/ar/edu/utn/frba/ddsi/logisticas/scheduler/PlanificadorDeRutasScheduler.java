@@ -12,7 +12,6 @@ import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntreg
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -23,7 +22,7 @@ public class PlanificadorDeRutasScheduler {
 
   private static final Logger log = LoggerFactory.getLogger(PlanificadorDeRutasScheduler.class);
 
-  static final String ZonaPlanificacion = "America/Argentina/Buenos_Aires";
+  public static final String ZONA_PLANIFICACION = "America/Argentina/Buenos_Aires";
   private final RepositorioItemEntrega repoItemEntrega;
   private final RepositorioCamiones repoCamiones;
   private final RepositorioRutas repoRutas;
@@ -41,7 +40,6 @@ public class PlanificadorDeRutasScheduler {
     this.repoRutas = repoRutas;
   }
 
-  @Scheduled(cron = "0 0 2 * * ?", zone = ZonaPlanificacion)
   public void iniciarPlanificacionAutomatica() {
     List<ItemEntrega> itemsPendientes;
     List<Camion> camionesDisponibles;

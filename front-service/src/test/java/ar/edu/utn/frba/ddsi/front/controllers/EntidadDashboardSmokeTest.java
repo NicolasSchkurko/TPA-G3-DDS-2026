@@ -64,8 +64,10 @@ class EntidadDashboardSmokeTest {
                         .string(org.hamcrest.Matchers.containsString("ENTIDAD_DONACIONES")))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                         .string(org.hamcrest.Matchers.containsString(idDonacion.toString())))
+                // El JSON viaja embebido en un string JS (th:inline="javascript"), que escapa
+                // las barras como \/; se asserta el filename, que sobrevive al escape.
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
-                        .string(org.hamcrest.Matchers.containsString("/uploads/foto-donacion.jpg")));
+                        .string(org.hamcrest.Matchers.containsString("foto-donacion.jpg")));
 
         mockMvc.perform(get("/entidad/donaciones").session(sessionEntidad()))
                 .andExpect(status().isOk())

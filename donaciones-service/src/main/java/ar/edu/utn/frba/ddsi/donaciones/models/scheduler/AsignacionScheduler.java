@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.scheduler;
 
 import ar.edu.utn.frba.ddsi.donaciones.services.DonacionService;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,7 +13,7 @@ public class AsignacionScheduler {
         this.donacionService = donacionService;
     }
 
-    @Scheduled(cron = "0 0 18,0,2,4,6,8 * * *")
+    /** Matchmaking automático; el horario se registra en {@code ConfiguracionJobsConfig}. */
     @Transactional(rollbackFor = Exception.class)
     public void ejecutarAsignacion() {
         donacionService.ejecutarMatchmakingADemanda();

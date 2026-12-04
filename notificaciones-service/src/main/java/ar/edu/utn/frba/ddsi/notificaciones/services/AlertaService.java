@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.notificaciones.services;
 
 import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudNotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.alertas.AlertaWebhookDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.services.configuracion.ConfiguracionService;
 import java.util.Arrays;
 import java.util.List;
 import org.slf4j.Logger;
@@ -23,12 +24,20 @@ public class AlertaService {
     private static final Logger log = LoggerFactory.getLogger(AlertaService.class);
 
     private final NotificadorService notificadorService;
-    private final List<String> destinatarios;
+    private final ConfiguracionService configuracion;
+    private final String emailsPorDefecto;
 
     public AlertaService(NotificadorService notificadorService,
+                         ConfiguracionService configuracion,
                          @Value("${alertas.emails:}") String emails) {
         this.notificadorService = notificadorService;
-        this.destinatarios = Arrays.stream(emails.split(","))
+        this.configuracion = configuracion;
+        this.emailsPorDefecto = emails;
+    }
+
+    private List<String> destinatarios() {
+        String emails = configuracion.obtener(ConfiguracionService.ALERTAS_EMAILS, emailsPorDefecto);
+        return Arrays.stream(emails.split(","))
                 .map(String::trim)
                 .filter(email -> !email.isEmpty())
                 .toList();
@@ -39,6 +48,7 @@ public class AlertaService {
         if (webhook == null || webhook.getAlerts() == null || webhook.getAlerts().isEmpty()) {
             return 0;
         }
+        List<String> destinatarios = destinatarios();
         if (destinatarios.isEmpty()) {
             log.warn("[ALERTAS] Llego un webhook de Alertmanager pero alertas.emails esta vacio; "
                     + "no se encola nada.");

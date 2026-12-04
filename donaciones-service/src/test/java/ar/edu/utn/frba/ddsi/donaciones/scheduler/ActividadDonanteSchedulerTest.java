@@ -14,7 +14,7 @@ class ActividadDonanteSchedulerTest {
   @Test
   @DisplayName("revisarActividadDonantes debe ser @Transactional")
   void revisarActividadDonantesEsTransactional() throws NoSuchMethodException {
-    Method method = ActividadDonanteScheduler.class.getMethod("revisarActividadDonantes");
+    Method method = ActividadDonanteScheduler.class.getMethod("revisarActividadDonantes", int.class);
     assertTrue(method.isAnnotationPresent(Transactional.class),
         "revisarActividadDonantes debe ser @Transactional");
   }

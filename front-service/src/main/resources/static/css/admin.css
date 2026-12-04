@@ -2589,3 +2589,69 @@ input[type="text"], input[type="search"], input[type="number"], select, .paginat
         transition-duration: 0.001ms;
     }
 }
+
+/* --- Configuraciones generales: secciones desplegables y reinicio --- */
+details.admin-section > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+details.admin-section > summary::-webkit-details-marker {
+    display: none;
+}
+
+details.admin-section > summary::before {
+    content: "▸";
+    color: var(--accent-dark);
+    transition: transform 0.15s ease;
+}
+
+details.admin-section[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+.config-servicios {
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--white);
+}
+
+.config-servicio {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.config-servicio:last-child {
+    border-bottom: 0;
+}
+
+.config-unidad {
+    max-width: 130px;
+}
+
+@media (max-width: 600px) {
+    .config-servicio {
+        align-items: flex-start;
+    }
+
+    .config-servicio form,
+    .config-servicio .btn-eliminar {
+        width: 100%;
+    }
+
+    .config-servicio .btn-eliminar {
+        justify-content: center;
+    }
+}

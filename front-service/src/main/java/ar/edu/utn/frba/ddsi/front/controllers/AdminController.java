@@ -2,10 +2,13 @@ package ar.edu.utn.frba.ddsi.front.controllers;
 
 
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.front.clients.ConfiguracionApiClient;
 import ar.edu.utn.frba.ddsi.front.clients.KeycloakRegistrationClient;
 import ar.edu.utn.frba.ddsi.front.clients.LogisticasClient;
 import ar.edu.utn.frba.ddsi.front.clients.NotificacionesServicioClient;
 import ar.edu.utn.frba.ddsi.front.services.AdminResumenService;
+import ar.edu.utn.frba.ddsi.front.services.ConfiguracionVista;
+import ar.edu.utn.frba.ddsi.front.services.ReiniciadorFront;
 import ar.edu.utn.frba.ddsi.front.services.SeguimientoTokenService;
 import ar.edu.utn.frba.ddsi.front.dto.BienDonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.CamionDTO;
@@ -56,12 +59,16 @@ public class AdminController {
     private final NotificacionesServicioClient notificacionesServicioClient;
     private final String frontBaseUrl;
     private final String metricasUrl;
+    private final ConfiguracionApiClient configuracionApiClient;
+    private final ReiniciadorFront reiniciadorFront;
 
     @org.springframework.beans.factory.annotation.Autowired
     public AdminController(LogisticasClient logisticasClient, DonacionesClient donacionesClient,
                           AdminResumenService adminResumenService, SeguimientoTokenService seguimientoTokenService,
                           KeycloakRegistrationClient keycloakRegistrationClient,
                           NotificacionesServicioClient notificacionesServicioClient,
+                          ConfiguracionApiClient configuracionApiClient,
+                          ReiniciadorFront reiniciadorFront,
                           @Value("${front.base-url:http://localhost:8080}") String frontBaseUrl,
                           @Value("${app.metricas.url:http://localhost:3000}") String metricasUrl) {
         this.logisticasClient = logisticasClient;
@@ -70,6 +77,8 @@ public class AdminController {
         this.seguimientoTokenService = seguimientoTokenService;
         this.keycloakRegistrationClient = keycloakRegistrationClient;
         this.notificacionesServicioClient = notificacionesServicioClient;
+        this.configuracionApiClient = configuracionApiClient;
+        this.reiniciadorFront = reiniciadorFront;
         this.frontBaseUrl = frontBaseUrl;
         this.metricasUrl = metricasUrl;
     }
@@ -81,7 +90,7 @@ public class AdminController {
                           NotificacionesServicioClient notificacionesServicioClient,
                           String frontBaseUrl) {
         this(logisticasClient, donacionesClient, adminResumenService, seguimientoTokenService,
-                keycloakRegistrationClient, notificacionesServicioClient, frontBaseUrl,
+                keycloakRegistrationClient, notificacionesServicioClient, null, null, frontBaseUrl,
                 "http://localhost:3000");
     }
 
@@ -94,6 +103,90 @@ public class AdminController {
         model.addAttribute("resumen", adminResumenService.obtenerResumen());
         model.addAttribute("metricasUrl", metricasUrl);
         return "admin/admin-landing";
+    }
+
+    // ---------------------------------------------------------------------
+    // Configuraciones generales
+    // ---------------------------------------------------------------------
+
+    public record SeccionConfig(String id, String titulo, String descripcion,
+                                List<ConfiguracionVista.Item> items, String error) {
+    }
+
+    public record ServicioPanel(String id, String nombre, String descripcion) {
+    }
+
+    @GetMapping("/admin/configuraciones")
+    public String mostrarConfiguraciones(@AuthenticationPrincipal OidcUser usuario, Model model) {
+        agregarDatosDelAdmin(usuario, model);
+        List<SeccionConfig> secciones = List.of(
+                cargarSeccion("incentivos", "Incentivos",
+                        "Estrategia de destacadas, horarios de misiones y rankings, y outbox de reintentos."),
+                cargarSeccion("donaciones", "Donaciones",
+                        "Algoritmos del asignador, inactividad de donantes, geocoding y matchmaking."),
+                cargarSeccion("logisticas", "Logística",
+                        "Depósito, horario de planificación de rutas y reintentos del listener."),
+                cargarSeccion("notificaciones", "Alertas y reintentos",
+                        "Mails que reciben las alertas de Alertmanager y políticas de reintento."));
+        model.addAttribute("secciones", secciones);
+        model.addAttribute("servicios", List.of(
+                new ServicioPanel("incentivos", "Incentivos", "Destacadas, misiones, rankings y outbox."),
+                new ServicioPanel("donaciones", "Donaciones", "Matchmaking, geocoding y notificaciones de inactividad."),
+                new ServicioPanel("logisticas", "Logística", "Rutas, entregas y depósito."),
+                new ServicioPanel("notificaciones", "Notificaciones", "Avisos por n8n y alertas de Alertmanager."),
+                new ServicioPanel("front", "Front (esta aplicación)",
+                        "Al reiniciarlo se cierran todas las sesiones: hay que volver a loguearse.")));
+        return "admin/configuraciones";
+    }
+
+    private SeccionConfig cargarSeccion(String id, String titulo, String descripcion) {
+        if (configuracionApiClient == null) {
+            return new SeccionConfig(id, titulo, descripcion, List.of(),
+                    "Sin cliente de configuración disponible.");
+        }
+        try {
+            List<ConfiguracionVista.Item> items = configuracionApiClient.listar(id).stream()
+                    .map(ConfiguracionVista::desde)
+                    .toList();
+            return new SeccionConfig(id, titulo, descripcion, items, null);
+        } catch (Exception e) {
+            log.warn("No se pudo leer la configuración de {}: {}", id, e.getMessage());
+            return new SeccionConfig(id, titulo, descripcion, List.of(),
+                    "No se pudo leer la configuración: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/admin/configuraciones/{seccion}")
+    public String guardarConfiguracion(@PathVariable String seccion,
+                                       @RequestParam Map<String, String> campos,
+                                       RedirectAttributes redirect) {
+        try {
+            configuracionApiClient.guardar(seccion, ConfiguracionVista.aplicar(campos));
+            redirect.addFlashAttribute("exito", "Configuración de " + seccion + " guardada.");
+        } catch (Exception e) {
+            log.error("No se pudo guardar la configuración de {}: {}", seccion, e.getMessage());
+            redirect.addFlashAttribute("error", "No se pudo guardar la configuración: " + e.getMessage());
+        }
+        return "redirect:/admin/configuraciones";
+    }
+
+    @PostMapping("/admin/servicios/{servicio}/reiniciar")
+    public String reiniciarServicio(@PathVariable String servicio, RedirectAttributes redirect) {
+        try {
+            if ("front".equals(servicio)) {
+                reiniciadorFront.reiniciar();
+                redirect.addFlashAttribute("exito",
+                        "Reinicio del front iniciado. La sesión se cerrará y el panel vuelve en ~90 segundos.");
+            } else {
+                configuracionApiClient.reiniciar(servicio);
+                redirect.addFlashAttribute("exito",
+                        "Reinicio de " + servicio + " iniciado. Vuelve a estar disponible en ~90 segundos.");
+            }
+        } catch (Exception e) {
+            log.error("No se pudo reiniciar {}: {}", servicio, e.getMessage());
+            redirect.addFlashAttribute("error", "No se pudo reiniciar " + servicio + ": " + e.getMessage());
+        }
+        return "redirect:/admin/configuraciones";
     }
 
     @GetMapping("/camiones")

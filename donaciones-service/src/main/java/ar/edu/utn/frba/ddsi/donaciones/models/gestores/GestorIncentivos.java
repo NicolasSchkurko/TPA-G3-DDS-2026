@@ -14,7 +14,6 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -99,12 +98,9 @@ public class GestorIncentivos {
 
     /**
      * Reintenta lo que quedó pendiente. Un lease vencido permite recuperar el trabajo si
-     * el proceso se cayó entre el reclamo y el envío.
+     * el proceso se cayó entre el reclamo y el envío. El intervalo se registra desde
+     * {@code ConfiguracionJobsConfig}.
      */
-    @Scheduled(
-            fixedDelayString = "${servicio.incentivos.outbox.intervalo-reintento-ms:30000}",
-            initialDelayString = "${servicio.incentivos.outbox.retraso-inicial-ms:10000}"
-    )
     public void procesarPendientes() {
         for (int procesadas = 0; procesadas < MAX_POR_CICLO; procesadas++) {
             NotificacionReclamada reclamada = requiereNuevaTransaccion.execute(

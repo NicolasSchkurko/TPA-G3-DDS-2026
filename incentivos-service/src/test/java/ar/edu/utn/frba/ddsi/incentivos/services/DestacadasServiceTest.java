@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.incentivos.services;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -16,6 +17,7 @@ import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasPorMagnitud
 import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasPorMision;
 import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.EstrategiaDestacadas;
 import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.FabricaEstrategiasDestacadas;
+import ar.edu.utn.frba.ddsi.incentivos.services.configuracion.ConfiguracionService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -59,9 +61,16 @@ class DestacadasServiceTest {
         when(porMagnitud.filtro()).thenReturn(filtroMagnitud);
         when(porMagnitud.orden()).thenReturn(ordenMagnitud);
 
+        ConfiguracionService configuracion = mock(ConfiguracionService.class);
+        when(configuracion.obtener(any(), any()))
+                .thenAnswer(invocacion -> invocacion.getArgument(1));
+        when(configuracion.entero(any(), anyInt()))
+                .thenAnswer(invocacion -> invocacion.getArgument(1));
+
         service = new DestacadasService(
                 repositorio,
                 new FabricaEstrategiasDestacadas(List.of(porMision, porMagnitud)),
+                configuracion,
                 DestacadasPorMision.NOMBRE,
                 LIMITE_PREDETERMINADO);
     }

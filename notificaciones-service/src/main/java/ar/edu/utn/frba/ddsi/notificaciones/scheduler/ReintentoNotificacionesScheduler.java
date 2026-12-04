@@ -4,11 +4,10 @@ import ar.edu.utn.frba.ddsi.notificaciones.messaging.ProductorNotificaciones;
 import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.NotificacionReintentable;
 import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioNotificaciones;
+import ar.edu.utn.frba.ddsi.notificaciones.services.configuracion.ConfiguracionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -37,26 +36,21 @@ public class ReintentoNotificacionesScheduler {
 
     private final RepositorioNotificaciones repositorioNotificaciones;
     private final ProductorNotificaciones productorNotificaciones;
-    private final long antiguedadMinutos;
-    private final int maxIntentos;
-    private final long envioColgadoMinutos;
+    private final ConfiguracionService configuracion;
 
     public ReintentoNotificacionesScheduler(
             RepositorioNotificaciones repositorioNotificaciones,
             ProductorNotificaciones productorNotificaciones,
-            @Value("${notificaciones.reintento.antiguedad-minutos:10}") long antiguedadMinutos,
-            @Value("${notificaciones.reintento.max-intentos:3}") int maxIntentos,
-            @Value("${notificaciones.reintento.envio-colgado-minutos:2}") long envioColgadoMinutos) {
+            ConfiguracionService configuracion) {
         this.repositorioNotificaciones = repositorioNotificaciones;
         this.productorNotificaciones = productorNotificaciones;
-        this.antiguedadMinutos = antiguedadMinutos;
-        this.maxIntentos = maxIntentos;
-        this.envioColgadoMinutos = envioColgadoMinutos;
+        this.configuracion = configuracion;
     }
 
-    @Scheduled(fixedDelayString = "${notificaciones.reintento.intervalo-ms:300000}",
-            initialDelayString = "${notificaciones.reintento.initial-delay-ms:60000}")
     public void reintentarPendientesAntiguas() {
+        long antiguedadMinutos = configuracion.entero(ConfiguracionService.REINTENTO_ANTIGUEDAD, 10);
+        int maxIntentos = configuracion.entero(ConfiguracionService.REINTENTO_MAX_INTENTOS, 3);
+        long envioColgadoMinutos = configuracion.entero(ConfiguracionService.REINTENTO_ENVIO_COLGADO, 2);
         int liberadas = repositorioNotificaciones.liberarEnviosColgados(
                 EstadoNotificacion.PENDIENTE, EstadoNotificacion.ENVIANDO,
                 LocalDateTime.now().minusMinutes(envioColgadoMinutos));

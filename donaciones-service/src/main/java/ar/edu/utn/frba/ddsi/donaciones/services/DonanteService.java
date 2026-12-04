@@ -526,9 +526,18 @@ public class DonanteService {
 
   @Transactional(rollbackFor = Exception.class)
   public void revisarActividades(){
+    revisarActividades(20);
+  }
+
+  /**
+   * Revisa los donantes inactivos y les avisa. Los días sin donar se configuran desde el
+   * admin (default histórico: 20).
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public void revisarActividades(int diasInactividad){
     LocalDate hoy = LocalDate.now();
     List<Donante> inactivos = repositorioDonantes.buscarInactivosParaNotificar(
-        hoy.minusDays(20), PageRequest.of(0, TAMANO_LOTE_INACTIVIDAD));
+        hoy.minusDays(diasInactividad), PageRequest.of(0, TAMANO_LOTE_INACTIVIDAD));
     for (Donante p : inactivos) {
       try {
         fabricaEstrategias.ejecutar(TipoEventoNotificacion.INACTIVIDAD_PERSONA_DONANTE, p);

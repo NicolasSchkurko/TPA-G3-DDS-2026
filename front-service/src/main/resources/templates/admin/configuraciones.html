@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <title>Configuraciones generales — DonaTrack</title>
+    <meta name="description" content="Configuración operativa del sistema DonaTrack">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=5)}">
+</head>
+
+<body class="app">
+<div th:replace="~{fragments/app-shell :: appHeader}"></div>
+
+<header class="admin-page-head">
+    <div>
+        <h1>Configuraciones generales</h1>
+        <p class="admin-page-lead">Parámetros operativos de cada servicio y reinicio administrado.
+            Los cambios se guardan en la base del servicio y pisan el default del entorno.</p>
+    </div>
+    <a class="btn btn-secondary" th:href="@{/admin}" data-back="true">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al panel
+    </a>
+</header>
+
+<main class="main-admin" id="contenido" tabindex="-1">
+    <div th:if="${exito}" class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+        <span th:text="${exito}">Operación realizada.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span th:text="${error}">No se pudo completar la operación.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+
+    <!-- ==================================================================
+         Servicios: reinicio administrado
+    =================================================================== -->
+    <section class="admin-section">
+        <h2>Servicios</h2>
+        <p class="text-muted">Reinicio administrado: el servicio se detiene y Docker lo levanta de nuevo
+            con la política de reinicio. Tarda ~90 segundos en volver a responder.</p>
+        <div class="config-servicios">
+            <div class="config-servicio" th:each="s : ${servicios}">
+                <div>
+                    <strong th:text="${s.nombre}">Servicio</strong>
+                    <div class="text-muted small" th:text="${s.descripcion}">Descripción</div>
+                </div>
+                <form th:action="@{'/admin/servicios/' + ${s.id} + '/reiniciar'}" method="post"
+                      th:attr="data-reinicio=${s.id},
+                               data-confirm=${'¿Reiniciar ' + s.nombre + '? No va a responder por ~90 segundos.'}"
+                      data-confirm-title="Reiniciar servicio"
+                      data-confirm-ok="Reiniciar"
+                      data-confirm-tone="danger">
+                    <button class="btn-eliminar" type="submit">
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Reiniciar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================================================================
+         Configuración por servicio (desplegable)
+    =================================================================== -->
+    <details class="admin-section" th:each="s : ${secciones}">
+        <summary>
+            <span class="config-summary-title" th:text="${s.titulo}">Servicio</span>
+            <span class="badge text-bg-secondary"
+                  th:text="${#lists.size(s.items)} + ' opciones'">0 opciones</span>
+        </summary>
+        <p class="text-muted" th:text="${s.descripcion}">Descripción</p>
+
+        <div th:if="${s.error != null}" class="alert alert-warning" role="alert">
+            <i class="bi bi-plug-fill me-2" aria-hidden="true"></i>
+            <span th:text="${s.error}">No se pudo leer la configuración.</span>
+        </div>
+
+        <form th:unless="${s.error != null}"
+              data-validate="off"
+              th:action="@{'/admin/configuraciones/' + ${s.id}}" method="post">
+            <div class="row g-3">
+                <div class="col-md-6" th:each="item : ${s.items}">
+                    <div class="border rounded p-3 h-100">
+                        <label class="form-label fw-semibold d-block mb-1"
+                               th:text="${item.clave}">clave</label>
+                        <span class="badge text-bg-success mb-2" th:if="${item.requiereReinicio}">
+                            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>aplica al reiniciar
+                        </span>
+                        <div class="form-text mt-0 mb-2" th:text="${item.descripcion}">descripción</div>
+
+                        <!-- Enumeración -->
+                        <select th:if="${item.tipo == 'opciones'}" class="form-select"
+                                th:name="${item.clave}">
+                            <option th:each="op : ${item.opciones}" th:value="${op}"
+                                    th:text="${op}" th:selected="${op == item.valor}">opción</option>
+                        </select>
+
+                        <!-- Booleano -->
+                        <select th:if="${item.tipo == 'booleano'}" class="form-select"
+                                th:name="${item.clave}">
+                            <option value="true" th:selected="${item.valor == 'true'}">Sí</option>
+                            <option value="false" th:selected="${item.valor == 'false'}">No</option>
+                        </select>
+
+                        <!-- Cron en formato humano -->
+                        <div th:if="${item.tipo == 'cron'}">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label small mb-0">Frecuencia</label>
+                                    <select class="form-select"
+                                            th:name="'cfg-modo-' + ${item.clave}"
+                                            th:attr="data-cron-modo=${item.clave}">
+                                        <option value="diario" th:selected="${item.cronModo == 'diario'}">
+                                            Todos los días
+                                        </option>
+                                        <option value="mensual" th:selected="${item.cronModo == 'mensual'}">
+                                            Una vez por mes
+                                        </option>
+                                        <option value="cada-n-horas" th:selected="${item.cronModo == 'cada-n-horas'}">
+                                            Cada N horas
+                                        </option>
+                                        <option value="avanzado" th:selected="${item.cronModo == 'avanzado'}">
+                                            Avanzado (cron)
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-6" th:attr="data-cron-group=${item.clave},
+                                                            data-cron-when='diario,mensual'">
+                                    <label class="form-label small mb-0">Hora</label>
+                                    <input type="time" class="form-control"
+                                           th:name="'cfg-hora-' + ${item.clave}"
+                                           th:value="${item.cronHora}">
+                                </div>
+                                <div class="col-6" th:attr="data-cron-group=${item.clave},
+                                                            data-cron-when='cada-n-horas'">
+                                    <label class="form-label small mb-0">Cada cuántas horas</label>
+                                    <input type="number" min="1" max="23" class="form-control"
+                                           th:name="'cfg-horas-' + ${item.clave}"
+                                           th:value="${item.cronCadaHoras}">
+                                </div>
+                                <div class="col-6" th:attr="data-cron-group=${item.clave},
+                                                            data-cron-when='mensual'">
+                                    <label class="form-label small mb-0">Día del mes</label>
+                                    <input type="number" min="1" max="28" class="form-control"
+                                           th:name="'cfg-dia-' + ${item.clave}"
+                                           th:value="${item.cronDia}">
+                                </div>
+                                <div class="col-12" th:attr="data-cron-group=${item.clave},
+                                                             data-cron-when='avanzado'">
+                                    <label class="form-label small mb-0">Expresión cron</label>
+                                    <input type="text" class="form-control"
+                                           th:name="${item.clave}" th:value="${item.valor}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Intervalo en ms como número + unidad -->
+                        <div th:if="${item.tipo == 'entero' and item.msValor != null}">
+                            <div class="input-group">
+                                <input type="number" step="any" min="0" class="form-control"
+                                       th:name="'cfg-base-' + ${item.clave}"
+                                       th:value="${item.msValor}">
+                                <select class="form-select config-unidad"
+                                        th:name="'cfg-unidad-' + ${item.clave}">
+                                    <option value="segundos" th:selected="${item.msUnidad == 'segundos'}">
+                                        segundos
+                                    </option>
+                                    <option value="minutos" th:selected="${item.msUnidad == 'minutos'}">
+                                        minutos
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Texto / entero común -->
+                        <input th:if="${item.tipo != 'opciones' and item.tipo != 'booleano'
+                                       and item.tipo != 'cron' and item.msValor == null}"
+                               type="text" class="form-control"
+                               th:name="${item.clave}" th:value="${item.valor}">
+
+                        <div class="form-text" th:text="'Default del entorno: ' + ${item.defecto}">Default</div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-nuevo mt-3" type="submit">
+                <i class="bi bi-save" aria-hidden="true"></i> Guardar cambios
+            </button>
+        </form>
+    </details>
+</main>
+
+<div th:replace="~{fragments/app-shell :: appFooter}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        "use strict";
+
+        // Muestra solo los campos que corresponden al modo de cron elegido.
+        document.querySelectorAll("[data-cron-modo]").forEach(function (select) {
+            const clave = select.dataset.cronModo;
+            function actualizar() {
+                document.querySelectorAll('[data-cron-group="' + clave + '"]').forEach(function (grupo) {
+                    grupo.hidden = grupo.dataset.cronWhen.split(",").indexOf(select.value) === -1;
+                });
+            }
+            select.addEventListener("change", actualizar);
+            actualizar();
+        });
+
+        // Cooldown tras reiniciar: deshabilita el botón y recarga la página cuando el
+        // servicio debería haber vuelto (~90s; se usa un margen de 120s).
+        const COOLDOWN_MS = 120000;
+        document.querySelectorAll("form[data-reinicio]").forEach(function (form) {
+            const servicio = form.dataset.reinicio;
+            const clave = "tpa-reinicio-" + servicio;
+            const boton = form.querySelector('button[type="submit"]');
+            const hasta = Number(sessionStorage.getItem(clave) || 0);
+            if (hasta > Date.now()) {
+                boton.disabled = true;
+                boton.innerHTML = '<i class="bi bi-hourglass-split"></i> Reiniciando…';
+                const espera = Math.min(hasta - Date.now() + 5000, COOLDOWN_MS);
+                setTimeout(function () { location.reload(); }, espera);
+            }
+            form.addEventListener("submit", function () {
+                sessionStorage.setItem(clave, String(Date.now() + COOLDOWN_MS));
+            });
+        });
+    })();
+</script>
+</body>
+</html>

@@ -10,6 +10,9 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.matchmaking.ResultadoMatchmakingDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.FormularioRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.FormularioResumenDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.AsignadorDonaciones;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.AlgoritmosDeAsignacion.AlgoritmoAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.AlgoritmosDeAsignacion.CompatibilidadSemantica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.AlgoritmosDeAsignacion.SubAtendidos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.PropuestaAsignacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.ResultadoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.Bien;
@@ -24,6 +27,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.NecesidadRecu
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.*;
+import ar.edu.utn.frba.ddsi.donaciones.services.configuracion.ConfiguracionService;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
@@ -65,6 +69,7 @@ public class DonacionService {
   private final ProductorLogistica productorLogistica;
   private final TransactionTemplate requiereNuevaTransaccion;
   private final Counter donacionesCreadas;
+  private final ConfiguracionService configuracion;
 
   public DonacionService(GestorAsignaciones gestorAsignaciones,
                          GestorFormulario gestorFormulario, GestorMatchmaking gestorMatchmaking,
@@ -78,6 +83,26 @@ public class DonacionService {
                          ProductorLogistica productorLogistica,
                          PlatformTransactionManager transactionManager,
                          MeterRegistry metricas) {
+    this(gestorAsignaciones, gestorFormulario, gestorMatchmaking, gestorCatalogo,
+        repositorioDonaciones, repositorioDonantes, repositorioFormularios,
+        repositorioEntidadesBeneficiarias, repositorioDeResultadosMatchmaking,
+        repositorioBienes, productorLogistica, transactionManager, metricas, null);
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired
+  public DonacionService(GestorAsignaciones gestorAsignaciones,
+                         GestorFormulario gestorFormulario, GestorMatchmaking gestorMatchmaking,
+                         GestorCatalogo gestorCatalogo,
+                         RepositorioDeDonaciones repositorioDonaciones,
+                         RepositorioDeDonantes repositorioDonantes,
+                         RepositorioDeFormularios repositorioFormularios,
+                         RepositorioDeEntidadesBeneficiarias repositorioEntidadesBeneficiarias,
+                         RepositorioDeResultadosMatchmaking repositorioDeResultadosMatchmaking,
+                         RepositorioDeBienes repositorioBienes,
+                         ProductorLogistica productorLogistica,
+                         PlatformTransactionManager transactionManager,
+                         MeterRegistry metricas,
+                         ConfiguracionService configuracion) {
     this.donacionesCreadas = Counter.builder("tpa.donaciones.creadas")
         .description("Donaciones generadas a partir de formularios")
         .register(metricas);
@@ -94,6 +119,7 @@ public class DonacionService {
     this.repositorioDeResultadosMatchmaking = repositorioDeResultadosMatchmaking;
     this.repositorioBienes = repositorioBienes;
     this.productorLogistica = productorLogistica;
+    this.configuracion = configuracion;
   }
 
   @Transactional(readOnly = true)
@@ -202,8 +228,28 @@ public class DonacionService {
     List<EntidadBeneficiaria> entidades = repositorioEntidadesBeneficiarias.obtenerTodasActivas();
     Map<UUID, Integer> cantidadesVigentes = calcularCantidadesVigentes(entidades, entregasPorNecesidad);
     new AsignadorDonaciones(gestorMatchmaking, gestorAsignaciones,
-            repositorioDeResultadosMatchmaking, conteosPorEntidad, cantidadesVigentes)
+            repositorioDeResultadosMatchmaking, conteosPorEntidad, cantidadesVigentes,
+            seleccionarAlgoritmos(conteosPorEntidad))
             .procesarMatchmaking(donacion, entidades);
+  }
+
+  /**
+   * Traduce la configuracion del admin a la lista de algoritmos del asignador. Con
+   * {@code null} (tests o sin configuracion) corren ambos, como históricamente.
+   */
+  private List<AlgoritmoAsignacion> seleccionarAlgoritmos(Map<UUID, Integer> conteosPorEntidad) {
+    if (configuracion == null) {
+      return null;
+    }
+    String modo = configuracion.obtener(ConfiguracionService.ALGORITMOS, "ambos");
+    List<AlgoritmoAsignacion> algoritmos = new ArrayList<>();
+    if ("ambos".equals(modo) || "compatibilidad".equals(modo)) {
+      algoritmos.add(new CompatibilidadSemantica());
+    }
+    if ("ambos".equals(modo) || "subatendidos".equals(modo)) {
+      algoritmos.add(new SubAtendidos(conteosPorEntidad));
+    }
+    return algoritmos.isEmpty() ? null : algoritmos;
   }
 
   /** Progreso por necesidad sin navegar donaciones: usa las filas agregadas por fecha. */
