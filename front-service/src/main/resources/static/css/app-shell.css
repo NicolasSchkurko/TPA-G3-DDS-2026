@@ -800,7 +800,7 @@ body.site-info-open {
     .app-footer-nav {
         grid-column: 1 / -1;
         justify-self: stretch;
-        justify-content: flex-start;
+        justify-content: space-around;
         gap: 0;
         border-top: 1px solid var(--line);
         padding-top: 0;
@@ -827,8 +827,11 @@ body.site-info-open {
 
     .app-footer-legal {
         flex-wrap: wrap;
+        justify-content: center;
         gap: 0 var(--gap-2);
         min-width: 0;
+        width: 100%;
+        text-align: center;
     }
 
     .app-footer-legal a {

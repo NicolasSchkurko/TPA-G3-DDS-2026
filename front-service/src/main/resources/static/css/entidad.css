@@ -1212,8 +1212,34 @@
 }
 
 @media (max-width: 860px) {
+    .beneficiary-map-page {
+        height: auto;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
     .map-main {
         display: block;
+    }
+
+    .beneficiary-map-page .map-main {
+        flex: 0 0 auto;
+        height: calc(100dvh - var(--header-h) - 180px);
+        min-height: 360px;
+    }
+
+    .beneficiary-map-page .beneficiary-map,
+    .beneficiary-map-page .ddsi-map {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .beneficiary-map-page .app-footer {
+        display: block;
+        position: relative;
+        z-index: 1;
+        flex: 0 0 auto;
     }
 
     .donor-sidebar {
