@@ -151,7 +151,7 @@ body.app > main {
 }
 
 /* ---------- Tabs de rol ---------- */
-.role-tabs {
+.app-header-inner > .role-tabs {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -454,7 +454,7 @@ body.app > main {
         padding: 0 var(--gap-2);
     }
 
-    .role-tabs {
+    .app-header-inner > .role-tabs {
         max-width: calc(100% - 112px);
     }
 
