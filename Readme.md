@@ -4,6 +4,12 @@ Plataforma de donaciones de bienes con incentivos para donantes (gamificación),
 
 [![CI](https://github.com/NicolasSchkurko/TPA-G3-DDS-2026/actions/workflows/ci.yml/badge.svg)](https://github.com/NicolasSchkurko/TPA-G3-DDS-2026/actions/workflows/ci.yml)
 
+## Demo
+
+![TPA G3 — DonaTrack](docs/donatrack-demo.gif)
+
+Recorrido por las pantallas principales: mapa público de donaciones, panel de administración, seguimiento logístico en tiempo real y gamificación.
+
 **Integrantes:**
 - María Mercedes Otero
 - Nicolas Pannunzio
