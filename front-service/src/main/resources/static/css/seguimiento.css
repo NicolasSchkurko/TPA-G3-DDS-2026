@@ -3,15 +3,22 @@
    ========================================================= */
 
 .seguimiento-body {
+    height: 100dvh;
     min-height: 100dvh;
+    overflow: hidden;
+}
+
+.seguimiento-body > .app-header {
+    flex: 0 0 var(--header-h);
 }
 
 .seguimiento-body .app-footer {
+    flex: 0 0 auto;
     margin-top: 0;
 }
 
-.seguimiento-shell {
-    flex: 1 1 auto;
+.seguimiento-body > .seguimiento-shell {
+    flex: 1 1 0%;
     width: 100%;
     min-height: 0;
     padding: 0;
@@ -20,8 +27,8 @@
 .seguimiento-map-shell {
     position: relative;
     width: 100%;
-    height: clamp(620px, calc(100dvh - 76px), 980px);
-    min-height: 520px;
+    height: 100%;
+    min-height: 0;
     overflow: hidden;
     background: var(--map-bg);
 }
@@ -432,11 +439,12 @@
 @media (max-width: 900px) {
     .seguimiento-body {
         height: auto;
+        min-height: 100dvh;
         overflow-x: hidden;
         overflow-y: auto;
     }
 
-    .seguimiento-shell {
+    .seguimiento-body > .seguimiento-shell {
         flex: 0 0 auto;
     }
 
