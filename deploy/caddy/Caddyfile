@@ -72,3 +72,9 @@ logisticas.134.65.51.41.nip.io {
 auth.134.65.51.41.nip.io {
 	reverse_proxy keycloak:8080
 }
+
+# Uploader propio de imágenes (compatible con la API de catbox; catbox bloquea
+# IPs de datacenter). Reemplaza al hosting externo en IMAGENES_UPLOAD_URL.
+img.134.65.51.41.nip.io {
+	reverse_proxy uploads:8000
+}

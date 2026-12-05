@@ -36,6 +36,12 @@ sed -i \
   -e 's|^KEYCLOAK_ADMIN_BASE_URI=.*|KEYCLOAK_ADMIN_BASE_URI=http://keycloak:8080/admin|' \
   front-service/.env
 
+# P5: catbox.moe bloquea IPs de datacenter ("Invalid uploader" 412). El front
+# sube a un uploader propio compatible con la misma API (deploy/uploads).
+grep -q '^IMAGENES_UPLOAD_URL=' front-service/.env || \
+  printf 'IMAGENES_UPLOAD_URL=https://img.134.65.51.41.nip.io/upload\n' >> front-service/.env
+sed -i 's|^IMAGENES_UPLOAD_URL=.*|IMAGENES_UPLOAD_URL=https://img.134.65.51.41.nip.io/upload|' front-service/.env
+
 sed -i 's|jdbc:mysql://[0-9.]*:3306|jdbc:mysql://191.232.55.109:3306|' \
   donaciones-service/.env incentivos-service/.env notificaciones-service/.env
 grep -q '^MYSQL_HOST=' .env && sed -i 's|^MYSQL_HOST=.*|MYSQL_HOST=191.232.55.109|' .env
@@ -99,8 +105,18 @@ services:
       - keycloak-data:/opt/keycloak/data
     mem_limit: 1g
     restart: unless-stopped
+  uploads:
+    build: { context: ./deploy/uploads }
+    container_name: tpa-uploads
+    environment:
+      PUBLIC_BASE: https://img.134.65.51.41.nip.io
+    volumes:
+      - uploads-data:/data
+    mem_limit: 64m
+    restart: unless-stopped
 volumes:
   keycloak-data: {}
+  uploads-data: {}
 EOF
 
 # Los servicios async viven en Azure (P3): en vm1 no deben existir duplicados
@@ -109,6 +125,6 @@ sudo docker compose rm -sf incentivos-service notificaciones-service >/dev/null 
 # --force-recreate caddy: el Caddyfile llega por bind de archivo y rsync lo
 # reemplaza por inodo nuevo; sin recrear, el contenedor sigue viendo el viejo.
 sudo docker compose up -d --force-recreate caddy front-service donaciones-service logisticas-service grpc-proxy
-sudo docker compose up -d keycloak
+sudo docker compose up -d keycloak uploads
 sudo docker compose ps --format '{{.Name}} {{.Status}}'
 REMOTE
