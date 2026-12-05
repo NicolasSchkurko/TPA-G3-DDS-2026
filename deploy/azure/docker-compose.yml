@@ -1,0 +1,103 @@
+# Deploy de la capa datos+async en Azure (tpa-data)
+#
+# Los secretos NO se versionan: se inyectan desde ~/tpa-data/.env
+# (ver env.example) y desde los .env por servicio (no versionados).
+#
+# Contexto de build: el código se sincroniza en /home/ubuntu/tpa-app
+# (rsync del repo con --exclude '.env').
+x-logging: &default-logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+x-health: &default-health
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 70s
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: tpa-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports: [ "3306:3306" ]
+    volumes: [ mysql-data:/var/lib/mysql, ./mysql-init:/docker-entrypoint-initdb.d:ro ]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 300s
+    mem_limit: 1g
+    restart: unless-stopped
+    logging: *default-logging
+  rabbitmq:
+    build: { context: ./rabbitmq }
+    container_name: tpa-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-tpa}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports: [ "5672:5672", "15692:15692" ]
+    volumes: [ rabbit-data:/var/lib/rabbitmq ]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *default-logging
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: tpa-n8n
+    environment:
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_HOST: localhost
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+    # Solo loopback: la UI entra por túnel SSH; los webhooks, por red interna.
+    ports: [ "127.0.0.1:5678:5678" ]
+    volumes: [ n8n-data:/home/node/.n8n ]
+    mem_limit: 1g
+    restart: unless-stopped
+    logging: *default-logging
+  incentivos-service:
+    build: { context: /home/ubuntu/tpa-app, dockerfile: incentivos-service/Dockerfile }
+    container_name: tpa-incentivos
+    env_file: /home/ubuntu/tpa-app/incentivos-service/.env
+    ports: [ "8082:8082" ]
+    environment:
+      SERVER_PORT: 8082
+      IPS_INTERNAS: 127.0.0.1,134.65.51.41,144.33.2.80
+      SERVICIOS_INTERNOS: donaciones-service,front-service,prometheus
+      DONACIONES_URL: https://donaciones.134.65.51.41.nip.io
+      NOTIFICACIONES_URL: http://notificaciones-service:8083/api
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      <<: *default-health
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health/readiness"]
+  notificaciones-service:
+    build: { context: /home/ubuntu/tpa-app, dockerfile: notificaciones-service/Dockerfile }
+    container_name: tpa-notificaciones
+    env_file: /home/ubuntu/tpa-app/notificaciones-service/.env
+    ports: [ "8083:8083" ]
+    environment:
+      SERVER_PORT: 8083
+      IPS_INTERNAS: 127.0.0.1,134.65.51.41,144.33.2.80
+      SERVICIOS_INTERNOS: incentivos-service,front-service,donaciones-service,prometheus
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      <<: *default-health
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health/readiness"]
+volumes:
+  mysql-data: {}
+  rabbit-data: {}
+  n8n-data:
+    external: true
+    name: tpa-n8n-data

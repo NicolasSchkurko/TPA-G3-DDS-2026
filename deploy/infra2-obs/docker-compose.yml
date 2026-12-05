@@ -6,7 +6,7 @@ services:
     image: prom/alertmanager:v0.27.0
     container_name: obs-alertmanager
     environment:
-      WATCHDOG_URL: "https://hc-ping.com/a75dc775-a50f-41e4-a936-c681a4c56878"
+      WATCHDOG_URL: "${WATCHDOG_URL:-}"
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
@@ -79,14 +79,14 @@ services:
     container_name: obs-grafana
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_ADMIN_PASSWORD:-admin}
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_SERVER_ROOT_URL: https://grafana.144.33.2.80.nip.io
       GF_SERVER_DOMAIN: grafana.144.33.2.80.nip.io
       GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
       GF_AUTH_GENERIC_OAUTH_NAME: DonaTrack
       GF_AUTH_GENERIC_OAUTH_CLIENT_ID: grafana
-      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: grafana-dev-secret
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GRAFANA_OIDC_CLIENT_SECRET:-grafana-dev-secret}
       GF_AUTH_GENERIC_OAUTH_SCOPES: openid profile email
       GF_AUTH_GENERIC_OAUTH_AUTH_URL: https://auth.144.33.2.80.nip.io/realms/ddsi/protocol/openid-connect/auth
       GF_AUTH_GENERIC_OAUTH_TOKEN_URL: http://keycloak:8080/realms/ddsi/protocol/openid-connect/token
@@ -101,7 +101,7 @@ services:
       MYSQL_HOST: 191.232.55.109
       MYSQL_PORT: "3306"
       MYSQL_USER: ddsi_app
-      MYSQL_PASSWORD: c767822238d87b0aedf1225b1eb554b4
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-}
       MYSQL_DATABASE_DONACIONES: donaciones_db
       MYSQL_DATABASE_INCENTIVOS: incentivos_db
     volumes:
