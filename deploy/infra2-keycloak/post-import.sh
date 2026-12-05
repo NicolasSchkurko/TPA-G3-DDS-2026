@@ -37,6 +37,11 @@ for U in admin donante chofer entidad; do
     --rolename view-consent --rolename delete-account >/dev/null 2>&1 || true
 done
 
+# 4b) Roles del service account front-registration (crear usuarios por admin API)
+SACC=$($KC get clients -r ddsi -q clientId=front-registration --fields id --format json | grep -oE '[a-f0-9]{8}-[a-f0-9-]{27,}' | head -1)
+SUSER=$($KC get clients/$SACC/service-account-user -r ddsi --fields id --format json | grep -oE '[a-f0-9]{8}-[a-f0-9-]{27,}' | head -1)
+$KC add-roles -r ddsi --uid "$SUSER" --cclientid realm-management --rolename manage-users --rolename view-realm >/dev/null 2>&1 || true
+
 # 5) Temas explícitos (sin esto el SPA de cuentas ignora logoUrl del theme)
 $KC update realms/ddsi -s loginTheme=donatrack -s accountTheme=donatrack \
   -s adminTheme=donatrack -s emailTheme=donatrack >/dev/null
