@@ -29,8 +29,11 @@ sed -i 's|jdbc:mysql://144\.33\.2\.80:3306|jdbc:mysql://10.0.0.83:3306|' \
 sed -i 's|^RABBITMQ_HOST=144\.33\.2\.80|RABBITMQ_HOST=10.0.0.83|' \
   front-service/.env donaciones-service/.env incentivos-service/.env \
   notificaciones-service/.env logisticas-service/.env
-sed -i 's|^CLIENTES_HTTP_READ_TIMEOUT_MS=.*|CLIENTES_HTTP_READ_TIMEOUT_MS=20000|' \
+sed -i 's|^CLIENTES_HTTP_READ_TIMEOUT_MS=.*|CLIENTES_HTTP_READ_TIMEOUT_MS=180000|' \
   incentivos-service/.env
+# Invariante del outbox n8n: read-timeout (180 s) < lease (300 s). El workflow de
+# n8n procesa imágenes con IA en un servidor externo y puede tardar minutos; el
+# lease evita reclamar la publicación mientras el POST sigue en vuelo.
 
 cat > docker-compose.override.yml <<'EOF'
 x-vm1-hosts: &vm1hosts
