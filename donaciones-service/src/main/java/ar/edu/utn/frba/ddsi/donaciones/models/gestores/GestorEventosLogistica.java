@@ -76,6 +76,10 @@ public class GestorEventosLogistica {
         manejarInicioRuta(evento);
         break;
       case "ENTREGA_CONFIRMADA":
+      // Logística publica RECEPCION_CONFIRMADA cuando la entidad confirma la recepción
+      // (GestorPublicacionEventos). El contrato quedó desalineado y el evento se ignoraba
+      // como "desconocido": la donación nunca pasaba a ENTREGADO.
+      case "RECEPCION_CONFIRMADA":
         manejarEntregaConfirmada(evento);
         break;
       case "ENTREGA_FALLIDA":
