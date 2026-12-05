@@ -22,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class PublicacionesN8nService {
 
     private static final long LEASE_SEGUNDOS = 300;
+    /** Ventana para el callback asíncrono de n8n (AI Horde puede tardar minutos). */
+    private static final long LEASE_CALLBACK_SEGUNDOS = 7200;
     private static final long RETRASO_BASE_SEGUNDOS = 30;
     private static final long RETRASO_MAXIMO_SEGUNDOS = 3600;
     private static final int MAX_INTENTOS = 10;
@@ -67,6 +69,23 @@ public class PublicacionesN8nService {
                     return new PublicacionReclamada(publicacion.getId(), publicacion.comoDto(),
                             publicacion.getIntentos());
                 });
+    }
+
+    /**
+     * Extiende el lease de una publicación ya entregada a n8n que espera el callback
+     * asíncrono con la imagen. Sin esto, el scheduler la reenviaría al vencer el lease.
+     */
+    @Transactional
+    public void esperarCallback(UUID id) {
+        repositorio.findById(id).ifPresent(publicacion ->
+                publicacion.reclamarHasta(
+                        LocalDateTime.now().plusSeconds(LEASE_CALLBACK_SEGUNDOS)));
+    }
+
+    /** Id de insignia asociado a la fila (vacío si no tiene o ya fue confirmada). */
+    public java.util.Optional<UUID> insigniaDe(UUID id) {
+        return repositorio.findById(id)
+                .map(PublicacionPendienteN8n::getIdInsignia);
     }
 
     /**

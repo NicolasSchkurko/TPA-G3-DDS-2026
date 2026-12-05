@@ -9,6 +9,7 @@ import ar.edu.utn.frba.ddsi.incentivos.services.PublicacionesN8nService.Publicac
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -99,34 +100,51 @@ public class N8nClient {
 
     private void enviar(PublicacionReclamada reclamada) {
         try {
+            reclamada.contenido().setOutboxId(reclamada.id());
             var respuesta = restTemplate.postForEntity(
                     n8nUrl, reclamada.contenido(), Map.class);
             Object valorUrl = respuesta.getBody() == null
                     ? null : respuesta.getBody().get("urlImagen");
-            if (reclamada.contenido().getIdInsignia() != null) {
-                if (!(valorUrl instanceof String urlImagen) || urlImagen.isBlank()) {
-                    throw new IllegalStateException(
-                            "n8n no devolvio una urlImagen para la insignia generada");
-                }
-                if (insignias != null) {
-                    Insignia insignia = insignias.findById(
-                                    reclamada.contenido().getIdInsignia())
-                            .orElseThrow(() -> new IllegalStateException(
-                                    "No existe la insignia "
-                                            + reclamada.contenido().getIdInsignia()));
-                    insignia.actualizar(null, null, urlImagen);
-                    insignias.save(insignia);
-                }
+            if (reclamada.contenido().getIdInsignia() == null) {
+                // Publicación sin imagen asociada: el ACK del webhook alcanza.
+                publicaciones.confirmar(reclamada.id());
+                log.info("Publicacion {} enviada a {} en el intento {}",
+                        reclamada.id(), reclamada.contenido().getRedSocial(),
+                        reclamada.intentos());
+                return;
             }
-            publicaciones.confirmar(reclamada.id());
-            log.info("Publicacion {} enviada a {} en el intento {}",
-                    reclamada.id(), reclamada.contenido().getRedSocial(),
-                    reclamada.intentos());
+            if (valorUrl instanceof String urlImagen && !urlImagen.isBlank()) {
+                // n8n respondió sincrónicamente con la imagen (compatibilidad).
+                actualizarImagenInsignia(reclamada.contenido().getIdInsignia(), urlImagen);
+                publicaciones.confirmar(reclamada.id());
+                log.info("Publicacion {} enviada a {} en el intento {}",
+                        reclamada.id(), reclamada.contenido().getRedSocial(),
+                        reclamada.intentos());
+                return;
+            }
+            // P6: n8n responde el ACK al instante y hace callback con la imagen
+            // cuando termina el procesamiento (AI Horde tarda minutos). El lease
+            // se extiende para no reenviar mientras se espera el callback.
+            publicaciones.esperarCallback(reclamada.id());
+            log.info("Publicacion {} entregada a n8n; se espera el callback con la imagen",
+                    reclamada.id());
         } catch (RestClientException | IllegalStateException exception) {
             publicaciones.reintentar(reclamada.id(), LocalDateTime.now(),
                     exception.getMessage());
             log.warn("No se pudo enviar la publicacion {} en el intento {}; se reintentara",
                     reclamada.id(), reclamada.intentos(), exception);
         }
+    }
+
+    /** Actualiza la imagen de la insignia (lo usan el envío sincrónico y el callback). */
+    public void actualizarImagenInsignia(UUID idInsignia, String urlImagen) {
+        if (insignias == null) {
+            return;
+        }
+        Insignia insignia = insignias.findById(idInsignia)
+                .orElseThrow(() -> new IllegalStateException(
+                        "No existe la insignia " + idInsignia));
+        insignia.actualizar(null, null, urlImagen);
+        insignias.save(insignia);
     }
 }

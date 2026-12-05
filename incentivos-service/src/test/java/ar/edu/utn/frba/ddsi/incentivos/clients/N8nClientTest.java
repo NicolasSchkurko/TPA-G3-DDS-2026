@@ -157,6 +157,28 @@ class N8nClientTest {
     }
 
     @Test
+    @DisplayName("con insignia y ACK del webhook espera el callback en vez de confirmar (P6)")
+    void esperaCallbackCuandoN8nRespondeAck() throws Exception {
+        givenWebhook(WEBHOOK);
+        UUID id = UUID.randomUUID();
+        PerfilPublicacionDTO contenido = new PerfilPublicacionDTO(
+                "img", "texto", "discord", "Ana", UUID.randomUUID(), UUID.randomUUID());
+        when(publicaciones.reclamarSiguiente(any()))
+                .thenReturn(Optional.of(new PublicacionReclamada(id, contenido, 1)))
+                .thenReturn(Optional.empty());
+
+        server.expect(requestTo(WEBHOOK))
+              .andExpect(jsonPath("$.outboxId").value(id.toString()))
+              .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+        client.procesarPendientes();
+
+        server.verify();
+        verify(publicaciones).esperarCallback(id);
+        verify(publicaciones, never()).confirmar(id);
+    }
+
+    @Test
     @DisplayName("si el webhook falla, agenda el reintento y no lo propaga")
     void reintentaLaPublicacionSiFalla() throws Exception {
         givenWebhook(WEBHOOK);

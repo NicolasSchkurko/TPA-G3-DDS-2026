@@ -71,7 +71,7 @@ services:
     environment:
       SERVER_PORT: 8082
       IPS_INTERNAS: 127.0.0.1,134.65.51.41,144.33.2.80
-      SERVICIOS_INTERNOS: donaciones-service,front-service,prometheus
+      SERVICIOS_INTERNOS: donaciones-service,front-service,prometheus,n8n
       DONACIONES_URL: https://donaciones.134.65.51.41.nip.io
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
     mem_limit: 512m

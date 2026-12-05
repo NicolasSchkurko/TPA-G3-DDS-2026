@@ -41,3 +41,27 @@ cd ~/tpa-data && sudo docker compose up -d --build
   los webhooks son internos (nunca públicos).
 - El volumen `tpa-n8n-data` se migró desde infra-2 con workflows y credenciales
   (tar del volumen). n8n viejo quedó detenido como standby.
+
+## Publicación de insignias asíncrona (P6)
+
+El workflow "aihorde con loop..." genera la imagen con AI Horde, la sube a R2 y
+avisa el resultado a incentivos. Para no bloquear el outbox durante minutos:
+
+1. `Webhook2` responde con `responseMode: onReceived` (200 inmediato) y sigue
+   procesando en segundo plano.
+2. Al terminar, el nodo `Callback incentivos` hace
+   `POST http://incentivos-service:8082/api/publicaciones/{outboxId}/resultado`
+   con `{"exito": true, "urlImagen": "..."}`. Si AI Horde falla, incentivos
+   reintenta por lease (no se pierde la publicación).
+
+Aplicar el patch (con n8n detenido, ver cabecera del script):
+
+```bash
+python3 deploy/azure/n8n/patch-workflow-async.py /tmp/n8n.sqlite
+```
+
+El callback entra por la red interna de Docker: `incentivos-service` debe tener
+`n8n` en `SERVICIOS_INTERNOS` (ya incluido en `docker-compose.yml`). Sin eso el
+ACL del servicio responde 403. El webhook de n8n ya no espera la imagen, así
+que incentivos extiende el lease 2 h (`esperarCallback`) hasta que llegue el
+callback.
