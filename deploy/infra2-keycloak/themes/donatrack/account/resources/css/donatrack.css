@@ -1,0 +1,208 @@
+/* Branding DonaTrack para la consola de cuenta (Keycloak 26 / PatternFly 5).
+ * La consola trae masthead y sidebar oscuros por defecto; acá se fuerza la
+ * paleta clara de DonaTrack y se cubren todos los estados del nav. */
+:root {
+  --dt-green: #1b7838;
+  --dt-green-dark: #145c2b;
+  --dt-green-soft: #eef5f0;
+  --dt-ink: #172019;
+  --dt-line: #dfe7e1;
+
+  /* Paleta primaria de PatternFly: botones, links, activos, jump links, checks. */
+  --pf-v5-global--primary-color--100: #1b7838;
+  --pf-v5-global--primary-color--200: #145c2b;
+  --pf-v5-global--link--Color: #145c2b;
+  --pf-v5-global--link--Color--hover: #1b7838;
+  --pf-v5-global--active-color--100: #1b7838;
+  --pf-v5-global--active-color--200: #145c2b;
+  --pf-v5-global--active-color--300: #0f3f1e;
+  --pf-v5-global--active-color--400: #0b2e16;
+}
+
+body {
+  font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--dt-ink);
+}
+
+a { color: var(--dt-green-dark); }
+
+/* ---------- Header / masthead ---------- */
+[data-testid="page-header"],
+.pf-v5-c-masthead,
+.pf-c-masthead {
+  background: var(--dt-green) !important;
+  background-color: var(--dt-green) !important;
+}
+
+[data-testid="page-header"] .pf-v5-c-masthead__main,
+[data-testid="page-header"] .pf-v5-c-masthead__content,
+.pf-v5-c-masthead__main,
+.pf-v5-c-masthead__content {
+  background: transparent !important;
+}
+
+/* La toolbar del header trae su propio fondo negro por defecto. */
+[data-testid="page-header"] .pf-v5-c-toolbar,
+.pf-v5-c-masthead .pf-v5-c-toolbar {
+  --pf-v5-c-toolbar--BackgroundColor: transparent !important;
+  background-color: transparent !important;
+}
+
+[data-testid="page-header"] a,
+[data-testid="page-header"] .pf-v5-c-button,
+[data-testid="page-header"] .pf-v5-c-menu-toggle,
+[data-testid="page-header"] .pf-v5-c-masthead__content {
+  color: #ffffff !important;
+}
+
+/* "Back to DonaTrack": es un link-button, y la regla genérica de links lo
+   pintaba verde (invisible sobre el header verde). */
+[data-testid="page-header"] .pf-v5-c-button.pf-m-link,
+[data-testid="page-header"] .pf-v5-c-button.pf-m-link:hover,
+[data-testid="page-header"] .pf-v5-c-button.pf-m-link:focus,
+[data-testid="page-header"] .pf-v5-c-button.pf-m-link.pf-m-inline {
+  color: #ffffff !important;
+  text-decoration-color: #ffffff !important;
+}
+
+/* Menú flotante del usuario ("Sign out"): fondo blanco y texto legible.
+   PF lo pega al header, por eso hay que resetear el color que hereda de ahí. */
+.pf-v5-c-menu,
+.pf-v5-c-menu__content,
+.pf-v5-c-menu__list {
+  background-color: #ffffff !important;
+}
+
+.pf-v5-c-menu .pf-v5-c-menu__item,
+.pf-v5-c-menu .pf-v5-c-menu__item *,
+.pf-v5-c-menu .pf-v5-c-menu__item-text {
+  color: var(--dt-ink) !important;
+}
+
+.pf-v5-c-menu .pf-v5-c-menu__item:hover,
+.pf-v5-c-menu .pf-v5-c-menu__item.pf-m-focus,
+.pf-v5-c-menu .pf-v5-c-menu__item:focus {
+  background-color: var(--dt-green-soft) !important;
+}
+
+.pf-v5-c-menu .pf-v5-c-menu__item:hover *,
+.pf-v5-c-menu .pf-v5-c-menu__item.pf-m-focus *,
+.pf-v5-c-menu .pf-v5-c-menu__item:focus * {
+  color: var(--dt-green-dark) !important;
+}
+
+/* Hover/active de los controles del header: blanco translúcido, nunca gris. */
+[data-testid="page-header"] .pf-v5-c-button:hover,
+[data-testid="page-header"] .pf-v5-c-button.pf-m-hover,
+[data-testid="page-header"] .pf-v5-c-button:active,
+[data-testid="page-header"] .pf-v5-c-button.pf-m-active,
+[data-testid="page-header"] .pf-v5-c-menu-toggle:hover,
+[data-testid="page-header"] .pf-v5-c-menu-toggle.pf-m-expanded {
+  background-color: rgba(255, 255, 255, .15) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- Sidebar ---------- */
+.pf-v5-c-page__sidebar {
+  background-color: #ffffff !important;
+  border-inline-end: 1px solid var(--dt-line) !important;
+}
+
+/* ---------- Nav: base y todos los estados ---------- */
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link {
+  background-color: transparent !important;
+  color: var(--dt-ink) !important;
+}
+
+/* Hover, foco, click y grupo expandido: verde suave. */
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:hover,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-hover,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:focus,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-focus,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:active,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-active,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__item.pf-m-expanded > .pf-v5-c-nav__link {
+  background-color: var(--dt-green-soft) !important;
+  color: var(--dt-green-dark) !important;
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:hover *,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-hover *,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:focus *,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-focus *,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:active *,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-active *,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__item.pf-m-expanded > .pf-v5-c-nav__link * {
+  color: var(--dt-green-dark) !important;
+}
+
+/* Item actual (incluye subitems anidados). */
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-current,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-current:hover,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__item.pf-m-current > .pf-v5-c-nav__link,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__item.pf-m-current:not(.pf-m-expanded) > .pf-v5-c-nav__link {
+  background-color: var(--dt-green) !important;
+  color: #ffffff !important;
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-current *,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__item.pf-m-current > .pf-v5-c-nav__link * {
+  color: #ffffff !important;
+}
+
+/* Indicador lateral del item actual: blanco sobre verde (antes azul). */
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-current:after,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__item.pf-m-current > .pf-v5-c-nav__link:after {
+  border-color: #ffffff !important;
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:focus-visible {
+  outline: 2px solid var(--dt-green) !important;
+  outline-offset: -2px;
+}
+
+/* ---------- Botones ---------- */
+.pf-v5-c-button.pf-m-primary,
+.pf-c-button.pf-m-primary {
+  background-color: var(--dt-green) !important;
+  border-color: var(--dt-green) !important;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+.pf-c-button.pf-m-primary:hover {
+  background-color: var(--dt-green-dark) !important;
+  border-color: var(--dt-green-dark) !important;
+}
+
+.pf-v5-c-button.pf-m-link,
+.pf-c-button.pf-m-link {
+  color: var(--dt-green-dark) !important;
+}
+
+.pf-v5-c-button.pf-m-link:hover,
+.pf-c-button.pf-m-link:hover {
+  color: var(--dt-green) !important;
+}
+
+/* ---------- Formularios ---------- */
+.pf-v5-c-form-control,
+.pf-c-form-control {
+  border: 1px solid var(--dt-line) !important;
+  border-radius: 10px !important;
+  color: var(--dt-ink) !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  outline: none;
+}
+
+.pf-v5-c-form-control:focus,
+.pf-c-form-control:focus {
+  border-color: var(--dt-green) !important;
+  box-shadow: 0 0 0 3px rgba(27, 120, 56, .16) !important;
+  outline: none;
+}
+
+.pf-v5-c-check__input,
+.pf-v5-c-radio__input {
+  accent-color: var(--dt-green);
+}
