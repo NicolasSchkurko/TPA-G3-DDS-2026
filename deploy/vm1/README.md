@@ -34,15 +34,20 @@ llamadas internas a `auth.*.nip.io`/`n8n.*.nip.io` fallan. Solución aplicada:
 
 ## Comandos
 
-```bash
-# deploy / actualizar
-rsync -az --delete --exclude '.git' --exclude 'target' --exclude 'node_modules' --exclude '.idea' \
-  -e "ssh -i ~/.ssh/oracle_tpa_new" ./ ubuntu@134.65.51.41:~/tpa-app/
-ssh ubuntu@134.65.51.41 'cd ~/tpa-app && sudo docker compose up -d --build'
+**Usar siempre el script** (idempotente; el rsync **no pisa** los `.env`/override de la VM):
 
-# verificación
-sudo docker compose ps
+```bash
+./deploy/vm1/deploy.sh        # rsync de código + patches de red idempotentes + compose up -d
+```
+
+Manual (solo referencia):
+
+```bash
+ssh ubuntu@134.65.51.41 'cd ~/tpa-app && sudo docker compose ps'
 for s in front:8080 incentivos:8082 notificaciones:8083 donaciones:8084 logisticas:8086; do
-  n=${s%%:*}; p=${s##*:}; sudo docker exec tpa-app-$n-service-1 curl -s http://localhost:$p/actuator/health/readiness; echo " $n"
+  n=${s%%:*}; p=${s##*:}; docker exec tpa-app-$n-service-1 curl -s http://localhost:$p/actuator/health/readiness; echo " $n"
 done
 ```
+
+> ⚠️ No hacer `rsync --delete` sin excluir `.env`: pisa las IPs privadas del VCN
+> y el sitio vuelve a fallar por hairpin.

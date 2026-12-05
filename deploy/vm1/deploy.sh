@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Deploy idempotente de vm1-infra.
+#
+# Regla de oro: el repo provee CÓDIGO; la VM guarda su CONFIG (.env, override).
+# Por eso el rsync excluye .env y docker-compose.override.yml: si no, un deploy
+# pisa las IPs privadas del VCN y el sitio se cae (hairpin de IP pública).
+set -euo pipefail
+
+HOST="${HOST:-ubuntu@134.65.51.41}"
+KEY="${KEY:-$HOME/.ssh/oracle_tpa_new}"
+DIR="/home/ubuntu/tpa-app"
+
+# 1) Código (excluyendo config de despliegue y artefactos)
+rsync -az --delete \
+  --exclude '.git' --exclude 'target' --exclude 'node_modules' --exclude '.idea' \
+  --exclude '.env' --exclude 'docker-compose.override.yml' \
+  -e "ssh -o BatchMode=yes -o IdentitiesOnly=yes -i $KEY" ./ "$HOST:$DIR/"
+
+# 2) Config idempotente del host (VCN sin hairpin a IP pública propia)
+ssh -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$HOST" 'bash -s' <<'REMOTE'
+set -euo pipefail
+cd /home/ubuntu/tpa-app
+
+grep -q '^FRONT_DOMAIN=' .env || \
+  printf 'FRONT_DOMAIN=tpa.134.65.51.41.nip.io\nFRONT_PUBLIC_URL=https://tpa.134.65.51.41.nip.io\n' >> .env
+
+sed -i 's|jdbc:mysql://144\.33\.2\.80:3306|jdbc:mysql://10.0.0.83:3306|' \
+  donaciones-service/.env incentivos-service/.env notificaciones-service/.env
+sed -i 's|^RABBITMQ_HOST=144\.33\.2\.80|RABBITMQ_HOST=10.0.0.83|' \
+  front-service/.env donaciones-service/.env incentivos-service/.env \
+  notificaciones-service/.env logisticas-service/.env
+sed -i 's|^CLIENTES_HTTP_READ_TIMEOUT_MS=.*|CLIENTES_HTTP_READ_TIMEOUT_MS=20000|' \
+  incentivos-service/.env
+
+cat > docker-compose.override.yml <<'EOF'
+x-vm1-hosts: &vm1hosts
+  extra_hosts:
+    - "auth.144.33.2.80.nip.io:10.0.0.83"
+    - "n8n.144.33.2.80.nip.io:10.0.0.83"
+services:
+  front-service: *vm1hosts
+  incentivos-service: *vm1hosts
+  notificaciones-service: *vm1hosts
+  donaciones-service: *vm1hosts
+  logisticas-service: *vm1hosts
+EOF
+
+sudo docker compose up -d
+sudo docker compose ps --format '{{.Name}} {{.Status}}'
+REMOTE
