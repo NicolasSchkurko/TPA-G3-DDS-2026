@@ -87,6 +87,7 @@
                     <thead>
                     <tr>
                         <th scope="col">Camión</th>
+                        <th scope="col">Chofer asignado</th>
                         <th scope="col">Dimensiones</th>
                         <th scope="col">Capacidad (kg)</th>
                         <th scope="col">Estado</th>
@@ -101,11 +102,10 @@
                                 <span class="admin-list-avatar" aria-hidden="true"><i class="bi bi-truck"></i></span>
                                 <span>
                                     <span class="admin-list-primary" th:text="${camion.patente ?: 'Sin patente'}">AB123CD</span>
-                                    <span class="admin-list-secondary" th:if="${camion.idChofer != null}">Chofer asignado</span>
-                                    <span class="admin-list-secondary" th:unless="${camion.idChofer != null}">Sin chofer asignado</span>
                                 </span>
                             </div>
                         </td>
+                        <td th:text="${camion.idChofer != null ? camion.idChofer : '—'}">Chofer asignado</td>
                         <td th:text="${(camion.capacidadVolumen != null ? camion.capacidadVolumen : '—') + ' m³ · '
                                 + (camion.altura != null ? camion.altura : '—') + ' m'}">12 m³ · 2 m</td>
                         <td th:text="${camion.capacidadCarga != null ? camion.capacidadCarga : '—'}">800</td>
