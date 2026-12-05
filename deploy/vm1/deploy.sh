@@ -49,16 +49,19 @@ services:
     environment:
       INCENTIVOS_URL: http://191.232.55.109:8082
       NOTIFICACIONES_URL: http://191.232.55.109:8083/api
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12,10.0.0.0/16
   donaciones-service:
     <<: *vm1hosts
     environment:
       INCENTIVOS_URL: http://191.232.55.109:8082
       NOTIFICACIONES_URL: http://191.232.55.109:8083/api
       SERVICIOS_INTERNOS: incentivos-service,front-service,prometheus,caddy
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12,10.0.0.0/16
   logisticas-service:
     <<: *vm1hosts
     environment:
       SERVICIOS_INTERNOS: front-service,prometheus,caddy
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12,10.0.0.0/16
   incentivos-service: *vm1hosts
   notificaciones-service: *vm1hosts
 EOF

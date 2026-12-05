@@ -1,0 +1,47 @@
+# Topología distribuida (P3): los servicios viven en 3 hosts.
+# - donaciones/logísticas: vm1 (134.65.51.41), vía vhost 443 + ACL (VCN privada).
+# - incentivos/notificaciones: Azure (191.232.55.109).
+# - node-exporter: infra-2 local. rabbitmq: Azure.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: donaciones-vcn
+    scheme: https
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["donaciones.134.65.51.41.nip.io"]
+        labels: { service: donaciones-service, application: donaciones-service, host: vm1 }
+  - job_name: logisticas-vcn
+    scheme: https
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["logisticas.134.65.51.41.nip.io"]
+        labels: { service: logisticas-service, application: logisticas-service, host: vm1 }
+  - job_name: incentivos-azure
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["191.232.55.109:8082"]
+        labels: { service: incentivos-service, application: incentivos-service, host: azure }
+  - job_name: notificaciones-azure
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["191.232.55.109:8083"]
+        labels: { service: notificaciones-service, application: notificaciones-service, host: azure }
+  - job_name: node
+    static_configs:
+      - targets: ["10.0.0.83:9100"]
+        labels: { host: infra-2 }
+  - job_name: rabbitmq
+    static_configs:
+      - targets: ["191.232.55.109:15692"]
+        labels: { host: azure }
