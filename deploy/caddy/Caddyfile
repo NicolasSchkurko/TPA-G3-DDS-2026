@@ -51,3 +51,19 @@
 #     tls internal
 #     reverse_proxy grafana:3000
 # }
+
+# --- API internas expuestas por 443 (la Security List de OCI solo deja 80/443;
+# los puertos 8080-9099 estan bloqueados incluso intra-VCN). El allowlist por IP
+# hace de ACL: solo la capa Azure (191.232.55.109) y la red privada VCN pueden
+# entrar. Los servicios, ademas, aplican su propio filtro Spring (IPS_INTERNAS).
+donaciones.134.65.51.41.nip.io {
+	@blocked not remote_ip 191.232.55.109 10.0.0.0/8
+	respond @blocked 403
+	reverse_proxy donaciones-service:8084
+}
+
+logisticas.134.65.51.41.nip.io {
+	@blocked not remote_ip 191.232.55.109 10.0.0.0/8
+	respond @blocked 403
+	reverse_proxy logisticas-service:8086
+}

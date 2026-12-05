@@ -28,7 +28,7 @@ sed -i 's|jdbc:mysql://[0-9.]*:3306|jdbc:mysql://191.232.55.109:3306|' \
   donaciones-service/.env incentivos-service/.env notificaciones-service/.env
 grep -q '^MYSQL_HOST=' .env && sed -i 's|^MYSQL_HOST=.*|MYSQL_HOST=191.232.55.109|' .env
 # MySQL vive en Azure (P2); RabbitMQ sigue en infra-2 (10.0.0.83).
-sed -i 's|^RABBITMQ_HOST=144\.33\.2\.80|RABBITMQ_HOST=10.0.0.83|' \
+sed -i 's|^RABBITMQ_HOST=.*|RABBITMQ_HOST=191.232.55.109|' \
   front-service/.env donaciones-service/.env incentivos-service/.env \
   notificaciones-service/.env logisticas-service/.env
 sed -i 's|^CLIENTES_HTTP_READ_TIMEOUT_MS=.*|CLIENTES_HTTP_READ_TIMEOUT_MS=180000|' \
@@ -42,14 +42,32 @@ x-vm1-hosts: &vm1hosts
   extra_hosts:
     - "auth.144.33.2.80.nip.io:10.0.0.83"
     - "n8n.144.33.2.80.nip.io:10.0.0.83"
+
 services:
-  front-service: *vm1hosts
+  front-service:
+    <<: *vm1hosts
+    environment:
+      INCENTIVOS_URL: http://191.232.55.109:8082
+      NOTIFICACIONES_URL: http://191.232.55.109:8083/api
+  donaciones-service:
+    <<: *vm1hosts
+    environment:
+      INCENTIVOS_URL: http://191.232.55.109:8082
+      NOTIFICACIONES_URL: http://191.232.55.109:8083/api
+      SERVICIOS_INTERNOS: incentivos-service,front-service,prometheus,caddy
+  logisticas-service:
+    <<: *vm1hosts
+    environment:
+      SERVICIOS_INTERNOS: front-service,prometheus,caddy
   incentivos-service: *vm1hosts
   notificaciones-service: *vm1hosts
-  donaciones-service: *vm1hosts
-  logisticas-service: *vm1hosts
 EOF
 
-sudo docker compose up -d
+# Los servicios async viven en Azure (P3): en vm1 no deben existir duplicados
+# consumiendo colas/webhooks.
+sudo docker compose rm -sf incentivos-service notificaciones-service >/dev/null 2>&1 || true
+# --force-recreate caddy: el Caddyfile llega por bind de archivo y rsync lo
+# reemplaza por inodo nuevo; sin recrear, el contenedor sigue viendo el viejo.
+sudo docker compose up -d --force-recreate caddy front-service donaciones-service logisticas-service grpc-proxy
 sudo docker compose ps --format '{{.Name}} {{.Status}}'
 REMOTE
