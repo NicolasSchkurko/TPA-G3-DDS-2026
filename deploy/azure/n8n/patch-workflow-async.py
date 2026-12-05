@@ -11,6 +11,9 @@ Solución:
   POST http://incentivos-service:8082/api/publicaciones/{outboxId}/resultado
   con {"exito": true, "urlImagen": ...}. Si falla, incentivos reintenta.
 
+El script es idempotente: se puede correr sobre el workflow original o sobre
+uno ya parcheado.
+
 Uso (con el contenedor de n8n detenido):
 
     ssh ubuntu@191.232.55.109
@@ -40,14 +43,58 @@ wid, nodes_json, conns_json, settings = db.execute(
 ).fetchone()
 nodes = json.loads(nodes_json)
 conns = json.loads(conns_json)
+por_nombre = {n["name"]: n for n in nodes}
 
-webhook = next(n for n in nodes if n["name"] == "Webhook2")
+webhook = por_nombre["Webhook2"]
 webhook["parameters"]["responseMode"] = "onReceived"
 
-nodes = [n for n in nodes if n["name"] != "Respond ACK"]
+# outboxId en Edit Fields (para trazabilidad dentro del workflow)
+edit = por_nombre["Edit Fields"]
+asignaciones = edit["parameters"]["assignments"]["assignments"]
+if not any(a["name"] == "outboxId" for a in asignaciones):
+    asignaciones.append({
+        "id": str(uuid.uuid4()),
+        "name": "outboxId",
+        "value": "={{ $json.body.outboxId }}",
+        "type": "string",
+    })
+
+# nodo de callback (idempotente)
+callback = por_nombre.get("Callback incentivos")
+if callback is None:
+    callback = {
+        "parameters": {
+            "method": "POST",
+            "url": "=http://incentivos-service:8082/api/publicaciones/"
+                   "{{ $('Webhook2').item.json.body.outboxId }}/resultado",
+            "sendBody": True,
+            "specifyBody": "json",
+            "jsonBody": "={{ { \"exito\": true, \"urlImagen\": $json.urlImagen } }}",
+            "options": {},
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [1760, 656],
+        "id": str(uuid.uuid4()),
+        "name": "Callback incentivos",
+    }
+    nodes.append(callback)
+
+# quitar el respond final (y una rama ACK intermedia si existiera)
+nodes = [n for n in nodes
+         if n["name"] not in ("Devolver URL de imagen", "Respond ACK")]
+conns.pop("Devolver URL de imagen", None)
+conns.pop("Respond ACK", None)
+
 conns["Webhook2"]["main"][0] = [
     {"node": "Edit Fields", "type": "main", "index": 0},
 ]
+conns["Edit Fields5"]["main"][0] = [
+    {"node": "Callback incentivos", "type": "main", "index": 0},
+]
+conns["Callback incentivos"] = {
+    "main": [[{"node": "Switch2", "type": "main", "index": 0}]]
+}
 
 new_nodes = json.dumps(nodes, ensure_ascii=False)
 new_conns = json.dumps(conns, ensure_ascii=False)
@@ -73,4 +120,5 @@ db.commit()
 print("workflow:", wid)
 print("version nueva:", nueva_version)
 print("responseMode:", webhook["parameters"]["responseMode"])
-print("Callback:", conns.get("Edit Fields5", {}).get("main"))
+print("Edit Fields5 ->", conns["Edit Fields5"]["main"][0])
+print("nodos:", len(nodes))
