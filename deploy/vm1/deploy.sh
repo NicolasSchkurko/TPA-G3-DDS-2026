@@ -24,8 +24,10 @@ cd /home/ubuntu/tpa-app
 grep -q '^FRONT_DOMAIN=' .env || \
   printf 'FRONT_DOMAIN=tpa.134.65.51.41.nip.io\nFRONT_PUBLIC_URL=https://tpa.134.65.51.41.nip.io\n' >> .env
 
-sed -i 's|jdbc:mysql://144\.33\.2\.80:3306|jdbc:mysql://10.0.0.83:3306|' \
+sed -i 's|jdbc:mysql://[0-9.]*:3306|jdbc:mysql://191.232.55.109:3306|' \
   donaciones-service/.env incentivos-service/.env notificaciones-service/.env
+grep -q '^MYSQL_HOST=' .env && sed -i 's|^MYSQL_HOST=.*|MYSQL_HOST=191.232.55.109|' .env
+# MySQL vive en Azure (P2); RabbitMQ sigue en infra-2 (10.0.0.83).
 sed -i 's|^RABBITMQ_HOST=144\.33\.2\.80|RABBITMQ_HOST=10.0.0.83|' \
   front-service/.env donaciones-service/.env incentivos-service/.env \
   notificaciones-service/.env logisticas-service/.env
