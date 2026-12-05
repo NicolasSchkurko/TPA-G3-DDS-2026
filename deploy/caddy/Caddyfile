@@ -67,3 +67,8 @@ logisticas.134.65.51.41.nip.io {
 	respond @blocked 403
 	reverse_proxy logisticas-service:8086
 }
+
+# P4: Keycloak migrado a vm1 (la vieja de infra-2 queda standby).
+auth.134.65.51.41.nip.io {
+	reverse_proxy keycloak:8080
+}

@@ -23,6 +23,18 @@ cd /home/ubuntu/tpa-app
 
 grep -q '^FRONT_DOMAIN=' .env || \
   printf 'FRONT_DOMAIN=tpa.134.65.51.41.nip.io\nFRONT_PUBLIC_URL=https://tpa.134.65.51.41.nip.io\n' >> .env
+# P4: password del admin de la consola Keycloak (se genera una vez por host).
+grep -q '^KC_ADMIN_PASSWORD=' .env || printf 'KC_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 16)" >> .env
+
+# P4: Keycloak vive en vm1 (issuer/browser -> dominio publico nuevo;
+# llamadas de backend -> keycloak:8080 por la red del compose, sin hairpin).
+sed -i 's|https://auth\.144\.33\.2\.80\.nip\.io|https://auth.134.65.51.41.nip.io|g' front-service/.env
+sed -i \
+  -e 's|^KEYCLOAK_TOKEN_URI=.*|KEYCLOAK_TOKEN_URI=http://keycloak:8080/realms/ddsi/protocol/openid-connect/token|' \
+  -e 's|^KEYCLOAK_JWK_SET_URI=.*|KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/ddsi/protocol/openid-connect/certs|' \
+  -e 's|^KEYCLOAK_USER_INFO_URI=.*|KEYCLOAK_USER_INFO_URI=http://keycloak:8080/realms/ddsi/protocol/openid-connect/userinfo|' \
+  -e 's|^KEYCLOAK_ADMIN_BASE_URI=.*|KEYCLOAK_ADMIN_BASE_URI=http://keycloak:8080/admin|' \
+  front-service/.env
 
 sed -i 's|jdbc:mysql://[0-9.]*:3306|jdbc:mysql://191.232.55.109:3306|' \
   donaciones-service/.env incentivos-service/.env notificaciones-service/.env
@@ -64,6 +76,31 @@ services:
       SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12,10.0.0.0/16
   incentivos-service: *vm1hosts
   notificaciones-service: *vm1hosts
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: tpa-keycloak-vm1
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?falta KC_ADMIN_PASSWORD en .env}
+      KC_HOSTNAME: https://auth.134.65.51.41.nip.io
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+      KC_SPI_THEME__LOGIN_THEME: donatrack
+      KC_SPI_THEME__ACCOUNT_THEME: donatrack
+      KC_SPI_THEME__ADMIN_THEME: donatrack
+      KC_SPI_THEME__EMAIL_THEME: donatrack
+      KC_SPI_THEME__CACHE_THEMES: "false"
+      KC_SPI_THEME__CACHE_TEMPLATES: "false"
+      KC_SPI_THEME__STATIC_MAX_AGE: "-1"
+    volumes:
+      - ./deploy/infra2-keycloak/themes:/opt/keycloak/themes:ro
+      - ./deploy/infra2-keycloak/realm-ddsi.json:/opt/keycloak/data/import/realm-ddsi.json:ro
+      - keycloak-data:/opt/keycloak/data
+    mem_limit: 1g
+    restart: unless-stopped
+volumes:
+  keycloak-data: {}
 EOF
 
 # Los servicios async viven en Azure (P3): en vm1 no deben existir duplicados
@@ -72,5 +109,6 @@ sudo docker compose rm -sf incentivos-service notificaciones-service >/dev/null 
 # --force-recreate caddy: el Caddyfile llega por bind de archivo y rsync lo
 # reemplaza por inodo nuevo; sin recrear, el contenedor sigue viendo el viejo.
 sudo docker compose up -d --force-recreate caddy front-service donaciones-service logisticas-service grpc-proxy
+sudo docker compose up -d keycloak
 sudo docker compose ps --format '{{.Name}} {{.Status}}'
 REMOTE
