@@ -13,9 +13,9 @@ services:
         printf %s "$$WATCHDOG_URL" > /tmp/watchdog_url
         exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager
     volumes:
-      - ../tpa-app/observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ../tpa-app/deploy/observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
-    ports: [ "127.0.0.1:9093:9093" ]
+    ports: [ "10.0.0.83:9093:9093" ]
     mem_limit: 64m
     restart: unless-stopped
     logging: *default-logging
@@ -32,23 +32,24 @@ services:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus-data:/prometheus
-    ports: [ "127.0.0.1:9090:9090" ]
+    ports: [ "10.0.0.83:9090:9090" ]
     extra_hosts:
-      - "donaciones.134.65.51.41.nip.io:10.0.0.4"
-      - "logisticas.134.65.51.41.nip.io:10.0.0.4"
+      - "donaciones.134.65.30.226.nip.io:10.0.0.4"
+      - "logisticas.134.65.30.226.nip.io:10.0.0.4"
       - "auth.144.33.2.80.nip.io:10.0.0.83"
     mem_limit: 256m
     restart: unless-stopped
     logging: *default-logging
   tempo:
+    # 768m: con 384m el replay del WAL lo dejaba en crash-loop (OOM, exit 137).
     image: grafana/tempo:2.7.1
     container_name: obs-tempo
     command: ["-config.file=/etc/tempo/tempo.yml"]
     volumes:
-      - ../tpa-app/observability/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - ../tpa-app/deploy/observability/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
       - tempo-data:/var/tempo
-    ports: [ "127.0.0.1:3200:3200", "127.0.0.1:9411:9411" ]
-    mem_limit: 384m
+    ports: [ "10.0.0.83:3200:3200", "10.0.0.83:9411:9411" ]
+    mem_limit: 768m
     restart: unless-stopped
     logging: *default-logging
   loki:
@@ -56,9 +57,9 @@ services:
     container_name: obs-loki
     command: ["-config.file=/etc/loki/loki.yml"]
     volumes:
-      - ../tpa-app/observability/loki/loki.yml:/etc/loki/loki.yml:ro
+      - ../tpa-app/deploy/observability/loki/loki.yml:/etc/loki/loki.yml:ro
       - loki-data:/loki
-    ports: [ "127.0.0.1:3100:3100" ]
+    ports: [ "10.0.0.83:3100:3100" ]
     mem_limit: 384m
     restart: unless-stopped
     logging: *default-logging
@@ -68,55 +69,20 @@ services:
     user: root
     command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy/agent.alloy"]
     volumes:
-      - ../tpa-app/observability/alloy/agent.alloy:/etc/alloy/agent.alloy:ro
+      - ../tpa-app/deploy/observability/alloy/agent.alloy:/etc/alloy/agent.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock
       - alloy-data:/var/lib/alloy/data
     mem_limit: 128m
     restart: unless-stopped
     logging: *default-logging
-  grafana:
-    image: grafana/grafana:11.3.1
-    container_name: obs-grafana
-    environment:
-      GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: ${GF_ADMIN_PASSWORD:-admin}
-      GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_SERVER_ROOT_URL: https://grafana.144.33.2.80.nip.io
-      GF_SERVER_DOMAIN: grafana.144.33.2.80.nip.io
-      GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
-      GF_AUTH_GENERIC_OAUTH_NAME: DonaTrack
-      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: grafana
-      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GRAFANA_OIDC_CLIENT_SECRET:-grafana-dev-secret}
-      GF_AUTH_GENERIC_OAUTH_SCOPES: openid profile email
-      GF_AUTH_GENERIC_OAUTH_AUTH_URL: https://auth.134.65.51.41.nip.io/realms/ddsi/protocol/openid-connect/auth
-      GF_AUTH_GENERIC_OAUTH_TOKEN_URL: https://auth.134.65.51.41.nip.io/realms/ddsi/protocol/openid-connect/token
-      GF_AUTH_GENERIC_OAUTH_API_URL: https://auth.134.65.51.41.nip.io/realms/ddsi/protocol/openid-connect/userinfo
-      GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH: email
-      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(realm_access.roles[*], 'ADMIN') && 'Admin'"
-      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT: "true"
-      GF_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP: "true"
-      GF_AUTH_GENERIC_OAUTH_AUTO_LOGIN: "false"
-      GF_AUTH_GENERIC_OAUTH_ALLOW_INSECURE_EMAIL_LOOKUP: "true"
-      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/overview.json
-      GF_USERS_DEFAULT_THEME: light
-      MYSQL_HOST: 191.232.55.109
-      MYSQL_PORT: "3306"
-      MYSQL_USER: ddsi_app
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-}
-      MYSQL_DATABASE_DONACIONES: donaciones_db
-      MYSQL_DATABASE_INCENTIVOS: incentivos_db
-    volumes:
-      - ../tpa-app/observability/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ../tpa-app/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
-      - ../tpa-app/observability/grafana/branding/grafana_icon.svg:/usr/share/grafana/public/img/grafana_icon.svg:ro
-      - ../tpa-app/observability/grafana/branding/fav32.png:/usr/share/grafana/public/img/fav32.png:ro
-      - ../tpa-app/observability/grafana/branding/apple-touch-icon.png:/usr/share/grafana/public/img/apple-touch-icon.png:ro
-      - grafana-data:/var/lib/grafana
-    ports: [ "3000:3000" ]
-    networks: [default, infra]
-    mem_limit: 256m
+  rabbitmq-exporter:
+    build: ./rabbitmq-api-exporter
+    container_name: obs-rabbitmq-exporter
+    env_file: [ ./rabbitmq-exporter.env ]
+    mem_limit: 64m
     restart: unless-stopped
     logging: *default-logging
+
 networks:
   infra:
     external: true
@@ -127,4 +93,3 @@ volumes:
   tempo-data: {}
   loki-data: {}
   alloy-data: {}
-  grafana-data: {}

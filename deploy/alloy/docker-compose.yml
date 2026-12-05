@@ -1,0 +1,30 @@
+# Alloy en vm1 / Azure: logs de Docker -> Loki.
+#
+# Uso en cada host (con su .env):
+#   LOKI_URL=http://10.0.0.83:3100/loki/api/v1/push   # vm1 (VCN)
+#   LOKI_URL=https://loki.144.33.2.80.nip.io/loki/api/v1/push  # Azure (vhost)
+#   HOST=vm1 | azure
+services:
+  alloy:
+    image: grafana/alloy:v1.5.1
+    container_name: alloy
+    user: root
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/agent.alloy
+    environment:
+      LOKI_URL: ${LOKI_URL:?falta LOKI_URL}
+      HOST: ${HOST:?falta HOST}
+    volumes:
+      - ./agent.alloy:/etc/alloy/agent.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - alloy-data:/var/lib/alloy/data
+    mem_limit: 128m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+volumes:
+  alloy-data: {}

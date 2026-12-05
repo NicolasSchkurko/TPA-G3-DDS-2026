@@ -53,14 +53,18 @@ scrape_configs:
         labels:
           host: infra-2
 
-  # Fase 2: exporters de infraestructura en la VM 144.33.2.80. RabbitMQ y n8n ya
-  # estan activos; MySQL queda pendiente de levantar mysqld-exporter en la VM.
-  # Ver observability/README.md para habilitar los endpoints del lado de la infra.
-  - job_name: rabbitmq
-    static_configs:
-      - targets: ["144.33.2.80:15692"]
-        labels:
-          host: infra-2
+  # Fase 2: exporters de infraestructura. n8n ya está activo; MySQL queda
+  # pendiente de levantar mysqld-exporter en la VM.
+  #
+  # RabbitMQ está en CloudAMQP (AMQPS 5671). El free shared no expone
+  # rabbitmq_prometheus (:15692). En la VM de observabilidad el job apunta a
+  # `rabbitmq-exporter:9419` (exporter externo contra la management API, infra,
+  # no versionado en este repo). En esta plantilla queda comentado.
+  # - job_name: rabbitmq
+  #   static_configs:
+  #     - targets: ["144.33.2.80:15692"]
+  #       labels:
+  #         host: infra-2
 
   # MySQL: levantar mysqld-exporter con un usuario de solo lectura (PROCESS,
   # REPLICATION CLIENT, SELECT) y descomentar cuando este disponible.

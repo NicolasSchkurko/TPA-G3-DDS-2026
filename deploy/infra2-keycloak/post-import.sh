@@ -25,7 +25,7 @@ $KC update clients/$FCID -r ddsi -s "secret=$FE" >/dev/null
 $KC update clients/$RCID -r ddsi -s "secret=$RE" >/dev/null
 
 # 2) Redirect URIs del front (wildcard *.nip.io NO matchea en Keycloak)
-$KC update clients/$FCID -r ddsi -s 'redirectUris=["https://tpa.134.65.51.41.nip.io/*","https://tpa.134.65.51.41.nip.io/login/oauth2/code/keycloak","https://localhost/*","http://localhost:8080/*","http://localhost:8080/login/oauth2/code/keycloak","https://localhost/login/oauth2/code/keycloak","http://127.0.0.1:8080/*","http://127.0.0.1:8080/login/oauth2/code/keycloak","https://front.144.33.2.80.nip.io/*","https://*.nip.io/*","https://*.duckdns.org/*"]' >/dev/null
+$KC update clients/$FCID -r ddsi -s 'redirectUris=["https://tpa.134.65.30.226.nip.io/*","https://tpa.134.65.30.226.nip.io/login/oauth2/code/keycloak","https://localhost/*","http://localhost:8080/*","http://localhost:8080/login/oauth2/code/keycloak","https://localhost/login/oauth2/code/keycloak","http://127.0.0.1:8080/*","http://127.0.0.1:8080/login/oauth2/code/keycloak","https://front.144.33.2.80.nip.io/*","https://*.nip.io/*","https://*.duckdns.org/*"]' >/dev/null
 # 3) Redirect de Grafana
 $KC update clients/$GCID -r ddsi -s 'redirectUris=["http://127.0.0.1:3000/login/generic_oauth","http://localhost:3000/login/generic_oauth","https://grafana.144.33.2.80.nip.io/login/generic_oauth"]' >/dev/null
 

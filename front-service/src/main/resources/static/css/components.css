@@ -777,6 +777,22 @@ body.dt-loading-open {
 
 .field .error[hidden] { display: none; }
 
+/* Preview de una imagen cargada (comprobantes de entrega/recepción). */
+.foto-upload-preview {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-3);
+    margin-top: var(--gap-2);
+}
+
+.foto-upload-preview img {
+    width: 96px;
+    height: 96px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    object-fit: cover;
+}
+
 /* ---------- Empty states ---------- */
 .empty-state {
     display: flex;

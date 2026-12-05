@@ -101,7 +101,7 @@ Los cinco servicios HTTP tienen `RateLimitFilter`, con una rafaga de 120 solicit
 
 ### Limite para gRPC a traves de Envoy
 
-La configuracion esta en `docker/envoy/grpc-ratelimit.yaml` y se carga desde el servicio `grpc-proxy` de `docker-compose.yml`. Limita el trafico gRPC que va de `front-service` a `donaciones-service` y `logisticas-service`:
+La configuracion esta en `deploy/docker/envoy/grpc-ratelimit.yaml` y se carga desde el servicio `grpc-proxy` de `docker-compose.yml`. Limita el trafico gRPC que va de `front-service` a `donaciones-service` y `logisticas-service`:
 
 - Front se conecta a Envoy por el listener `19091` para Donaciones y `19090` para Logistica.
 - Cada listener aplica su propio filtro `envoy.filters.http.local_ratelimit`, con un bucket de 60 tokens que repone 60 tokens cada 60 segundos. Permite una rafaga inicial de 60 RPC y luego un promedio de 60 por minuto, compartido entre todas las llamadas que pasan por ese listener.

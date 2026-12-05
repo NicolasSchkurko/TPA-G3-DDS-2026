@@ -39,8 +39,6 @@
                 setRightOpen(false, false);
             }
             setLeftCollapsed(collapsed);
-            if (ctx && window.EntidadMap) window.setTimeout(function () { /* noop */ }, 0);
-            invalidateMap();
         });
     }
 
@@ -64,7 +62,6 @@
         } else if (restoreFocus !== false) {
             rightToggle.focus();
         }
-        invalidateMap();
     }
 
     if (rightToggle) {
@@ -76,12 +73,6 @@
             }
             setRightOpen(open);
         });
-    }
-
-    function invalidateMap() {
-        if (ctx && ctx.map && typeof ctx.map.invalidateSize === "function") {
-            window.setTimeout(function () { ctx.map.invalidateSize(); }, 220);
-        }
     }
 
     document.addEventListener("keydown", function (event) {

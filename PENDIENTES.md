@@ -137,7 +137,7 @@ Ninguna caída impide arrancar a los demás; lo que cambia es qué deja de funci
 1. Documentar en el `Readme.md` la topología multi-host: matriz de variables por servicio, broker
    y bases compartidos, y qué infraestructura es externa (Mongo Atlas, n8n).
 2. ~~Agregar `spring-boot-starter-actuator` y exponer solo `/actuator/health` en los cinco servicios.~~
-   Hecho: actuator, health probes y métricas Prometheus (ver `observability/README.md`).
+   Hecho: actuator, health probes y métricas Prometheus (ver `deploy/observability/README.md`).
 3. Publicar únicamente el front; los puertos de dominio y del broker van en red privada (VPC o
    security groups) con firewall entre servicios.
 4. Resolver primero el punto 50 de donaciones y el 31 de logística: sin eso, separar hosts deja la

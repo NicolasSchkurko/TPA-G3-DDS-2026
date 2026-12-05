@@ -25,7 +25,7 @@ Recorrido por las pantallas principales: mapa público de donaciones, panel de a
 
 La aplicación está compuesta por cuatro microservicios de dominio Spring Boot y un servicio web (`front-service`). Los servicios usan MySQL para los datos relacionales y MongoDB para logística. La integración entre servicios es asíncrona por **RabbitMQ**: las donaciones se publican para logística y los eventos de trazabilidad se consumen para notificar. Los flujos que requieren un workflow externo se resuelven con **n8n** por webhooks.
 
-En el despliegue actual, **MySQL, RabbitMQ, Keycloak y n8n corren en una VM de Oracle Cloud**, mientras que **MongoDB está alojado en MongoDB Atlas**. Docker Compose construye y ejecuta los servicios de la aplicación; no levanta esas dependencias. Las direcciones y credenciales se configuran mediante archivos `.env` locales, que no se versionan.
+En el despliegue actual, **MySQL, Keycloak y n8n corren en las VMs de Oracle/Azure**, **RabbitMQ está en CloudAMQP (AMQPS 5671)** y **MongoDB en MongoDB Atlas**. Docker Compose construye y ejecuta los servicios de la aplicación; no levanta esas dependencias. Las direcciones y credenciales se configuran mediante archivos `.env` locales, que no se versionan.
 
 | Servicio | Responsabilidad | Puerto | Base de datos |
 | --- | --- | --- | --- |
@@ -102,8 +102,8 @@ Los tests no necesitan infraestructura: los de persistencia de `incentivos-servi
 ## Docker Compose
 
 El `docker-compose.yml` construye y levanta los cinco servicios Spring. La infraestructura
-(MySQL, RabbitMQ, Keycloak y n8n) vive en la VM de Oracle, y MongoDB en Atlas: cada servicio
-toma sus URLs y credenciales de su propio `.env` (no versionado; ver `.env.example`).
+(MySQL, Keycloak y n8n) vive en las VMs, **RabbitMQ en CloudAMQP** y MongoDB en Atlas: cada
+servicio toma sus URLs y credenciales de su propio `.env` (no versionado; ver `.env.example`).
 
 Desde la raíz del repositorio:
 
@@ -112,12 +112,12 @@ docker compose up --build -d
 docker compose ps
 ```
 
-La infraestructura compartida del grupo está en la VM `144.33.2.80`:
+La infraestructura compartida del grupo está distribuida entre las VMs y CloudAMQP; estos son los endpoints principales:
 
 | Servicio | Endpoint |
 |----------|----------|
 | MySQL | `144.33.2.80:3306` |
-| RabbitMQ | `144.33.2.80:5672` |
+| RabbitMQ | CloudAMQP (AMQPS 5671; host/vhost en `.env`) |
 | Keycloak | `https://auth.144.33.2.80.nip.io` (realm `ddsi`) |
 | n8n | `https://n8n.144.33.2.80.nip.io` |
 
@@ -198,7 +198,7 @@ detectar el caso en que todo responde 200 pero el negocio está detenido.
 Los logs de los contenedores se centralizan en Loki (Alloy los recolecta de Docker,
 sin cambios en el código). Desde Grafana se puede seguir un request a través de los
 servicios con `{job="docker"} | request_id = "<id>"`. Detalle, accesos remotos y
-pendientes en [`observability/README.md`](observability/README.md).
+pendientes en [`deploy/observability/README.md`](deploy/observability/README.md).
 
 ## Documentación por servicio
 
@@ -210,8 +210,8 @@ Los cuatro mantienen un `PENDIENTES.md` propio con los problemas técnicos conoc
 Puertos del compose que se movieron a una nube:
 | Componente | Puerto |
 |------------|--------|
-| RabbitMQ AMQP | 5672 |
-| Panel de RabbitMQ | 15672 |
+| RabbitMQ AMQP (CloudAMQP) | 5671 (TLS) |
+| Panel de RabbitMQ | dashboard de CloudAMQP |
 | n8n | 5678 |
 | MySQL Incentivos | 3309 |
 | MySQL Notificaciones | 3310 |

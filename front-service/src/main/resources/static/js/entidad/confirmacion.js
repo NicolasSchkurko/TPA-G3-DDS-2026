@@ -1,6 +1,8 @@
 /* =========================================================
    DDSI · Confirmación de recepción con foto (base64)
    Comprime la imagen en canvas y la envía como data URL.
+   El widget imita el resto de las cargas de imágenes: input file,
+   preview con "Quitar foto" y errores inline.
    ========================================================= */
 (function () {
     "use strict";
@@ -8,35 +10,60 @@
     const input = document.getElementById("fotoInput");
     if (!input) return;
 
+    const previewWrap = document.getElementById("photoPreviewWrap");
     const preview = document.getElementById("photoPreview");
     const hidden = document.getElementById("fotoBase64");
     const submitBtn = document.getElementById("confirmSubmit");
-    const dropLabel = document.getElementById("photoDropLabel");
     const hint = document.getElementById("confirmHint");
+    const errorBox = document.getElementById("fotoError");
+    const quitar = document.getElementById("photoQuitar");
     const MAX_DIM = 1280;
     const JPEG_QUALITY = 0.78;
 
     function mostrarError(mensaje) {
+        if (errorBox) {
+            errorBox.textContent = mensaje;
+            errorBox.hidden = false;
+        }
         if (window.DDToast) window.DDToast.show("error", mensaje);
-        else window.alert(mensaje);
+    }
+
+    function limpiarError() {
+        if (!errorBox) return;
+        errorBox.textContent = "";
+        errorBox.hidden = true;
+    }
+
+    function limpiarFoto() {
+        input.value = "";
+        hidden.value = "";
+        if (preview) {
+            preview.removeAttribute("src");
+        }
+        if (previewWrap) previewWrap.hidden = true;
+        submitBtn.disabled = true;
+        if (hint) hint.textContent = "Adjuntá una foto para habilitar la confirmación.";
+        limpiarError();
     }
 
     function habilitarEnvio(dataUrl) {
         hidden.value = dataUrl;
         preview.src = dataUrl;
-        preview.hidden = false;
+        previewWrap.hidden = false;
         submitBtn.disabled = false;
-        if (dropLabel) dropLabel.textContent = "Cambiar la foto";
         if (hint) hint.textContent = "Foto lista. Ya podés confirmar la recepción.";
     }
 
     function procesarArchivo(file) {
         if (!file) return;
+        limpiarError();
         if (!file.type || !file.type.startsWith("image/")) {
-            mostrarError("El archivo tiene que ser una imagen (JPG o PNG).");
+            limpiarFoto();
+            mostrarError("El archivo tiene que ser una imagen (JPG, PNG o WEBP).");
             return;
         }
         if (file.size > 10 * 1024 * 1024) {
+            limpiarFoto();
             mostrarError("La imagen pesa más de 10 MB. Elegí una más liviana.");
             return;
         }
@@ -66,6 +93,7 @@
         };
         img.onerror = function () {
             URL.revokeObjectURL(objectUrl);
+            limpiarFoto();
             mostrarError("No pudimos leer la imagen. Probá con otra.");
         };
         img.src = objectUrl;
@@ -74,6 +102,10 @@
     input.addEventListener("change", function () {
         procesarArchivo(input.files && input.files[0]);
     });
+
+    if (quitar) {
+        quitar.addEventListener("click", limpiarFoto);
+    }
 
     const form = document.getElementById("confirmarForm");
     if (form) {

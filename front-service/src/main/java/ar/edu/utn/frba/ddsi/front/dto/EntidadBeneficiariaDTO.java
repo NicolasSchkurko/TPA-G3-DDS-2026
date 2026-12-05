@@ -31,7 +31,9 @@ public class EntidadBeneficiariaDTO {
 
     public List<NecesidadDTO> necesidadesActivas() {
         if (necesidades == null) return List.of();
-        return necesidades.stream().filter(n -> n.getActiva() == null || n.getActiva()).toList();
+        return necesidades.stream()
+                .filter(n -> (n.getActiva() == null || n.getActiva()) && n.progreso() < 100)
+                .toList();
     }
 
     /** Nombre a mostrar en los listados. Una entidad sin razón social es un dato inconsistente. */

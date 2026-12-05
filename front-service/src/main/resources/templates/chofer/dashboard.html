@@ -325,17 +325,19 @@
                         <button class="modal-close" type="button" data-close-entrega aria-label="Cerrar">&times;</button>
                     </div>
                     <div class="modal-body">
-                        <label class="photo-drop" for="fotoInput" id="photoDrop">
-                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"
-                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h1L6 2h4l1.5 2h1A1.5 1.5 0 0 1 14 5.5V12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12z"/>
-                                <circle cx="8" cy="8.75" r="2.5"/>
-                            </svg>
-                            <span><strong id="photoDropLabel">Tocá para sacar o elegir una foto</strong></span>
-                            <span class="photo-hint">JPG o PNG · se comprime automáticamente</span>
-                            <input id="fotoInput" type="file" accept="image/*" capture="environment">
-                        </label>
-                        <img id="photoPreview" class="photo-preview" alt="Vista previa de la foto de la entrega" hidden>
+                        <div class="field foto-upload">
+                            <label for="fotoInput">Foto de la entrega</label>
+                            <input id="fotoInput" type="file"
+                                   accept="image/jpeg,image/png,image/webp" capture="environment">
+                            <span class="hint">JPG, PNG o WEBP. Máximo 10 MB. La imagen se comprime automáticamente.</span>
+                            <span id="fotoError" class="error" hidden></span>
+                            <div id="photoPreviewWrap" class="foto-upload-preview" hidden>
+                                <img id="photoPreview" alt="Vista previa de la foto de la entrega">
+                                <button type="button" class="btn btn-danger btn-sm" id="photoQuitar">
+                                    <i class="bi bi-trash3" aria-hidden="true"></i> Quitar foto
+                                </button>
+                            </div>
+                        </div>
                         <input type="hidden" name="fotoBase64" id="fotoBase64" value="">
 
                         <div class="field">
@@ -361,7 +363,7 @@
     <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
 </th:block>
 <script th:src="@{/js/core/toast.js}" defer></script>
-<script th:src="@{/js/chofer/dashboard.js}" defer></script>
+<script th:src="@{/js/chofer/dashboard.js(v=2)}" defer></script>
 <script th:inline="javascript">
     window.CHOFER_GEOJSON = JSON.parse(/*[[${dashboard.geojson}]]*/ '{"type":"FeatureCollection","features":[]}');
     window.CHOFER_HAY_TRAZADO = [[${dashboard.hayTrazado}]];

@@ -69,13 +69,12 @@ public class EntidadViewController {
         model.addAttribute("entregasActivas", seguimiento.getEntregas());
         model.addAttribute("camiones", seguimiento.getCamiones());
         model.addAttribute("necesidadesDestacadas",
-                datos.necesidades().stream().filter(n -> n.getActiva() == null || n.getActiva()).limit(3).toList());
+                datos.necesidades().stream().filter(EntidadViewController::necesidadVigente).limit(3).toList());
         model.addAttribute("necesidadesTop",
-                datos.necesidades().stream().filter(n -> n.getActiva() == null || n.getActiva()).limit(2).toList());
+                datos.necesidades().stream().filter(EntidadViewController::necesidadVigente).limit(2).toList());
         model.addAttribute("necesidadesActivas",
-                datos.necesidades().stream().filter(n -> n.getActiva() == null || n.getActiva()).count());
+                datos.necesidades().stream().filter(EntidadViewController::necesidadVigente).count());
         model.addAttribute("totalDonaciones", datos.donaciones().size());
-        model.addAttribute("proximaEntrega", proximaEntrega(seguimiento.getEntregas()));
         model.addAttribute("enCamino",
                 seguimiento.getEntregas().stream().filter(e -> "EN_CAMINO".equalsIgnoreCase(e.getEstado())).count());
         model.addAttribute("confirmadas",
@@ -499,12 +498,9 @@ public class EntidadViewController {
         return data;
     }
 
-    /** Primera entrega activa (EN_CAMINO > PENDIENTE > resto). */
-    private static SeguimientoDTO.EntregaActiva proximaEntrega(List<SeguimientoDTO.EntregaActiva> entregas) {
-        if (entregas == null || entregas.isEmpty()) return null;
-        return entregas.stream().filter(e -> "EN_CAMINO".equalsIgnoreCase(e.getEstado())).findFirst()
-                .or(() -> entregas.stream().filter(e -> "PENDIENTE".equalsIgnoreCase(e.getEstado())).findFirst())
-                .orElse(entregas.get(0));
+    /** Una necesidad deja de mostrarse como activa cuando ya alcanzó su objetivo. */
+    private static boolean necesidadVigente(NecesidadDTO n) {
+        return (n.getActiva() == null || n.getActiva()) && n.progreso() < 100;
     }
 
     /** Catálogo curado de categorías/subcategorías; se reemplaza por el endpoint real cuando exista. */

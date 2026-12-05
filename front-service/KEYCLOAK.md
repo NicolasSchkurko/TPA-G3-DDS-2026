@@ -1,6 +1,6 @@
 # Keycloak en desarrollo
 
-El Compose raÃ­z levanta Keycloak en `http://localhost:8180` y crea el realm `ddsi` a partir de `docker/keycloak/realm-ddsi.json`. El realm tiene roles `ADMIN`, `DONANTE`, `CHOFER` y `ENTIDAD`; esos roles se incluyen en el ID token para que Spring Security los convierta en autoridades `ROLE_*`.
+El Compose raÃ­z levanta Keycloak en `http://localhost:8180` y crea el realm `ddsi` a partir de `deploy/docker/keycloak/realm-ddsi.json`. El realm tiene roles `ADMIN`, `DONANTE`, `CHOFER` y `ENTIDAD`; esos roles se incluyen en el ID token para que Spring Security los convierta en autoridades `ROLE_*`.
 
 ## Inicio
 
@@ -34,7 +34,7 @@ La cuenta de consola inicial es `admin` / `admin-local-only`. Son credenciales l
 
 El formulario crea la cuenta y asigna el rol en Keycloak, y luego crea el perfil en Donaciones. El cliente confidencial `front-registration` se usa solo desde `front-service`; su cuenta de servicio necesita los roles `manage-users` y `view-realm` del cliente `realm-management`.
 
-Keycloak 26.8 requiere ademÃ¡s incluir la audiencia del Admin API en el token. Por eso `front-registration` tiene el client scope `kc-admin-api` como scope predeterminado. La configuraciÃ³n inicial estÃ¡ en `docker/keycloak/realm-ddsi.json`.
+Keycloak 26.8 requiere ademÃ¡s incluir la audiencia del Admin API en el token. Por eso `front-registration` tiene el client scope `kc-admin-api` como scope predeterminado. La configuraciÃ³n inicial estÃ¡ en `deploy/docker/keycloak/realm-ddsi.json`.
 
 > Keycloak importa el archivo solo cuando todavÃ­a no existe el realm `ddsi`. En un volumen existente, los cambios del JSON no se aplican al reiniciar. En ese caso, configurar `front-registration` en la consola del realm: habilitar autenticaciÃ³n de cliente y Service Accounts, asignar `manage-users` y `view-realm` desde Service account roles â†’ `realm-management`, y agregar `kc-admin-api` como client scope predeterminado. `front-service` necesita `roles` entre sus client scopes predeterminados para que el ID token traiga los roles que usa el propio front.
 
@@ -42,7 +42,7 @@ El formulario pÃºblico permite registrarse como donante o entidad beneficiaria
 
 ## Theme DonaTrack
 
-El theme propio estÃ¡ en `docker/keycloak/themes/donatrack/` y se monta read-only en el contenedor:
+El theme propio estÃ¡ en `deploy/docker/keycloak/themes/donatrack/` y se monta read-only en el contenedor:
 
 - `login/`: login, registro, recuperaciÃ³n, OTP y errores.
 - `account/`: account console.

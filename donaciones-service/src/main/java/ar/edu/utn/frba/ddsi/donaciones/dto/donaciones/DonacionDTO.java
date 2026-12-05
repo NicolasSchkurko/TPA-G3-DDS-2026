@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 public class DonacionDTO {
   private UUID id;
   private UUID idEntidad;
+  private UUID idDonante;
   private String donanteName;
   private String entidadBeneficiaria;
   private String descripcion;
@@ -49,6 +50,7 @@ public class DonacionDTO {
     DonacionDTO dto = new DonacionDTO();
     dto.setId(resumen.getId());
     dto.setIdEntidad(resumen.getIdEntidad());
+    dto.setIdDonante(resumen.getIdDonante());
     dto.setDonanteName(resumen.getDonanteName());
     dto.setEntidadBeneficiaria(resumen.getEntidadBeneficiaria());
     dto.setDescripcion(resumen.getDescripcion());

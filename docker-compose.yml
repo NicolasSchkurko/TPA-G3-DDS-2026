@@ -23,7 +23,7 @@ services:
     image: envoyproxy/envoy:v1.40.1
     command: ["-c", "/etc/envoy/envoy.yaml", "--log-level", "info"]
     volumes:
-      - ./docker/envoy/grpc-ratelimit.yaml:/etc/envoy/envoy.yaml:ro
+      - ./deploy/docker/envoy/grpc-ratelimit.yaml:/etc/envoy/envoy.yaml:ro
       - ./certs/grpc-dev/ca.crt:/etc/envoy/certs/ca.crt:ro
       - ./certs/grpc-dev/grpc-proxy.crt:/etc/envoy/certs/grpc-proxy.crt:ro
       - ./certs/grpc-dev/grpc-proxy.key:/etc/envoy/certs/grpc-proxy.key:ro
@@ -120,7 +120,13 @@ services:
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
       INCENTIVOS_URL: http://incentivos-service:8082
       LOGISTICAS_URL: http://logisticas-service:8086/api
-    mem_limit: 512m
+      # Azure corta flows TCP idle a los 4 min (NSG); el pool no debe retener
+      # conexiones mas alla de eso o la primera request tras una pausa paga
+      # la validacion de conexiones muertas (visto en demo: timeouts de 10 s).
+      SPRING_DATASOURCE_HIKARI_MAX_LIFETIME: 180000
+      SPRING_DATASOURCE_HIKARI_KEEPALIVE_TIME: 60000
+      SPRING_DATASOURCE_HIKARI_VALIDATION_TIMEOUT: 3000
+    mem_limit: 768m
     restart: unless-stopped
     logging: *default-logging
     healthcheck:
@@ -216,8 +222,8 @@ services:
       - --storage.tsdb.retention.size=2GB
       - --enable-feature=exemplar-storage
     volumes:
-      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./deploy/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus-data:/prometheus
     ports:
       - "127.0.0.1:9090:9090"
@@ -244,7 +250,7 @@ services:
         printf '%s' "$$WATCHDOG_URL" > /tmp/watchdog_url
         exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager
     volumes:
-      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./deploy/observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
     ports:
       - "127.0.0.1:9093:9093"
@@ -260,7 +266,7 @@ services:
     profiles: ["observability"]
     command: ["python3", "/app/server.py"]
     volumes:
-      - ./docker/watchdog-sink/server.py:/app/server.py:ro
+      - ./deploy/docker/watchdog-sink/server.py:/app/server.py:ro
     mem_limit: 32m
     restart: unless-stopped
     logging: *default-logging
@@ -274,7 +280,7 @@ services:
     command:
       - -config.file=/etc/tempo/tempo.yml
     volumes:
-      - ./observability/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - ./deploy/observability/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
       - tempo-data:/var/tempo
     ports:
       # 9411 además del API: permite correr un servicio con Maven fuera de
@@ -326,11 +332,11 @@ services:
       MYSQL_DATABASE_DONACIONES: ${MYSQL_DATABASE_DONACIONES:-donaciones_db}
       MYSQL_DATABASE_INCENTIVOS: ${MYSQL_DATABASE_INCENTIVOS:-incentivos_db}
     volumes:
-      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
-      - ./observability/grafana/branding/grafana_icon.svg:/usr/share/grafana/public/img/grafana_icon.svg:ro
-      - ./observability/grafana/branding/fav32.png:/usr/share/grafana/public/img/fav32.png:ro
-      - ./observability/grafana/branding/apple-touch-icon.png:/usr/share/grafana/public/img/apple-touch-icon.png:ro
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./deploy/observability/grafana/branding/grafana_icon.svg:/usr/share/grafana/public/img/grafana_icon.svg:ro
+      - ./deploy/observability/grafana/branding/fav32.png:/usr/share/grafana/public/img/fav32.png:ro
+      - ./deploy/observability/grafana/branding/apple-touch-icon.png:/usr/share/grafana/public/img/apple-touch-icon.png:ro
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:3000:3000"
@@ -346,7 +352,7 @@ services:
     command:
       - -config.file=/etc/loki/loki.yml
     volumes:
-      - ./observability/loki/loki.yml:/etc/loki/loki.yml:ro
+      - ./deploy/observability/loki/loki.yml:/etc/loki/loki.yml:ro
       - loki-data:/loki
     ports:
       - "127.0.0.1:3100:3100"
@@ -369,7 +375,7 @@ services:
       - --storage.path=/var/lib/alloy/data
       - /etc/alloy/agent.alloy
     volumes:
-      - ./observability/alloy/agent.alloy:/etc/alloy/agent.alloy:ro
+      - ./deploy/observability/alloy/agent.alloy:/etc/alloy/agent.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock
       - alloy-data:/var/lib/alloy/data
     ports:

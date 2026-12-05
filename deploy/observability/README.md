@@ -156,13 +156,14 @@ panel tampoco.
 
 ### Runbook de la VM (`infra-2`)
 
-n8n, Keycloak, MySQL y RabbitMQ viven en la VM y **no** se reinician desde el panel
-(no son servicios Spring). Para operarlos:
+n8n, Keycloak y MySQL viven en la VM y **no** se reinician desde el panel
+(no son servicios Spring). RabbitMQ vive en CloudAMQP y se opera desde su
+consola. Para los servicios de la VM:
 
 ```bash
 ssh infra-2
 cd <directorio-del-compose-de-infra>
-docker compose restart n8n       # o keycloak | mysql | rabbitmq
+docker compose restart n8n       # o keycloak | mysql
 ```
 
 Blast radius a tener en cuenta antes de cada reinicio:
@@ -174,44 +175,55 @@ Blast radius a tener en cuenta antes de cada reinicio:
   existentes del front siguen hasta expirar.
 - **MySQL**: donaciones, incentivos y notificaciones devuelven 500 y el front degrada
   (los listados pueden quedar vacíos). Reiniciar en una ventana sin demo.
-- **RabbitMQ**: se frenan entregas y outboxes; al volver, los reintentos programados
-  retoman lo pendiente.
+- **RabbitMQ (CloudAMQP)**: si el broker externo falla, se frenan entregas y
+  outboxes; al volver, los reintentos programados retoman lo pendiente. Se
+  monitorea desde la consola de CloudAMQP y el exporter de la VM de obs.
 
 ## Métricas de infraestructura (VM `infra-2`)
 
 Objetivo: que Prometheus vea la salud de la infraestructura, no solo de los 5
-servicios Spring. La infra vive en la VM `144.33.2.80` y su compose no está
-versionado acá. Estado actual: **RabbitMQ y n8n ya están scrapeados** en
-`prometheus/prometheus.yml`; **MySQL** queda pendiente de levantar
-`mysqld-exporter` en la VM (job comentado).
+servicios Spring. La infra vive en las VMs y su compose no está versionado acá.
+Estado actual: **n8n ya está scrapeado** en `prometheus/prometheus.yml`;
+**RabbitMQ está en CloudAMQP** (AMQPS 5671). El free shared no expone
+`rabbitmq_prometheus` (:15692), así que en la VM de observabilidad corre un
+**exporter externo (infra, no versionado en este repo)** que consulta la
+management API y expone `tpa_rabbitmq_*` en `:9419`; el Prometheus de la VM
+scrapea ese exporter. En las plantillas del repo el job `rabbitmq` queda
+comentado. **MySQL** sigue pendiente de `mysqld-exporter` (job comentado).
 
 ### Qué se necesita en la VM
 
 | Exporter | Cambio en infra | Puerto | Qué aporta |
 |---|---|---|---|
-| RabbitMQ | `rabbitmq-plugins enable rabbitmq_prometheus` y exponerlo | 15692 | colas, consumers, mensajes ready/unacked, conexiones |
+| RabbitMQ | CloudAMQP: exporter externo contra la management API (`rabbitmq-exporter:9419`, infra). Self-host: `rabbitmq_prometheus` | 9419 / 15692 | colas, consumers, mensajes ready/unacked, conexiones |
 | MySQL | Levantar `mysqld-exporter` con usuario de solo lectura | 9104 | conexiones, queries lentas, buffer pool, uptime |
 | n8n | `N8N_METRICS=true` en el entorno de n8n | 5678 `/metrics` | ejecuciones, fallos, cola interna de n8n |
 
 ### RabbitMQ
 
-El plugin viene habilitado en el `docker/rabbitmq/Dockerfile` versionado en este
-repo: si la VM buildea Rabbit desde ese Dockerfile, el endpoint ya queda disponible
-en 15692. Si corre la imagen stock, habilitarlo en la VM:
+El broker de producción está en **CloudAMQP** y se consume por AMQPS en 5671. El
+plan free shared **no expone** el plugin `rabbitmq_prometheus` ni un endpoint
+`/metrics`, pero sí la management API HTTP. En la VM de observabilidad corre un
+exporter externo (infra, fuera de este repo) que consulta `/api/overview` y
+`/api/queues/<vhost>` y expone:
+
+- `tpa_rabbitmq_queue_messages_ready{queue}`
+- `tpa_rabbitmq_queue_messages_unacked{queue}`
+- `tpa_rabbitmq_queue_consumers{queue}`
+- `tpa_rabbitmq_connections`, `tpa_rabbitmq_channels`, `tpa_rabbitmq_queues_total`
+
+El job `rabbitmq` del Prometheus de la VM apunta a `rabbitmq-exporter:9419`.
+`/api/nodes` da 401 en shared, así que no hay métricas de memoria/disco del nodo.
+
+Si en algún momento se vuelve a self-host (o se pasa a un plan dedicated), se
+puede volver al plugin nativo:
 
 ```bash
 docker exec <rabbit-container> rabbitmq-plugins enable rabbitmq_prometheus
+curl -fsS http://<host>:15692/metrics | head
 ```
 
-Verificar desde donde corre Prometheus:
-
-```bash
-curl -fsS http://144.33.2.80:15692/metrics | head
-```
-
-El job `rabbitmq` de `prometheus.yml` ya apunta a ese target. Si el puerto no está
-publicado en la VM o el firewall lo bloquea, el target queda DOWN: es un tema de la
-infra, no del repo.
+y se cambia el job `rabbitmq` de `prometheus.yml` al target `:15692`.
 
 ### MySQL
 
@@ -261,10 +273,11 @@ alcanzable desde Prometheus, el target queda DOWN.
 
 ### Qué deja listo este repositorio
 
-- Jobs `rabbitmq` y `n8n` activos en `observability/prometheus/prometheus.yml`
-  apuntando a la VM.
+- Job `n8n` activo en `deploy/observability/prometheus/prometheus.yml`; job `rabbitmq`
+  comentado en las plantillas porque el exporter de CloudAMQP es infra y vive
+  fuera del repo.
 - `docker/rabbitmq/Dockerfile` con `rabbitmq_prometheus` habilitado para builds
-  propios.
+  propios, solo relevante si se vuelve a self-host.
 - `watchdog-sink` versionado para probar el circuito del Watchdog sin servicio
   externo.
 - Documentación y checklist de lo que falta del lado de la VM (MySQL exporter y
@@ -273,7 +286,8 @@ alcanzable desde Prometheus, el target queda DOWN.
 ### Qué no puedo hacer desde este repo
 
 - Modificar el compose de infraestructura de la VM: no está versionado acá.
-- Abrir puertos 15692/9104 en la VM o en su firewall.
+- Abrir puertos 9104/9419 en la VM o en su firewall (9419 queda solo en la red
+  del compose; no se publica).
 - Cambiar la configuración de n8n/Rabbit/MySQL en producción sin acceso a esa VM.
 
 Cuando la infra esté versionada, conviene agregar estos exporters al compose de

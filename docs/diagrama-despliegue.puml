@@ -1,0 +1,104 @@
+@startuml TPA-Deploy
+!theme plain
+scale 2
+left to right direction
+hide stereotype
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam nodesep 45
+skinparam ranksep 60
+skinparam node {
+  BackgroundColor #F8F9FA
+  BorderColor #343A40
+}
+skinparam component {
+  BackgroundColor #E7F5FF
+  BorderColor #1971C2
+}
+skinparam database {
+  BackgroundColor #FFF4E6
+  BorderColor #E8590C
+}
+skinparam cloud {
+  BackgroundColor #F3F0FF
+  BorderColor #7048E8
+}
+
+actor "Usuarios / demo" as User
+
+node "vm1 · PRESENTACIÓN\nOracle A1 2/12 · 134.65.30.226\nVCN 10.0.0.4" as VM1 {
+  component "Caddy\n80/443 · LE" as C1
+  component "front\n:8080" as Front
+  component "Keycloak\n:8080" as KC
+  component "uploader\n:8000" as Up
+  component "Envoy gRPC\n:19090/:19091" as Envoy
+  component "Grafana\n:3000" as Graf
+}
+
+node "infra 1 · BACK + OBS\nOracle A1 2/12 · 144.33.2.80\nVCN 10.0.0.83" as I1 {
+  component "Caddy APIs\n80/443 · LE · ACL" as C2
+  component "donaciones\n:8084 · gRPC :9091" as Don
+  database "MySQL\ndonaciones_db" as MyDon
+  component "logísticas\n:8086 · gRPC :9090" as Log
+  component "Prometheus · Loki · Tempo\nAlertmanager · exporters" as Obs
+}
+
+node "Azure · DATOS + ASYNC\nD2as_v4 2/8 · 191.232.55.109" as AZ {
+  component "Caddy APIs\n80/443 · LE · ACL" as C3
+  component "incentivos\n:8082" as Inc
+  component "notificaciones\n:8083" as Noti
+  database "MySQL\nincentivos_db · notificaciones" as MyAz
+  component "n8n\n:5678 (UI publica)" as N8N
+}
+
+cloud "CloudAMQP\nAMQPS 5671" as MQ
+database "MongoDB Atlas" as Mongo
+cloud "Externos\nAI Horde · S3/R2\nDiscord · SMTP" as Ext
+
+' --- Flujos (agregados por host para que se lea) ---
+User --> C1 : HTTPS
+C1 --> Front : tpa.*
+C1 --> KC : auth.*
+C1 --> Up : img.*
+C1 --> Graf : grafana.*
+Front --> KC : OIDC
+
+Front --> C2 : HTTP (VCN)
+Front --> Envoy : gRPC
+Envoy --> Don : plain (VCN)
+Envoy --> Log : plain (VCN)
+C2 --> Don : :8084
+C2 --> Log : :8086
+
+Front --> C3 : HTTPS
+C3 --> Inc : :8082
+C3 --> Noti : :8083
+Inc --> C2 : contacto (HTTPS)
+
+Don --> MyDon
+Inc --> MyAz
+Noti --> MyAz
+Log --> Mongo : TLS
+
+VM1 --> MQ : AMQPS
+I1 --> MQ : AMQPS
+AZ --> MQ : AMQPS
+
+Inc --> N8N
+Noti --> N8N
+N8N --> Ext : async
+
+VM1 --> Obs : logs + trazas
+AZ --> Obs : logs + trazas
+Graf --> Obs : consultas
+
+note bottom of MQ
+  Colas: notificaciones, logistica.integracion,
+  donaciones.eventos, front.live.logistica.
+  Detalle de observabilidad: diagrama-observabilidad.
+end note
+
+@enduml

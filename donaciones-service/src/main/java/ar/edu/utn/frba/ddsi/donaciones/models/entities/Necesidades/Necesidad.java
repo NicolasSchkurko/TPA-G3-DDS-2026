@@ -79,6 +79,15 @@ public abstract class Necesidad {
 
     public abstract boolean estaSatisfecha();
 
+    /**
+     * Indica si la necesidad debe cerrarse (activa = false) al quedar satisfecha.
+     * Las extraordinarias se cumplen una sola vez; las recurrentes siguen vigentes
+     * para el próximo período aunque hayan alcanzado el objetivo del período actual.
+     */
+    public boolean seCierraAlSatisfacerse() {
+        return false;
+    }
+
     public boolean esCompatibleCon(Donacion donacion) {
         return this.activa && !this.estaSatisfecha() && this.subcategoria != null && donacion != null && donacion.getSubcategoria() != null && this.subcategoria.getNombre().equals(donacion.getSubcategoria().getNombre());
     }

@@ -26,6 +26,13 @@ Uso (con el contenedor de n8n detenido):
     sudo chown 1000:1000 "$MP/database.sqlite"
     sudo docker start tpa-n8n
 
+Token de webhook (defensa en profundidad): si se pasa
+`--credential-id <id> --credential-name <nombre>`, ambos webhooks quedan con
+`authentication: headerAuth` y esa credencial (tipo `httpHeaderAuth`, header
+`X-Webhook-Token`). La credencial se importa antes con:
+
+    n8n import:credentials --input=/tmp/webhook-header-auth.json
+
 Requiere que incentivos permita al servicio `n8n` en su ACL
 (`SERVICIOS_INTERNOS` de docker-compose.yml) para que el callback no dé 403.
 """
@@ -95,6 +102,20 @@ conns["Edit Fields5"]["main"][0] = [
 conns["Callback incentivos"] = {
     "main": [[{"node": "Switch2", "type": "main", "index": 0}]]
 }
+
+# Token de webhook (opcional, idempotente): headerAuth en todos los webhooks.
+cred_id = None
+cred_name = None
+if "--credential-id" in sys.argv:
+    cred_id = sys.argv[sys.argv.index("--credential-id") + 1]
+    cred_name = sys.argv[sys.argv.index("--credential-name") + 1]
+if cred_id:
+    for nodo in nodes:
+        if nodo.get("type") == "n8n-nodes-base.webhook":
+            nodo.setdefault("parameters", {})["authentication"] = "headerAuth"
+            nodo["credentials"] = {
+                "httpHeaderAuth": {"id": cred_id, "name": cred_name},
+            }
 
 new_nodes = json.dumps(nodes, ensure_ascii=False)
 new_conns = json.dumps(conns, ensure_ascii=False)

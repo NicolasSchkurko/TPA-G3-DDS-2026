@@ -1253,8 +1253,8 @@
 
 /* --- Botones propios de la barra de herramientas --- */
 
-/* Matchmaking no es una acción destructiva ni un alta: es "cambiar la lista que estoy viendo",
-   así que se diferencia del verde de "Registrar" sin pelearle protagonismo. */
+/* Matchmaking como selector de vista: suave, para no pelearle protagonismo
+   al alta. En donaciones lleva además .btn-matchmaking-primario. */
 .btn-matchmaking {
     display: inline-flex;
     align-items: center;
@@ -1278,6 +1278,42 @@
 .btn-matchmaking:focus {
     background-color: var(--accent);
     color: var(--white);
+}
+
+/* Vista de donaciones: matchmaking es la acción principal (verde, primero)
+   y el alta queda como acción secundaria (gris). */
+.btn-matchmaking-primario {
+    background-color: var(--accent);
+    color: var(--white);
+}
+
+.btn-matchmaking-primario:hover,
+.btn-matchmaking-primario:focus {
+    background-color: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: var(--white);
+}
+
+.btn-matchmaking-primario .contador-boton {
+    background-color: var(--white);
+    color: var(--accent);
+}
+
+.btn-matchmaking-primario:hover .contador-boton,
+.btn-matchmaking-primario:focus .contador-boton {
+    background-color: var(--white);
+    color: var(--accent-dark);
+}
+
+/* Alta secundaria: mismo tamaño que .btn-nuevo pero en gris. */
+.btn-nuevo-secundario {
+    background-color: var(--muted);
+    box-shadow: 0 2px 8px rgba(15, 18, 16, 0.12);
+}
+
+.btn-nuevo-secundario:hover,
+.btn-nuevo-secundario:focus {
+    background-color: var(--ink-2);
 }
 
 .btn-matchmaking-activo {

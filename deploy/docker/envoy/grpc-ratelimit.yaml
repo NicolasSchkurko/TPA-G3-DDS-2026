@@ -150,8 +150,10 @@ static_resources:
   # Nombres DNS estables: en nube sus registros privados apuntan a la IP actual
   # del servidor. Los SAN/SNI de los certificados usan esos mismos nombres.
   clusters:
+    # Infra 1 (144.33.2.80), por VCN privada. gRPC en `plain` dentro de la VCN:
+    # el mTLS queda en el tramo front <-> Envoy (listener local de vm1).
     - name: donaciones_grpc
-      type: STRICT_DNS
+      type: STATIC
       connect_timeout: 2s
       lb_policy: ROUND_ROBIN
       typed_extension_protocol_options:
@@ -166,29 +168,11 @@ static_resources:
               - endpoint:
                   address:
                     socket_address:
-                      address: donaciones-service
-                      port_value: 9091
-      transport_socket:
-        name: envoy.transport_sockets.tls
-        typed_config:
-          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
-          sni: donaciones-service
-          common_tls_context:
-            tls_certificates:
-              - certificate_chain:
-                  filename: /etc/envoy/certs/front-client.crt
-                private_key:
-                  filename: /etc/envoy/certs/front-client.key
-            validation_context:
-              trusted_ca:
-                filename: /etc/envoy/certs/ca.crt
-              match_typed_subject_alt_names:
-                - san_type: DNS
-                  matcher:
-                    exact: donaciones-service
+                      address: 10.0.0.83
+                      port_value: 19091
 
     - name: logisticas_grpc
-      type: STRICT_DNS
+      type: STATIC
       connect_timeout: 2s
       lb_policy: ROUND_ROBIN
       typed_extension_protocol_options:
@@ -203,23 +187,5 @@ static_resources:
               - endpoint:
                   address:
                     socket_address:
-                      address: logisticas-service
-                      port_value: 9090
-      transport_socket:
-        name: envoy.transport_sockets.tls
-        typed_config:
-          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
-          sni: logisticas-service
-          common_tls_context:
-            tls_certificates:
-              - certificate_chain:
-                  filename: /etc/envoy/certs/front-client.crt
-                private_key:
-                  filename: /etc/envoy/certs/front-client.key
-            validation_context:
-              trusted_ca:
-                filename: /etc/envoy/certs/ca.crt
-              match_typed_subject_alt_names:
-                - san_type: DNS
-                  matcher:
-                    exact: logisticas-service
+                      address: 10.0.0.83
+                      port_value: 19090

@@ -16,6 +16,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.task.TaskExecutor;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -28,6 +31,9 @@ public class N8nClient {
 
     @Value("${servicio.n8n.url}")
     private String n8nUrl;
+    /** Token opcional del webhook (defensa en profundidad; vacío = sin header). */
+    @Value("${servicio.n8n.token:}")
+    private String n8nToken;
     private final PublicacionesN8nService publicaciones;
     private final RestTemplate restTemplate;
     private final RepositorioInsignias insignias;
@@ -101,8 +107,13 @@ public class N8nClient {
     private void enviar(PublicacionReclamada reclamada) {
         try {
             reclamada.contenido().setOutboxId(reclamada.id());
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            if (n8nToken != null && !n8nToken.isBlank()) {
+                headers.set("X-Webhook-Token", n8nToken);
+            }
             var respuesta = restTemplate.postForEntity(
-                    n8nUrl, reclamada.contenido(), Map.class);
+                    n8nUrl, new HttpEntity<>(reclamada.contenido(), headers), Map.class);
             Object valorUrl = respuesta.getBody() == null
                     ? null : respuesta.getBody().get("urlImagen");
             if (reclamada.contenido().getIdInsignia() == null) {

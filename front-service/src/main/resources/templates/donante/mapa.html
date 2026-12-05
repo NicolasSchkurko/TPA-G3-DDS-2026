@@ -11,7 +11,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/donante-mapa.css(v=10)}">
+    <link rel="stylesheet" th:href="@{/css/donante-mapa.css(v=11)}">
+    <link rel="stylesheet" th:href="@{/css/insignias.css}">
 </head>
 <body class="beneficiary-map-page donor-map-page">
     <div th:replace="~{fragments/app-shell :: appHeader}"></div>
@@ -172,7 +173,11 @@
                 <section class="incentive-section" aria-labelledby="badgesTitle">
                     <h3 id="badgesTitle">Insignias obtenidas</h3>
                     <div class="badge-list" th:if="${!#lists.isEmpty(insignias)}">
-                        <article class="badge-item" th:each="insignia : ${insignias}">
+                        <button type="button" class="badge-item" th:each="insignia : ${insignias}"
+                                th:attr="data-insignia-nombre=${insignia['nombre']},
+                                         data-insignia-descripcion=${insignia['descripcion']},
+                                         data-insignia-imagen=${insignia['urlImagen']}"
+                                th:aria-label="${'Ver detalle de la insignia ' + (insignia['nombre'] ?: '')}">
                             <img class="badge-image"
                                  th:if="${insignia['urlImagen'] != null and !#strings.isEmpty(insignia['urlImagen'])}"
                                  th:src="${insignia['urlImagen']}" th:alt="${insignia['nombre'] ?: 'Insignia'}">
@@ -185,7 +190,7 @@
                                 <small th:if="${insignia['descripcion'] != null}"
                                        th:text="${insignia['descripcion']}">Descripción</small>
                             </span>
-                        </article>
+                        </button>
                     </div>
                     <p class="incentives-empty" th:if="${#lists.isEmpty(insignias)}">Todavía no obtuviste insignias.</p>
                 </section>
@@ -290,7 +295,8 @@
     <script th:inline="javascript">
         window.DONANTE_SEGUIMIENTO = JSON.parse(/*[[${seguimientoDonanteJson}]]*/ '{}');
     </script>
-    <script th:src="@{/js/donante-mapa.js(v=10)}"></script>
+    <script th:src="@{/js/donante-mapa.js(v=11)}"></script>
+    <script th:src="@{/js/components/insignia-modal.js}" defer></script>
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 </body>
 </html>

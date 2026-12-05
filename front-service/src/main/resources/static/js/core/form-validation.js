@@ -134,16 +134,6 @@
         return String(valor || "").replace(/[\s.\-]/g, "");
     }
 
-    /** Dígito verificador del CUIT/CUIL (módulo 11). */
-    function cuitValido(digitos) {
-        const pesos = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
-        const suma = pesos.reduce(function (acc, peso, i) { return acc + peso * Number(digitos[i]); }, 0);
-        let verificador = 11 - (suma % 11);
-        if (verificador === 11) verificador = 0;
-        if (verificador === 10) return false;
-        return verificador === Number(digitos[10]);
-    }
-
     /** Qué documento es el campo: data-doc explícito o, si no, el nombre del campo. */
     function tipoDocumento(el) {
         if (el.dataset.doc) return el.dataset.doc;
@@ -166,7 +156,6 @@
         if (!/^\d{11}$/.test(digitos)) {
             return campo + " tiene que tener 11 números, por ejemplo 30-12345678-9.";
         }
-        if (!cuitValido(digitos)) return campo + " no es válido: revisá los números, el último dígito no coincide.";
         return "";
     }
 

@@ -42,6 +42,21 @@
             .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
+    /** Humaniza el estado de una ruta sin exponer el enum del backend (EN_CURSO). */
+    function estadoRutaLegible(estado) {
+        const valor = String(estado || "").trim();
+        if (!valor) return "Sin estado";
+        const etiquetas = {
+            PROGRAMADA: "Programada",
+            EN_CURSO: "En curso",
+            FINALIZADA: "Finalizada"
+        };
+        const clave = valor.toUpperCase();
+        if (etiquetas[clave]) return etiquetas[clave];
+        const limpio = valor.replace(/_/g, " ").toLowerCase();
+        return limpio.charAt(0).toUpperCase() + limpio.slice(1);
+    }
+
     function popupCamion(camion) {
         const donaciones = Array.isArray(camion.donaciones) ? camion.donaciones.length : 0;
         const detalle = Array.isArray(camion.detalleDonaciones) ? camion.detalleDonaciones : [];
@@ -52,7 +67,7 @@
             : "";
         return imagenHtml
             + "<strong>" + escapeHtml(camion.patente) + "</strong><br>"
-            + "Ruta: " + escapeHtml(camion.estadoRuta || "en curso") + "<br>"
+            + "Ruta: " + escapeHtml(estadoRutaLegible(camion.estadoRuta)) + "<br>"
             + (camion.destino ? "En camino a: " + escapeHtml(camion.destino) + "<br>" : "")
             + (camion.ultimaActualizacion ? "Última actualización: " + escapeHtml(camion.ultimaActualizacion) + "<br>" : "")
             + donaciones + " entrega(s)" + link;

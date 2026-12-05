@@ -9,7 +9,8 @@ datasources:
     uid: mysql-donaciones
     type: mysql
     access: proxy
-    url: ${MYSQL_HOST}:${MYSQL_PORT}
+    # DB local de donaciones en infra 1 (VCN).
+    url: ${MYSQL_HOST_DONACIONES}:${MYSQL_PORT}
     database: ${MYSQL_DATABASE_DONACIONES}
     user: ${MYSQL_USER}
     editable: false

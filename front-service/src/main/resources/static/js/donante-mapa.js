@@ -494,9 +494,7 @@
                 : "bi bi-chevron-left";
             const label = sidebarToggle.querySelector(".map-corner-toggle-label");
             if (label) label.textContent = collapsed ? "Donaciones" : "Ocultar";
-            if (map) {
-                window.setTimeout(() => map.invalidateSize(), 220);
-            }
+            // El panel es un overlay: el mapa nunca cambia de tamaño, no hace falta invalidateSize.
         }
 
         sidebarToggle.addEventListener("click", () => {

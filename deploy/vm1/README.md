@@ -1,5 +1,9 @@
 # vm1-infra — Deploy P0 (stack completo)
 
+> RabbitMQ ya no corre en infra-2: está en CloudAMQP (AMQPS 5671). Las
+> referencias a `10.0.0.83:5672` en este documento son históricas; el host,
+> vhost y TLS salen del `.env` de cada servicio.
+
 Stack completo (front + 5 servicios + grpc-proxy + caddy) en una sola VM del
 VCN `vcn-tpa`, apuntando a la infraestructura existente de `infra-2`.
 
@@ -8,10 +12,10 @@ VCN `vcn-tpa`, apuntando a la infraestructura existente de `infra-2`.
 | Dato | Valor |
 |---|---|
 | Instancia | `vm1-infra` (Oracle A1.Flex 2 OCPU / 12 GB, Ubuntu 24.04) |
-| IP pública | `134.65.51.41` (ephemeral: persistente mientras no se detenga; reservar antes de P2/P3) |
+| IP pública | `134.65.30.226` (ephemeral: persistente mientras no se detenga; reservar antes de P2/P3) |
 | IP privada VCN | `10.0.0.4` |
 | infra-2 privada | `10.0.0.83` (MySQL `:3306`, RabbitMQ `:5672`, Caddy `:443` para `auth`/`n8n`) |
-| Dominio del front | `https://tpa.134.65.51.41.nip.io` (Caddy + Let's Encrypt) |
+| Dominio del front | `https://tpa.134.65.30.226.nip.io` (Caddy + Let's Encrypt) |
 | Ruta en la VM | `~/tpa-app` (rsync del repo) |
 
 ## Lección clave: no hay hairpin a la IP pública propia
@@ -28,7 +32,7 @@ llamadas internas a `auth.*.nip.io`/`n8n.*.nip.io` fallan. Solución aplicada:
 ## Keycloak
 
 - El cliente `front-service` del realm `ddsi` tiene agregadas explícitamente
-  `https://tpa.134.65.51.41.nip.io/*` y `.../login/oauth2/code/keycloak`.
+  `https://tpa.134.65.30.226.nip.io/*` y `.../login/oauth2/code/keycloak`.
 - Ojo: el wildcard `https://*.nip.io/*` **no** matchea (Keycloak solo acepta
   comodín al final del path) — por eso hubo que agregar la URI explícita.
 
@@ -43,7 +47,7 @@ llamadas internas a `auth.*.nip.io`/`n8n.*.nip.io` fallan. Solución aplicada:
 Manual (solo referencia):
 
 ```bash
-ssh ubuntu@134.65.51.41 'cd ~/tpa-app && sudo docker compose ps'
+ssh ubuntu@134.65.30.226 'cd ~/tpa-app && sudo docker compose ps'
 for s in front:8080 incentivos:8082 notificaciones:8083 donaciones:8084 logisticas:8086; do
   n=${s%%:*}; p=${s##*:}; docker exec tpa-app-$n-service-1 curl -s http://localhost:$p/actuator/health/readiness; echo " $n"
 done
