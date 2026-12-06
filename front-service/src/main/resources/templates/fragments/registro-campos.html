@@ -109,11 +109,11 @@
             <input type="number" class="form-control" id="donanteAltura" name="altura" min="1" th:value="${formularioRegistro != null ? formularioRegistro['altura'] : ''}">
         </div>
         <div class="col-md-4 mb-3">
-            <label for="donantePiso" class="form-label">Piso</label>
+            <label for="donantePiso" class="form-label">Piso<span class="opcional">(opcional)</span></label>
             <input type="number" class="form-control" id="donantePiso" name="piso" min="0" th:value="${formularioRegistro != null ? formularioRegistro['piso'] : ''}">
         </div>
         <div class="col-md-4 mb-3">
-            <label for="donanteDepartamento" class="form-label">Departamento</label>
+            <label for="donanteDepartamento" class="form-label">Departamento<span class="opcional">(opcional)</span></label>
             <input type="text" class="form-control" id="donanteDepartamento" name="departamento" th:value="${formularioRegistro != null ? formularioRegistro['departamento'] : ''}">
         </div>
         <div class="col-md-4 mb-3">
