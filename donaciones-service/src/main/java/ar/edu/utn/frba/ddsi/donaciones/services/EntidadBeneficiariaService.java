@@ -82,8 +82,7 @@ public class EntidadBeneficiariaService {
             entidad.setKeycloakSub(sub);
         }
         // La entidad tiene que aparecer en el mapa para que el asignador y los donantes la ubiquen.
-        gestorGeoref.exigirUbicable(entidad.getDireccion());
-        gestorGeoref.geocodificarAlta(entidad.getDireccion());
+        gestorGeoref.geocodificarAltaEntidad(entidad.getDireccion());
         if (entidad.getPersonaJuridica() != null) repositorioPersonas.registrarPersona(entidad.getPersonaJuridica());
         registrarEntidad(entidad);
         return EntidadBeneficiariaDTO.from(entidad);
@@ -96,10 +95,8 @@ public class EntidadBeneficiariaService {
 
         Ciudad ciudad = resolverCiudad(dto.getDireccion());
         EntidadBeneficiaria entidadActualizada = dto.toDomain(ciudad);
-        gestorGeoref.geocodificarActualizacion(entidadActualizada.getDireccion(), existente.getDireccion());
-        // Si la dirección cambió (y no heredó coordenadas), tiene que existir en el mapa.
-        gestorGeoref.exigirUbicable(entidadActualizada.getDireccion());
-
+        gestorGeoref.geocodificarActualizacionEntidad(
+                entidadActualizada.getDireccion(), existente.getDireccion());
         if (existente.getPersonaJuridica() != null && entidadActualizada.getPersonaJuridica() != null) {
             repositorioPersonas.modificarPersona(existente.getPersonaJuridica().getId(), entidadActualizada.getPersonaJuridica());
         }

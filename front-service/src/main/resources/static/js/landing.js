@@ -22,6 +22,7 @@
         area: "Depósito",
         coords: [-34.5986317, -58.4226973]
     };
+    const ENTITY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.5-9.2C1.2 8.6 3.4 5 7 5c2.2 0 3.8 1.2 5 3 1.2-1.8 2.8-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.3 12 21 12 21z"/></svg>';
 
     /* ----------------------------- Estado ----------------------------- */
     let map = null;
@@ -62,6 +63,22 @@
 
     function mapDonations() {
         return mapOnlyAndFeaturedDonations();
+    }
+
+    function mapEntities() {
+        return Array.from(document.querySelectorAll(".map-entity-data")).flatMap((element) => {
+            if (!element.dataset.latitude || !element.dataset.longitude) return [];
+            const lat = Number(element.dataset.latitude);
+            const lng = Number(element.dataset.longitude);
+            if (!Number.isFinite(lat) || Math.abs(lat) > 90
+                    || !Number.isFinite(lng) || Math.abs(lng) > 180) return [];
+            return [{
+                id: element.dataset.id,
+                name: element.dataset.name || "Entidad beneficiaria",
+                address: [element.dataset.address, element.dataset.city].filter(Boolean).join(" · "),
+                coords: [lat, lng]
+            }];
+        });
     }
 
     const byId = (id) => mapDonations().find((d) => d.id === id);
@@ -276,6 +293,30 @@
             .addTo(map)
             .bindPopup("<strong>" + escapeHtml(DEPOT.title) + "</strong><br>" + escapeHtml(DEPOT.org));
 
+        // Entidades beneficiarias: corazón verde, también visible sin iniciar sesión.
+        mapEntities().forEach((entity) => {
+            const icon = L.divIcon({
+                className: "landing-entity-marker",
+                html: `<span class="landing-entity-dot">${ENTITY_SVG}</span>`,
+                iconSize: [38, 38],
+                iconAnchor: [19, 19],
+                popupAnchor: [0, -18]
+            });
+            const marker = L.marker(entity.coords, {
+                icon,
+                riseOnHover: true,
+                title: entity.name
+            }).addTo(map);
+            const profileUrl = entity.id
+                ? "/perfil/entidad/" + encodeURIComponent(entity.id)
+                : null;
+            const popup = `<strong>${escapeHtml(entity.name)}</strong>`
+                + (entity.address ? `<br>${escapeHtml(entity.address)}` : "");
+            marker.bindPopup(profileUrl
+                ? `<a class="popup-card-link" href="${profileUrl}">${popup}</a>`
+                : popup);
+        });
+
         // Marcadores de donaciones.
         mapDonations().forEach((donation) => {
             const icon = L.divIcon({
@@ -348,7 +389,8 @@
         }
 
         const isMobile = window.matchMedia("(max-width: 860px)").matches;
-        const bounds = L.latLngBounds(mapDonations().map((d) => d.coords).concat([DEPOT.coords]));
+        const bounds = L.latLngBounds(mapDonations().map((d) => d.coords)
+            .concat(mapEntities().map((entity) => entity.coords), [DEPOT.coords]));
         const padding = isMobile ? 48 : 72;
 
         map.fitBounds(bounds, {
@@ -412,8 +454,11 @@
 
         // Donaciones ubicadas de forma proporcional al área metropolitana.
         const donations = mapDonations();
-        const lats = donations.map((d) => d.coords[0]);
-        const lngs = donations.map((d) => d.coords[1]);
+        const entities = mapEntities();
+        const locations = donations.map((donation) => donation.coords)
+            .concat(entities.map((entity) => entity.coords), [DEPOT.coords]);
+        const lats = locations.map((coords) => coords[0]);
+        const lngs = locations.map((coords) => coords[1]);
         const minLat = Math.min(...lats) - 0.015;
         const maxLat = Math.max(...lats) + 0.015;
         const minLng = Math.min(...lngs) - 0.015;
@@ -445,6 +490,19 @@
             container.appendChild(button);
 
             markersById.set(donation.id, { element: button, openPopup: () => {} });
+        });
+
+        entities.forEach((entity) => {
+            const pos = position(entity.coords);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "fallback-marker fallback-entity-marker";
+            button.style.left = `${pos.left}%`;
+            button.style.top = `${pos.top}%`;
+            button.title = `${entity.name}${entity.address ? " · " + entity.address : ""}`;
+            button.setAttribute("aria-label", button.title);
+            button.innerHTML = `<span class="landing-entity-dot">${ENTITY_SVG}</span>`;
+            container.appendChild(button);
         });
 
         // En el fallback no hay zoom: al tocar una tarjeta solo se resalta el punto.

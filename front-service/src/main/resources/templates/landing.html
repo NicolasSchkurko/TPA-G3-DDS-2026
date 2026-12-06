@@ -10,7 +10,7 @@
           content="Mapa de donaciones de la red solidaria DonaTrack: entregadas, en camino y pendientes en la Ciudad de Buenos Aires.">
 
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" href="/css/landing.css?v=16" th:href="@{/css/landing.css(v=16)}">
+    <link rel="stylesheet" href="/css/landing.css?v=17" th:href="@{/css/landing.css(v=17)}">
 </head>
 <body class="landing">
 
@@ -136,6 +136,16 @@
                 aria-label="Cerrar donaciones destacadas"></button>
         <section class="map-pane" aria-label="Mapa de donaciones">
             <div id="map"></div>
+            <div class="map-entity-data-list" hidden aria-hidden="true">
+                <span class="map-entity-data" th:each="entidad : ${entidades}"
+                      th:if="${entidad.activa == null or entidad.activa}"
+                      th:attr="data-id=${entidad.id},
+                               data-name=${entidad.razonSocial ?: 'Entidad beneficiaria'},
+                               data-latitude=${entidad.direccion != null ? entidad.direccion.latitud : ''},
+                               data-longitude=${entidad.direccion != null ? entidad.direccion.longitud : ''},
+                               data-address=${entidad.direccion != null ? entidad.direccion.etiqueta() : ''},
+                               data-city=${entidad.direccion != null ? entidad.direccion.ciudad : ''}"></span>
+            </div>
 
             <button class="map-corner-toggle" id="toggleFeaturedDonations" type="button"
                     aria-expanded="false" aria-controls="donationPanel"
@@ -152,10 +162,14 @@
                 <span><i class="legend-dot delivered" aria-hidden="true"></i> Entregada</span>
                 <span><i class="legend-dot transit" aria-hidden="true"></i> En camino</span>
                 <span><i class="legend-dot pending" aria-hidden="true"></i> Pendiente</span>
+                <span><i class="legend-entity-heart" aria-hidden="true">&#9829;</i> Entidades beneficiarias</span>
                 <span><i class="legend-dot depot" aria-hidden="true"></i> Depósito</span>
             </div>
 
-            <p class="map-caption">Últimas donaciones destacadas · Ubicaciones de entidades beneficiarias</p>
+            <p class="map-caption">Últimas donaciones destacadas · Ubicaciones de entidades beneficiarias ·
+                Geocodificación: <a href="https://www.openstreetmap.org/copyright" target="_blank"
+                                     rel="noopener noreferrer">datos © OpenStreetMap contributors</a>
+            </p>
         </section>
     </main>
 
@@ -203,7 +217,7 @@
     </div>
 
     <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
-    <script src="/js/landing.js?v=14" th:src="@{/js/landing.js(v=14)}"></script>
+    <script src="/js/landing.js?v=15" th:src="@{/js/landing.js(v=15)}"></script>
     <script th:src="@{/js/entity-search.js(v=2)}"></script>
     <script>
         (function () {
