@@ -70,6 +70,8 @@ public class N8nClient {
      */
     @EventListener
     public void encolarInsignia(MisionCompletada event) {
+        log.info("Insignia otorgada usuario={} insignia={} mision={}",
+                event.idUsuario(), event.insigniaObtenida(), event.misionAnterior());
         PerfilPublicacionDTO publicar = new PerfilPublicacionDTO(
             "en el centro debe decir " + event.insigniaObtenida(),
             event.nombreUsuario() + " ganó la insignia " + event.insigniaObtenida()

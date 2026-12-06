@@ -1018,6 +1018,7 @@ public class AdminController {
     public String ejecutarMatchmaking(RedirectAttributes redirect) {
         try {
             donacionesClient.ejecutarMatchmaking();
+            log.info("Matchmaking ejecutado desde el panel admin");
             redirect.addFlashAttribute("exito",
                     "Asignador ejecutado. Abajo quedan las donaciones que consiguieron propuestas; "
                             + "las que no aparecen siguen en depósito porque ninguna entidad tiene "

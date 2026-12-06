@@ -31,6 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RankingService {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RankingService.class);
+
     /** Posiciones por defecto al consultar el ranking; no limita lo que se persiste. */
     public static final int RANKING_PREDETERMINADO = 10;
 
@@ -142,6 +144,8 @@ public class RankingService {
         }
 
         RankingMensual rankingCreado = generarRankingMensual(periodo);
+        log.info("Ranking generado periodo={} idRanking={}", periodo,
+                rankingCreado != null ? rankingCreado.getIdRanking() : null);
 
         return convertirRankingMesADTO(rankingCreado);
     }

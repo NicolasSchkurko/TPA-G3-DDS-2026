@@ -97,11 +97,10 @@
             });
             marker = window.L.marker([latitud, longitud], {
                 icon: icon,
-                title: name,
                 riseOnHover: true
             }).addTo(map);
             marker.bindPopup(content);
-            marker.bindTooltip(name, { direction: "top", offset: [0, -8] });
+            // Sin tooltip: el cartelito al pasar el mouse/tocar el corazón tapaba el mapa.
             markersByEntityId.set(id, marker);
         }
         markersByEntityName.set(normalize(name), marker);
@@ -348,7 +347,8 @@
 
             close();
             map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.6 });
-            window.setTimeout(() => marker.openPopup(), 650);
+            // Sin popup automático: el cartel de la entidad tapaba el mapa al seleccionarla.
+            // El detalle sigue disponible tocando el marcador o desde el listado.
         }
 
         trigger.addEventListener("click", open);

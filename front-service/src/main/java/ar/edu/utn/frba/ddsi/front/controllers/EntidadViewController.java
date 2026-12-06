@@ -240,6 +240,8 @@ public class EntidadViewController {
             actualizacion.setJustificacion(observacion != null && !observacion.isBlank() ? observacion : null);
 
             logisticasClient.actualizarEstadoEntrega(id, actualizacion);
+            log.info("Recepción confirmada donacion={} entidad={}", id,
+                    datos.entidad() != null ? datos.entidad().getId() : null);
             flash.addFlashAttribute("toastTipo", "success");
             flash.addFlashAttribute("toastMensaje", "¡Recepción confirmada! Gracias por avisarnos.");
         } catch (IllegalArgumentException | IllegalStateException e) {

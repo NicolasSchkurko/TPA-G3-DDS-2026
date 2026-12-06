@@ -15,6 +15,8 @@ import java.util.UUID;
 @Component
 public class GestorCicloEntrega {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GestorCicloEntrega.class);
+
     private final RepositorioItemEntrega repoItemEntrega;
     private final RepositorioRutas repoRutas;
     private final GestorPublicacionEventos gestorPublicacionEventos;
@@ -41,6 +43,7 @@ public class GestorCicloEntrega {
         ItemEntrega actualizado = gestorPublicacionEventos.publicarInicioEntrega(item);
         repoItemEntrega.save(actualizado);
         gestorRutas.sincronizarItem(ruta, actualizado);
+        log.info("Entrega en camino donacion={} ruta={}", idDonacion, ruta.getIdRuta());
         return actualizado;
     }
 
@@ -50,12 +53,16 @@ public class GestorCicloEntrega {
             throw new IllegalArgumentException("Se requiere una foto para confirmar la recepción.");
         }
 
-        ItemEntrega item = buscarItem(idDonacion);
-        ItemEntrega actualizado = gestorPublicacionEventos.publicarRecepcionConfirmada(item, foto);
-        repoItemEntrega.save(actualizado);
-        repoRutas.findFirstByParadasItemsIdDonacionAndEstado(idDonacion, EstadoRuta.EN_CURSO)
-                .ifPresent(ruta -> gestorRutas.sincronizarItem(ruta, actualizado));
-        return actualizado;
+        try (var ctx = ar.edu.utn.frba.ddsi.logisticas.config.LogCtx.de(
+                "accion", "confirmar-recepcion", "donacion", idDonacion)) {
+            ItemEntrega item = buscarItem(idDonacion);
+            ItemEntrega actualizado = gestorPublicacionEventos.publicarRecepcionConfirmada(item, foto);
+            repoItemEntrega.save(actualizado);
+            repoRutas.findFirstByParadasItemsIdDonacionAndEstado(idDonacion, EstadoRuta.EN_CURSO)
+                    .ifPresent(ruta -> gestorRutas.sincronizarItem(ruta, actualizado));
+            log.info("Recepción confirmada donacion={}", idDonacion);
+            return actualizado;
+        }
     }
 
     @Transactional
@@ -64,12 +71,16 @@ public class GestorCicloEntrega {
             throw new IllegalArgumentException("Se requiere una foto para confirmar la entrega.");
         }
 
-        ItemEntrega item = buscarItem(idDonacion);
-        Ruta ruta = buscarRuta(idDonacion);
-        ItemEntrega actualizado = gestorPublicacionEventos.publicarEntregaConfirmada(item, ruta, foto);
-        repoItemEntrega.save(actualizado);
-        gestorRutas.sincronizarItem(ruta, actualizado);
-        return actualizado;
+        try (var ctx = ar.edu.utn.frba.ddsi.logisticas.config.LogCtx.de(
+                "accion", "confirmar-entrega", "donacion", idDonacion)) {
+            ItemEntrega item = buscarItem(idDonacion);
+            Ruta ruta = buscarRuta(idDonacion);
+            ItemEntrega actualizado = gestorPublicacionEventos.publicarEntregaConfirmada(item, ruta, foto);
+            repoItemEntrega.save(actualizado);
+            gestorRutas.sincronizarItem(ruta, actualizado);
+            log.info("Entrega confirmada donacion={} ruta={}", idDonacion, ruta.getIdRuta());
+            return actualizado;
+        }
     }
 
     @Transactional
@@ -83,6 +94,7 @@ public class GestorCicloEntrega {
         ItemEntrega actualizado = gestorPublicacionEventos.publicarEntregaFallida(item, ruta, justificacion);
         repoItemEntrega.save(actualizado);
         gestorRutas.sincronizarItem(ruta, actualizado);
+        log.info("Entrega fallida donacion={} ruta={} motivo={}", idDonacion, ruta.getIdRuta(), justificacion);
         return actualizado;
     }
 

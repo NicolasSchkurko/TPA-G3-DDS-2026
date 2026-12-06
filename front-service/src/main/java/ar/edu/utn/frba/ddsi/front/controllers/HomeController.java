@@ -243,6 +243,7 @@ public class HomeController {
                 // El alta ya quedó hecha: una falla al sincronizar roles no debe tumbar el registro.
                 log.warn("No se pudieron sincronizar los roles de {} con el email {}: {}", username, email, roleError.getMessage());
             }
+            log.info("Cuenta registrada usuario={} rol={} email={}", username, role, email);
             if (politicaDeReclamo.isVerificacionHabilitada() && verificacionEmailService != null) {
                 boolean enviado = verificacionEmailService.enviar(userId, email);
                 model.addAttribute("msg", enviado

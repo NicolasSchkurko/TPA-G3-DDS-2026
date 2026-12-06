@@ -29,6 +29,8 @@ import java.util.UUID;
 
 @Service
 public class RutaService {
+
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RutaService.class);
   private final RepositorioRutas repoRutas;
   private final RepositorioChoferes repoChoferes;
   private final GestorCamiones gestorCamiones;
@@ -114,6 +116,9 @@ public class RutaService {
             .orElseThrow(() -> new RecursoNoEncontradoException("Chofer no encontrado"));
     chofer.ocupado();
     repoChoferes.save(chofer);
+    log.info("Ruta iniciada chofer={} ruta={} camion={}", idChofer,
+        rutaActual.getIdRuta(),
+        rutaActual.getCamionAsignado() != null ? rutaActual.getCamionAsignado().getPatente() : null);
   }
 
   @Transactional

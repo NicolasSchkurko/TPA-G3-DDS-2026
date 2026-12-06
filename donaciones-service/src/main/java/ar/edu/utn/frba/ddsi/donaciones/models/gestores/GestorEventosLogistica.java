@@ -177,6 +177,14 @@ public class GestorEventosLogistica {
       }
       donacion.actualizarEstado(Estado.ENTREGADO, "Entrega confirmada por la entidad");
       repositorioDonaciones.guardar(donacion);
+      log.info("Recepción confirmada donacion={} entidad={} donante={}",
+          idDonacion,
+          donacion.getEntidad() != null ? donacion.getEntidad().getId() : null,
+          donacion.getDonante() != null ? donacion.getDonante().getId() : null);
+      if (donacion.getNecesidad() != null && !donacion.getNecesidad().isActiva()) {
+        log.info("Necesidad cerrada por objetivo cumplido necesidad={} donacion={}",
+            donacion.getNecesidad().getId(), idDonacion);
+      }
 
       // Recién ahora la donación está ENTREGADA: es el momento en el que incentivos cuenta el
       // impacto (sus reglas de misión exigen estado "ENTREGADA", no "ASIGNADO"). El id va como
@@ -244,6 +252,7 @@ public class GestorEventosLogistica {
       String justificacion = evento.getJustificacion() != null ? evento.getJustificacion() : "Falla reportada en destino";
       donacion.actualizarEstado(Estado.ENTREGA_FALLIDA, justificacion);
       repositorioDonaciones.guardar(donacion);
+      log.info("Entrega fallida donacion={} motivo={}", idDonacion, justificacion);
 
       PayloadEntregaDTO payload = parsearPayloadEntrega(evento);
       try {
@@ -278,6 +287,7 @@ public class GestorEventosLogistica {
       }
       donacion.actualizarEstado(Estado.EN_DEPOSITO, "Reingresado a depósito tras revisión de entrega fallida");
       repositorioDonaciones.guardar(donacion);
+      log.info("Reingreso a depósito donacion={} estadoAnterior={}", idDonacion, actual);
     }
   }
 

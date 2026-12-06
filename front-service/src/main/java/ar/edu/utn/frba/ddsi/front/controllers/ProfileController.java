@@ -242,14 +242,18 @@ public class ProfileController {
             return "redirect:/perfil/donante/editar";
         }
 
+        String sub = null;
         if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidc) {
+            sub = oidc.getSubject();
             try {
-                keycloakRegistrationClient.eliminarUsuario(oidc.getSubject());
+                keycloakRegistrationClient.eliminarUsuario(sub);
             } catch (Exception e) {
                 // Los datos ya quedaron minimizados; no bloqueamos la baja por Keycloak.
-                log.warn("No se pudo eliminar el usuario {} de Keycloak: {}", oidc.getSubject(), e.getMessage());
+                log.warn("No se pudo eliminar el usuario {} de Keycloak: {}", sub, e.getMessage());
             }
         }
+        log.info("Cuenta eliminada sub={} donante={} direccionesAnonimizadas={}",
+                sub, donante.getId(), direcciones.size());
 
         new SecurityContextLogoutHandler().logout(request, response, authentication);
         return "redirect:/?cuentaEliminada=1";

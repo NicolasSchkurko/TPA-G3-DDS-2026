@@ -25,6 +25,25 @@ docker compose --profile observability up -d --build
   p95 servidor con exemplars. Los exemplars de las métricas abren la traza; el link `traceId`
   de los logs también.
 
+## Logs (Loki)
+
+Alloy recolecta stdout de Docker en las tres VMs y agrega los labels `host`, `container`,
+`servicio` y `nivel`; `request_id` viaja como structured metadata. Las líneas tienen el formato:
+
+```
+INFO  [donaciones-service] [<request_id>] [ctx] [trace/span] mensaje clave=valor ...
+```
+
+El segmento `ctx` lleva los tags de negocio (`donacion=… entidad=… accion=…`) que setean los
+servicios con `LogCtx` en las operaciones clave. Ejemplos en Grafana (Explore → Loki):
+
+```logql
+{servicio="donaciones"} |= "Recepción confirmada"
+{servicio="logisticas"} |= "donacion=8f3c"
+{host="vm1"} |= "Cuenta registrada"
+{servicio="donaciones"} |= "Cambio de estado" |= "a=ENTREGADO"
+```
+
 ## Alertas
 
 `prometheus/alerts.yml` define las reglas; `alertmanager/alertmanager.yml` tiene dos
