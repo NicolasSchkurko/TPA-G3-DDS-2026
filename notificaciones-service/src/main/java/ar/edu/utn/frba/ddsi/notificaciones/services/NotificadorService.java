@@ -25,8 +25,12 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class NotificadorService {
@@ -116,6 +120,22 @@ public class NotificadorService {
 
     public Optional<Notificacion> obtenerPorId(UUID id) {
         return repositorioNotificaciones.findById(id);
+    }
+
+    /**
+     * Anonimiza la dirección de contacto de las notificaciones de un usuario dado de baja.
+     * Devuelve la cantidad de filas actualizadas. No borra registros.
+     */
+    public int anonimizarDirecciones(Collection<String> direcciones) {
+        if (direcciones == null) return 0;
+        Set<String> normalizadas = direcciones.stream()
+                .filter(d -> d != null && !d.isBlank())
+                .map(d -> d.trim().toLowerCase(Locale.ROOT))
+                .collect(Collectors.toSet());
+        if (normalizadas.isEmpty()) return 0;
+        int actualizadas = repositorioNotificaciones.anonimizarPorDirecciones(normalizadas, "eliminado");
+        log.info("Notificaciones anonimizadas para {} dirección(es): {} fila(s)", normalizadas.size(), actualizadas);
+        return actualizadas;
     }
 
     /** Republica el aviso de una notificación no enviada; 404 si no existe y 409 si ya salió. */

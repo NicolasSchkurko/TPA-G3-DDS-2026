@@ -47,6 +47,12 @@ grep -q '^APP_METRICAS_URL=' front-service/.env || \
   printf 'APP_METRICAS_URL=https://grafana.134.65.30.226.nip.io\n' >> front-service/.env
 sed -i 's|^APP_METRICAS_URL=.*|APP_METRICAS_URL=https://grafana.134.65.30.226.nip.io|' front-service/.env
 
+# Prometheus (infra 1) scrapea /actuator/prometheus por la IP privada de la VCN.
+FRONT_BIND_ADDRESS="$(hostname -I | awk '{print $1}')"
+grep -q '^FRONT_BIND_ADDRESS=' .env || \
+  printf 'FRONT_BIND_ADDRESS=%s\n' "$FRONT_BIND_ADDRESS" >> .env
+sed -i "s|^FRONT_BIND_ADDRESS=.*|FRONT_BIND_ADDRESS=${FRONT_BIND_ADDRESS}|" .env
+
 # Logout: Keycloak debe volver a la landing publica, no a localhost.
 FRONT_PUBLIC_URL="$(grep '^FRONT_PUBLIC_URL=' .env | cut -d= -f2- | tr -d '\r')"
 FRONT_PUBLIC_URL="${FRONT_PUBLIC_URL:-https://tpa.134.65.30.226.nip.io}"

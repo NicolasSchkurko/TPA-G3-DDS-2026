@@ -43,8 +43,12 @@
              /admin/, así que el valor no puede llevarnos afuera. -->
         <input type="hidden" name="volverA" th:if="${volverA != null}" th:value="${volverA}">
 
+        <!-- En la edición de mi perfil el tipo de persona queda fijo: no puede cambiarse. -->
+        <input type="hidden" name="tipoPersona" th:if="${modoPerfil == true}"
+               th:value="${formulario.tipoPersona}">
+
         <!-- ===== Tipo de donante ===== -->
-        <section class="form-seccion">
+        <section class="form-seccion" th:if="${modoPerfil != true}">
             <h2><i class="bi bi-person-badge"></i> Tipo de donante</h2>
             <p class="form-ayuda">
                 Define qué datos hay que cargar: una persona humana tiene nombre, apellido y
@@ -302,6 +306,24 @@
         </div>
     </form>
 
+    <section class="form-seccion zona-peligro" th:if="${modoPerfil == true}">
+        <h2><i class="bi bi-exclamation-octagon"></i> Cuenta</h2>
+        <p class="form-ayuda">
+            Si eliminás tu cuenta, se borra tu usuario y tus datos personales se anonimizan.
+            El historial de donaciones se conserva sin datos que te identifiquen.
+        </p>
+        <form th:action="@{/perfil/donante/eliminar}" method="post"
+              data-confirm="¿Eliminar tu cuenta? Se cierra tu sesión, se borra tu usuario y tus datos se anonimizan. No se puede deshacer."
+              data-confirm-title="Eliminar cuenta"
+              data-confirm-ok="Eliminar cuenta"
+              data-confirm-tone="danger">
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-person-x" aria-hidden="true"></i>
+                Eliminar cuenta
+            </button>
+        </form>
+    </section>
+
 </main>
 
 <!-- ===== Moldes para las filas que agrega el JS ===== -->
@@ -368,7 +390,7 @@
     </div>
 </template>
 
-<script src="../../static/js/admin-donante-formulario.js"
+<script src="../../static/js/admin-donante-formulario.js(v=2)"
         th:src="@{/js/admin-donante-formulario.js}"></script>
 
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>

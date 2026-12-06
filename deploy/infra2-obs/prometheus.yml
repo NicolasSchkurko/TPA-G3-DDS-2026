@@ -39,6 +39,13 @@ scrape_configs:
     static_configs:
       - targets: ["notificaciones.191.232.55.109.nip.io"]
         labels: { service: notificaciones-service, application: notificaciones-service, host: azure }
+  # Front en vm1: se scrapea por la IP privada de la VCN (8080), sin pasar por Caddy.
+  - job_name: front-vm1
+    scheme: http
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["10.0.0.4:8080"]
+        labels: { service: front-service, application: front-service, host: vm1 }
   - job_name: node
     static_configs:
       - targets: ["10.0.0.83:9100"]

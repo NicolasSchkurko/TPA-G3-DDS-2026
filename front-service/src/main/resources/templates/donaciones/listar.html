@@ -6,7 +6,7 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <title>Pedido de donaciones — DonaTrack</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" th:href="@{/css/donaciones.css}">
+    <link rel="stylesheet" th:href="@{/css/donaciones.css(v=2)}">
 </head>
 <body class="app">
 
@@ -63,11 +63,17 @@
                th:aria-label="${'Ver detalle de la donación ' + donacion.tituloVisible()}">
                 <div class="donacion-card-media"
                      th:classappend="${donacion.imagenPrincipal() != null ? '' : ' donacion-card-media--empty'}">
-                    <img th:src="${donacion.imagenPrincipal() != null
-                            ? donacion.imagenPrincipal() : donacion.imagenRespaldo()}"
+                    <!-- Sin foto real no se descarga ningún placeholder: la card usa el fondo vacío. -->
+                    <img th:if="${donacion.imagenPrincipal() != null}"
+                         th:src="${donacion.imagenPrincipal()}"
                          th:data-fallback="${donacion.imagenRespaldo()}"
                          alt="Foto de la donación"
                          onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}">
+                    <svg th:if="${donacion.imagenPrincipal() == null}" class="donacion-card-placeholder"
+                         viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 4.5 8 2l6 2.5v7L8 14l-6-2.5zM2 4.5 8 7l6-2.5M8 7v7"/>
+                    </svg>
                 </div>
                 <div class="donacion-card-body">
                     <h2 class="donacion-card-title"

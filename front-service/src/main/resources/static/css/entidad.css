@@ -787,6 +787,21 @@
     gap: var(--gap-3);
 }
 
+.donation-info-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--gap-2);
+}
+
+.donacion-lead {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
 .donation-info-head h2,
 .donation-info-section-head h3 {
     margin: 0;

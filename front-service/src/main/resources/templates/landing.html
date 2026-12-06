@@ -10,7 +10,7 @@
           content="Mapa de donaciones de la red solidaria DonaTrack: entregadas, en camino y pendientes en la Ciudad de Buenos Aires.">
 
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" href="/css/landing.css?v=11" th:href="@{/css/landing.css(v=11)}">
+    <link rel="stylesheet" href="/css/landing.css?v=16" th:href="@{/css/landing.css(v=16)}">
 </head>
 <body class="landing">
 
@@ -95,7 +95,7 @@
                                 data-organization=${donacion.entidadBeneficiaria ?: 'Entidad beneficiaria'},
                                 data-estado=${donacion.estadoMapa()},
                                 data-estado-label=${donacion.estadoEtiqueta()},
-                                data-image=${donacion.imagenPrincipal() ?: donacion.imagenRespaldo()},
+                                data-image=${donacion.imagenPrincipal() ?: ''},
                                 data-image-fallback=${donacion.imagenRespaldo()}">
                         <span class="card-icon" aria-hidden="true">
                             <svg class="icon"><use href="#i-gift"></use></svg>
@@ -140,6 +140,11 @@
             <button class="map-corner-toggle" id="toggleFeaturedDonations" type="button"
                     aria-expanded="false" aria-controls="donationPanel"
                     aria-label="Mostrar donaciones destacadas">
+                <span class="map-corner-toggle-icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 16">
+                        <path d="m6 3 5 5-5 5"/>
+                    </svg>
+                </span>
                 <span>Donaciones</span>
             </button>
 
@@ -198,7 +203,18 @@
     </div>
 
     <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
-    <script src="/js/landing.js?v=13" th:src="@{/js/landing.js(v=13)}"></script>
+    <script src="/js/landing.js?v=14" th:src="@{/js/landing.js(v=14)}"></script>
     <script th:src="@{/js/entity-search.js(v=2)}"></script>
+    <script>
+        (function () {
+            if (new URLSearchParams(window.location.search).get("cuentaEliminada") !== "1") return;
+            var aviso = document.createElement("div");
+            aviso.className = "aviso-cuenta-eliminada";
+            aviso.setAttribute("role", "status");
+            aviso.textContent = "Tu cuenta fue eliminada y tus datos personales se anonimizaron.";
+            document.body.appendChild(aviso);
+            window.history.replaceState({}, "", window.location.pathname);
+        })();
+    </script>
 </body>
 </html>

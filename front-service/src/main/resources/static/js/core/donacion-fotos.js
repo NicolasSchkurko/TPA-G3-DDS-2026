@@ -89,11 +89,13 @@
         if (!archivo.type || !archivo.type.startsWith('image/')) {
             throw new Error('Elegí archivos JPG, PNG o WEBP.');
         }
-        if (archivo.size > 10 * 1024 * 1024) {
+        // Comprimir ANTES de mandar: evita que el proxy corte el request (502) con fotos grandes.
+        const paraSubir = window.DDImagenes ? await window.DDImagenes.comprimir(archivo) : archivo;
+        if (paraSubir.size > 10 * 1024 * 1024) {
             throw new Error('Cada imagen puede pesar como máximo 10 MB.');
         }
         const datos = new FormData();
-        datos.append('file', archivo);
+        datos.append('file', paraSubir);
         const headers = {};
         if (csrfMeta && csrfHeaderMeta) headers[csrfHeaderMeta.content] = csrfMeta.content;
         const respuesta = await fetch('/api/uploads/donacion', { method: 'POST', headers: headers, body: datos });

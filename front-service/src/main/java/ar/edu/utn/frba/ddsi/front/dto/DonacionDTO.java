@@ -64,15 +64,21 @@ public class DonacionDTO {
         if (subcategoriaName != null && !subcategoriaName.isBlank()) {
             return subcategoriaName;
         }
-        return descripcion != null && !descripcion.isBlank() ? descripcion : "Donación";
+        String limpia = descripcionSinPrefijo();
+        return limpia.isBlank() ? "Donación" : limpia;
     }
 
     public String descripcionVisible() {
+        String limpia = descripcionSinPrefijo();
+        return limpia.equalsIgnoreCase(subcategoriaName) ? "" : limpia;
+    }
+
+    /** Quita el prefijo que agrega el segmentador, tanto el viejo como el nuevo. */
+    private String descripcionSinPrefijo() {
         if (descripcion == null || descripcion.isBlank()) {
             return "";
         }
-        String limpia = descripcion.replaceFirst("(?i)^Segmento de donación:\\s*", "").trim();
-        return limpia.equalsIgnoreCase(subcategoriaName) ? "" : limpia;
+        return descripcion.replaceFirst("(?i)^(Segmento de donación|Donación recibida):\\s*", "").trim();
     }
 
     /** El backend escribe "No asignada" cuando la donación todavía no tiene entidad. */

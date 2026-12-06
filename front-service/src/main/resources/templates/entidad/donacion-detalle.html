@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
-    <title th:text="${donacion.descripcion} + ' — Donación — DonaTrack'">Donación — DonaTrack</title>
-    <link rel="stylesheet" th:href="@{/css/entidad.css(v=15)}">
+    <title>Donación recibida — DonaTrack</title>
+    <link rel="stylesheet" th:href="@{/css/entidad.css(v=16)}">
 </head>
 <body class="app">
 
@@ -20,7 +20,7 @@
         <span aria-hidden="true">›</span>
         <a th:href="@{/entidad/donaciones}">Donaciones</a>
         <span aria-hidden="true">›</span>
-        <span aria-current="page" th:text="${donacion.descripcion}">Detalle</span>
+        <span aria-current="page">Donación recibida</span>
     </nav>
 
     <div class="detail-layout">
@@ -29,7 +29,8 @@
         <div style="display: flex; flex-direction: column; gap: var(--gap-4);">
 
             <section class="card detail-card" aria-labelledby="donacionTitulo">
-                <h1 id="donacionTitulo" style="margin-top: 0; font-size: 22px;" th:text="${donacion.descripcion}">Arroz y fideos x 1.200 kg</h1>
+                <h1 id="donacionTitulo" style="margin-top: 0; font-size: 22px;">Donación recibida</h1>
+                <p class="donacion-lead" th:text="${donacion.tituloVisible()}">Arroz y fideos x 1.200 kg</p>
                 <dl class="detail-facts" style="margin-top: var(--gap-4);">
                     <div>
                         <dt>Donante</dt>
@@ -164,8 +165,14 @@
                 <p th:if="${!#strings.isEmpty(donacion.descripcionVisible())}"
                    th:text="${donacion.descripcionVisible()}">Descripción de la donación</p>
             </div>
-            <span class="chip chip-info" th:classappend="${donacion.claseEstado()}"
-                  th:text="${donacion.etiquetaEstado()}">Estado</span>
+            <div class="donation-info-actions">
+                <span class="chip chip-info" th:classappend="${donacion.claseEstado()}"
+                      th:text="${donacion.etiquetaEstado()}">Estado</span>
+                <a class="btn btn-secondary btn-sm" th:href="@{/donaciones/{id}(id=${donacion.id})}">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    Ver detalles
+                </a>
+            </div>
         </div>
 
         <dl class="donation-info-facts">

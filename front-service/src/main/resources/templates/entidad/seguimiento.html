@@ -8,7 +8,7 @@
     <title>Seguimiento en vivo — DonaTrack</title>
     <meta name="description" content="Mapa en tiempo real de las entregas activas asignadas a tu entidad beneficiaria.">
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/entidad.css(v=15)}">
+    <link rel="stylesheet" th:href="@{/css/entidad.css(v=16)}">
 </head>
 <body class="app">
 
@@ -80,7 +80,7 @@
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 
 <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
-<script th:src="@{/js/entidad/map.js(v=5)}" defer></script>
+<script th:src="@{/js/entidad/map.js(v=6)}" defer></script>
 <script th:src="@{/js/core/toast.js}" defer></script>
 <script th:src="@{/js/core/polling.js}" defer></script>
 <script th:src="@{/js/core/live-updates.js(v=1)}" defer></script>

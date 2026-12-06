@@ -151,6 +151,20 @@
     text-overflow: ellipsis;
 }
 
+/* Nombres que llevan al perfil público del donante o de la entidad. */
+.perfil-link {
+    color: var(--accent-dark);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.perfil-link:hover,
+.perfil-link:focus-visible {
+    color: var(--accent);
+    border-bottom-color: currentColor;
+}
+
 .donation-date {
     display: flex;
     align-items: baseline;

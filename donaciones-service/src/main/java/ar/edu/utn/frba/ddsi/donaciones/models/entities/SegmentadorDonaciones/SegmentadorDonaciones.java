@@ -68,7 +68,7 @@ public class SegmentadorDonaciones {
         return new Donacion(
             donante,
             null,
-            "Segmento de donación: " + sub.getNombre(),
+            "Donación recibida: " + sub.getNombre(),
             bienesDelGrupo,
             Estado.EN_DEPOSITO,
             sub,

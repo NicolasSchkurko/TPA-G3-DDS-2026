@@ -358,14 +358,17 @@
     }
 
     function popupHtml(donation) {
-        const image = donation.image || donation.imageFallback;
+        // Solo foto real: si la donación no tiene imagen, el popup no carga placeholder.
+        const image = donation.image || "";
+        const fallbackAttr = image && donation.imageFallback
+            ? ` data-fallback="${escapeHtml(donation.imageFallback)}"
+                     onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}"`
+            : ` onerror="this.remove()"`;
         return `
             <a class="popup-card-link" href="${escapeHtml(donation.url || "/donaciones")}"
                aria-label="Ver detalle de la donación ${escapeHtml(donation.title)}">
-                ${image ? `<img class="popup-image" src="${escapeHtml(image)}"
-                     data-fallback="${escapeHtml(donation.imageFallback || image)}"
-                     alt="Imagen de la donación"
-                     onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}">` : ""}
+                ${image ? `<img class="popup-image" src="${escapeHtml(image)}"${fallbackAttr}
+                     alt="Imagen de la donación">` : ""}
                 <span class="popup-main-row">
                     <span class="popup-title">${escapeHtml(donation.title)}</span>
                     <span class="popup-eyebrow" style="color:${statusColor(donation.status)}">

@@ -26,7 +26,10 @@
 
     function tipoElegido() {
         const marcado = formulario.querySelector('input[name="tipoPersona"]:checked');
-        return marcado ? marcado.value : 'HUMANA';
+        if (marcado) return marcado.value;
+        // En "editar mi perfil" no hay radios: el tipo actual viaja en un hidden.
+        const oculto = formulario.querySelector('input[type="hidden"][name="tipoPersona"]');
+        return oculto && oculto.value ? oculto.value : 'HUMANA';
     }
 
     function aplicarTipo() {

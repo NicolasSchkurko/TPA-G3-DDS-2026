@@ -344,8 +344,9 @@
 <script th:inline="javascript">
     window.CATALOGO = /*[[${catalogo}]]*/ {};
 </script>
-<script src="../../static/js/admin-donacion-formulario.js" th:src="@{/js/admin-donacion-formulario.js}"></script>
-<script th:src="@{/js/core/donacion-fotos.js}" defer></script>
+<script src="../../static/js/core/imagen-compresion.js" th:src="@{/js/core/imagen-compresion.js}"></script>
+<script src="../../static/js/admin-donacion-formulario.js" th:src="@{/js/admin-donacion-formulario.js(v=2)}"></script>
+<script th:src="@{/js/core/donacion-fotos.js(v=2)}" defer></script>
 
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 </body>

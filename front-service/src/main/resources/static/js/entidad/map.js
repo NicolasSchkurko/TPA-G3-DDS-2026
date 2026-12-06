@@ -9,13 +9,12 @@
     const HOME_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1 1.5 7v7a1 1 0 0 0 1 1h4v-4h3v4h4a1 1 0 0 0 1-1V7L8 1z"/></svg>';
     const TRUCK_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 3.5A1.5 1.5 0 0 1 1.5 2h9A1.5 1.5 0 0 1 12 3.5V5h1.02a1.5 1.5 0 0 1 1.17.56l1.48 1.85a1.5 1.5 0 0 1 .33.94v3.15a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 1 1-4 0H6a2 2 0 1 1-4 0H1.5A1.5 1.5 0 0 1 0 10.5z"/></svg>';
 
-    /** Imagen real de una donación con respaldo; vacío si no tiene ninguna. */
+    /** Imagen real de una donación; vacío si no tiene ninguna (sin placeholder). */
     function imagenDeDonacion(donacion) {
         if (!donacion) return "";
-        const principal = donacion.imagen || "";
-        const respaldo = donacion.imagenRespaldo || "";
-        const src = principal || respaldo;
+        const src = donacion.imagen || "";
         if (!src) return "";
+        const respaldo = donacion.imagenRespaldo || "";
         const fallback = respaldo && respaldo !== src
             ? ' data-fallback="' + escapeHtml(respaldo) + '"'
             : "";

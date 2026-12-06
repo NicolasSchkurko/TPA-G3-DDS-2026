@@ -133,4 +133,15 @@ public interface RepositorioNotificaciones extends JpaRepository<Notificacion, U
     @Query("update Notificacion n set n.intentos = coalesce(n.intentos, 0) - 1 "
             + "where n.id = :id and n.estado = :estado and coalesce(n.intentos, 0) > 0")
     int compensarReintentoFallido(@Param("id") UUID id, @Param("estado") EstadoNotificacion estado);
+
+    /**
+     * Baja de usuario: reemplaza la dirección de contacto de sus notificaciones por el valor
+     * anonimizado, sin borrar las filas (se conserva el registro para auditoría).
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Transactional
+    @Query("update Notificacion n set n.direccionDeContacto = :nueva "
+            + "where lower(n.direccionDeContacto) in :direcciones")
+    int anonimizarPorDirecciones(@Param("direcciones") java.util.Collection<String> direcciones,
+                                 @Param("nueva") String nueva);
 }

@@ -164,6 +164,55 @@ label[class*="btn-"],
     background: #fdf3e3;
     border-color: #f0d2a0;
     color: #6b4b00;
+    margin: var(--gap-3) var(--gap-4) 0;
+}
+
+.banner-close {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.banner-close:hover,
+.banner-close:focus-visible {
+    background: rgb(0 0 0 / 8%);
+}
+
+/* Páginas map-first (donante y entidad): el aviso de mail verificado se superpone
+   al mapa para que este conserve su tamaño. Los controles de arriba bajan con
+   --map-top-offset; el mapa no se mueve. */
+body.beneficiary-map-page {
+    position: relative;
+}
+
+body.beneficiary-map-page .banner-warning {
+    position: absolute;
+    z-index: 600;
+    top: calc(var(--header-h) + var(--gap-3));
+    left: 50%;
+    width: min(560px, calc(100% - 32px));
+    margin: 0;
+    transform: translateX(-50%);
+    box-shadow: 0 8px 22px rgb(15 18 16 / 16%);
+}
+
+body.beneficiary-map-page:has(.banner-warning) {
+    --map-top-offset: 128px;
+}
+
+@media (max-width: 860px) {
+    body.beneficiary-map-page:has(.banner-warning) {
+        --map-top-offset: 168px;
+    }
 }
 
 .banner-info {

@@ -1,5 +1,11 @@
 {$FRONT_DOMAIN:localhost} {
 
+    # Fotos de donación/bienes: el front acepta hasta 10 MB por archivo. Si algo lo supera,
+    # Caddy responde 413 limpio en vez de cortar el stream y devolver 502.
+    request_body {
+        max_size 12MB
+    }
+
     @actuator path /actuator /actuator/*
     handle @actuator {
         respond 404

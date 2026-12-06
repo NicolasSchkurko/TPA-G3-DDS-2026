@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.front.controllers;
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.front.clients.IncentivosClient;
 import ar.edu.utn.frba.ddsi.front.clients.KeycloakRegistrationClient;
+import ar.edu.utn.frba.ddsi.front.clients.NotificacionesServicioClient;
 import ar.edu.utn.frba.ddsi.front.config.PoliticaDeReclamo;
 import ar.edu.utn.frba.ddsi.front.dto.DireccionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDestacadaDTO;
@@ -52,6 +53,10 @@ public class HomeController {
     private final KeycloakRegistrationClient keycloakRegistrationClient;
     private final PoliticaDeReclamo politicaDeReclamo;
     private final VerificacionEmailService verificacionEmailService;
+
+    /** Opcional para no romper los constructores de tests. */
+    @Autowired(required = false)
+    private NotificacionesServicioClient notificacionesServicioClient;
 
     @Autowired
     public HomeController(DonacionesClient donacionesClient,
@@ -134,6 +139,13 @@ public class HomeController {
             }
             // Una cuenta recién creada tiene el mail verificado solo si la verificación está apagada.
             boolean emailVerificado = !politicaDeReclamo.isVerificacionHabilitada();
+
+            // El mail pudo haber pertenecido a una cuenta dada de baja: sus notificaciones
+            // viejas quedan anonimizadas para que la cuenta nueva arranque con la bandeja limpia.
+            // Se hace ANTES de crear el perfil (la bienvenida nueva se envía después).
+            if (notificacionesServicioClient != null) {
+                notificacionesServicioClient.anonimizarDirecciones(List.of(email));
+            }
 
             // 2) Cuenta en Keycloak (si falla acá no se crea ningún perfil).
             String[] nombreApellido = nombreApellidoPara(form, username);
