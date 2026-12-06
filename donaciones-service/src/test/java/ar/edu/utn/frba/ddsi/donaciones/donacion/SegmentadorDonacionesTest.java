@@ -23,12 +23,15 @@ import static org.mockito.Mockito.when;
 
 public class SegmentadorDonacionesTest {
 
+  private SegmentadorDonaciones segmentador;
   private Donante donanteMock;
   private SubcategoriaBien subCategoriaRopaMock;
   private SubcategoriaBien subCategoriaAlimentoMock;
 
   @BeforeEach
   void setUp() {
+    segmentador = new SegmentadorDonaciones();
+
     donanteMock = mock(Donante.class);
 
     subCategoriaRopaMock = mock(SubcategoriaBien.class);
@@ -52,7 +55,7 @@ public class SegmentadorDonacionesTest {
 
     List<Bien> bienesRecibidos = Arrays.asList(bienRopa1, bienRopa2, bienAlimento);
 
-    List<Donacion> donaciones = SegmentadorDonaciones.segmentar(donanteMock, bienesRecibidos, null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null);
 
     // Debería generar 2 donaciones, una para Ropa y otra para Alimentos
     assertEquals(2, donaciones.size());
@@ -87,7 +90,7 @@ public class SegmentadorDonacionesTest {
 
     List<Bien> bienesRecibidos = Arrays.asList(alimentoHoy1, alimentoHoy2, alimentoManana);
 
-    List<Donacion> donaciones = SegmentadorDonaciones.segmentar(donanteMock, bienesRecibidos, null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null);
 
     // Debería generar 2 donaciones porque hay 2 fechas distintas, aunque sean la misma subcategoría
     assertEquals(2, donaciones.size());
@@ -110,7 +113,7 @@ public class SegmentadorDonacionesTest {
 
     List<Bien> bienesRecibidos = Arrays.asList(ropaNueva1, ropaNueva2, ropaUsada);
 
-    List<Donacion> donaciones = SegmentadorDonaciones.segmentar(donanteMock, bienesRecibidos, null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null);
 
     // Debería generar 2 donaciones: una para Ropa-NUEVO (2 ítems) y otra para Ropa-USADO (1 ítem)
     assertEquals(2, donaciones.size());
@@ -129,7 +132,7 @@ public class SegmentadorDonacionesTest {
 
     List<Bien> bienesRecibidos = Arrays.asList(bienKilos, bienLitros);
 
-    List<Donacion> donaciones = SegmentadorDonaciones.segmentar(donanteMock, bienesRecibidos, null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null);
 
     // Kilos no son litros: cada unidad es su propio segmento (punto 23 de PENDIENTES.md),
     // que es lo que hace que el item que recibe logística sea sumable con sentido.
@@ -139,7 +142,7 @@ public class SegmentadorDonacionesTest {
   @Test
   @DisplayName("Debe devolver lista vacía si no se envían bienes")
   void segmentar_SinBienes_DevuelveVacio() {
-    List<Donacion> donaciones = SegmentadorDonaciones.segmentar(donanteMock, new ArrayList<>(), null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, new ArrayList<>(), null);
 
     assertTrue(donaciones.isEmpty());
   }
