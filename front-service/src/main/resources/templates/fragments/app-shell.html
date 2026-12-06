@@ -18,7 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/tokens.css}">
     <link rel="stylesheet" th:href="@{/css/app-shell.css(v=8)}">
-    <link rel="stylesheet" th:href="@{/css/components.css(v=7)}">
+    <link rel="stylesheet" th:href="@{/css/components.css(v=10)}">
     <script th:src="@{/js/core/header.js}" defer></script>
     <script th:src="@{/js/core/back.js(v=2)}" defer></script>
     <script th:src="@{/js/core/form-validation.js(v=2)}" defer></script>
@@ -160,8 +160,7 @@
             </div>
         </div>
     </header>
-    <div th:if="${emailSinVerificar}" class="banner banner-warning" role="status"
-         style="margin: var(--gap-3) var(--gap-4) 0;">
+    <div th:if="${emailSinVerificar}" class="banner banner-warning" role="status">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 3a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
         </svg>
@@ -175,7 +174,27 @@
                 <button type="submit" class="btn btn-ghost btn-sm">Reenviar correo</button>
             </form>
         </div>
+        <button type="button" class="banner-close" data-cerrar-aviso aria-label="Cerrar aviso">&times;</button>
     </div>
+    <script th:if="${emailSinVerificar}">
+        (function () {
+            "use strict";
+            var CLAVE = "avisoVerificacionCerrado";
+            var banner = document.currentScript.previousElementSibling;
+            if (!banner || !banner.classList || !banner.classList.contains("banner-warning")) return;
+
+            function cerrar() {
+                try { sessionStorage.setItem(CLAVE, "1"); } catch (e) { /* modo privado */ }
+                banner.remove();
+            }
+
+            var boton = banner.querySelector("[data-cerrar-aviso]");
+            if (boton) boton.addEventListener("click", cerrar);
+            try {
+                if (sessionStorage.getItem(CLAVE) === "1") cerrar();
+            } catch (e) { /* sin storage */ }
+        })();
+    </script>
 </th:block>
 
 <!--

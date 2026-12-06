@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.notificaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.notificaciones.controllers.request.NotificacionFiltroRequest;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.AnonimizarDireccionesRequest;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.LecturasNotificacionRequest;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.NotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudAceptadaDTO;
@@ -138,6 +139,14 @@ public class NotificadorController {
     public ResponseEntity<Void> marcarLeidas(@Valid @RequestBody LecturasNotificacionRequest request) {
         lecturasNotificacionesService.marcarLeidas(request.usuarioId(), request.notificacionIds());
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Anonimizar la dirección de contacto de un usuario dado de baja")
+    @PostMapping("/anonimizar")
+    public ResponseEntity<java.util.Map<String, Integer>> anonimizarDirecciones(
+            @Valid @RequestBody AnonimizarDireccionesRequest request) {
+        int actualizadas = notificadorService.anonimizarDirecciones(request.direcciones());
+        return ResponseEntity.ok(java.util.Map.of("actualizadas", actualizadas));
     }
 
 }

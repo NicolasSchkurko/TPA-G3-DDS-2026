@@ -61,16 +61,12 @@
 
         <div class="acciones-barra">
 
-            <a th:href="@{/admin/donaciones/nuevo}" class="btn-nuevo">
-                <i class="bi bi-box-seam"></i>
-                Registrar donación
-            </a>
-
             <!-- El botón de matchmaking cambia la lista que se muestra: con ?vista=matchmaking sólo
-                 aparecen las pendientes de asignación, con su ranking de entidades. -->
+                 aparecen las pendientes de asignación, con su ranking de entidades.
+                 Va primero y en verde por ser la acción principal de la bandeja. -->
             <a th:unless="${vistaMatchmaking}"
                th:href="@{/admin/donaciones(vista='matchmaking')}"
-               class="btn-matchmaking">
+               class="btn-matchmaking btn-matchmaking-primario">
                 <i class="bi bi-diagram-3"></i>
                 Matchmaking
                 <span class="contador-boton" th:if="${pendientes > 0}" th:text="${pendientes}">0</span>
@@ -81,6 +77,11 @@
                 Ver todas las donaciones
             </a>
 
+            <a th:href="@{/admin/donaciones/nuevo}" class="btn-nuevo btn-nuevo-secundario">
+                <i class="bi bi-box-seam"></i>
+                Registrar donación
+            </a>
+
             <!-- Dispara el asignador sobre las donaciones que están en depósito -->
             <form th:if="${vistaMatchmaking}"
                   th:action="@{/admin/donaciones/matchmaking/ejecutar}"
@@ -88,7 +89,6 @@
                   class="form-ejecutar"
                   data-loading-modal="Buscando una entidad para cada donación…">
                 <button type="submit" class="btn-ejecutar">
-                    <i class="bi bi-play-circle"></i>
                     Ejecutar asignador
                 </button>
             </form>

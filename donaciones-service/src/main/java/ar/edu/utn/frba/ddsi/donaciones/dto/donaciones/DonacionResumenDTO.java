@@ -14,6 +14,7 @@ import lombok.Setter;
 public class DonacionResumenDTO {
   private UUID id;
   private UUID idEntidad;
+  private UUID idDonante;
   private String donanteName;
   private String entidadBeneficiaria;
   private String descripcion;
@@ -29,6 +30,7 @@ public class DonacionResumenDTO {
     DonacionResumenDTO dto = new DonacionResumenDTO();
     dto.setId(donacion.getId());
     dto.setIdEntidad(donacion.getEntidad() != null ? donacion.getEntidad().getId() : null);
+    dto.setIdDonante(donacion.getDonante() != null ? donacion.getDonante().getId() : null);
     dto.setDonanteName((donacion.getDonante() != null && donacion.getDonante().getPersona() != null)
         ? donacion.getDonante().getPersona().getNombreDeUsuario() : "Desconocido");
     dto.setEntidadBeneficiaria((donacion.getEntidad() != null

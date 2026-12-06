@@ -359,6 +359,7 @@ public class DonanteService {
     donante.darDeBaja();
     repositorioDonantes.actualizar(id, donante);
     repositorioDonantes.flush();
+    log.info("Donante dado de baja donante={} (soft delete + datos anonimizados)", id);
 
     if (gestorIncentivos != null) {
       UUID outboxId = gestorIncentivos.encolarEliminacionPerfil(id);

@@ -9,12 +9,16 @@ import ar.edu.utn.frba.ddsi.incentivos.services.PublicacionesN8nService.Publicac
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.task.TaskExecutor;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -27,6 +31,9 @@ public class N8nClient {
 
     @Value("${servicio.n8n.url}")
     private String n8nUrl;
+    /** Token opcional del webhook (defensa en profundidad; vacío = sin header). */
+    @Value("${servicio.n8n.token:}")
+    private String n8nToken;
     private final PublicacionesN8nService publicaciones;
     private final RestTemplate restTemplate;
     private final RepositorioInsignias insignias;
@@ -63,6 +70,8 @@ public class N8nClient {
      */
     @EventListener
     public void encolarInsignia(MisionCompletada event) {
+        log.info("Insignia otorgada usuario={} insignia={} mision={}",
+                event.idUsuario(), event.insigniaObtenida(), event.misionAnterior());
         PerfilPublicacionDTO publicar = new PerfilPublicacionDTO(
             "en el centro debe decir " + event.insigniaObtenida(),
             event.nombreUsuario() + " ganó la insignia " + event.insigniaObtenida()
@@ -99,34 +108,56 @@ public class N8nClient {
 
     private void enviar(PublicacionReclamada reclamada) {
         try {
+            reclamada.contenido().setOutboxId(reclamada.id());
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            if (n8nToken != null && !n8nToken.isBlank()) {
+                headers.set("X-Webhook-Token", n8nToken);
+            }
             var respuesta = restTemplate.postForEntity(
-                    n8nUrl, reclamada.contenido(), Map.class);
+                    n8nUrl, new HttpEntity<>(reclamada.contenido(), headers), Map.class);
             Object valorUrl = respuesta.getBody() == null
                     ? null : respuesta.getBody().get("urlImagen");
-            if (reclamada.contenido().getIdInsignia() != null) {
-                if (!(valorUrl instanceof String urlImagen) || urlImagen.isBlank()) {
-                    throw new IllegalStateException(
-                            "n8n no devolvio una urlImagen para la insignia generada");
-                }
-                if (insignias != null) {
-                    Insignia insignia = insignias.findById(
-                                    reclamada.contenido().getIdInsignia())
-                            .orElseThrow(() -> new IllegalStateException(
-                                    "No existe la insignia "
-                                            + reclamada.contenido().getIdInsignia()));
-                    insignia.actualizar(null, null, urlImagen);
-                    insignias.save(insignia);
-                }
+            if (reclamada.contenido().getIdInsignia() == null) {
+                // Publicación sin imagen asociada: el ACK del webhook alcanza.
+                publicaciones.confirmar(reclamada.id());
+                log.info("Publicacion {} enviada a {} en el intento {}",
+                        reclamada.id(), reclamada.contenido().getRedSocial(),
+                        reclamada.intentos());
+                return;
             }
-            publicaciones.confirmar(reclamada.id());
-            log.info("Publicacion {} enviada a {} en el intento {}",
-                    reclamada.id(), reclamada.contenido().getRedSocial(),
-                    reclamada.intentos());
+            if (valorUrl instanceof String urlImagen && !urlImagen.isBlank()) {
+                // n8n respondió sincrónicamente con la imagen (compatibilidad).
+                actualizarImagenInsignia(reclamada.contenido().getIdInsignia(), urlImagen);
+                publicaciones.confirmar(reclamada.id());
+                log.info("Publicacion {} enviada a {} en el intento {}",
+                        reclamada.id(), reclamada.contenido().getRedSocial(),
+                        reclamada.intentos());
+                return;
+            }
+            // P6: n8n responde el ACK al instante y hace callback con la imagen
+            // cuando termina el procesamiento (AI Horde tarda minutos). El lease
+            // se extiende para no reenviar mientras se espera el callback.
+            publicaciones.esperarCallback(reclamada.id());
+            log.info("Publicacion {} entregada a n8n; se espera el callback con la imagen",
+                    reclamada.id());
         } catch (RestClientException | IllegalStateException exception) {
             publicaciones.reintentar(reclamada.id(), LocalDateTime.now(),
                     exception.getMessage());
             log.warn("No se pudo enviar la publicacion {} en el intento {}; se reintentara",
                     reclamada.id(), reclamada.intentos(), exception);
         }
+    }
+
+    /** Actualiza la imagen de la insignia (lo usan el envío sincrónico y el callback). */
+    public void actualizarImagenInsignia(UUID idInsignia, String urlImagen) {
+        if (insignias == null) {
+            return;
+        }
+        Insignia insignia = insignias.findById(idInsignia)
+                .orElseThrow(() -> new IllegalStateException(
+                        "No existe la insignia " + idInsignia));
+        insignia.actualizar(null, null, urlImagen);
+        insignias.save(insignia);
     }
 }

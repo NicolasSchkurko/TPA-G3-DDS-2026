@@ -8,7 +8,7 @@
     <title>Seguimiento en vivo — DonaTrack</title>
     <meta name="description" content="Mapa en tiempo real de las entregas activas asignadas a tu entidad beneficiaria.">
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/entidad.css(v=7)}">
+    <link rel="stylesheet" th:href="@{/css/entidad.css(v=16)}">
 </head>
 <body class="app">
 
@@ -55,7 +55,7 @@
         <article class="camion-item" th:each="camion : ${camiones}">
             <div class="camion-item-head">
                 <span class="camion-patente" th:text="${camion.patente}">AB123CD</span>
-                <span class="chip chip-warning" th:text="${camion.estadoRuta == 'EN_CURSO' ? 'En ruta' : camion.estadoRuta}">En ruta</span>
+                <span class="chip chip-warning" th:text="${camion.etiquetaEstadoRuta()}">En curso</span>
             </div>
             <p style="margin: 0; font-size: 12.5px; color: var(--muted);">
                 <span th:if="${camion.destino != null}">En camino a <strong th:text="${camion.destino}">destino</strong> · </span>
@@ -80,7 +80,7 @@
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 
 <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
-<script th:src="@{/js/entidad/map.js(v=3)}" defer></script>
+<script th:src="@{/js/entidad/map.js(v=6)}" defer></script>
 <script th:src="@{/js/core/toast.js}" defer></script>
 <script th:src="@{/js/core/polling.js}" defer></script>
 <script th:src="@{/js/core/live-updates.js(v=1)}" defer></script>

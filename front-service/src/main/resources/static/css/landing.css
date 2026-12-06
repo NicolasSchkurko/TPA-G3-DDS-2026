@@ -947,6 +947,7 @@ body.entity-search-open {
         min-height: 0;
     }
 
+    /* Misma anatomía que los toggles "Donaciones"/"Objetivos" del mapa del donante. */
     .map-corner-toggle {
         position: absolute;
         z-index: 550;
@@ -954,18 +955,54 @@ body.entity-search-open {
         left: 12px;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        min-height: 42px;
-        padding: 0 14px;
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        background: rgba(255, 255, 255, 0.96);
+        gap: 10px;
+        min-height: 44px;
+        padding: 0 18px 0 8px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: #ffffff;
         color: var(--ink);
         font: inherit;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 600;
-        box-shadow: 0 2px 8px rgb(15 18 16 / 15%);
+        white-space: nowrap;
+        box-shadow: 0 4px 14px rgb(15 18 16 / 14%);
         cursor: pointer;
+        transition: border-color .15s ease, color .15s ease;
+    }
+
+    .map-corner-toggle:hover,
+    .map-corner-toggle:focus-visible {
+        border-color: var(--accent);
+        color: var(--accent-dark);
+    }
+
+    .map-corner-toggle-icon {
+        display: grid;
+        flex: 0 0 auto;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+        transition: color .15s ease, background .15s ease;
+    }
+
+    .map-corner-toggle-icon svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .map-corner-toggle:hover .map-corner-toggle-icon,
+    .map-corner-toggle:focus-visible .map-corner-toggle-icon {
+        background: var(--accent);
+        color: #ffffff;
     }
 
     .map-corner-toggle .icon {
@@ -1080,4 +1117,22 @@ body.entity-search-open {
 
 .gallery-detail-link:hover {
     text-decoration: underline;
+}
+
+/* Confirmación de baja de cuenta (llega por ?cuentaEliminada=1). */
+.aviso-cuenta-eliminada {
+    position: fixed;
+    z-index: 2000;
+    top: calc(var(--header-h, 64px) + 16px);
+    left: 50%;
+    width: min(520px, calc(100% - 32px));
+    padding: 12px 18px;
+    transform: translateX(-50%);
+    border: 1px solid #bfe0c8;
+    border-radius: 10px;
+    background: #eef5f0;
+    color: #155f2d;
+    font: 600 13px var(--font);
+    text-align: center;
+    box-shadow: 0 10px 30px rgb(15 18 16 / 18%);
 }

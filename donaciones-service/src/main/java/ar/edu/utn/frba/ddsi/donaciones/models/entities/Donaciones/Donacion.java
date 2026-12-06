@@ -132,6 +132,14 @@ public class Donacion {
         if (nuevoEstado == Estado.ENTREGADO && this.fechaEntrega == null) {
             this.fechaEntrega = LocalDate.now();
         }
+        // Una necesidad extraordinaria que llega a su objetivo deja de estar activa:
+        // no debe seguir apareciendo como publicada ni recibir más donaciones.
+        if (nuevoEstado == Estado.ENTREGADO
+                && this.necesidad != null
+                && this.necesidad.seCierraAlSatisfacerse()
+                && this.necesidad.estaSatisfecha()) {
+            this.necesidad.setActiva(false);
+        }
         registrarAuditoriaEstado(nuevoEstado, justificacion);
     }
 

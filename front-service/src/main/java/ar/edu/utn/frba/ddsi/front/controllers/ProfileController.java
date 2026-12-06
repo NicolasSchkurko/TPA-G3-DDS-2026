@@ -2,7 +2,9 @@ package ar.edu.utn.frba.ddsi.front.controllers;
 
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.front.clients.IncentivosClient;
+import ar.edu.utn.frba.ddsi.front.clients.KeycloakRegistrationClient;
 import ar.edu.utn.frba.ddsi.front.clients.LogisticasClient;
+import ar.edu.utn.frba.ddsi.front.clients.NotificacionesServicioClient;
 import ar.edu.utn.frba.ddsi.front.dto.AdminDTO;
 import ar.edu.utn.frba.ddsi.front.dto.ChoferDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
@@ -18,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,10 +28,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,6 +47,8 @@ public class ProfileController {
 
     private final DonacionesClient donacionesClient;
     private final IncentivosClient incentivosClient;
+    private final KeycloakRegistrationClient keycloakRegistrationClient;
+    private final NotificacionesServicioClient notificacionesServicioClient;
     private final IdentidadService identidadService;
     private final SeguimientoService seguimientoService;
     private final LogisticasClient logisticasClient;
@@ -51,6 +59,8 @@ public class ProfileController {
 
     public ProfileController(DonacionesClient donacionesClient,
                              IncentivosClient incentivosClient,
+                             KeycloakRegistrationClient keycloakRegistrationClient,
+                             NotificacionesServicioClient notificacionesServicioClient,
                              IdentidadService identidadService,
                              SeguimientoService seguimientoService,
                              LogisticasClient logisticasClient,
@@ -60,6 +70,8 @@ public class ProfileController {
                              @Value("${keycloak.account-return-uri}") String keycloakAccountReturnUri) {
         this.donacionesClient = donacionesClient;
         this.incentivosClient = incentivosClient;
+        this.keycloakRegistrationClient = keycloakRegistrationClient;
+        this.notificacionesServicioClient = notificacionesServicioClient;
         this.identidadService = identidadService;
         this.seguimientoService = seguimientoService;
         this.logisticasClient = logisticasClient;
@@ -172,6 +184,8 @@ public class ProfileController {
                                  RedirectAttributes flash) {
         PersonaDonanteDTO donante = donanteActual(authentication);
         if (donante == null) return "redirect:/perfil";
+        // El tipo de persona no se puede cambiar desde "editar mi perfil".
+        formulario.setTipoPersona(donante.getTipoPersona());
         try {
             donacionesClient.actualizarDonanteCampos(donante.getId(), formulario.aPayload());
             flash.addFlashAttribute("toastTipo", "success");
@@ -186,6 +200,63 @@ public class ProfileController {
             model.addAttribute("error", mensajeError(e, "No se pudo actualizar tu perfil."));
             return "admin/donante-formulario";
         }
+    }
+
+    /**
+     * Baja de la propia cuenta: minimiza los datos del donante en donaciones-service
+     * (soft delete + anonimización), elimina el usuario de Keycloak y cierra la sesión.
+     */
+    @PostMapping("/perfil/donante/eliminar")
+    public String eliminarCuentaDonante(Authentication authentication,
+                                        HttpServletRequest request,
+                                        HttpServletResponse response,
+                                        RedirectAttributes flash) {
+        PersonaDonanteDTO donante = donanteActual(authentication);
+        if (donante == null) {
+            return "redirect:/perfil";
+        }
+
+        // Las notificaciones se guardan por dirección de contacto: hay que anonimizarlas
+        // ANTES de minimizar el perfil (después los medios ya no existen).
+        List<String> direcciones = new ArrayList<>();
+        if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidc
+                && oidc.getEmail() != null) {
+            direcciones.add(oidc.getEmail());
+        }
+        if (donante.getCorreoElectronico() != null) {
+            direcciones.add(donante.getCorreoElectronico());
+        }
+        if (donante.getMediosDeContacto() != null) {
+            donante.getMediosDeContacto().stream()
+                    .filter(m -> m != null && m.getValor() != null && !m.getValor().isBlank())
+                    .map(m -> m.getValor())
+                    .forEach(direcciones::add);
+        }
+        notificacionesServicioClient.anonimizarDirecciones(direcciones);
+
+        try {
+            donacionesClient.eliminarDonante(donante.getId());
+        } catch (Exception e) {
+            log.error("No se pudo minimizar los datos del donante {}: {}", donante.getId(), e.getMessage());
+            flash.addFlashAttribute("error", "No se pudo eliminar la cuenta. Intentá de nuevo.");
+            return "redirect:/perfil/donante/editar";
+        }
+
+        String sub = null;
+        if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidc) {
+            sub = oidc.getSubject();
+            try {
+                keycloakRegistrationClient.eliminarUsuario(sub);
+            } catch (Exception e) {
+                // Los datos ya quedaron minimizados; no bloqueamos la baja por Keycloak.
+                log.warn("No se pudo eliminar el usuario {} de Keycloak: {}", sub, e.getMessage());
+            }
+        }
+        log.info("Cuenta eliminada sub={} donante={} direccionesAnonimizadas={}",
+                sub, donante.getId(), direcciones.size());
+
+        new SecurityContextLogoutHandler().logout(request, response, authentication);
+        return "redirect:/?cuentaEliminada=1";
     }
 
     @GetMapping("/perfil/entidad/editar")

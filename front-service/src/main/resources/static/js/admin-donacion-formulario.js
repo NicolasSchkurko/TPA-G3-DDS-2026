@@ -257,13 +257,15 @@
                 if (input) input.value = '';
                 return;
             }
-            if (archivo.size > 10 * 1024 * 1024) {
+            // Comprimir ANTES de mandar: evita que el proxy corte el request (502) con fotos grandes.
+            const paraSubir = window.DDImagenes ? await window.DDImagenes.comprimir(archivo) : archivo;
+            if (paraSubir.size > 10 * 1024 * 1024) {
                 if (error) { error.textContent = 'La imagen supera el máximo de 10 MB.'; error.hidden = false; }
                 if (input) input.value = '';
                 return;
             }
             const datos = new FormData();
-            datos.append('file', archivo);
+            datos.append('file', paraSubir);
             uploadsPendientes++;
             mostrarEstadoFoto(fila, 'Subiendo imagen…');
             if (input) input.disabled = true;

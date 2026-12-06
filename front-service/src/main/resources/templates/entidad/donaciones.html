@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <title>Mis donaciones — DonaTrack</title>
     <meta name="description" content="Estado de las donaciones asignadas a tu entidad beneficiaria.">
-    <link rel="stylesheet" th:href="@{/css/entidad.css(v=4)}">
+    <link rel="stylesheet" th:href="@{/css/entidad.css(v=16)}">
 </head>
 <body class="app">
 
@@ -58,30 +58,52 @@
 
     <div class="donacion-list" id="donacionList">
         <a class="donacion-row" th:each="d : ${donaciones}"
+           th:with="imagen=${d.imagenPrincipal()},
+                    entrega=${entregas != null ? entregas.get(d.id) : null}"
            th:attr="data-estado=${d.estado}, data-text=${(d.descripcion ?: '') + ' ' + (d.donanteName ?: '') + ' ' + (d.categoriaBienName ?: '')}"
            th:href="@{/entidad/donaciones/{id}(id=${d.id})}"
            title="Ver el detalle de la donación">
-            <span class="delivery-icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor"><path d="M3 2.5a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1 5 0v.006c0 .07 0 .27-.038.494H15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 14.5V7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h2.038A3 3 0 0 1 3 2.506z"/></svg>
+            <span class="donacion-row-media" aria-hidden="true">
+                <img th:if="${imagen != null}" th:src="${imagen}" alt="" loading="lazy">
+                <span class="donacion-row-media-fallback" th:if="${imagen == null}">
+                    <i class="bi bi-box-seam"></i>
+                </span>
             </span>
-            <span>
-                <h3 th:text="${d.descripcion}">Arroz y fideos x 1.200 kg</h3>
-                <p>
-                    <span th:text="${d.donanteName != null ? d.donanteName : 'Donante anónimo'}">Comercial del Sur</span>
-                    <span th:if="${d.categoriaBienName != null}"> · <span th:text="${d.categoriaBienName}">Alimentos</span></span>
-                    <span th:if="${d.fechaEntrega != null}"> · Entrega: <span th:text="${d.fechaEntrega}">2026-06-12</span></span>
-                </p>
+            <span class="donacion-row-body">
+                <span class="donacion-row-top">
+                    <h3 th:text="${d.tituloVisible()}">Arroz y fideos</h3>
+                    <span class="donacion-row-chips">
+                        <span class="chip" th:classappend="${d.claseChip()}" th:text="${d.etiquetaEstado()}">Entregada</span>
+                        <span th:if="${entrega != null}" class="chip"
+                              th:classappend="${entrega.claseChip()}"
+                              th:text="${entrega.etiquetaEstado()}">En camino</span>
+                        <span th:if="${entrega == null}" class="chip">Sin ítems logísticos</span>
+                    </span>
+                </span>
+                <span class="donacion-row-meta">
+                    <span>
+                        <i class="bi bi-person-heart" aria-hidden="true"></i>
+                        <span th:text="${d.donanteName != null ? d.donanteName : 'Donante anónimo'}">Comercial del Sur</span>
+                    </span>
+                    <span th:if="${d.categoriaBienName != null}">
+                        <i class="bi bi-tag" aria-hidden="true"></i>
+                        <span th:text="${d.categoriaBienName}">Alimentos</span>
+                    </span>
+                    <span th:if="${d.fechaEntrega != null}">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                        Entrega
+                        <time th:datetime="${d.fechaEntrega}"
+                              th:text="${#temporals.format(d.fechaEntrega, 'dd/MM/yyyy')}">12/06/2026</time>
+                    </span>
+                    <span th:if="${d.fechaEntrega == null}">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i> Fecha no informada
+                    </span>
+                </span>
+                <span class="donacion-row-desc"
+                      th:if="${d.subcategoriaName != null and d.descripcion != null and !#strings.isEmpty(d.descripcion)}"
+                      th:text="${d.descripcion}">Arroz y fideos x 1.200 kg</span>
             </span>
-            <span style="display:flex; flex-direction: column; gap: 6px; align-items: flex-end;">
-                <span class="chip chip-info" th:text="${d.etiquetaEstado()}">ASIGNADO</span>
-                <th:block th:with="entrega=${entregas != null ? entregas.get(d.id) : null}">
-                    <span th:if="${entrega != null}"
-                          class="chip"
-                          th:classappend="${entrega.estado == 'ENTREGADA' ? ' chip-success' : (entrega.estado == 'EN_CAMINO' ? ' chip-warning' : ' chip-info')}"
-                          th:text="${entrega.etiquetaEstado()}">En camino</span>
-                    <span th:if="${entrega == null}" class="chip">Sin ítems logísticos</span>
-                </th:block>
-            </span>
+            <i class="bi bi-chevron-right donacion-row-arrow" aria-hidden="true"></i>
         </a>
     </div>
 </main>

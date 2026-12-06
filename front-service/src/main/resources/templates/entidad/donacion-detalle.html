@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
-    <title th:text="${donacion.descripcion} + ' — Donación — DonaTrack'">Donación — DonaTrack</title>
-    <link rel="stylesheet" th:href="@{/css/entidad.css(v=4)}">
+    <title>Donación recibida — DonaTrack</title>
+    <link rel="stylesheet" th:href="@{/css/entidad.css(v=16)}">
 </head>
 <body class="app">
 
@@ -20,7 +20,7 @@
         <span aria-hidden="true">›</span>
         <a th:href="@{/entidad/donaciones}">Donaciones</a>
         <span aria-hidden="true">›</span>
-        <span aria-current="page" th:text="${donacion.descripcion}">Detalle</span>
+        <span aria-current="page">Donación recibida</span>
     </nav>
 
     <div class="detail-layout">
@@ -29,11 +29,18 @@
         <div style="display: flex; flex-direction: column; gap: var(--gap-4);">
 
             <section class="card detail-card" aria-labelledby="donacionTitulo">
-                <h1 id="donacionTitulo" style="margin-top: 0; font-size: 22px;" th:text="${donacion.descripcion}">Arroz y fideos x 1.200 kg</h1>
+                <h1 id="donacionTitulo" style="margin-top: 0; font-size: 22px;">Donación recibida</h1>
+                <p class="donacion-lead" th:text="${donacion.tituloVisible()}">Arroz y fideos x 1.200 kg</p>
                 <dl class="detail-facts" style="margin-top: var(--gap-4);">
                     <div>
                         <dt>Donante</dt>
-                        <dd th:text="${donacion.donanteName != null ? donacion.donanteName : 'Donante anónimo'}">Comercial del Sur</dd>
+                        <dd>
+                            <a class="perfil-link" th:if="${donacion.idDonante != null}"
+                               th:href="@{/perfil/donante/{id}(id=${donacion.idDonante})}"
+                               th:text="${donacion.donanteName != null ? donacion.donanteName : 'Ver perfil del donante'}">Comercial del Sur</a>
+                            <span th:unless="${donacion.idDonante != null}"
+                                  th:text="${donacion.donanteName != null ? donacion.donanteName : 'Donante anónimo'}">Comercial del Sur</span>
+                        </dd>
                     </div>
                     <div>
                         <dt>Categoría</dt>
@@ -107,17 +114,19 @@
                     <form id="confirmarForm" method="post"
                           th:action="@{/entidad/donaciones/{id}/confirmar(id=${donacion.id})}">
 
-                        <label class="photo-drop" for="fotoInput" id="photoDrop">
-                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h1L6 2h4l1.5 2h1A1.5 1.5 0 0 1 14 5.5V12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12z"/>
-                                <circle cx="8" cy="8.75" r="2.5"/>
-                            </svg>
-                            <span><strong id="photoDropLabel">Tocá para sacar o elegir una foto</strong></span>
-                            <span class="hint">JPG o PNG · se comprime automáticamente</span>
-                            <input id="fotoInput" type="file" accept="image/*" capture="environment">
-                        </label>
-
-                        <img id="photoPreview" class="photo-preview" alt="Vista previa de la foto de la donación recibida" hidden>
+                        <div class="field foto-upload">
+                            <label for="fotoInput">Foto de la recepción</label>
+                            <input id="fotoInput" type="file"
+                                   accept="image/jpeg,image/png,image/webp" capture="environment">
+                            <span class="hint">JPG, PNG o WEBP. Máximo 10 MB. La imagen se comprime automáticamente.</span>
+                            <span id="fotoError" class="error" hidden></span>
+                            <div id="photoPreviewWrap" class="foto-upload-preview" hidden>
+                                <img id="photoPreview" alt="Vista previa de la foto de la donación recibida">
+                                <button type="button" class="btn btn-danger btn-sm" id="photoQuitar">
+                                    <i class="bi bi-trash3" aria-hidden="true"></i> Quitar foto
+                                </button>
+                            </div>
+                        </div>
                         <input type="hidden" name="fotoBase64" id="fotoBase64" value="">
 
                         <div class="field" style="margin-top: var(--gap-3);">
@@ -156,19 +165,38 @@
                 <p th:if="${!#strings.isEmpty(donacion.descripcionVisible())}"
                    th:text="${donacion.descripcionVisible()}">Descripción de la donación</p>
             </div>
-            <span class="chip chip-info" th:classappend="${donacion.claseEstado()}"
-                  th:text="${donacion.etiquetaEstado()}">Estado</span>
+            <div class="donation-info-actions">
+                <span class="chip chip-info" th:classappend="${donacion.claseEstado()}"
+                      th:text="${donacion.etiquetaEstado()}">Estado</span>
+                <a class="btn btn-secondary btn-sm" th:href="@{/donaciones/{id}(id=${donacion.id})}">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    Ver detalles
+                </a>
+            </div>
         </div>
 
         <dl class="donation-info-facts">
             <div>
                 <dt>Donante</dt>
-                <dd th:text="${donacion.donanteName != null and !#strings.isEmpty(donacion.donanteName)
-                        ? donacion.donanteName : 'No informado'}">Donante</dd>
+                <dd>
+                    <a class="perfil-link" th:if="${donacion.idDonante != null}"
+                       th:href="@{/perfil/donante/{id}(id=${donacion.idDonante})}"
+                       th:text="${donacion.donanteName != null and !#strings.isEmpty(donacion.donanteName)
+                               ? donacion.donanteName : 'Ver perfil del donante'}">Donante</a>
+                    <span th:unless="${donacion.idDonante != null}"
+                          th:text="${donacion.donanteName != null and !#strings.isEmpty(donacion.donanteName)
+                                  ? donacion.donanteName : 'No informado'}">Donante</span>
+                </dd>
             </div>
             <div>
                 <dt>Entidad</dt>
-                <dd th:text="${donacion.tieneEntidad() ? donacion.entidadBeneficiaria : 'No asignada'}">Entidad</dd>
+                <dd>
+                    <a class="perfil-link" th:if="${donacion.tieneEntidad() and donacion.idEntidad != null}"
+                       th:href="@{/perfil/entidad/{id}(id=${donacion.idEntidad})}"
+                       th:text="${donacion.entidadBeneficiaria}">Entidad</a>
+                    <span th:unless="${donacion.tieneEntidad() and donacion.idEntidad != null}"
+                          th:text="${donacion.tieneEntidad() ? donacion.entidadBeneficiaria : 'No asignada'}">Entidad</span>
+                </dd>
             </div>
             <div>
                 <dt>Categoría / Subcategoría</dt>
@@ -249,6 +277,6 @@
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 
 <script th:src="@{/js/core/toast.js}" defer></script>
-<script th:src="@{/js/entidad/confirmacion.js}" defer></script>
+<script th:src="@{/js/entidad/confirmacion.js(v=2)}" defer></script>
 </body>
 </html>

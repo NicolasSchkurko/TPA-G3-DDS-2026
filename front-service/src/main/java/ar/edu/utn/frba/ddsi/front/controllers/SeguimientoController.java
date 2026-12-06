@@ -383,7 +383,7 @@ public class SeguimientoController {
             case "PROGRAMADA" -> "Programada";
             case "EN_CURSO" -> "En curso";
             case "FINALIZADA" -> "Finalizada";
-            default -> estado;
+            default -> ar.edu.utn.frba.ddsi.front.utils.Etiquetas.humanizar(estado);
         };
     }
 }

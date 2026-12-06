@@ -1,0 +1,113 @@
+/* =========================================================
+   DDSI · Insignias
+   Botones de insignia + modal de detalle compartido.
+   ========================================================= */
+
+/* En perfil y perfil público las insignias son botones. */
+button.profile-badge {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+button.profile-badge:hover,
+button.profile-badge:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+/* En la página del donante cada insignia también abre el detalle. */
+button.badge-item {
+    width: 100%;
+    padding: 4px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+button.badge-item:hover,
+button.badge-item:focus-visible {
+    background: #f2f7f3;
+}
+
+/* ---------- Modal ---------- */
+.insignia-dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+}
+
+.insignia-dialog::backdrop {
+    background: rgb(15 18 16 / 55%);
+}
+
+.insignia-dialog-card {
+    position: relative;
+    padding: 30px 24px 26px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgb(15 18 16 / 35%);
+    text-align: center;
+}
+
+.insignia-dialog-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.insignia-dialog-close:hover,
+.insignia-dialog-close:focus-visible {
+    background: var(--map-bg);
+    color: var(--ink);
+}
+
+.insignia-dialog-media {
+    display: grid;
+    width: 120px;
+    height: 120px;
+    margin: 2px auto 16px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 52px;
+}
+
+.insignia-dialog-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.insignia-dialog-card h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+}
+
+.insignia-dialog-desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.55;
+}

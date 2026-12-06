@@ -19,6 +19,7 @@ import java.util.UUID;
 public class DonacionDTO {
     private UUID id;
     private UUID idEntidad;
+    private UUID idDonante;
     private String donanteName;
     private String entidadBeneficiaria;
     private String descripcion;
@@ -63,15 +64,21 @@ public class DonacionDTO {
         if (subcategoriaName != null && !subcategoriaName.isBlank()) {
             return subcategoriaName;
         }
-        return descripcion != null && !descripcion.isBlank() ? descripcion : "Donación";
+        String limpia = descripcionSinPrefijo();
+        return limpia.isBlank() ? "Donación" : limpia;
     }
 
     public String descripcionVisible() {
+        String limpia = descripcionSinPrefijo();
+        return limpia.equalsIgnoreCase(subcategoriaName) ? "" : limpia;
+    }
+
+    /** Quita el prefijo que agrega el segmentador, tanto el viejo como el nuevo. */
+    private String descripcionSinPrefijo() {
         if (descripcion == null || descripcion.isBlank()) {
             return "";
         }
-        String limpia = descripcion.replaceFirst("(?i)^Segmento de donación:\\s*", "").trim();
-        return limpia.equalsIgnoreCase(subcategoriaName) ? "" : limpia;
+        return descripcion.replaceFirst("(?i)^(Segmento de donación|Donación recibida):\\s*", "").trim();
     }
 
     /** El backend escribe "No asignada" cuando la donación todavía no tiene entidad. */
@@ -99,6 +106,17 @@ public class DonacionDTO {
         return claseDeEstado(estado);
     }
 
+    /** Clase de chip de Bootstrap-like usada por las cards del portal de entidad. */
+    public String claseChip() {
+        if (estado == null || estado.isBlank()) return "chip-info";
+        return switch (estado.toUpperCase()) {
+            case "ENTREGADO" -> "chip-success";
+            case "EN_TRASLADO" -> "chip-warning";
+            case "ENTREGA_FALLIDA", "VENCIDO" -> "chip-danger";
+            default -> "chip-info";
+        };
+    }
+
     /** Nombre legible de cada Estado del backend. */
     public static String etiquetaDeEstado(String estado) {
         if (estado == null || estado.isBlank()) {
@@ -113,7 +131,7 @@ public class DonacionDTO {
             case "ENTREGADO" -> "Entregada";
             case "ENTREGA_FALLIDA" -> "Entrega fallida";
             case "VENCIDO" -> "Vencida";
-            default -> estado;
+            default -> ar.edu.utn.frba.ddsi.front.utils.Etiquetas.humanizar(estado);
         };
     }
 

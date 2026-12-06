@@ -174,6 +174,10 @@ public class DonacionService {
     repositorioDonantes.agregarFormularioADonante(donante.getId(), formularioGenerado);
     donacionesCreadas.increment(donacionesProcesadas.size());
 
+    log.info("Donación creada formulario={} donante={} donaciones={} bienes={} imagenes={}",
+        formularioGenerado.getId(), donante.getId(), donacionesProcesadas.size(),
+        bienesNormal.size(), imagenes.size());
+
     return donacionesProcesadas.stream().map(DonacionDTO::from).collect(Collectors.toList());
   }
 
@@ -202,8 +206,10 @@ public class DonacionService {
   public void ejecutarMatchmakingADemanda() {
     List<UUID> ids = repositorioDonaciones.buscarIdsSinAsignar();
     if (ids.isEmpty()) {
+      log.info("Matchmaking ejecutado candidatas=0 (no hay donaciones sin asignar)");
       return;
     }
+    log.info("Matchmaking ejecutado candidatas={}", ids.size());
     Map<UUID, Integer> conteosPorEntidad = repositorioDonaciones
         .contarEntregadasUltimoTrimestrePorEntidad(LocalDate.now().minusMonths(3));
     Map<UUID, List<RepositorioDeDonaciones.EntregaNecesidad>> entregasPorNecesidad =
@@ -377,6 +383,12 @@ public class DonacionService {
     eliminarResultadoMatchmaking(donacion.getId());
     gestorAsignaciones.cambiarEstado(donacion.getId(), "ASIGNADO", "Donacion Asignada");
     gestorAsignaciones.cambiarEstado(donacion.getId(), "LISTA_PARA_ENTREGAR", "Lista para entregar");
+
+    log.info("Donación asignada donacion={} entidad={} necesidad={} posicion={}",
+        donacionId,
+        propuestaAsignacion.getEntidad() != null ? propuestaAsignacion.getEntidad().getId() : null,
+        propuestaAsignacion.getNecesidad() != null ? propuestaAsignacion.getNecesidad().getId() : null,
+        posicion);
 
     Runnable publicarLogistica = () -> {
       try {

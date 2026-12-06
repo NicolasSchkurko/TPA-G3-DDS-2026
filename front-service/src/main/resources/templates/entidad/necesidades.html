@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <title>Mis necesidades — DonaTrack</title>
     <meta name="description" content="Registrá y gestioná las necesidades materiales de tu entidad beneficiaria.">
-    <link rel="stylesheet" th:href="@{/css/entidad.css(v=4)}">
+    <link rel="stylesheet" th:href="@{/css/entidad.css(v=16)}">
 </head>
 <body class="app">
 
@@ -66,7 +66,9 @@
 
     <div class="need-grid" id="needGrid">
         <article class="need-card" th:each="n : ${necesidades}"
-                 th:attr="data-tipo=${n.tipoNecesidad}, data-activa=${n.activa == null or n.activa}, data-text=${(n.descripcion ?: '') + ' ' + (n.nombreSubcategoria ?: '') + ' ' + (n.nombreCategoria ?: '')}">
+                 th:attr="data-tipo=${n.tipoNecesidad},
+                          data-activa=${(n.activa == null or n.activa) and n.progreso() &lt; 100},
+                          data-text=${(n.descripcion ?: '') + ' ' + (n.nombreSubcategoria ?: '') + ' ' + (n.nombreCategoria ?: '')}">
             <div class="need-card-head">
                 <div>
                     <h2 th:text="${n.nombreSubcategoria}">Alimentos no perecederos</h2>
@@ -74,8 +76,9 @@
                 </div>
                 <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-end;">
                     <span class="chip chip-info" th:text="${n.tipoNecesidad == 'EXTRAORDINARIA' ? 'Única vez' : 'Recurrente'}">Recurrente</span>
-                    <span class="chip" th:classappend="${n.activa == null or n.activa ? ' chip-success' : ''}"
-                          th:text="${n.activa == null or n.activa ? 'Activa' : 'Inactiva'}">Activa</span>
+                    <span class="chip"
+                          th:classappend="${n.progreso() >= 100 or n.activa == null or n.activa ? ' chip-success' : ''}"
+                          th:text="${n.progreso() >= 100 ? 'Completada' : (n.activa == null or n.activa ? 'Activa' : 'Inactiva')}">Activa</span>
                 </div>
             </div>
 

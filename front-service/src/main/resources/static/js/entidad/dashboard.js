@@ -39,8 +39,6 @@
                 setRightOpen(false, false);
             }
             setLeftCollapsed(collapsed);
-            if (ctx && window.EntidadMap) window.setTimeout(function () { /* noop */ }, 0);
-            invalidateMap();
         });
     }
 
@@ -64,7 +62,6 @@
         } else if (restoreFocus !== false) {
             rightToggle.focus();
         }
-        invalidateMap();
     }
 
     if (rightToggle) {
@@ -76,12 +73,6 @@
             }
             setRightOpen(open);
         });
-    }
-
-    function invalidateMap() {
-        if (ctx && ctx.map && typeof ctx.map.invalidateSize === "function") {
-            window.setTimeout(function () { ctx.map.invalidateSize(); }, 220);
-        }
     }
 
     document.addEventListener("keydown", function (event) {
@@ -137,15 +128,18 @@
         const entidad = data.entidad && data.entidad.razonSocial ? data.entidad.razonSocial : "Mi entidad";
         const zona = data.entidad && data.entidad.zona ? data.entidad.zona : "";
         const imagenRespaldo = donacion && donacion.imagenRespaldo ? donacion.imagenRespaldo : "";
-        const imagen = donacion && donacion.imagen ? donacion.imagen : imagenRespaldo;
+        // Solo foto real: sin imagen no se carga ningún placeholder.
+        const imagen = donacion && donacion.imagen ? donacion.imagen : "";
+        const fallbackAttr = imagen && imagenRespaldo
+            ? ` data-fallback="${escapeHtml(imagenRespaldo)}"
+                     onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}"`
+            : ` onerror="this.remove()"`;
         const href = donacion && donacion.id
             ? `/entidad/donaciones/${encodeURIComponent(donacion.id)}`
             : "/entidad/donaciones";
         return `<a class="popup-card-link" href="${href}" aria-label="Ver detalle de la donación ${escapeHtml(titulo)}">`
-            + (imagen ? `<img class="popup-image" src="${escapeHtml(imagen)}"
-                     data-fallback="${escapeHtml(imagenRespaldo || imagen)}"
-                     alt="Imagen de la donación"
-                     onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallback}else{this.remove()}">` : "")
+            + (imagen ? `<img class="popup-image" src="${escapeHtml(imagen)}"${fallbackAttr}
+                     alt="Imagen de la donación">` : "")
             + `<span class="popup-main-row"><span class="popup-title">${escapeHtml(titulo)}</span>`
             + `<span class="popup-eyebrow" style="color:${colorEstado(entrega && entrega.estado || donacion && donacion.estado)}">`
             + `${escapeHtml(estado)}</span></span>`

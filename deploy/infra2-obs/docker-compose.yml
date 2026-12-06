@@ -1,0 +1,95 @@
+x-logging: &default-logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+services:
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: obs-alertmanager
+    environment:
+      WATCHDOG_URL: "${WATCHDOG_URL:-}"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf %s "$$WATCHDOG_URL" > /tmp/watchdog_url
+        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager
+    volumes:
+      - ../tpa-app/deploy/observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    ports: [ "10.0.0.83:9093:9093" ]
+    mem_limit: 64m
+    restart: unless-stopped
+    logging: *default-logging
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: obs-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=2GB
+      - --enable-feature=exemplar-storage
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports: [ "10.0.0.83:9090:9090" ]
+    extra_hosts:
+      - "donaciones.134.65.30.226.nip.io:10.0.0.4"
+      - "logisticas.134.65.30.226.nip.io:10.0.0.4"
+      - "auth.144.33.2.80.nip.io:10.0.0.83"
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *default-logging
+  tempo:
+    # 768m: con 384m el replay del WAL lo dejaba en crash-loop (OOM, exit 137).
+    image: grafana/tempo:2.7.1
+    container_name: obs-tempo
+    command: ["-config.file=/etc/tempo/tempo.yml"]
+    volumes:
+      - ../tpa-app/deploy/observability/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo-data:/var/tempo
+    ports: [ "10.0.0.83:3200:3200", "10.0.0.83:9411:9411" ]
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *default-logging
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: obs-loki
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ../tpa-app/deploy/observability/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    ports: [ "10.0.0.83:3100:3100" ]
+    mem_limit: 384m
+    restart: unless-stopped
+    logging: *default-logging
+  alloy:
+    image: grafana/alloy:v1.5.1
+    container_name: obs-alloy
+    user: root
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy/agent.alloy"]
+    volumes:
+      - ../tpa-app/deploy/observability/alloy/agent.alloy:/etc/alloy/agent.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - alloy-data:/var/lib/alloy/data
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *default-logging
+  rabbitmq-exporter:
+    build: ./rabbitmq-api-exporter
+    container_name: obs-rabbitmq-exporter
+    env_file: [ ./rabbitmq-exporter.env ]
+    mem_limit: 64m
+    restart: unless-stopped
+    logging: *default-logging
+
+networks:
+  infra:
+    external: true
+    name: tpa-infra_default
+volumes:
+  alertmanager-data: {}
+  prometheus-data: {}
+  tempo-data: {}
+  loki-data: {}
+  alloy-data: {}

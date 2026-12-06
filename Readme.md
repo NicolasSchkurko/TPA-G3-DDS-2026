@@ -1,10 +1,29 @@
-# TPA DDSI 2026 — Grupo 3
+<p align="center">
+  <img src="docs/logo-donatrack.svg" width="96" height="96" alt="DonaTrack">
+</p>
 
-Plataforma de donaciones de bienes con incentivos para donantes (gamificación), notificaciones y logística. Trabajo Práctico Anual de **Diseño de Sistemas de Información (DDSI)** — UTN FRBA.
+<h1 align="center">DonaTrack · TPA DDSI 2026 — Grupo 3</h1>
 
-[![CI](https://github.com/NicolasSchkurko/TPA-G3-DDS-2026/actions/workflows/ci.yml/badge.svg)](https://github.com/NicolasSchkurko/TPA-G3-DDS-2026/actions/workflows/ci.yml)
+<p align="center">
+  Plataforma de donaciones de bienes con incentivos para donantes (gamificación),<br>
+  notificaciones y logística. Trabajo Práctico Anual de
+  <strong>Diseño de Sistemas de Información (DDSI)</strong> — UTN FRBA.
+</p>
 
-**Integrantes:**
+<p align="center">
+  <img src="docs/donatrack-demo.gif" alt="Demo de DonaTrack" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/NicolasSchkurko/TPA-G3-DDS-2026/actions/workflows/ci.yml">
+    <img src="https://github.com/NicolasSchkurko/TPA-G3-DDS-2026/actions/workflows/ci.yml/badge.svg" alt="CI">
+  </a>
+</p>
+
+Recorrido por las pantallas principales: mapa público de donaciones, panel de administración, seguimiento logístico en tiempo real y gamificación.
+
+## Integrantes
+
 - María Mercedes Otero
 - Nicolas Pannunzio
 - Mateo Julián Galanti
@@ -19,14 +38,14 @@ Plataforma de donaciones de bienes con incentivos para donantes (gamificación),
 
 La aplicación está compuesta por cuatro microservicios de dominio Spring Boot y un servicio web (`front-service`). Los servicios usan MySQL para los datos relacionales y MongoDB para logística. La integración entre servicios es asíncrona por **RabbitMQ**: las donaciones se publican para logística y los eventos de trazabilidad se consumen para notificar. Los flujos que requieren un workflow externo se resuelven con **n8n** por webhooks.
 
-En el despliegue actual, **MySQL, RabbitMQ, Keycloak y n8n corren en una VM de Oracle Cloud**, mientras que **MongoDB está alojado en MongoDB Atlas**. Docker Compose construye y ejecuta los servicios de la aplicación; no levanta esas dependencias. Las direcciones y credenciales se configuran mediante archivos `.env` locales, que no se versionan.
+La demo corre sobre infraestructura gestionada por el grupo. Los hosts, las URLs y las credenciales **no se versionan**: cada servicio las toma de su propio `.env` (ver `.env.example`). El detalle operativo vive en [`deploy/`](deploy/), que no es necesario para correr el proyecto en local.
 
 | Servicio | Responsabilidad | Puerto | Base de datos |
 | --- | --- | --- | --- |
 | `incentivos-service` | Perfiles de donante, misiones e insignias, rankings y métricas | 8082 | `incentivos_db` |
 | `notificaciones-service` | Registro y envío de notificaciones | 8083 | `notificaciones_db` |
 | `donaciones-service` | Donaciones (alta e importación CSV), personas y entidades beneficiarias | 8084 | `donaciones_db` |
-| `logisticas-service` | Asignación y seguimiento logístico de las donaciones | 8086 | MongoDB Atlas (`logistica`) |
+| `logisticas-service` | Asignación y seguimiento logístico de las donaciones | 8086 | MongoDB (`logistica`) |
 | `front-service` | Interfaz web; usa gRPC para actualizar estados de donaciones y entregas | 8080 | — |
 
 Cada servicio expone su API REST documentada con Swagger en `/api-docs`.
@@ -39,8 +58,11 @@ donaciones-service/         # Donaciones, personas y entidades beneficiarias —
 incentivos-service/         # Gamificación: perfiles, misiones, insignias, rankings — puerto 8082
 notificaciones-service/     # Notificaciones — puerto 8083
 logisticas-service/         # Logística de las donaciones — puerto 8086
+front-service/              # Interfaz web (Spring Boot + Thymeleaf) — puerto 8080
+deploy/                     # Configuración de despliegue y observabilidad (no requerida en local)
+docs/                       # Diagramas de despliegue/observabilidad y demo
 postman/                    # Colecciones para probar los servicios (ciclo completo, smoke, webhooks n8n)
-docker-compose.yml          # Servicios Spring; infraestructura externa en Oracle Cloud y Atlas
+docker-compose.yml          # Servicios Spring; la infraestructura externa se configura por .env
 ```
 
 ## Requisitos previos
@@ -95,9 +117,9 @@ Los tests no necesitan infraestructura: los de persistencia de `incentivos-servi
 
 ## Docker Compose
 
-El `docker-compose.yml` construye y levanta los cinco servicios Spring. La infraestructura
-(MySQL, RabbitMQ, Keycloak y n8n) vive en la VM de Oracle, y MongoDB en Atlas: cada servicio
-toma sus URLs y credenciales de su propio `.env` (no versionado; ver `.env.example`).
+El `docker-compose.yml` construye y levanta los cinco servicios Spring. **No** levanta la
+infraestructura externa (MySQL, MongoDB, RabbitMQ, Keycloak ni n8n): cada servicio la resuelve
+con las URLs y credenciales de su `.env` (no versionado; ver `.env.example`).
 
 Desde la raíz del repositorio:
 
@@ -105,19 +127,6 @@ Desde la raíz del repositorio:
 docker compose up --build -d
 docker compose ps
 ```
-
-La infraestructura compartida del grupo está en la VM `144.33.2.80`:
-
-| Servicio | Endpoint |
-|----------|----------|
-| MySQL | `144.33.2.80:3306` |
-| RabbitMQ | `144.33.2.80:5672` |
-| Keycloak | `https://auth.144.33.2.80.nip.io` (realm `ddsi`) |
-| n8n | `https://n8n.144.33.2.80.nip.io` |
-
-Los cinco servicios Spring siguen corriendo en local y toman esas URLs de los `.env`. El
-overlay `docker-compose.local.yml` queda solo para cuando no hay acceso a la VM. Las alertas y
-las notificaciones salen por `notificaciones-service` → n8n; Alertmanager no manda mail directo.
 
 Puertos publicados por los servicios:
 
@@ -128,26 +137,6 @@ Puertos publicados por los servicios:
 | Notificaciones | 8083 |
 | Donaciones | 8084 |
 | Logísticas | 8086 |
-
-### Sin la infraestructura compartida
-
-Si no hay acceso a la VM, `docker-compose.local.yml` levanta todo en local: MySQL, RabbitMQ (con
-el plugin consistent-hash), MongoDB en replica set, Keycloak con el realm `ddsi` y n8n. También
-pisa las URLs y credenciales de los `.env` para que apunten a esos contenedores:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
-```
-
-Para levantar además el stack de observabilidad junto con la infra local:
-```bash
-docker compose -f docker-compose.yml -f docker-compose.local.yml --profile observability up -d
-```
-
-Puertos locales extra: MySQL 3306, MongoDB 27017, RabbitMQ 5672/15672, Keycloak 8180 y n8n 5678.
-Usuarios de prueba de Keycloak: `admin/admin123`, `donante/donante123`, `chofer/chofer123`,
-`entidad/entidad123`. La primera vez tarda: descarga imágenes, MySQL crea las bases y Keycloak
-importa el realm.
 
 Los contenedores se comunican usando los nombres de servicio de Compose y el puerto interno del
 contenedor. Los volúmenes mantienen los datos al recrear contenedores; no usar `docker compose
@@ -191,34 +180,11 @@ detectar el caso en que todo responde 200 pero el negocio está detenido.
 
 Los logs de los contenedores se centralizan en Loki (Alloy los recolecta de Docker,
 sin cambios en el código). Desde Grafana se puede seguir un request a través de los
-servicios con `{job="docker"} | request_id = "<id>"`. Detalle, accesos remotos y
-pendientes en [`observability/README.md`](observability/README.md).
+servicios con `{job="docker"} | request_id = "<id>"`. Detalle y configuración en
+[`deploy/observability/README.md`](deploy/observability/README.md).
 
 ## Documentación por servicio
 
-Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios). Para probar contra la infraestructura compartida, asegurate de usar las URLs del entorno y contar con acceso de red y credenciales válidas.
+Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios).
 
 Los cuatro mantienen un `PENDIENTES.md` propio con los problemas técnicos conocidos que quedaron abiertos. Los IDs nunca se renumeran, así que hay huecos: cada punto dice su severidad, los archivos afectados y una propuesta concreta. Lo que ya se corrigió queda en la sección `# Corregidos` de cada archivo, con el motivo por el que se cambió.
-
-
-Puertos del compose que se movieron a una nube:
-| Componente | Puerto |
-|------------|--------|
-| RabbitMQ AMQP | 5672 |
-| Panel de RabbitMQ | 15672 |
-| n8n | 5678 |
-| MySQL Incentivos | 3309 |
-| MySQL Notificaciones | 3310 |
-| MySQL Donaciones | 3311 |
-| MySQL Logísticas | 3312 |
-Los contenedores se comunicaban usando los nombres de servicio de Compose y el puerto interno del contenedor. Los volúmenes mantenian los datos al recrear contenedores; no usar `docker compose down -v` salvo que se quiera borrar también esos datos.
-n8n arranca sin workflows. Para que se procesen publicaciones, hay que configurar y activar los webhooks `incentivos` y `notificaciones`; los servicios apuntaban a `http://n8n:5678/webhook/<ruta>` dentro de Compose.
-
-
-
-### Qué hay que hacer
-
-1. Agregar `Boolean visible` a `InsigniaObtenida`, con `true` por defecto en el constructor para no cambiar el comportamiento de las insignias ya emitidas.
-2. Exponer un endpoint de toggle, por ejemplo `PUT /api/perfiles/{idUsuario}/insignias/{idInsignia}/visibilidad`.
-3. Filtrar por `visible` en el listado de insignias y en el DTO que se expone públicamente, dejando las insignias ocultas fuera de la respuesta pero **sin** borrar el registro (sigue contando para el ranking y para el historial).
-4. Solo la persona dueña del perfil debería poder cambiar la visibilidad.

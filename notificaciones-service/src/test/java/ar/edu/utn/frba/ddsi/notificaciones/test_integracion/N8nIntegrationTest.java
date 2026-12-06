@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -64,6 +65,18 @@ class N8nIntegrationTest {
                 .andExpect(jsonPath("$.direccionContacto", is("ana@test.com")))
                 .andExpect(jsonPath("$.mensaje.asunto", is("Asunto de prueba")))
                 .andExpect(jsonPath("$.mensaje.cuerpo", is("Cuerpo de prueba")))
+                .andRespond(withSuccess());
+
+        client.enviarNotificacion(payloadDePrueba());
+
+        servidor.verify();
+    }
+
+    @Test
+    void deberiaEnviarElTokenDelWebhookCuandoEstaConfigurado() {
+        ReflectionTestUtils.setField(client, "n8nToken", "secreto-123");
+        servidor.expect(requestTo(URL_N8N))
+                .andExpect(header("X-Webhook-Token", "secreto-123"))
                 .andRespond(withSuccess());
 
         client.enviarNotificacion(payloadDePrueba());

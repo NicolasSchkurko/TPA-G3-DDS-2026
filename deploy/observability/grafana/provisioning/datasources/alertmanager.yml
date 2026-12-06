@@ -1,0 +1,13 @@
+apiVersion: 1
+
+datasources:
+  # Alertmanager externo (Prometheus). Habilita ver/manejar sus alertas y silencios
+  # desde la sección Alerting de Grafana, sin migrar la evaluación de reglas.
+  - name: Alertmanager
+    uid: alertmanager
+    type: alertmanager
+    access: proxy
+    url: http://10.0.0.83:9093
+    editable: false
+    jsonData:
+      implementation: prometheus

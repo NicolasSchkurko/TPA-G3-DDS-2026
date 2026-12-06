@@ -11,13 +11,12 @@
 
     const TRUCK_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 3.5A1.5 1.5 0 0 1 1.5 2h9A1.5 1.5 0 0 1 12 3.5V5h1.02a1.5 1.5 0 0 1 1.17.56l1.48 1.85a1.5 1.5 0 0 1 .33.94v3.15a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 1 1-4 0H6a2 2 0 1 1-4 0H1.5A1.5 1.5 0 0 1 0 10.5z"/></svg>';
 
-    /** Imagen real de una donación con respaldo; vacío si no tiene ninguna. */
+    /** Imagen real de una donación; vacío si no tiene ninguna (sin placeholder). */
     function imagenDeDonacion(donacion) {
         if (!donacion) return "";
-        const principal = donacion.imagen || "";
-        const respaldo = donacion.imagenRespaldo || "";
-        const src = principal || respaldo;
+        const src = donacion.imagen || "";
         if (!src) return "";
+        const respaldo = donacion.imagenRespaldo || "";
         const fallback = respaldo && respaldo !== src
             ? ' data-fallback="' + escapeHtml(respaldo) + '"'
             : "";
@@ -98,11 +97,10 @@
             });
             marker = window.L.marker([latitud, longitud], {
                 icon: icon,
-                title: name,
                 riseOnHover: true
             }).addTo(map);
             marker.bindPopup(content);
-            marker.bindTooltip(name, { direction: "top", offset: [0, -8] });
+            // Sin tooltip: el cartelito al pasar el mouse/tocar el corazón tapaba el mapa.
             markersByEntityId.set(id, marker);
         }
         markersByEntityName.set(normalize(name), marker);
@@ -218,17 +216,19 @@
             : "/donaciones";
         const imagenReal = card.dataset.image || "";
         const imagenRespaldo = card.dataset.imageFallback || "";
-        const imagen = imagenReal || imagenRespaldo || "/images/donaciones/ejemplo.png";
-        // Sin imagen propia: recién ahí se usa el respaldo genérico.
-        const fallbackAttr = imagenRespaldo && imagenRespaldo !== imagen
+        // Sin foto real no se descarga ningún placeholder: el popup va sin imagen.
+        const fallbackAttr = imagenReal && imagenRespaldo
             ? ` data-fallback="${escapeHtml(imagenRespaldo)}"`
             : "";
-        const onerror = imagen === imagenRespaldo
-            ? ""
-            : ` onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.removeAttribute('src')}"`;
-        return `<a class="popup-card-link" href="${href}" aria-label="Ver detalle de la donación ${escapeHtml(title)}">`
-            + `<img class="popup-image" src="${escapeHtml(imagen)}"${fallbackAttr}${onerror}
+        const onerror = fallbackAttr
+            ? ` onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.removeAttribute('src')}"`
+            : ` onerror="this.removeAttribute('src')"`;
+        const imagenHtml = imagenReal
+            ? `<img class="popup-image" src="${escapeHtml(imagenReal)}"${fallbackAttr}${onerror}
                      alt="Imagen de la donación">`
+            : "";
+        return `<a class="popup-card-link" href="${href}" aria-label="Ver detalle de la donación ${escapeHtml(title)}">`
+            + imagenHtml
             + `<span class="popup-main-row"><span class="popup-title">${escapeHtml(title)}</span>`
             + `<span class="popup-eyebrow" style="color:${colorEstado(card.dataset.status)}">`
             + `${escapeHtml(status)}</span></span>`
@@ -308,6 +308,9 @@
         function open() {
             lastFocusedElement = document.activeElement;
             if (message) message.textContent = "";
+            // Cerrar el popup de la entidad seleccionada antes de abrir el diálogo:
+            // si queda abierto se ve como un segundo diálogo semitransparente detrás.
+            if (map) map.closePopup();
             modal.classList.add("is-open");
             modal.setAttribute("aria-hidden", "false");
             input.focus();
@@ -344,7 +347,8 @@
 
             close();
             map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.6 });
-            window.setTimeout(() => marker.openPopup(), 650);
+            // Sin popup automático: el cartel de la entidad tapaba el mapa al seleccionarla.
+            // El detalle sigue disponible tocando el marcador o desde el listado.
         }
 
         trigger.addEventListener("click", open);
@@ -494,9 +498,7 @@
                 : "bi bi-chevron-left";
             const label = sidebarToggle.querySelector(".map-corner-toggle-label");
             if (label) label.textContent = collapsed ? "Donaciones" : "Ocultar";
-            if (map) {
-                window.setTimeout(() => map.invalidateSize(), 220);
-            }
+            // El panel es un overlay: el mapa nunca cambia de tamaño, no hace falta invalidateSize.
         }
 
         sidebarToggle.addEventListener("click", () => {

@@ -1,0 +1,71 @@
+// Alloy para hosts que no tienen el stack de observabilidad (vm1, Azure).
+// Recolecta logs de Docker y los empuja a Loki. Parametrizado por entorno:
+//   LOKI_URL = endpoint de push de Loki (VCN o vhost HTTPS con ACL)
+//   HOST     = label para distinguir el origen (vm1 / azure)
+logging {
+  level = "info"
+}
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/?(?:tpa-g3-dds-2026-)?(?:alloy|loki)(?:-\\d+)?$"
+    action        = "drop"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/?(?:tpa-g3-dds-2026-)?(.+?)(?:-\\d+)?$"
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "servicio"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  labels     = { job = "docker", host = sys.env("HOST") }
+  forward_to = [loki.process.parse.receiver]
+}
+
+loki.process "parse" {
+  forward_to = [loki.write.default.receiver]
+
+  stage.multiline {
+    firstline     = "^\\d{4}-\\d{2}-\\d{2}T"
+    max_wait_time = "3s"
+  }
+  stage.regex {
+    expression = "^(?P<timestamp>\\S+)"
+  }
+  stage.timestamp {
+    source            = "timestamp"
+    format            = "RFC3339Nano"
+    action_on_failure = "fudge"
+  }
+  stage.regex {
+    expression = "^\\S+\\s+(?P<nivel>ERROR|WARN|INFO|DEBUG|TRACE)\\b"
+  }
+  stage.labels {
+    values = { nivel = "nivel" }
+  }
+  stage.regex {
+    expression = "\\[[^\\]]*\\]\\s+\\[(?P<request_id>[^\\]]+)\\]"
+  }
+  stage.structured_metadata {
+    values = { request_id = "request_id" }
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = sys.env("LOKI_URL")
+  }
+}

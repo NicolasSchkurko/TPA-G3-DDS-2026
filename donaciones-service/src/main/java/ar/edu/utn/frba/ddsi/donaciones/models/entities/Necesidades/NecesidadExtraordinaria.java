@@ -24,6 +24,11 @@ public class NecesidadExtraordinaria extends Necesidad {
     }
 
     @Override
+    public boolean seCierraAlSatisfacerse() {
+        return true;
+    }
+
+    @Override
     public String toString() {
         return "NecesidadExtraordinaria{subcategoria=" + subcategoria + ", descripcion=" + descripcion + ", cantidadObjetivo=" + cantidadObjetivo + '}';
     }

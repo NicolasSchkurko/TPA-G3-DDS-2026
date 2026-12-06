@@ -1,0 +1,58 @@
+# Caddy de la capa datos+async (Azure / Brazilsouth).
+#
+# Los vhosts nip.io resuelven a 191.232.55.109 (IP estatica de la VM).
+# TLS automatico: Let's Encrypt via HTTP-01 (los nip.io son publicos).
+#
+# ACL por IP: solo vm1 (front), infra-2 (prometheus/obs) y rangos internos.
+# El rate limit del edge complementa el RateLimitFilter de cada servicio Spring.
+
+incentivos.191.232.55.109.nip.io {
+	@blocked not remote_ip 134.65.30.226 144.33.2.80 10.0.0.0/8
+	handle @blocked {
+		respond 403
+	}
+
+	handle {
+		route {
+			rate_limit {
+				zone incentivos_azure {
+					key {remote_host}
+					window 1m
+					events 600
+					ipv6_prefix 64
+				}
+			}
+			reverse_proxy tpa-incentivos:8082 {
+				header_up X-Forwarded-For {remote_host}
+			}
+		}
+	}
+}
+
+notificaciones.191.232.55.109.nip.io {
+	@blocked not remote_ip 134.65.30.226 144.33.2.80 10.0.0.0/8
+	handle @blocked {
+		respond 403
+	}
+
+	handle {
+		route {
+			rate_limit {
+				zone notificaciones_azure {
+					key {remote_host}
+					window 1m
+					events 600
+					ipv6_prefix 64
+				}
+			}
+			reverse_proxy tpa-notificaciones:8083 {
+				header_up X-Forwarded-For {remote_host}
+			}
+		}
+	}
+}
+
+# UI de n8n publica (login propio de n8n; TLS via LE).
+n8n.191.232.55.109.nip.io {
+	reverse_proxy n8n:5678
+}

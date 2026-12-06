@@ -1,0 +1,103 @@
+# infra 1 (144.33.2.80): apps de dominio + stack de observabilidad.
+#
+# Donaciones y logísticas viven acá (antes en vm1). El front las consume por
+# la VCN privada (10.0.0.83) y Prometheus las scrapea local. gRPC en `plain`
+# dentro de la VCN; el mTLS front<->Envoy queda en la capa de presentación.
+#
+# Contexto de build: el repo se sincroniza en /home/ubuntu/tpa-app.
+# Uso: docker compose -f deploy/infra1/docker-compose.yml up -d --build
+x-logging: &default-logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  # DB propia de donaciones (mismo host que su servicio). Grafana la consulta
+  # por VCN (10.0.0.83:3306) para los paneles de negocio.
+  mysql-infra1:
+    image: mysql:8.0
+    container_name: tpa-mysql-infra1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_INFRA1_ROOT_PASSWORD:?falta MYSQL_INFRA1_ROOT_PASSWORD}
+      MYSQL_DATABASE: donaciones_db
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "10.0.0.83:3306:3306"
+    volumes:
+      - mysql-infra1-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_INFRA1_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    mem_limit: 1g
+    restart: unless-stopped
+    logging: *default-logging
+  donaciones-service:
+    build:
+      context: /home/ubuntu/tpa-app
+      dockerfile: donaciones-service/Dockerfile
+    container_name: tpa-donaciones
+    env_file: /home/ubuntu/tpa-app/donaciones-service/.env
+    ports:
+      - "8084:8084"
+      # 19091 en el host: 9091/9090 quedan para Prometheus/otros en infra 1.
+      - "19091:9091"
+    extra_hosts:
+      - "tempo:10.0.0.83"
+    environment:
+      SERVER_PORT: 8084
+      # Azure corta TCP idle a los 4 min; reciclar el pool antes (ver vm1).
+      SPRING_DATASOURCE_HIKARI_MAX_LIFETIME: 180000
+      SPRING_DATASOURCE_HIKARI_KEEPALIVE_TIME: 60000
+      SPRING_DATASOURCE_HIKARI_VALIDATION_TIMEOUT: 3000
+      GRPC_SERVER_PORT: 9091
+      # VCN: Envoy del front (10.0.0.4) habla gRPC directo, sin TLS.
+      GRPC_SECURITY: plain
+      IPS_INTERNAS: 127.0.0.1,10.0.0.0/24,172.16.0.0/12
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12,10.0.0.0/16
+      SERVICIOS_INTERNOS: front-service,prometheus
+      INCENTIVOS_URL: https://incentivos.191.232.55.109.nip.io
+      NOTIFICACIONES_URL: https://notificaciones.191.232.55.109.nip.io/api
+      LOGISTICAS_URL: http://10.0.0.83:8086/api
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health/readiness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 70s
+  logisticas-service:
+    build:
+      context: /home/ubuntu/tpa-app
+      dockerfile: logisticas-service/Dockerfile
+    container_name: tpa-logisticas
+    env_file: /home/ubuntu/tpa-app/logisticas-service/.env
+    ports:
+      - "8086:8086"
+      # 19090 evita el choque con Prometheus (127.0.0.1:9090) en infra 1.
+      - "19090:9090"
+    extra_hosts:
+      - "tempo:10.0.0.83"
+    environment:
+      SERVER_PORT: 8086
+      GRPC_SERVER_PORT: 9090
+      GRPC_SECURITY: plain
+      IPS_INTERNAS: 127.0.0.1,10.0.0.0/24,172.16.0.0/12
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12,10.0.0.0/16
+      SERVICIOS_INTERNOS: front-service,prometheus
+      LOGISTICA_SEGUIMIENTO_URL: https://tpa.134.65.30.226.nip.io/seguimiento/
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8086/actuator/health/readiness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 70s
+
+volumes:
+  mysql-infra1-data: {}

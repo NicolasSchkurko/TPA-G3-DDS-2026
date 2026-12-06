@@ -62,8 +62,6 @@
                 <p>Cada misión tiene una regla de progreso y una insignia objetivo.</p>
             </div>
             <div class="incentivos-panel-actions">
-                <span class="badge text-bg-light"
-                      th:text="|${misiones != null ? #lists.size(misiones) : 0} misiones|">0 misiones</span>
                 <button class="btn btn-primary" type="button" onclick="openMisionModal()">
                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva misión
                 </button>
@@ -159,8 +157,6 @@
                 <p>Ordenan el programa de incentivos y agrupan las misiones de cada etapa.</p>
             </div>
             <div class="incentivos-panel-actions">
-                <span class="badge text-bg-light"
-                      th:text="|${categorias != null ? #lists.size(categorias) : 0} categorías|">0 categorías</span>
                 <button class="btn btn-primary" type="button" onclick="openCategoriaModal()">
                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva categoría
                 </button>

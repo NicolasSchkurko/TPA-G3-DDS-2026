@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import org.springframework.http.MediaType;
@@ -81,6 +82,31 @@ public class NotificacionesServicioClient {
                 .body(solicitud)
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    /**
+     * Baja de usuario: reemplaza la dirección de contacto de sus notificaciones por un valor
+     * anonimizado (no borra filas). Nunca lanza: la baja no debe depender de este servicio.
+     */
+    public void anonimizarDirecciones(Collection<String> direcciones) {
+        if (direcciones == null) return;
+        List<String> limpias = direcciones.stream()
+                .filter(d -> d != null && !d.isBlank())
+                .map(String::trim)
+                .distinct()
+                .toList();
+        if (limpias.isEmpty()) return;
+        try {
+            restClient.post()
+                    .uri(baseUrl + "/notificaciones/anonimizar")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("direcciones", limpias))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (Exception e) {
+            log.warn("No se pudieron anonimizar las notificaciones de {} dirección(es): {}",
+                    limpias.size(), e.getMessage());
+        }
     }
 
     public boolean enviarEmail(String destinatario, String asunto, String cuerpo) {

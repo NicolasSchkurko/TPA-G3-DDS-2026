@@ -85,7 +85,18 @@ public final class LogisticaDTOs {
                 case "ENTREGADA" -> "Entregada";
                 case "NO_RECIBIDA" -> "No recibida";
                 case "REINGRESADA" -> "Reingresada";
-                default -> estado;
+                default -> ar.edu.utn.frba.ddsi.front.utils.Etiquetas.humanizar(estado);
+            };
+        }
+
+        /** Clase de chip correspondiente al estado logístico del bien. */
+        public String claseChip() {
+            if (estado == null || estado.isBlank()) return "chip-info";
+            return switch (estado.toUpperCase()) {
+                case "EN_CAMINO" -> "chip-warning";
+                case "RECIBIDA", "ENTREGADA" -> "chip-success";
+                case "NO_RECIBIDA" -> "chip-danger";
+                default -> "chip-info";
             };
         }
     }
@@ -148,7 +159,7 @@ public final class LogisticaDTOs {
                 case "PROGRAMADA" -> "Programada";
                 case "EN_CURSO" -> "En curso";
                 case "FINALIZADA" -> "Finalizada";
-                default -> estado;
+                default -> ar.edu.utn.frba.ddsi.front.utils.Etiquetas.humanizar(estado);
             };
         }
     }

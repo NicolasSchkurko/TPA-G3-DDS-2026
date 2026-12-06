@@ -4,6 +4,9 @@ import ar.edu.utn.frba.ddsi.notificaciones.dto.n8n.NotificacionPayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
@@ -16,6 +19,10 @@ public class N8nClient {
 
     @Value("${servicio.n8n.url}")
     private String n8nUrl;
+
+    /** Token opcional del webhook (defensa en profundidad; vacío = sin header). */
+    @Value("${servicio.n8n.token:}")
+    private String n8nToken;
 
     private final RestTemplate restTemplate;
 
@@ -35,7 +42,13 @@ public class N8nClient {
         }
 
         try {
-            ResponseEntity<Void> respuesta = restTemplate.postForEntity(n8nUrl, payload, Void.class);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            if (n8nToken != null && !n8nToken.isBlank()) {
+                headers.set("X-Webhook-Token", n8nToken);
+            }
+            ResponseEntity<Void> respuesta = restTemplate.postForEntity(
+                    n8nUrl, new HttpEntity<>(payload, headers), Void.class);
             log.info("[N8N] <- OK {} | canal={} | destino={}",
                     respuesta.getStatusCode(), payload.getCanal(), payload.getDireccionContacto());
         } catch (RestClientException error) {

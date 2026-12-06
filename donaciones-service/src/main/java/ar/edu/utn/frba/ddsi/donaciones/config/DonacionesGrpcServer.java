@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.grpc.v1.CambiarEstadoDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.grpc.v1.CambiarEstadoDonacionResponse;
 import ar.edu.utn.frba.ddsi.donaciones.grpc.v1.DonacionesServiceGrpc;
 import io.grpc.Grpc;
+import io.grpc.InsecureServerCredentials;
 import io.grpc.Server;
 import io.grpc.ServerCredentials;
 import io.grpc.Status;
@@ -29,15 +30,19 @@ public class DonacionesGrpcServer {
     public DonacionesGrpcServer(DonacionService donacionService,
                                 brave.Tracing tracing,
                                 @Value("${grpc.server.port:9091}") int port,
+                                @Value("${grpc.security:mtls}") String seguridad,
                                 @Value("${grpc.tls.ca-file}") String caFile,
                                 @Value("${grpc.tls.server-cert-file}") String serverCertFile,
                                 @Value("${grpc.tls.server-key-file}") String serverKeyFile) throws IOException {
-        ServerCredentials credentials = TlsServerCredentials.newBuilder()
-                .keyManager(new File(serverCertFile), new File(serverKeyFile))
-                .trustManager(new File(caFile))
-                .clientAuth(TlsServerCredentials.ClientAuth.REQUIRE)
-                .build();
-        this.server = Grpc.newServerBuilderForPort(port, credentials)
+        boolean plaintext = "plain".equalsIgnoreCase(seguridad == null ? "" : seguridad.trim());
+        ServerCredentials credentials = plaintext
+                ? InsecureServerCredentials.create()
+                : TlsServerCredentials.newBuilder()
+                        .keyManager(new File(serverCertFile), new File(serverKeyFile))
+                        .trustManager(new File(caFile))
+                        .clientAuth(TlsServerCredentials.ClientAuth.REQUIRE)
+                        .build();
+        var builder = Grpc.newServerBuilderForPort(port, credentials)
                 .intercept(brave.grpc.GrpcTracing.create(tracing).newServerInterceptor())
                 .addService(new DonacionesServiceGrpc.DonacionesServiceImplBase() {
                     @Override
@@ -64,11 +69,16 @@ public class DonacionesGrpcServer {
                                     .withCause(e).asRuntimeException());
                         }
                     }
-                })
-                .intercept(new FrontServiceIdentityInterceptor())
-                .build();
+                });
+        if (!plaintext) {
+            // La identidad por certificado de Front solo tiene sentido con mTLS;
+            // en modo plain la autorización queda a cargo de la red privada (ACL).
+            builder = builder.intercept(new FrontServiceIdentityInterceptor());
+        }
+        this.server = builder.build();
         this.server.start();
-        log.info("Servidor gRPC de donaciones escuchando en el puerto {}", port);
+        log.info("Servidor gRPC de donaciones escuchando en el puerto {} (seguridad={})", port,
+                plaintext ? "plain" : "mtls");
     }
 
     private static String blankToNull(String value) {

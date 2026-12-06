@@ -59,6 +59,10 @@ public class DonacionListener {
         for (int intento = 1; intento <= intentos; intento++) {
             try {
                 entregaService.procesarPeticion(peticion);
+                var resumen = peticion != null ? peticion.getDonacionResumen() : null;
+                var ids = resumen != null ? resumen.getIdsDonaciones() : null;
+                log.info("Donación recibida para logística donaciones={} ids={}",
+                        ids != null ? ids.size() : 0, ids);
                 return;
             } catch (IllegalArgumentException errorDeNegocio) {
                 // Un payload inválido falla igual las veces que lo intentes: no se gasta más

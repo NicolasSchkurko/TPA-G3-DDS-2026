@@ -205,6 +205,11 @@ class ConsumidorNotificacionesTest {
         }
 
         @Override
+        public int anonimizarPorDirecciones(java.util.Collection<String> direcciones, String nueva) {
+            return 0;
+        }
+
+        @Override
         public <S extends Notificacion> S save(S entity) {
             tabla.put(entity.getId(), entity);
             if (entity.getIdSolicitud() != null) {

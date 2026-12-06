@@ -9,8 +9,8 @@
     <meta name="description" content="Seguimiento de las donaciones asignadas a tu entidad: necesidades, entregas activas y confirmación de recepción.">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <th:block th:replace="~{fragments/mapa :: assets}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/donante-mapa.css(v=9)}">
-    <link rel="stylesheet" th:href="@{/css/entidad.css(v=14)}">
+    <link rel="stylesheet" th:href="@{/css/donante-mapa.css(v=13)}">
+    <link rel="stylesheet" th:href="@{/css/entidad.css(v=16)}">
 </head>
 <body class="beneficiary-map-page">
 
@@ -120,22 +120,6 @@
                 </div>
             </div>
 
-            <div class="incentive-section" th:if="${proximaEntrega != null}">
-                <div class="incentive-section-title">
-                    <h3>Próxima entrega</h3>
-                </div>
-                <a class="summary-next-link"
-                   th:href="${proximaEntrega.idDonacion != null ? '/entidad/donaciones/' + proximaEntrega.idDonacion : '/entidad/seguimiento'}"
-                   th:attr="data-donacion=${proximaEntrega.idDonacion}">
-                    <span class="summary-next-main">
-                        <strong th:text="${proximaEntrega.cantidad + ' ' + (proximaEntrega.unidadDeMedida != null ? proximaEntrega.unidadDeMedida : 'unidades')}">1.600 KG</strong>
-                        <span class="chip" th:classappend="${proximaEntrega.estado == 'EN_CAMINO' ? ' chip-warning' : ' chip-info'}"
-                              th:text="${proximaEntrega.estado == 'EN_CAMINO' ? 'En camino' : 'Pendiente'}">En camino</span>
-                    </span>
-                    <span class="summary-next-zona" th:text="${proximaEntrega.zona != null ? proximaEntrega.zona : ''}">Villa Soldati</span>
-                </a>
-            </div>
-
             <div class="incentive-section">
                 <div class="incentive-section-title">
                     <h3>Entregas activas</h3>
@@ -159,8 +143,8 @@
                     <span>
                         <h3 th:text="${entrega.cantidad + ' ' + (entrega.unidadDeMedida != null ? entrega.unidadDeMedida : 'unidades')}">1.600 KG</h3>
                         <p>
-                            <span class="chip" th:classappend="${entrega.estado == 'EN_CAMINO' ? ' chip-warning' : ' chip-info'}"
-                                  th:text="${entrega.estado == 'EN_CAMINO' ? 'En camino' : 'Pendiente'}">En camino</span>
+                            <span class="chip" th:classappend="${entrega.claseChip()}"
+                                  th:text="${entrega.etiquetaEstado()}">En camino</span>
                             <span th:text="${entrega.zona != null ? entrega.zona : ''}">Villa Soldati</span>
                         </p>
                     </span>
@@ -169,7 +153,6 @@
 
             <div class="incentive-section">
                 <div class="summary-actions" aria-label="Acciones rápidas">
-                    <a class="btn btn-secondary btn-sm" th:href="@{/entidad/notificaciones}">Avisos</a>
                     <a class="btn btn-secondary btn-sm" th:href="@{/entidad/donaciones}">Donaciones</a>
                     <a class="btn btn-primary btn-sm" th:href="@{/entidad/necesidades(nueva=1)}">Nueva necesidad</a>
                 </div>
@@ -199,11 +182,11 @@
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 
 <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
-<script th:src="@{/js/entidad/map.js(v=4)}" defer></script>
+<script th:src="@{/js/entidad/map.js(v=6)}" defer></script>
 <script th:src="@{/js/core/toast.js}" defer></script>
 <script th:src="@{/js/core/polling.js}" defer></script>
 <script th:src="@{/js/core/live-updates.js(v=1)}" defer></script>
-<script th:src="@{/js/entidad/dashboard.js(v=8)}" defer></script>
+<script th:src="@{/js/entidad/dashboard.js(v=10)}" defer></script>
 <script th:inline="javascript">
     window.ENTIDAD_SEGUIMIENTO = JSON.parse(/*[[${seguimientoJson}]]*/ '{}');
     window.ENTIDAD_DONACIONES = JSON.parse(/*[[${donacionesJson}]]*/ '[]');

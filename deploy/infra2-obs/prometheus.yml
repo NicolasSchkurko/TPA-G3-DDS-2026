@@ -1,0 +1,59 @@
+# Topología distribuida (P3): los servicios viven en 3 hosts.
+# - donaciones/logísticas: vm1 (134.65.30.226), vía vhost 443 + ACL (VCN privada).
+# - incentivos/notificaciones: Azure (191.232.55.109).
+# - node-exporter: infra-2 local. RabbitMQ: CloudAMQP (sin scrape Prometheus).
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: donaciones-infra1
+    scheme: http
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["10.0.0.83:8084"]
+        labels: { service: donaciones-service, application: donaciones-service, host: infra1 }
+  - job_name: logisticas-infra1
+    scheme: http
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["10.0.0.83:8086"]
+        labels: { service: logisticas-service, application: logisticas-service, host: infra1 }
+  - job_name: incentivos-azure
+    scheme: https
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["incentivos.191.232.55.109.nip.io"]
+        labels: { service: incentivos-service, application: incentivos-service, host: azure }
+  - job_name: notificaciones-azure
+    scheme: https
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["notificaciones.191.232.55.109.nip.io"]
+        labels: { service: notificaciones-service, application: notificaciones-service, host: azure }
+  # Front en vm1: se scrapea por la IP privada de la VCN (8080), sin pasar por Caddy.
+  - job_name: front-vm1
+    scheme: http
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["10.0.0.4:8080"]
+        labels: { service: front-service, application: front-service, host: vm1 }
+  - job_name: node
+    static_configs:
+      - targets: ["10.0.0.83:9100"]
+        labels: { host: infra-2 }
+  # RabbitMQ está en CloudAMQP (AMQPS 5671); el free no expone
+  # rabbitmq_prometheus (:15692). El exporter consulta la management API y
+  # publica métricas en :9419 (servicio `rabbitmq-exporter` del compose).
+  - job_name: rabbitmq
+    static_configs:
+      - targets: ["rabbitmq-exporter:9419"]
+        labels: { host: infra1 }

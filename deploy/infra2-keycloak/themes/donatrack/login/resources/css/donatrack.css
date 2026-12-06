@@ -1,0 +1,491 @@
+/* =========================================================
+   DonaTrack · Tema de login de Keycloak (parent: keycloak.v2)
+   Mismo lenguaje visual que el front: tarjeta blanca sobre el
+   mapa difuminado, bordes suaves y verde de marca.
+   ========================================================= */
+@import url("https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap");
+
+:root {
+  --dt-green: #1b7838;
+  --dt-green-dark: #145c2b;
+  --dt-green-soft: #eaf4ee;
+  --dt-ink: #172019;
+  --dt-muted: #667068;
+  --dt-line: #dfe7e1;
+  --dt-line-strong: #cbd6ce;
+  --dt-danger: #b91c1c;
+  --dt-radius: 10px;
+  --dt-font: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Siempre en modo claro, aunque el sistema operativo esté en modo oscuro. */
+  color-scheme: light;
+  --keycloak-card-top-color: transparent;
+}
+
+/* ---------- Fondo ---------- */
+body,
+.login-pf body {
+  min-height: 100vh;
+  color: var(--dt-ink);
+  font-family: var(--dt-font);
+  background: #eef2ed url("../img/mapa-fondo.jpg") center center / cover no-repeat fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(135deg, rgba(245, 248, 245, .70), rgba(234, 244, 238, .62));
+  backdrop-filter: blur(5px);
+}
+
+/* ---------- Layout ---------- */
+.pf-v5-c-login {
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: transparent;
+}
+
+.pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 460px);
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 0 auto;
+}
+
+.pf-v5-c-login__header {
+  padding: 0;
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+#kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0;
+  color: var(--dt-ink) !important;
+  font-family: var(--dt-font);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  text-transform: none;
+}
+
+#kc-header-wrapper::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  background: url("../img/logo.svg") center / contain no-repeat;
+}
+
+#kc-logo-wrapper {
+  display: none;
+}
+
+/* El template stock imprime el wordmark "Keycloak" dentro del header; se oculta
+   y se reemplaza por el nombre del producto. */
+#kc-header-wrapper .kc-logo-text {
+  display: none !important;
+}
+
+/* ---------- Tarjeta ---------- */
+.pf-v5-c-login__main {
+  overflow: hidden;
+  justify-self: center;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 36px);
+  border: 1px solid var(--dt-line);
+  border-top: 4px solid var(--dt-green);
+  border-radius: 18px;
+  background: #fff !important;
+  box-shadow: 0 22px 55px rgba(15, 18, 16, .15);
+}
+
+/* Una sola tarjeta: los bloques internos no llevan fondo, borde ni sombra. */
+#kc-form,
+#kc-info,
+.pf-v5-c-login__main-header,
+.pf-v5-c-login__main-body,
+.pf-v5-c-login__main-footer,
+.pf-v5-c-login__main-footer-band {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+.pf-v5-c-login__main-header,
+div.pf-v5-c-login__main-header:has(.pf-v5-c-login__main-header-utilities) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+#kc-page-title,
+h1#kc-page-title {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  color: var(--dt-ink);
+  font-family: var(--dt-font);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+
+/* ---------- Campos ---------- */
+.pf-v5-c-form {
+  --pf-v5-c-form--GridGap: 18px;
+}
+
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text,
+.control-label {
+  color: var(--dt-ink);
+  font-family: var(--dt-font);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pf-v5-c-form__group-label {
+  padding-bottom: 6px !important;
+}
+
+/* PatternFly dibuja sus propios bordes con ::before y ::after: se apagan y queda uno solo. */
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after,
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control::before,
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after {
+  display: none;
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: #fff;
+  --pf-v5-c-form-control--Color: var(--dt-ink);
+  align-items: center;
+  min-height: 48px;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: var(--dt-radius);
+  background: #fff;
+  color: var(--dt-ink);
+  box-shadow: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.pf-v5-c-form-control > input,
+.pf-v5-c-form-control > select,
+.pf-v5-c-form-control > textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: calc(var(--dt-radius) - 1px);
+  outline: none;
+  background: transparent;
+  color: var(--dt-ink);
+  box-shadow: none;
+  font-family: var(--dt-font);
+  font-size: 15px;
+}
+
+.pf-v5-c-form-control > textarea {
+  padding: 12px 14px;
+}
+
+.pf-v5-c-form-control:focus-within {
+  border-color: var(--dt-green);
+  box-shadow: 0 0 0 3px rgba(27, 120, 56, .16);
+}
+
+.pf-v5-c-form-control.pf-m-error {
+  border-color: var(--dt-danger);
+}
+
+/* Contraseña: el campo y el botón del ojo forman una sola caja. */
+.pf-v5-c-input-group {
+  overflow: hidden;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: var(--dt-radius);
+  background: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.pf-v5-c-input-group:focus-within {
+  border-color: var(--dt-green);
+  box-shadow: 0 0 0 3px rgba(27, 120, 56, .16);
+}
+
+.pf-v5-c-input-group:has(.pf-m-error) {
+  border-color: var(--dt-danger);
+}
+
+.pf-v5-c-input-group__item {
+  background: #fff;
+}
+
+.pf-v5-c-input-group .pf-v5-c-form-control,
+.pf-v5-c-input-group .pf-v5-c-form-control:focus-within {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: var(--dt-muted);
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control:hover,
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control:focus-visible {
+  background: var(--dt-green-soft);
+  color: var(--dt-green-dark);
+}
+
+/* Chrome pinta los campos autocompletados de otro color: se mantienen blancos. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+  -webkit-text-fill-color: var(--dt-ink) !important;
+  caret-color: var(--dt-ink) !important;
+}
+
+/* Selector de idioma */
+.pf-v5-c-login__main-header-utilities {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {
+  position: relative;
+  display: block;
+  width: auto;
+  min-width: 112px;
+  min-height: 38px;
+  padding: 0;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control > select {
+  min-height: 36px;
+  padding: 0 32px 0 12px;
+  appearance: none;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control__utilities {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  color: var(--dt-muted);
+  pointer-events: none;
+}
+
+/* ---------- Botones ---------- */
+.pf-v5-c-button {
+  font-family: var(--dt-font);
+}
+
+.pf-v5-c-button.pf-m-primary {
+  min-height: 48px;
+  border: 1px solid var(--dt-green);
+  border-radius: 999px;
+  background: var(--dt-green);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+.pf-v5-c-button.pf-m-primary:focus {
+  border-color: var(--dt-green-dark);
+  background: var(--dt-green-dark);
+}
+
+.pf-v5-c-button.pf-m-primary::after,
+.pf-v5-c-button.pf-m-secondary::after,
+#kc-social-providers .pf-v5-c-button::after {
+  display: none;
+}
+
+.pf-v5-c-button.pf-m-secondary {
+  min-height: 48px;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--dt-ink);
+  font-weight: 600;
+}
+
+.pf-v5-c-button.pf-m-secondary:hover {
+  border-color: var(--dt-green);
+  background: var(--dt-green-soft);
+  color: var(--dt-green-dark);
+}
+
+/* ---------- Google y otros proveedores ---------- */
+.kc-login-divider {
+  margin: 20px 0;
+  color: var(--dt-muted);
+}
+
+.kc-login-divider::before,
+.kc-login-divider::after {
+  border-bottom: 1px solid var(--dt-line);
+}
+
+#kc-social-providers ul {
+  padding: 0 !important;
+  margin: 0;
+}
+
+#kc-social-providers .pf-v5-c-button {
+  justify-content: center !important;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--dt-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Sin el margen automático, el logo queda pegado al texto y todo centrado. */
+#kc-social-providers .pf-v5-c-button > span {
+  margin: 0 !important;
+}
+
+#kc-social-providers .pf-v5-c-button:hover,
+#kc-social-providers .pf-v5-c-button:focus-visible {
+  border-color: var(--dt-green);
+  background: var(--dt-green-soft);
+  color: var(--dt-ink);
+}
+
+/* ---------- Enlaces, avisos y pie ---------- */
+a,
+#kc-registration a,
+#kc-info a {
+  color: var(--dt-green-dark);
+  font-weight: 600;
+}
+
+#kc-info,
+#kc-registration {
+  margin-top: 16px;
+}
+
+.pf-v5-c-login__main-footer-band {
+  text-align: center;
+}
+
+.pf-v5-c-alert {
+  margin-bottom: 18px;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: var(--dt-radius);
+  background-color: #f7f9f7;
+}
+
+.pf-v5-c-alert.pf-m-danger {
+  border-color: #f3c1c1;
+  background-color: #fbeaea;
+}
+
+.pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon,
+.pf-v5-c-helper-text__item.pf-m-error,
+.pf-v5-c-helper-text__item.pf-m-error .pf-v5-c-helper-text__item-text {
+  color: var(--dt-danger);
+}
+
+.pf-v5-c-alert.pf-m-warning {
+  border-color: #f0d9a8;
+  background-color: #fdf6e3;
+}
+
+.pf-v5-c-alert.pf-m-success {
+  border-color: #b9dcc4;
+  background-color: var(--dt-green-soft);
+}
+
+/* Aviso informativo (ej.: vincular la cuenta con Google). */
+.pf-v5-c-alert.pf-m-info {
+  border-color: var(--dt-green);
+  background-color: var(--dt-green-soft);
+}
+
+.pf-v5-c-alert .pf-v5-c-alert__title,
+.pf-v5-c-alert .pf-v5-c-alert__description {
+  color: var(--dt-ink);
+}
+
+.pf-v5-c-alert.pf-m-info .pf-v5-c-alert__icon {
+  color: var(--dt-green);
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 520px) {
+  .pf-v5-c-login {
+    padding: 20px 12px;
+  }
+
+  .pf-v5-c-login__main {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+
+  #kc-header-wrapper {
+    font-size: 25px;
+  }
+
+  #kc-page-title,
+  h1#kc-page-title {
+    font-size: 20px;
+  }
+}
+
+/* En modo oscuro PatternFly dibuja un separador entre el campo y el ojo. */
+.pf-v5-c-input-group > .pf-v5-c-input-group__item {
+  margin: 0;
+  border: 0;
+}
+
+.pf-v5-c-input-group .pf-v5-c-form-control > input {
+  border: 0 !important;
+  outline: 0 !important;
+}
+
+/* Tamaño fijo del logo, aunque no cargue el CSS base de Keycloak. */
+#kc-social-providers img,
+#kc-social-providers picture {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}

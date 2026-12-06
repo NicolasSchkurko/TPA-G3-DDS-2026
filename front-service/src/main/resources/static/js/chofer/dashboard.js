@@ -133,11 +133,13 @@
         const input = document.getElementById("fotoInput");
         if (!modal || !form || !input) return;
 
+        const previewWrap = document.getElementById("photoPreviewWrap");
         const preview = document.getElementById("photoPreview");
         const hidden = document.getElementById("fotoBase64");
         const submitBtn = document.getElementById("entregaSubmit");
         const resumen = document.getElementById("entregaResumen");
-        const dropLabel = document.getElementById("photoDropLabel");
+        const errorBox = document.getElementById("fotoError");
+        const quitar = document.getElementById("photoQuitar");
         const closeButtons = modal.querySelectorAll("[data-close-entrega]");
         const MAX_DIM = 1280;
         const JPEG_QUALITY = 0.78;
@@ -150,11 +152,14 @@
             if (resumen) resumen.textContent = base + " · Adjuntá una foto como comprobante.";
             form.reset();
             hidden.value = "";
-            preview.hidden = true;
+            previewWrap.hidden = true;
             preview.removeAttribute("src");
+            if (errorBox) {
+                errorBox.textContent = "";
+                errorBox.hidden = true;
+            }
             submitBtn.disabled = true;
             submitBtn.textContent = "Confirmar entrega";
-            if (dropLabel) dropLabel.textContent = "Tocá para sacar o elegir una foto";
             modal.hidden = false;
             requestAnimationFrame(function () { modal.classList.add("is-open"); });
             const close = modal.querySelector(".modal-close");
@@ -170,12 +175,31 @@
         function habilitarEnvio(dataUrl) {
             hidden.value = dataUrl;
             preview.src = dataUrl;
-            preview.hidden = false;
+            previewWrap.hidden = false;
             submitBtn.disabled = false;
-            if (dropLabel) dropLabel.textContent = "Cambiar la foto";
+            if (errorBox) {
+                errorBox.textContent = "";
+                errorBox.hidden = true;
+            }
+        }
+
+        function limpiarFoto() {
+            input.value = "";
+            hidden.value = "";
+            previewWrap.hidden = true;
+            preview.removeAttribute("src");
+            submitBtn.disabled = true;
+            if (errorBox) {
+                errorBox.textContent = "";
+                errorBox.hidden = true;
+            }
         }
 
         function mostrarError(mensaje) {
+            if (errorBox) {
+                errorBox.textContent = mensaje;
+                errorBox.hidden = false;
+            }
             if (window.DDToast) window.DDToast.show("error", mensaje);
             else window.alert(mensaje);
         }
@@ -183,10 +207,12 @@
         function procesarArchivo(file) {
             if (!file) return;
             if (!file.type || !file.type.startsWith("image/")) {
-                mostrarError("El archivo tiene que ser una imagen (JPG o PNG).");
+                limpiarFoto();
+                mostrarError("El archivo tiene que ser una imagen (JPG, PNG o WEBP).");
                 return;
             }
             if (file.size > 10 * 1024 * 1024) {
+                limpiarFoto();
                 mostrarError("La imagen pesa más de 10 MB. Elegí una más liviana.");
                 return;
             }
@@ -224,6 +250,10 @@
         input.addEventListener("change", function () {
             procesarArchivo(input.files && input.files[0]);
         });
+
+        if (quitar) {
+            quitar.addEventListener("click", limpiarFoto);
+        }
 
         document.querySelectorAll(".entrega-trigger").forEach(function (trigger) {
             trigger.addEventListener("click", function () { abrir(trigger); });

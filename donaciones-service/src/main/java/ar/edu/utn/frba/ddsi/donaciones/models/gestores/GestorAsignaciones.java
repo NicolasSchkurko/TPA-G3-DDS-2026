@@ -15,6 +15,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.Repositori
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.EnumMap;
@@ -23,6 +25,8 @@ import java.util.UUID;
 
 @Service
 public class GestorAsignaciones {
+
+    private static final Logger log = LoggerFactory.getLogger(GestorAsignaciones.class);
     private RepositorioDeDonaciones repositorioDonaciones;
     private RepositorioDeNecesidades repositorioNecesidades;
     private FabricaEstrategiasNotificacion fabricaEstrategiasNotificacion;
@@ -60,8 +64,11 @@ public class GestorAsignaciones {
 
         Estado estado = parseEstado(nuevoEstado);
         validarCambioManualDeEstado(donacion, estado);
+        Estado anterior = donacion.getEstado();
 
         donacion.actualizarEstado(estado, justificacion);
+        log.info("Cambio de estado donacion={} de={} a={} motivo={}",
+                donacion.getId(), anterior, estado, justificacion);
 
         // Las acciones posteriores van ANTES de guardar: si fallan (por ejemplo porque la
         // donación todavía no tiene entidad asignada), el estado nuevo no debe quedar

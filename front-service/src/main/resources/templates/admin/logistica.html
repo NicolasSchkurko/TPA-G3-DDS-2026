@@ -108,7 +108,7 @@
                         <td th:text="${camion.idChofer != null ? camion.idChofer : '—'}">Chofer asignado</td>
                         <td th:text="${(camion.capacidadVolumen != null ? camion.capacidadVolumen : '—') + ' m³ · '
                                 + (camion.altura != null ? camion.altura : '—') + ' m'}">12 m³ · 2 m</td>
-                        <td th:text="${camion.capacidadCarga != null ? camion.capacidadCarga : '—'}">800</td>
+                        <td th:text="${camion.capacidadCarga != null ? camion.capacidadCarga + ' kg' : '—'}">800 kg</td>
                         <td>
                             <span class="badge"
                                   th:classappend="${camion.disponible == true ? ' text-bg-success' : ' text-bg-secondary'}"

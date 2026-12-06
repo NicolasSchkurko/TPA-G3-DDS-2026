@@ -1,5 +1,11 @@
 {$FRONT_DOMAIN:localhost} {
 
+    # Fotos de donación/bienes: el front acepta hasta 10 MB por archivo. Si algo lo supera,
+    # Caddy responde 413 limpio en vez de cortar el stream y devolver 502.
+    request_body {
+        max_size 12MB
+    }
+
     @actuator path /actuator /actuator/*
     handle @actuator {
         respond 404
@@ -51,3 +57,24 @@
 #     tls internal
 #     reverse_proxy grafana:3000
 # }
+
+# --- API internas expuestas por 443 (la Security List de OCI solo deja 80/443;
+# los puertos 8080-9099 estan bloqueados incluso intra-VCN). El allowlist por IP
+# hace de ACL: solo la capa Azure (191.232.55.109) y la red privada VCN pueden
+# entrar. Los servicios, ademas, aplican su propio filtro Spring (IPS_INTERNAS).
+
+
+# P4: Keycloak migrado a vm1 (la vieja de infra-2 queda standby).
+auth.134.65.30.226.nip.io {
+	reverse_proxy keycloak:8080
+}
+
+# Uploader propio de imágenes (compatible con la API de catbox; catbox bloquea
+# IPs de datacenter). Reemplaza al hosting externo en IMAGENES_UPLOAD_URL.
+img.134.65.30.226.nip.io {
+	reverse_proxy uploads:8000
+}
+
+grafana.134.65.30.226.nip.io {
+	reverse_proxy grafana:3000
+}

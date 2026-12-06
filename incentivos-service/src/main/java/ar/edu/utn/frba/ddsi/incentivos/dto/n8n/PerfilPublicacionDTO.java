@@ -13,6 +13,8 @@ public class PerfilPublicacionDTO {
     private String nomUsuario;
     private UUID idUsuario;
     private UUID idInsignia;
+    /** Id de la fila del outbox; n8n lo devuelve en el callback asíncrono. */
+    private UUID outboxId;
 
     public PerfilPublicacionDTO(String prompt,
                                 String mensaje,

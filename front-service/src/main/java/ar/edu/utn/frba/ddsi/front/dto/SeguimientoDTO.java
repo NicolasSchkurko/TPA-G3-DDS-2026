@@ -31,6 +31,31 @@ public class SeguimientoDTO {
         private String zona;
         private Double lat;
         private Double lng;
+
+        /** Etiqueta legible del estado logístico del ítem (no el enum crudo). */
+        public String etiquetaEstado() {
+            if (estado == null || estado.isBlank()) return "Sin estado";
+            return switch (estado.toUpperCase()) {
+                case "PENDIENTE" -> "Pendiente";
+                case "EN_CAMINO" -> "En camino";
+                case "RECIBIDA" -> "Recepción confirmada";
+                case "ENTREGADA" -> "Entregada";
+                case "NO_RECIBIDA" -> "No recibida";
+                case "REINGRESADA" -> "Reingresada";
+                default -> ar.edu.utn.frba.ddsi.front.utils.Etiquetas.humanizar(estado);
+            };
+        }
+
+        /** Clase del chip según el estado: verde cuando ya está confirmada/entregada. */
+        public String claseChip() {
+            if (estado == null || estado.isBlank()) return "chip-info";
+            return switch (estado.toUpperCase()) {
+                case "EN_CAMINO" -> "chip-warning";
+                case "RECIBIDA", "ENTREGADA" -> "chip-success";
+                case "NO_RECIBIDA" -> "chip-danger";
+                default -> "chip-info";
+            };
+        }
     }
 
     @Getter @Setter @NoArgsConstructor
@@ -51,6 +76,17 @@ public class SeguimientoDTO {
         private List<UUID> donaciones = new ArrayList<>();
         /** Imágenes reales de las donaciones de la ruta (para el popup del camión en los mapas). */
         private List<DetalleDonacion> detalleDonaciones = new ArrayList<>();
+
+        /** Etiqueta legible del estado de la ruta (EN_CURSO -> "En curso"). */
+        public String etiquetaEstadoRuta() {
+            if (estadoRuta == null || estadoRuta.isBlank()) return "Sin estado";
+            return switch (estadoRuta.toUpperCase()) {
+                case "PROGRAMADA" -> "Programada";
+                case "EN_CURSO" -> "En curso";
+                case "FINALIZADA" -> "Finalizada";
+                default -> ar.edu.utn.frba.ddsi.front.utils.Etiquetas.humanizar(estadoRuta);
+            };
+        }
     }
 
     @Getter @Setter @NoArgsConstructor

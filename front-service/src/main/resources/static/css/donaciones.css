@@ -41,8 +41,11 @@
 @media (max-width: 768px) {
     .donaciones-filters { grid-template-columns: 1fr; }
     .donaciones-filter-actions { justify-content: flex-end; }
-    .donacion-card-media--empty { display: none; }
 }
+
+/* Sin foto real: placeholder con ícono (no descarga ninguna imagen). */
+.donacion-card-media--empty { color: var(--muted); }
+.donacion-card-placeholder { width: 48px; height: 48px; opacity: .55; }
 
 .donacion-bien-media { width: 132px; height: 100px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
 

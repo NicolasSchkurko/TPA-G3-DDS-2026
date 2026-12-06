@@ -63,7 +63,9 @@ public class FileStorageService {
             throw new IllegalArgumentException("Formato no permitido. Usá JPG, PNG o WEBP.");
         }
 
-        return subir(contenido(archivo), UUID.randomUUID() + "." + extension);
+        String url = subir(contenido(archivo), UUID.randomUUID() + "." + extension);
+        log.info("Imagen subida bytes={} url={}", archivo.getSize(), url);
+        return url;
     }
 
     /** Sube una imagen que llega como data URL base64 (por ejemplo, el comprobante de entrega). */

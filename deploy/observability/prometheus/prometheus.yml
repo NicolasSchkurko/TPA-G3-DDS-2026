@@ -1,0 +1,84 @@
+# Scrape de los cinco servicios y del host.
+# Los nombres resuelven por DNS de Docker: este archivo se usa dentro del compose.
+# Si los servicios corren en otro host, reemplazar los targets por IP:puerto.
+
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: spring-services
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - notificaciones-service:8083
+          - incentivos-service:8082
+          - donaciones-service:8084
+          - logisticas-service:8086
+          - front-service:8080
+    relabel_configs:
+      # Etiqueta legible para paneles: el nombre del contenedor.
+      - source_labels: [__address__]
+        regex: "([^:]+):.*"
+        target_label: service
+        replacement: "$1"
+      # Mismo valor que service, pero con el nombre que usa Micrometer. Permite
+      # inhibir alertas derivadas (5xx, latencia, JVM, Hikari) con ServicioCaido.
+      - source_labels: [__address__]
+        regex: "([^:]+):.*"
+        target_label: application
+        replacement: "$1"
+
+  - job_name: envoy-grpc-proxy
+    metrics_path: /stats/prometheus
+    static_configs:
+      - targets: ["grpc-proxy:9901"]
+
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  # Métricas de la VM de Oracle (infra-2), expuestas por su node-exporter.
+  - job_name: infra-2
+    static_configs:
+      - targets: ["144.33.2.80:9100"]
+        labels:
+          host: infra-2
+
+  # Fase 2: exporters de infraestructura. n8n ya está activo; MySQL queda
+  # pendiente de levantar mysqld-exporter en la VM.
+  #
+  # RabbitMQ está en CloudAMQP (AMQPS 5671). El free shared no expone
+  # rabbitmq_prometheus (:15692). En la VM de observabilidad el job apunta a
+  # `rabbitmq-exporter:9419` (exporter externo contra la management API, infra,
+  # no versionado en este repo). En esta plantilla queda comentado.
+  # - job_name: rabbitmq
+  #   static_configs:
+  #     - targets: ["144.33.2.80:15692"]
+  #       labels:
+  #         host: infra-2
+
+  # MySQL: levantar mysqld-exporter con un usuario de solo lectura (PROCESS,
+  # REPLICATION CLIENT, SELECT) y descomentar cuando este disponible.
+  # - job_name: mysql
+  #   static_configs:
+  #     - targets: ["144.33.2.80:9104"]
+  #       labels:
+  #         host: infra-2
+
+  # n8n expone /metrics cuando corre con N8N_METRICS=true.
+  - job_name: n8n
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["144.33.2.80:5678"]
+        labels:
+          host: infra-2
+

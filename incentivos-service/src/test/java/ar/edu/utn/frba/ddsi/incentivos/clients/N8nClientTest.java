@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
@@ -107,6 +108,26 @@ class N8nClientTest {
     }
 
     @Test
+    @DisplayName("manda el token del webhook en el header X-Webhook-Token")
+    void mandaElTokenDelWebhook() throws Exception {
+        givenWebhook(WEBHOOK);
+        org.springframework.test.util.ReflectionTestUtils.setField(client, "n8nToken", "secreto-123");
+        PerfilPublicacionDTO contenido = new PerfilPublicacionDTO(
+                "img", "texto", "Ana", UUID.randomUUID());
+        when(publicaciones.reclamarSiguiente(any()))
+                .thenReturn(Optional.of(new PublicacionReclamada(UUID.randomUUID(), contenido, 1)))
+                .thenReturn(Optional.empty());
+
+        server.expect(requestTo(WEBHOOK))
+              .andExpect(header("X-Webhook-Token", "secreto-123"))
+              .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+        client.procesarPendientes();
+
+        server.verify();
+    }
+
+    @Test
     @DisplayName("despacha el envío al executor sin bloquear el ciclo del scheduler")
     void despachaElEnvioAlExecutor() throws Exception {
         UUID id = UUID.randomUUID();
@@ -154,6 +175,28 @@ class N8nClientTest {
         client.procesarPendientes();
 
         server.verify();
+    }
+
+    @Test
+    @DisplayName("con insignia y ACK del webhook espera el callback en vez de confirmar (P6)")
+    void esperaCallbackCuandoN8nRespondeAck() throws Exception {
+        givenWebhook(WEBHOOK);
+        UUID id = UUID.randomUUID();
+        PerfilPublicacionDTO contenido = new PerfilPublicacionDTO(
+                "img", "texto", "discord", "Ana", UUID.randomUUID(), UUID.randomUUID());
+        when(publicaciones.reclamarSiguiente(any()))
+                .thenReturn(Optional.of(new PublicacionReclamada(id, contenido, 1)))
+                .thenReturn(Optional.empty());
+
+        server.expect(requestTo(WEBHOOK))
+              .andExpect(jsonPath("$.outboxId").value(id.toString()))
+              .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+        client.procesarPendientes();
+
+        server.verify();
+        verify(publicaciones).esperarCallback(id);
+        verify(publicaciones, never()).confirmar(id);
     }
 
     @Test

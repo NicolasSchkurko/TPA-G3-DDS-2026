@@ -83,30 +83,40 @@ body {
     display: flex;
     position: relative;
     overflow: hidden;
+    /* Ancho compartido por los dos drawers superpuestos (Donaciones/Necesidades y
+       Objetivos/Datos). El mapa queda siempre a ancho completo: abrir un drawer no lo mueve. */
+    --options-panel-width: min(var(--donor-sidebar-width), calc(100% - 54px));
 }
 
 .beneficiary-map {
     flex: 1 1 0;
     min-width: 0;
     overflow: hidden;
-    --options-panel-width: min(var(--donor-sidebar-width), calc(100% - 54px));
 }
 
 .donor-sidebar {
+    position: absolute;
     z-index: 520;
+    top: 0;
+    bottom: 0;
+    left: 0;
     display: flex;
-    flex: 0 0 var(--donor-sidebar-width);
     flex-direction: column;
-    width: var(--donor-sidebar-width);
+    width: var(--options-panel-width);
     min-height: 0;
     overflow: hidden;
     background: #fff;
     border-right: 1px solid #e1e5e0;
-    transition: margin-left 200ms ease;
+    box-shadow: 4px 0 18px rgb(15 18 16 / 14%);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 200ms ease, visibility 0s linear 200ms;
 }
 
-.map-main.sidebar-collapsed .donor-sidebar {
-    margin-left: calc(-1 * var(--donor-sidebar-width));
+.map-main:not(.sidebar-collapsed) .donor-sidebar {
+    transform: none;
+    visibility: visible;
+    transition: transform 200ms ease;
 }
 
 .sidebar-heading {
@@ -424,7 +434,7 @@ body {
 .entities-button {
     position: absolute;
     z-index: 400;
-    top: 14px;
+    top: calc(14px + var(--map-top-offset, 0px));
     left: 50%;
     transform: translateX(-50%);
     transition: left 200ms ease;
@@ -449,7 +459,7 @@ body {
 .map-corner-toggle {
     position: absolute;
     z-index: 650;
-    top: 14px;
+    top: calc(14px + var(--map-top-offset, 0px));
     display: inline-flex;
     min-height: 44px;
     align-items: center;
@@ -1124,7 +1134,13 @@ body {
 
 @media (max-width: 860px) {
     .entities-button {
-        top: 74px;
+        top: calc(74px + var(--map-top-offset, 0px));
+    }
+
+    /* En mobile el panel de objetivos es un overlay: no debe correr el buscador
+       de entidades beneficiarias (el panel de donaciones tampoco lo hace). */
+    .beneficiary-map.options-open .entities-button {
+        left: 50%;
     }
 
     .map-selection-notice {
