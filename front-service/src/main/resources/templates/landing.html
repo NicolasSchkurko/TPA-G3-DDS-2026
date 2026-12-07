@@ -136,8 +136,11 @@
                 aria-label="Cerrar donaciones destacadas"></button>
         <section class="map-pane" aria-label="Mapa de donaciones">
             <div id="map"></div>
+            <span id="landingMapVisibility" hidden sec:authorize="isAnonymous()"
+                  data-public-donations-only="true"></span>
             <div class="map-entity-data-list" hidden aria-hidden="true">
                 <span class="map-entity-data" th:each="entidad : ${entidades}"
+                      sec:authorize="isAuthenticated()"
                       th:if="${entidad.activa == null or entidad.activa}"
                       th:attr="data-id=${entidad.id},
                                data-name=${entidad.razonSocial ?: 'Entidad beneficiaria'},
@@ -162,11 +165,15 @@
                 <span><i class="legend-dot delivered" aria-hidden="true"></i> Entregada</span>
                 <span><i class="legend-dot transit" aria-hidden="true"></i> En camino</span>
                 <span><i class="legend-dot pending" aria-hidden="true"></i> Pendiente</span>
-                <span><i class="legend-entity-heart" aria-hidden="true">&#9829;</i> Entidades beneficiarias</span>
-                <span><i class="legend-dot depot" aria-hidden="true"></i> Depósito</span>
+                <span sec:authorize="isAuthenticated()"><i class="legend-entity-heart" aria-hidden="true">&#9829;</i> Entidades beneficiarias</span>
+                <span sec:authorize="isAuthenticated()"><i class="legend-dot depot" aria-hidden="true"></i> Depósito</span>
             </div>
 
-            <p class="map-caption">Últimas donaciones destacadas · Ubicaciones de entidades beneficiarias ·
+            <p class="map-caption" sec:authorize="isAnonymous()">Últimas donaciones destacadas ·
+                Geocodificación: <a href="https://www.openstreetmap.org/copyright" target="_blank"
+                                     rel="noopener noreferrer">datos © OpenStreetMap contributors</a>
+            </p>
+            <p class="map-caption" sec:authorize="isAuthenticated()">Últimas donaciones destacadas · Ubicaciones de entidades beneficiarias ·
                 Geocodificación: <a href="https://www.openstreetmap.org/copyright" target="_blank"
                                      rel="noopener noreferrer">datos © OpenStreetMap contributors</a>
             </p>
@@ -217,7 +224,7 @@
     </div>
 
     <th:block th:replace="~{fragments/mapa :: scripts}"></th:block>
-    <script src="/js/landing.js?v=15" th:src="@{/js/landing.js(v=15)}"></script>
+    <script src="/js/landing.js?v=16" th:src="@{/js/landing.js(v=16)}"></script>
     <script th:src="@{/js/entity-search.js(v=2)}"></script>
     <script>
         (function () {

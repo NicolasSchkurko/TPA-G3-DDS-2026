@@ -8,6 +8,15 @@ x-local-health: &local-health
   start_period: 30s
 
 services:
+  grpc-proxy:
+    volumes:
+      - ./deploy/local/envoy/grpc-ratelimit.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on:
+      donaciones-service:
+        condition: service_healthy
+      logisticas-service:
+        condition: service_healthy
+
   mysql:
     image: mysql:8.0
     environment:
@@ -28,13 +37,13 @@ services:
 
   mongodb:
     image: mongo:7
-    command: ["mongod", "--bind_ip_all"]
+    command: ["mongod", "--bind_ip_all", "--replSet", "rs0"]
     ports:
       - "127.0.0.1:27018:27017"
     volumes:
       - mongodb-local-data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      test: ["CMD-SHELL", "mongosh --quiet --eval \"try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongodb:27017'}]}).ok }\" | grep -q 1"]
       <<: *local-health
     restart: unless-stopped
 
@@ -105,7 +114,7 @@ services:
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: tpa
       RABBITMQ_PASSWORD: tpa-local
-      GRPC_SECURITY: mtls
+      GRPC_SECURITY: plain
       GEOCODING_NOMINATIM_ENABLED: "true"
     depends_on:
       mysql:
@@ -121,7 +130,7 @@ services:
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: tpa
       RABBITMQ_PASSWORD: tpa-local
-      GRPC_SECURITY: mtls
+      GRPC_SECURITY: plain
     depends_on:
       mongodb:
         condition: service_healthy
@@ -138,6 +147,7 @@ services:
       RABBITMQ_USERNAME: tpa
       RABBITMQ_PASSWORD: tpa-local
       N8N_URL: http://n8n:5678/webhook/incentivos
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN:-local-webhook-token-change-me}
     depends_on:
       mysql:
         condition: service_healthy

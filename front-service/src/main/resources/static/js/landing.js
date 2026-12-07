@@ -81,6 +81,10 @@
         });
     }
 
+    function publicDonationsOnly() {
+        return document.querySelector('[data-public-donations-only="true"]') !== null;
+    }
+
     const byId = (id) => mapDonations().find((d) => d.id === id);
 
     function statusColor(status) {
@@ -281,19 +285,21 @@
             return;
         }
 
-        // Depósito fijo: punto de partida de todas las rutas.
-        const depotIcon = L.divIcon({
-            className: "depot-marker",
-            html: '<span class="depot-dot" aria-hidden="true"></span>',
-            iconSize: [22, 22],
-            iconAnchor: [11, 11],
-            popupAnchor: [0, -12]
-        });
-        L.marker(DEPOT.coords, { icon: depotIcon, title: DEPOT.title })
-            .addTo(map)
-            .bindPopup("<strong>" + escapeHtml(DEPOT.title) + "</strong><br>" + escapeHtml(DEPOT.org));
+        if (!publicDonationsOnly()) {
+            // Depósito fijo: punto de partida de todas las rutas.
+            const depotIcon = L.divIcon({
+                className: "depot-marker",
+                html: '<span class="depot-dot" aria-hidden="true"></span>',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11],
+                popupAnchor: [0, -12]
+            });
+            L.marker(DEPOT.coords, { icon: depotIcon, title: DEPOT.title })
+                .addTo(map)
+                .bindPopup("<strong>" + escapeHtml(DEPOT.title) + "</strong><br>" + escapeHtml(DEPOT.org));
+        }
 
-        // Entidades beneficiarias: corazón verde, también visible sin iniciar sesión.
+        // Entidades beneficiarias: corazones verdes para usuarios autenticados.
         mapEntities().forEach((entity) => {
             const icon = L.divIcon({
                 className: "landing-entity-marker",
@@ -389,8 +395,11 @@
         }
 
         const isMobile = window.matchMedia("(max-width: 860px)").matches;
-        const bounds = L.latLngBounds(mapDonations().map((d) => d.coords)
-            .concat(mapEntities().map((entity) => entity.coords), [DEPOT.coords]));
+        const locations = mapDonations().map((d) => d.coords)
+            .concat(mapEntities().map((entity) => entity.coords));
+        if (!publicDonationsOnly()) locations.push(DEPOT.coords);
+        if (!locations.length) locations.push(MAP_CENTER);
+        const bounds = L.latLngBounds(locations);
         const padding = isMobile ? 48 : 72;
 
         map.fitBounds(bounds, {
@@ -456,7 +465,9 @@
         const donations = mapDonations();
         const entities = mapEntities();
         const locations = donations.map((donation) => donation.coords)
-            .concat(entities.map((entity) => entity.coords), [DEPOT.coords]);
+            .concat(entities.map((entity) => entity.coords));
+        if (!publicDonationsOnly()) locations.push(DEPOT.coords);
+        if (!locations.length) locations.push(MAP_CENTER);
         const lats = locations.map((coords) => coords[0]);
         const lngs = locations.map((coords) => coords[1]);
         const minLat = Math.min(...lats) - 0.015;
