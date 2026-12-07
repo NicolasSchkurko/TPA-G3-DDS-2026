@@ -47,6 +47,7 @@ build/
 
 ### Variables de entorno (credenciales locales) ###
 .env
+.env.local
 !.env.example
 
 ### Scripts de desarrollo de esta maquina ###
