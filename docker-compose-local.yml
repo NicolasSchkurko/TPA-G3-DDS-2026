@@ -139,6 +139,7 @@ services:
 
   incentivos-service:
     environment:
+      SERVICIOS_INTERNOS: donaciones-service,front-service,prometheus,n8n
       DB_URL: jdbc:mysql://mysql:3306/incentivos_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USERNAME: tpa
       DB_PASSWORD: tpa-local
