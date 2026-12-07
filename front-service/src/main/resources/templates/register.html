@@ -38,6 +38,13 @@
                     <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     <span th:text="${error}">No se pudo completar el registro.</span>
                 </div>
+                <div th:if="${aviso}" class="alert alert-warning d-flex align-items-center py-2" role="status">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    <span>
+                        <span th:text="${aviso}">Ya existe una cuenta con esos datos.</span>
+                        <a class="fw-semibold ms-1" th:href="@{/login}">Iniciar sesión</a>
+                    </span>
+                </div>
                 <div th:if="${msg}" class="alert alert-success d-flex align-items-center py-2" role="status">
                     <i class="bi bi-check-circle-fill me-2"></i>
                     <span th:text="${msg}">Registro realizado correctamente.</span>

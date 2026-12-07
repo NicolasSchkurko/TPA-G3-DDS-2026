@@ -28,6 +28,13 @@ public class PersonaDonanteDTO {
   private Boolean activo;
   private String tipoPersona;
 
+  /**
+   * Si es false, no se envía la bienvenida automática al crear el perfil. El front la manda
+   * recién cuando terminó todo el registro (así no salen mails de altas que después fallan).
+   * Null/true conserva el comportamiento anterior (altas desde el admin, importaciones).
+   */
+  private Boolean notificarRegistro;
+
   /** Identificador inmutable de la cuenta de Keycloak. Solo se acepta al crear, nunca se expone. */
   @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
   private String keycloakSub;

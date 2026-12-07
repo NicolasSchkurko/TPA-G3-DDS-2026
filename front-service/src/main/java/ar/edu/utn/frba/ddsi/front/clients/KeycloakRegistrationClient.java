@@ -230,6 +230,16 @@ public class KeycloakRegistrationClient {
                 .orElse(null);
     }
 
+    /** Id de la primera cuenta de Keycloak con el username indicado; null si no existe. */
+    public String buscarUsuarioIdPorUsername(String username) {
+        return usuariosConUsername(username).stream()
+                .map(u -> u.get("id"))
+                .filter(java.util.Objects::nonNull)
+                .map(Object::toString)
+                .findFirst()
+                .orElse(null);
+    }
+
     private List<Map<String, Object>> usuariosConEmail(String email) {
         if (email == null || email.isBlank()) return List.of();
         String token = obtenerToken();

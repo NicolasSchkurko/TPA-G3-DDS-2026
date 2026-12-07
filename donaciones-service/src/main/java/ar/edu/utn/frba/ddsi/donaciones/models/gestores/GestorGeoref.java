@@ -45,6 +45,14 @@ public class GestorGeoref {
     private final TransactionTemplate transaccion;
     private final boolean habilitado;
 
+    /**
+     * Geocoding fuera del request: Georef puede tardar hasta 10 s y bloquear la respuesta
+     * del alta. Se ejecuta después del commit en un hilo aparte; si falla, el cron de
+     * backfill lo reintenta.
+     */
+    private final java.util.concurrent.ExecutorService geocodingAsync =
+            java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor();
+
     public GestorGeoref(GeorefClient georefClient, boolean habilitado) {
         this.georefClient = georefClient;
         this.repositorioDirecciones = null;
@@ -228,7 +236,7 @@ public class GestorGeoref {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    geocodificarYGuardar(direccion);
+                    geocodingAsync.submit(() -> geocodificarYGuardar(direccion));
                 }
             });
         } else {
@@ -236,6 +244,11 @@ public class GestorGeoref {
             // junto con la entidad.
             geocodificar(direccion);
         }
+    }
+
+    @jakarta.annotation.PreDestroy
+    void cerrarGeocoding() {
+        geocodingAsync.shutdownNow();
     }
 
     private void geocodificarYGuardar(Direccion direccion) {

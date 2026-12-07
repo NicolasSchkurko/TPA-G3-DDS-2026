@@ -173,6 +173,10 @@ public class DonanteService {
     }
     repositorioDonantes.guardar(nuevoDonante);
 
+    // El front de registro pide no disparar la bienvenida automática: la envía él al terminar
+    // todo el alta, para no mandar mails de cuentas que después quedan sin crear.
+    boolean notificarRegistro = !Boolean.FALSE.equals(dto.getNotificarRegistro());
+
     // Notificaciones y creación de perfil en incentivos después del commit local
     Runnable sincronizacionExterna = () -> {
       if (nuevoDonante.getPersona() != null) {
@@ -183,10 +187,12 @@ public class DonanteService {
             log.warn("No se pudo crear perfil en incentivos para donante {}: {}", nuevoDonante.getId(), e.getMessage());
           }
         }
-        try {
-          fabricaEstrategias.ejecutar(TipoEventoNotificacion.REGISTRO_PERSONA, nuevoDonante);
-        } catch (Exception e) {
-          log.warn("No se pudo enviar notificación de registro para donante {}: {}", nuevoDonante.getId(), e.getMessage());
+        if (notificarRegistro) {
+          try {
+            fabricaEstrategias.ejecutar(TipoEventoNotificacion.REGISTRO_PERSONA, nuevoDonante);
+          } catch (Exception e) {
+            log.warn("No se pudo enviar notificación de registro para donante {}: {}", nuevoDonante.getId(), e.getMessage());
+          }
         }
       }
     };

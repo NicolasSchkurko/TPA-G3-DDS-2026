@@ -129,12 +129,14 @@ public class HomeController {
             // 1) Pre-chequeo contra Keycloak: si ya existe la cuenta, no creamos nada y derivamos
             //    a "iniciá sesión y agregá el rol" desde la cuenta existente.
             if (keycloakRegistrationClient.existeUsuarioConEmail(email)) {
-                model.addAttribute("error", "Ya existe una cuenta con ese correo. Iniciá sesión y agregá el rol "
+                log.info("Registro: el email ya tiene cuenta email={}", email);
+                model.addAttribute("aviso", "Ya existe una cuenta con ese correo. Iniciá sesión y agregá el rol "
                         + etiquetaRole(role) + " desde tu cuenta.");
                 return "register";
             }
             if (keycloakRegistrationClient.existeUsuarioConUsername(username)) {
-                model.addAttribute("error", "Ese nombre de usuario ya está en uso. Elegí otro o iniciá sesión.");
+                log.info("Registro: el usuario ya existe username={}", username);
+                model.addAttribute("aviso", "Ese nombre de usuario ya está en uso. Elegí otro o iniciá sesión.");
                 return "register";
             }
             // Una cuenta recién creada tiene el mail verificado solo si la verificación está apagada.
@@ -154,14 +156,29 @@ public class HomeController {
                         nombreApellido[0], nombreApellido[1]);
             } catch (RestClientResponseException e) {
                 log.warn("Keycloak rechazó la creación de la cuenta: {}", e.getStatusCode());
-                model.addAttribute("error", e.getStatusCode().value() == 409
-                        ? "Ya existe una cuenta con ese correo o usuario. Iniciá sesión y agregá el rol desde tu cuenta."
-                        : "No pudimos crear tu cuenta. Intentá nuevamente más tarde.");
+                model.addAttribute(e.getStatusCode().value() == 409 ? "aviso" : "error",
+                        e.getStatusCode().value() == 409
+                                ? "Ya existe una cuenta con ese correo o usuario. Iniciá sesión y agregá el rol desde tu cuenta."
+                                : "No pudimos crear tu cuenta. Intentá nuevamente más tarde.");
                 return "register";
+            } catch (Exception e) {
+                // La cuenta pudo haberse creado igual: si Keycloak responde tarde, se corta la
+                // conexión o se pierde la respuesta, userId queda en null aunque el usuario exista.
+                // Se busca por email/username y, si está, se continúa con el alta del perfil.
+                userId = buscarCuentaExistente(email, username);
+                if (userId == null) {
+                    log.error("No se pudo crear la cuenta en Keycloak: {}", e.getMessage(), e);
+                    model.addAttribute("error",
+                            "No se pudo conectar con los servicios de registro. Intentá nuevamente más tarde.");
+                    return "register";
+                }
+                log.warn("La creación devolvió error pero la cuenta ya existe; se continúa con userId={}: {}",
+                        userId, e.getMessage());
             }
 
             // 3) Perfil de dominio. Si el email ya tiene un perfil del mismo rol, se reutiliza en
             //    lugar de duplicarlo; si no, se crea uno nuevo.
+            boolean perfilNuevo = false;
             try {
                 IdentidadDTO identidadPrevia = donacionesClient.buscarIdentidadPorEmail(email);
                 java.util.UUID perfilId = perfilPorRol(identidadPrevia, role);
@@ -169,10 +186,24 @@ public class HomeController {
                     Map<String, String> datos = new LinkedHashMap<>(form);
                     datos.put("email", email);
                     datos.put("username", username);
+                    // La bienvenida la manda el front al finalizar todo el registro.
+                    datos.put("notificarRegistro", "false");
                     if (userId != null) {
                         datos.put("keycloakSub", userId);
                     }
-                    perfilId = donacionesClient.registrarUsuario(form.get("tipoRegistro"), datos, userId);
+                    try {
+                        perfilId = donacionesClient.registrarUsuario(form.get("tipoRegistro"), datos, userId);
+                        perfilNuevo = true;
+                    } catch (Exception altaError) {
+                        // El perfil pudo quedar creado aunque la respuesta se haya perdido
+                        // (por ejemplo, timeout mientras el backend geocodificaba la dirección).
+                        java.util.UUID recuperado = perfilExistentePorEmail(email, role);
+                        if (recuperado == null) throw altaError;
+                        log.warn("El alta del perfil devolvió error pero el perfil ya existe ({}); se continúa",
+                                altaError.getMessage());
+                        perfilId = recuperado;
+                        perfilNuevo = true;
+                    }
                 } else if (identidadPrevia.isVinculada()) {
                     // El perfil ya está reclamado por otra cuenta: no se puede apropiar.
                     eliminarCuentaSiCorresponde(userId);
@@ -244,6 +275,12 @@ public class HomeController {
                 log.warn("No se pudieron sincronizar los roles de {} con el email {}: {}", username, email, roleError.getMessage());
             }
             log.info("Cuenta registrada usuario={} rol={} email={}", username, role, email);
+            // La bienvenida sale recién acá, con la cuenta y el perfil ya creados.
+            if (perfilNuevo && "DONANTE".equals(role) && notificacionesServicioClient != null) {
+                boolean bienvenida = notificacionesServicioClient.enviarEmail(email,
+                        "Nuevo Registro en DonaTrack", "Gracias por registrarte en DonaTrack.");
+                if (!bienvenida) log.warn("No se pudo enviar la bienvenida a {}", email);
+            }
             if (politicaDeReclamo.isVerificacionHabilitada() && verificacionEmailService != null) {
                 boolean enviado = verificacionEmailService.enviar(userId, email);
                 model.addAttribute("msg", enviado
@@ -369,6 +406,27 @@ public class HomeController {
             keycloakRegistrationClient.eliminarUsuario(userId);
         } catch (Exception e) {
             log.error("No se pudo revertir el alta de la cuenta de Keycloak {}", userId, e);
+        }
+    }
+
+    /** Perfil del rol ya creado para ese email, o null. No propaga fallas del backend. */
+    private java.util.UUID perfilExistentePorEmail(String email, String role) {
+        try {
+            return perfilPorRol(donacionesClient.buscarIdentidadPorEmail(email), role);
+        } catch (Exception e) {
+            log.warn("No se pudo verificar si el perfil ya existía para {}: {}", email, e.getMessage());
+            return null;
+        }
+    }
+
+    /** Busca la cuenta por email o username sin propagar fallas de Keycloak. */
+    private String buscarCuentaExistente(String email, String username) {
+        try {
+            String porEmail = keycloakRegistrationClient.buscarUsuarioIdPorEmail(email);
+            return porEmail != null ? porEmail : keycloakRegistrationClient.buscarUsuarioIdPorUsername(username);
+        } catch (Exception e) {
+            log.warn("No se pudo verificar si la cuenta ya existía: {}", e.getMessage());
+            return null;
         }
     }
 

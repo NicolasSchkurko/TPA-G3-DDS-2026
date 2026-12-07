@@ -538,6 +538,11 @@ public class DonacionesClient {
                 if (!direccionDonante.isEmpty()) {
                     payload.put("direccion", direccionDonante);
                 }
+                // El front envía la bienvenida cuando termina todo el registro; el backend no.
+                String notificar = datos.get("notificarRegistro");
+                if (notificar != null) {
+                    payload.put("notificarRegistro", Boolean.parseBoolean(notificar));
+                }
                 endpoint = "/api/personas";
             }
             case "ENTIDAD" -> {

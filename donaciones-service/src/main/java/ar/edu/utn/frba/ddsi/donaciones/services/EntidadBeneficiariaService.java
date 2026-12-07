@@ -81,8 +81,9 @@ public class EntidadBeneficiariaService {
                         "Esa cuenta ya está vinculada a una entidad beneficiaria. Iniciá sesión y agregá el rol desde tu cuenta."); });
             entidad.setKeycloakSub(sub);
         }
-        // La entidad tiene que aparecer en el mapa para que el asignador y los donantes la ubiquen.
-        gestorGeoref.exigirUbicable(entidad.getDireccion());
+        // El geocoding corre después del commit y en segundo plano: Georef puede tardar hasta
+        // 10 s y el alta (registro de la entidad) no puede quedar colgada esperándolo. Si la
+        // dirección no se puede ubicar, el cron de backfill lo reintenta.
         gestorGeoref.geocodificarAlta(entidad.getDireccion());
         if (entidad.getPersonaJuridica() != null) repositorioPersonas.registrarPersona(entidad.getPersonaJuridica());
         registrarEntidad(entidad);
