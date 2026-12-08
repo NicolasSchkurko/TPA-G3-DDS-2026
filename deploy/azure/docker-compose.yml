@@ -77,9 +77,11 @@ services:
     mem_limit: 512m
     restart: unless-stopped
     logging: *default-logging
+    labels:
+      autoheal: "true"
     healthcheck:
       <<: *default-health
-      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health/readiness"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health/liveness"]
   notificaciones-service:
     build: { context: /home/ubuntu/tpa-app, dockerfile: notificaciones-service/Dockerfile }
     container_name: tpa-notificaciones
@@ -93,9 +95,26 @@ services:
     mem_limit: 512m
     restart: unless-stopped
     logging: *default-logging
+    labels:
+      autoheal: "true"
     healthcheck:
       <<: *default-health
-      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health/readiness"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health/liveness"]
+  # Watchdog de contenedores: reinicia los servicios con label autoheal=true
+  # cuando su healthcheck de liveness falla. El socket de Docker equivale a root.
+  autoheal:
+    image: willfarrell/autoheal:1.2.0
+    container_name: tpa-autoheal
+    restart: unless-stopped
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: autoheal
+      AUTOHEAL_INTERVAL: 5
+      AUTOHEAL_DEFAULT_STOP_TIMEOUT: 30
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 32m
+    logging: *default-logging
+
 volumes:
   mysql-data: {}
   rabbit-data: {}

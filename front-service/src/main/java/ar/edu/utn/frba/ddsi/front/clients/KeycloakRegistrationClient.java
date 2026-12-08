@@ -230,6 +230,22 @@ public class KeycloakRegistrationClient {
                 .orElse(null);
     }
 
+    /** Representación cruda de la cuenta (email, emailVerified, etc.); null si no existe. */
+    public java.util.Map<String, Object> obtenerUsuario(String userId) {
+        if (userId == null || userId.isBlank()) return null;
+        try {
+            String token = obtenerToken();
+            return restClient.get()
+                    .uri(adminBaseUri + "/realms/{realm}/users/{userId}", realm, userId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<java.util.Map<String, Object>>() {});
+        } catch (RuntimeException e) {
+            log.warn("No se pudo obtener el usuario {} de Keycloak: {}", userId, e.getMessage());
+            return null;
+        }
+    }
+
     /** Id de la primera cuenta de Keycloak con el username indicado; null si no existe. */
     public String buscarUsuarioIdPorUsername(String username) {
         return usuariosConUsername(username).stream()

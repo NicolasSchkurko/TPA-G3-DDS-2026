@@ -8,7 +8,7 @@ x-logging: &default-logging
     max-size: "10m"
     max-file: "3"
 
-# Tiempos comunes; cada servicio define su test contra /actuator/health/readiness.
+# Tiempos comunes; cada servicio define su test contra /actuator/health/liveness.
 x-healthcheck: &default-healthcheck
   interval: 30s
   timeout: 5s
@@ -52,6 +52,22 @@ services:
     restart: unless-stopped
     logging: *default-logging
 
+  # Watchdog de contenedores: reinicia los servicios con label autoheal=true
+  # cuando su healthcheck de liveness falla. Prometheus lo ve en `up`; esto
+  # actúa. El socket de Docker equivale a root: la imagen está pinneada.
+  autoheal:
+    image: willfarrell/autoheal:1.2.0
+    container_name: tpa-autoheal
+    restart: unless-stopped
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: autoheal
+      AUTOHEAL_INTERVAL: 5
+      AUTOHEAL_DEFAULT_STOP_TIMEOUT: 30
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 32m
+    logging: *default-logging
+
   notificaciones-service:
     build:
       context: .
@@ -70,7 +86,7 @@ services:
     logging: *default-logging
     healthcheck:
       <<: *default-healthcheck
-      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health/readiness"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health/liveness"]
 
   incentivos-service:
     build:
@@ -92,7 +108,7 @@ services:
     logging: *default-logging
     healthcheck:
       <<: *default-healthcheck
-      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health/readiness"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health/liveness"]
 
   # Publica las donaciones asignadas para logística y consume los eventos de
   # trazabilidad para notificar.
@@ -131,7 +147,7 @@ services:
     logging: *default-logging
     healthcheck:
       <<: *default-healthcheck
-      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health/readiness"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health/liveness"]
 
   # Las credenciales de Mongo (Atlas) y Rabbit salen de `logisticas-service/.env`.
   logisticas-service:
@@ -161,7 +177,7 @@ services:
     logging: *default-logging
     healthcheck:
       <<: *default-healthcheck
-      test: ["CMD", "curl", "-fsS", "http://localhost:8086/actuator/health/readiness"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8086/actuator/health/liveness"]
 
   front-service:
     volumes:
@@ -204,9 +220,11 @@ services:
     mem_limit: 512m
     restart: unless-stopped
     logging: *default-logging
+    labels:
+      autoheal: "true"
     healthcheck:
       <<: *default-healthcheck
-      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/liveness"]
 
   # --- Observabilidad (perfil opcional) --------------------------------------
   # docker compose --profile observability up -d

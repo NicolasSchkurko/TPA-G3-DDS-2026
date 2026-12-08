@@ -142,6 +142,31 @@ Los contenedores se comunican usando los nombres de servicio de Compose y el pue
 contenedor. Los volúmenes mantienen los datos al recrear contenedores; no usar `docker compose
 down -v` salvo que se quiera borrar también esos datos.
 
+### Desarrollo 100% local
+
+Para correr el TP sin depender de la infraestructura de la demo, el overlay
+`docker-compose.local.yml` levanta MySQL, RabbitMQ (con consistent-hash), MongoDB en replica set,
+Keycloak con el realm `ddsi` y n8n, y pisa las URLs de los `.env` para que los servicios apunten a
+esos contenedores.
+
+1. Copiá cada `.env.example` a `.env` en los módulos (una sola vez).
+2. Levantá el stack:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
+```
+
+| Servicio | URL local |
+|---|---|
+| Front | http://localhost:8080 |
+| Keycloak | http://localhost:8180 (admin `admin-local-only`) |
+| RabbitMQ | http://localhost:15672 (`tpa` / `tpa-local`) |
+| n8n | http://localhost:5678 |
+
+Usuarios del realm: `admin/admin123`, `donante/donante123`, `chofer/chofer123`,
+`entidad/entidad123`. n8n arranca **sin workflows**: hay que crear/importar los webhooks
+`incentivos` y `notificaciones`; sin eso los mails no salen, pero el resto del TP funciona.
+
 `logisticas-service` también escucha gRPC en el puerto interno `9090` para las llamadas de `front-service`; Compose no publica ese puerto hacia el host. El navegador sigue usando HTTP contra `front-service`.
 
 RabbitMQ es el canal de integración entre servicios: donaciones publica las donaciones asignadas para logística y consume los eventos de trazabilidad para notificar. Las colas y los listeners viven en el código de cada servicio; configurar el broker en Compose por sí solo no los reemplaza.

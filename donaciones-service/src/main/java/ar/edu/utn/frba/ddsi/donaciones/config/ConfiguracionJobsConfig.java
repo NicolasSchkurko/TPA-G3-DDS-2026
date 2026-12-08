@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.config;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorIncentivos;
+import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorOutbox;
 import ar.edu.utn.frba.ddsi.donaciones.models.scheduler.ActividadDonanteScheduler;
 import ar.edu.utn.frba.ddsi.donaciones.models.scheduler.AsignacionScheduler;
 import ar.edu.utn.frba.ddsi.donaciones.models.scheduler.GeocodingScheduler;
@@ -26,7 +27,8 @@ public class ConfiguracionJobsConfig {
             AsignacionScheduler asignacion,
             ActividadDonanteScheduler actividad,
             GeocodingScheduler geocoding,
-            GestorIncentivos gestorIncentivos) {
+            GestorIncentivos gestorIncentivos,
+            GestorOutbox gestorOutbox) {
         return args -> {
             scheduler.schedule(asignacion::ejecutarAsignacion,
                     new CronTrigger(configuracion.obtener(
@@ -44,6 +46,11 @@ public class ConfiguracionJobsConfig {
                     ConfiguracionService.OUTBOX_INCENTIVOS_INTERVALO, 30000);
             scheduler.scheduleWithFixedDelay(gestorIncentivos::procesarPendientes,
                     java.time.Instant.now().plusSeconds(10), Duration.ofMillis(intervaloOutbox));
+
+            long intervaloPublicaciones = configuracion.entero(
+                    ConfiguracionService.OUTBOX_PUBLICACIONES_INTERVALO, 30000);
+            scheduler.scheduleWithFixedDelay(gestorOutbox::procesarPendientes,
+                    java.time.Instant.now().plusSeconds(15), Duration.ofMillis(intervaloPublicaciones));
         };
     }
 }

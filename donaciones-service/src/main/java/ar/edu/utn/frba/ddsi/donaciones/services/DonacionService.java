@@ -20,6 +20,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.SubcategoriaBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Estado;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.outbox.TipoPublicacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Formulario.Formulario;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.Necesidad;
@@ -67,6 +68,7 @@ public class DonacionService {
   private final RepositorioDeResultadosMatchmaking repositorioDeResultadosMatchmaking;
   private final RepositorioDeBienes repositorioBienes;
   private final ProductorLogistica productorLogistica;
+  private final GestorOutbox gestorOutbox;
   private final TransactionTemplate requiereNuevaTransaccion;
   private final Counter donacionesCreadas;
   private final ConfiguracionService configuracion;
@@ -86,7 +88,7 @@ public class DonacionService {
     this(gestorAsignaciones, gestorFormulario, gestorMatchmaking, gestorCatalogo,
         repositorioDonaciones, repositorioDonantes, repositorioFormularios,
         repositorioEntidadesBeneficiarias, repositorioDeResultadosMatchmaking,
-        repositorioBienes, productorLogistica, transactionManager, metricas, null);
+        repositorioBienes, productorLogistica, transactionManager, metricas, null, null);
   }
 
   @org.springframework.beans.factory.annotation.Autowired
@@ -102,6 +104,7 @@ public class DonacionService {
                          ProductorLogistica productorLogistica,
                          PlatformTransactionManager transactionManager,
                          MeterRegistry metricas,
+                         GestorOutbox gestorOutbox,
                          ConfiguracionService configuracion) {
     this.donacionesCreadas = Counter.builder("tpa.donaciones.creadas")
         .description("Donaciones generadas a partir de formularios")
@@ -119,6 +122,7 @@ public class DonacionService {
     this.repositorioDeResultadosMatchmaking = repositorioDeResultadosMatchmaking;
     this.repositorioBienes = repositorioBienes;
     this.productorLogistica = productorLogistica;
+    this.gestorOutbox = gestorOutbox;
     this.configuracion = configuracion;
   }
 
@@ -390,6 +394,31 @@ public class DonacionService {
         propuestaAsignacion.getNecesidad() != null ? propuestaAsignacion.getNecesidad().getId() : null,
         posicion);
 
+    if (gestorOutbox != null) {
+      // La entrega se arma y se persiste en la outbox DENTRO de esta transacción: si el
+      // broker está caído, la fila queda pendiente y el scheduler la reintenta.
+      EntregaDTO entrega = armarEntregaParaLogistica(donacionId);
+      UUID outboxId = entrega != null
+          ? gestorOutbox.encolar(TipoPublicacion.LOGISTICA_ENTREGA, donacionId, entrega)
+          : null;
+      if (outboxId != null) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+          TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+              gestorOutbox.intentarAhora(outboxId);
+            }
+          });
+        } else {
+          gestorOutbox.intentarAhora(outboxId);
+        }
+      } else {
+        log.warn("La donación {} no tiene entidad con dirección: no se publica a logística", donacionId);
+      }
+      return;
+    }
+
+    // Fallback para tests/instancias sin outbox: publicación directa post-commit.
     Runnable publicarLogistica = () -> {
       try {
         publicarEntregaALogistica(donacionId);

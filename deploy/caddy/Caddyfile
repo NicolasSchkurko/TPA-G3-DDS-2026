@@ -70,9 +70,31 @@ auth.134.65.30.226.nip.io {
 }
 
 # Uploader propio de imágenes (compatible con la API de catbox; catbox bloquea
-# IPs de datacenter). Reemplaza al hosting externo en IMAGENES_UPLOAD_URL.
+# IPs de datacenter). El front sube por la red interna del compose; Caddy solo
+# publica lecturas. Las escrituras públicas se rechazan.
 img.134.65.30.226.nip.io {
-	reverse_proxy uploads:8000
+	request_body {
+		max_size 12MB
+	}
+
+	# El uploader no debe recibir escrituras desde Internet: solo el front,
+	# por la red interna, puede hacer POST a uploads:8000/upload.
+	@escritura method POST PUT PATCH DELETE
+
+	route {
+		respond @escritura 403
+
+		rate_limit {
+			zone img {
+				key {remote_host}
+				window 1m
+				events 600
+				ipv6_prefix 64
+			}
+		}
+
+		reverse_proxy uploads:8000
+	}
 }
 
 grafana.134.65.30.226.nip.io {

@@ -275,13 +275,18 @@ public class HomeController {
                 log.warn("No se pudieron sincronizar los roles de {} con el email {}: {}", username, email, roleError.getMessage());
             }
             log.info("Cuenta registrada usuario={} rol={} email={}", username, role, email);
-            // La bienvenida sale recién acá, con la cuenta y el perfil ya creados.
-            if (perfilNuevo && "DONANTE".equals(role) && notificacionesServicioClient != null) {
+            boolean verificacionActiva = politicaDeReclamo.isVerificacionHabilitada()
+                    && verificacionEmailService != null;
+            // La bienvenida sale recién cuando la cuenta está usable: si hay verificación por
+            // mail, se envía al verificar (para que el primer mail sea el de verificación y no
+            // un saludo corto que parece vacío). Sin verificación, sale ahora.
+            if (!verificacionActiva && perfilNuevo && "DONANTE".equals(role)
+                    && notificacionesServicioClient != null) {
                 boolean bienvenida = notificacionesServicioClient.enviarEmail(email,
                         "Nuevo Registro en DonaTrack", "Gracias por registrarte en DonaTrack.");
                 if (!bienvenida) log.warn("No se pudo enviar la bienvenida a {}", email);
             }
-            if (politicaDeReclamo.isVerificacionHabilitada() && verificacionEmailService != null) {
+            if (verificacionActiva) {
                 boolean enviado = verificacionEmailService.enviar(userId, email);
                 model.addAttribute("msg", enviado
                         ? "Tu cuenta quedó creada. Te enviamos un correo a " + email

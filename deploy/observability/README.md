@@ -162,16 +162,20 @@ Cadena de defensa, de adentro hacia afuera:
 
 | Capa | Qué hace | Dónde está |
 |---|---|---|
-| Probes | Cada contenedor prueba `/actuator/health/readiness` (30s, 3 reintentos) | `docker-compose.yml` (`x-healthcheck`) |
+| Probes | Cada contenedor prueba `/actuator/health/liveness` (30s, 3 reintentos). `readiness` sigue disponible para dependencias | `docker-compose.yml` (`x-healthcheck`) |
 | Restart policy | `restart: unless-stopped` en los 5 servicios y la observabilidad (local y VM) | `docker-compose.yml` |
 | JVM | `-XX:+ExitOnOutOfMemoryError`: ante OOM el proceso sale y Docker lo levanta | Dockerfiles de los servicios |
 | Alertas | `Errores5xx`, `LatenciaP95Alta` (sin actuator), `HeapJvmAlto`, `HikariPoolAgotado`, `ServicioCaido` | `prometheus/alerts.yml` |
+| Autoheal | Watchdog de Docker: reinicia el contenedor si el healthcheck de liveness falla. No actúa si el servicio está colgado pero liveness responde | `autoheal` en el compose de cada host |
 | Watchdog externo | Heartbeat cada minuto; si cesa, el servicio de heartbeats avisa por su propio canal | Alertmanager + Healthchecks.io |
 | Reinicio administrado | Botón por servicio en el panel; `POST /api/config/reinicio` responde 202 y el proceso sale para que Docker lo levante | `/admin/configuraciones` → Servicios |
 
 El reinicio desde el panel está pensado para tareas de operación (aplicar un cambio de
-`.env`, destrabar un servicio). No reemplaza al Watchdog: si el front no responde, el
-panel tampoco.
+`.env`, destrabar un servicio). No reemplaza al watchdog de autoheal ni al Watchdog
+externo: si el front no responde, el panel tampoco; autoheal actúa si falla el liveness.
+
+El stdout de autoheal lo recolecta Alloy y queda en Loki (`container=tpa-autoheal`), así
+cada reinicio automático se ve en Grafana.
 
 ### Runbook de la VM (`infra-2`)
 

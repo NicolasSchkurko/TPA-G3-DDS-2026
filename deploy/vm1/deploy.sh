@@ -37,10 +37,11 @@ sed -i \
   front-service/.env
 
 # P5: catbox.moe bloquea IPs de datacenter ("Invalid uploader" 412). El front
-# sube a un uploader propio compatible con la misma API (deploy/uploads).
+# sube a un uploader propio compatible con la misma API (deploy/uploads), pero
+# por la red interna del compose: Caddy solo publica las lecturas de img.*.
 grep -q '^IMAGENES_UPLOAD_URL=' front-service/.env || \
-  printf 'IMAGENES_UPLOAD_URL=https://img.134.65.30.226.nip.io/upload\n' >> front-service/.env
-sed -i 's|^IMAGENES_UPLOAD_URL=.*|IMAGENES_UPLOAD_URL=https://img.134.65.30.226.nip.io/upload|' front-service/.env
+  printf 'IMAGENES_UPLOAD_URL=http://uploads:8000/upload\n' >> front-service/.env
+sed -i 's|^IMAGENES_UPLOAD_URL=.*|IMAGENES_UPLOAD_URL=http://uploads:8000/upload|' front-service/.env
 
 # Grafana (boton "Ver metricas" del panel admin). Sin esto usa localhost:3000.
 grep -q '^APP_METRICAS_URL=' front-service/.env || \
@@ -158,7 +159,7 @@ sudo docker compose rm -sf incentivos-service notificaciones-service >/dev/null 
 # Donaciones y logistica ya NO corren en vm1: viven en infra 1 (deploy/infra1).
 # Los contenedores viejos quedan detenidos como rollback hasta post-demo.
 sudo docker compose up -d --force-recreate caddy front-service grpc-proxy
-sudo docker compose up -d keycloak uploads
+sudo docker compose up -d keycloak uploads autoheal
 # Grafana corre como servicio suelto en la red del compose (deploy/vm1/grafana.yml).
 sudo docker compose -f deploy/vm1/grafana.yml up -d
 sudo docker compose ps --format '{{.Name}} {{.Status}}'

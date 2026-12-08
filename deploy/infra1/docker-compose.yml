@@ -63,8 +63,10 @@ services:
     mem_limit: 768m
     restart: unless-stopped
     logging: *default-logging
+    labels:
+      autoheal: "true"
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health/readiness"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health/liveness"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -92,12 +94,29 @@ services:
     mem_limit: 512m
     restart: unless-stopped
     logging: *default-logging
+    labels:
+      autoheal: "true"
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8086/actuator/health/readiness"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8086/actuator/health/liveness"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 70s
+
+  # Watchdog de contenedores: reinicia los servicios con label autoheal=true
+  # cuando su healthcheck de liveness falla. El socket de Docker equivale a root.
+  autoheal:
+    image: willfarrell/autoheal:1.2.0
+    container_name: tpa-autoheal
+    restart: unless-stopped
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: autoheal
+      AUTOHEAL_INTERVAL: 5
+      AUTOHEAL_DEFAULT_STOP_TIMEOUT: 30
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 32m
+    logging: *default-logging
 
 volumes:
   mysql-infra1-data: {}

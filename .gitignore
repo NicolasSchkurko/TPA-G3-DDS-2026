@@ -70,7 +70,8 @@ build/
 front-service/data/
 
 ### Archivos subidos en desarrollo local ###
-uploads/
+# Solo el directorio de la raíz; deploy/uploads/ es código versionado.
+/uploads/
 
 ### UI audit (dev-only) ###
 scripts/ui-audit/node_modules/

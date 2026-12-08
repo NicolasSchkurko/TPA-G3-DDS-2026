@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.front.controllers;
 
 import ar.edu.utn.frba.ddsi.front.clients.KeycloakRegistrationClient;
+import ar.edu.utn.frba.ddsi.front.clients.NotificacionesServicioClient;
 import ar.edu.utn.frba.ddsi.front.services.VerificacionEmailTokenService;
 import ar.edu.utn.frba.ddsi.front.services.VerificacionEmailService;
 import jakarta.servlet.http.HttpSession;
@@ -30,13 +31,16 @@ public class VerificacionController {
     private final VerificacionEmailTokenService tokenService;
     private final KeycloakRegistrationClient keycloakRegistrationClient;
     private final VerificacionEmailService verificacionEmailService;
+    private final NotificacionesServicioClient notificacionesServicioClient;
 
     public VerificacionController(VerificacionEmailTokenService tokenService,
                                   KeycloakRegistrationClient keycloakRegistrationClient,
-                                  VerificacionEmailService verificacionEmailService) {
+                                  VerificacionEmailService verificacionEmailService,
+                                  NotificacionesServicioClient notificacionesServicioClient) {
         this.tokenService = tokenService;
         this.keycloakRegistrationClient = keycloakRegistrationClient;
         this.verificacionEmailService = verificacionEmailService;
+        this.notificacionesServicioClient = notificacionesServicioClient;
     }
 
     @GetMapping("/verificar")
@@ -50,8 +54,15 @@ public class VerificacionController {
             return "verificacion";
         }
         try {
+            java.util.Map<String, Object> cuenta = keycloakRegistrationClient.obtenerUsuario(userId.get());
+            boolean yaVerificado = cuenta != null && Boolean.TRUE.equals(cuenta.get("emailVerified"));
             keycloakRegistrationClient.marcarEmailVerificado(userId.get());
             model.addAttribute("estado", "ok");
+            // La bienvenida sale acá, con el mail ya verificado: así el primer correo que
+            // recibe la persona es el de verificación (con el link) y no un saludo corto.
+            if (!yaVerificado) {
+                enviarBienvenidaSiDonante(userId.get(), cuenta);
+            }
             // Si quien abre el link es la misma persona logueada, ocultamos el aviso desde ya.
             if (usuario != null && userId.get().equals(usuario.getSubject())) {
                 session.setAttribute("emailVerificadoEnSesion", true);
@@ -62,6 +73,22 @@ public class VerificacionController {
             model.addAttribute("estado", "error");
         }
         return "verificacion";
+    }
+
+    private void enviarBienvenidaSiDonante(String userId, java.util.Map<String, Object> cuenta) {
+        try {
+            String email = cuenta != null && cuenta.get("email") != null
+                    ? cuenta.get("email").toString() : null;
+            if (email == null || email.isBlank()) return;
+            boolean esDonante = keycloakRegistrationClient.rolesDeUsuario(userId).stream()
+                    .anyMatch(rol -> "DONANTE".equalsIgnoreCase(rol));
+            if (!esDonante) return;
+            boolean enviada = notificacionesServicioClient.enviarEmail(email,
+                    "Nuevo Registro en DonaTrack", "Gracias por registrarte en DonaTrack.");
+            if (!enviada) log.warn("No se pudo enviar la bienvenida a {}", email);
+        } catch (Exception e) {
+            log.warn("No se pudo enviar la bienvenida para {}: {}", userId, e.getMessage());
+        }
     }
 
     /** Reenvía el mail de verificación a la persona logueada (como mucho uno por minuto). */

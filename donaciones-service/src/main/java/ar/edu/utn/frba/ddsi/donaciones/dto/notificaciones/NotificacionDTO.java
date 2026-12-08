@@ -3,10 +3,12 @@ package ar.edu.utn.frba.ddsi.donaciones.dto.notificaciones;
 import java.util.Locale;
 import java.util.UUID;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class NotificacionDTO {
   private String idSolicitud;
   private String medioDeContacto;

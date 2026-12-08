@@ -1,4 +1,4 @@
-@startuml TPA-Deploy
+@startuml diagrama-despliegue
 !theme plain
 scale 2
 left to right direction
@@ -43,7 +43,7 @@ node "infra 1 · BACK + OBS\nOracle A1 2/12 · 144.33.2.80\nVCN 10.0.0.83" as I1
   component "donaciones\n:8084 · gRPC :9091" as Don
   database "MySQL\ndonaciones_db" as MyDon
   component "logísticas\n:8086 · gRPC :9090" as Log
-  component "Prometheus · Loki · Tempo\nAlertmanager · exporters" as Obs
+  component "Prometheus · Loki · Tempo\nAlertmanager · Alloy · exporters" as Obs
 }
 
 node "Azure · DATOS + ASYNC\nD2as_v4 2/8 · 191.232.55.109" as AZ {
@@ -51,12 +51,12 @@ node "Azure · DATOS + ASYNC\nD2as_v4 2/8 · 191.232.55.109" as AZ {
   component "incentivos\n:8082" as Inc
   component "notificaciones\n:8083" as Noti
   database "MySQL\nincentivos_db · notificaciones" as MyAz
-  component "n8n\n:5678 (UI publica)" as N8N
+  component "n8n\n:5678 (UI vía Caddy)" as N8N
 }
 
 cloud "CloudAMQP\nAMQPS 5671" as MQ
 database "MongoDB Atlas" as Mongo
-cloud "Externos\nAI Horde · S3/R2\nDiscord · SMTP" as Ext
+cloud "Externos\nAI Horde · Cloudflare R2\nDiscord · Gmail · Mail/SMTP\nWhatsApp · Teléfono" as Ext
 
 ' --- Flujos (agregados por host para que se lea) ---
 User --> C1 : HTTPS
@@ -66,15 +66,15 @@ C1 --> Up : img.*
 C1 --> Graf : grafana.*
 Front --> KC : OIDC
 
-Front --> C2 : HTTP (VCN)
-Front --> Envoy : gRPC
-Envoy --> Don : plain (VCN)
-Envoy --> Log : plain (VCN)
-C2 --> Don : :8084
-C2 --> Log : :8086
+Front --> C2 : REST
+Front --> Envoy : gRPC + mTLS
+Envoy --> Don : gRPC plain (VCN)
+Envoy --> Log : gRPC plain (VCN)
+C2 --> Don : REST :8084
+C2 --> Log : REST :8086
 
 Front --> C3 : HTTPS
-C3 --> Inc : :8082
+C3 --> Inc : REST :8082
 C3 --> Noti : :8083
 Inc --> C2 : contacto (HTTPS)
 
@@ -87,8 +87,8 @@ VM1 --> MQ : AMQPS
 I1 --> MQ : AMQPS
 AZ --> MQ : AMQPS
 
-Inc --> N8N
-Noti --> N8N
+Inc <--> N8N : webhook + callback
+Noti --> N8N : webhook
 N8N --> Ext : async
 
 VM1 --> Obs : logs + trazas
@@ -96,9 +96,10 @@ AZ --> Obs : logs + trazas
 Graf --> Obs : consultas
 
 note bottom of MQ
-  Colas: notificaciones, logistica.integracion,
-  donaciones.eventos, front.live.logistica.
-  Detalle de observabilidad: diagrama-observabilidad.
+  Colas: notificaciones, logistica.integracion.queue(.n),
+  donaciones.eventos.queue, front.live.logistica.events.
+  DLQ: notificaciones.dlq, logistica.integracion.dlq.
+  Observabilidad: deploy/observability/README.md.
 end note
 
 @enduml

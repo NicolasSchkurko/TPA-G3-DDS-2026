@@ -25,6 +25,7 @@ public class ConfiguracionService {
     public static final String GEOCODING_CRON = "donaciones.geocoding.cron";
     public static final String GEOCODING_MAX = "donaciones.geocoding.max-por-corrida";
     public static final String OUTBOX_INCENTIVOS_INTERVALO = "donaciones.outbox.incentivos.intervalo-ms";
+    public static final String OUTBOX_PUBLICACIONES_INTERVALO = "donaciones.outbox.publicaciones.intervalo-ms";
 
     public record Definicion(
             String clave,
@@ -53,7 +54,8 @@ public class ConfiguracionService {
             @Value("${geocoding.cron.cron:0 30 0 * * ?}") String geocodingCron,
             @Value("${geocoding.cron.enabled:true}") String geocodingEnabled,
             @Value("${geocoding.cron.max-por-corrida:1000}") String geocodingMax,
-            @Value("${servicio.incentivos.outbox.intervalo-reintento-ms:30000}") String outboxIncentivos) {
+            @Value("${servicio.incentivos.outbox.intervalo-reintento-ms:30000}") String outboxIncentivos,
+            @Value("${servicio.outbox.publicaciones.intervalo-reintento-ms:30000}") String outboxPublicaciones) {
         this.repositorio = repositorio;
         this.definiciones = List.of(
                 new Definicion(ALGORITMOS,
@@ -80,7 +82,10 @@ public class ConfiguracionService {
                         geocodingMax, "entero", null, false),
                 new Definicion(OUTBOX_INCENTIVOS_INTERVALO,
                         "Intervalo en ms del reintento de eventos hacia incentivos (outbox).",
-                        outboxIncentivos, "entero", null, true));
+                        outboxIncentivos, "entero", null, true),
+                new Definicion(OUTBOX_PUBLICACIONES_INTERVALO,
+                        "Intervalo en ms del reintento de publicaciones a Rabbit (logística y notificaciones).",
+                        outboxPublicaciones, "entero", null, true));
     }
 
     public List<Valor> listar() {
