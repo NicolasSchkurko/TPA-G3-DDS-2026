@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1320" viewBox="0 0 1900 1320" role="img" aria-labelledby="title desc">
+  <title id="title">Diagrama de clases de configuración y schedulers de Donaciones</title>
+  <desc id="desc">Controlador REST y servicio de configuración, persistencia en MySQL, y programación de tareas al iniciar el servicio.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#40566f"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Segoe UI, Arial, sans-serif; fill: #172b4d; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 17px; fill: #526581; }
+      .box { fill: #ffffff; stroke: #526b87; stroke-width: 2; rx: 12; }
+      .api { fill: #eaf3ff; stroke: #3974b8; }
+      .service { fill: #edf8f2; stroke: #43845c; }
+      .persist { fill: #fff6e5; stroke: #b27b1e; }
+      .runtime { fill: #f3efff; stroke: #785ab5; }
+      .class-name { font-size: 20px; font-weight: 700; }
+      .body { font-size: 15px; }
+      .small { font-size: 14px; fill: #526581; }
+      .divider { stroke: #b8c5d4; stroke-width: 1; }
+      .edge { fill: none; stroke: #40566f; stroke-width: 2.2; marker-end: url(#arrow); }
+      .edge-dashed { fill: none; stroke: #687d95; stroke-width: 2; stroke-dasharray: 7 6; marker-end: url(#arrow); }
+      .label { font-size: 14px; font-weight: 600; fill: #40566f; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+      .section { font-size: 16px; font-weight: 700; letter-spacing: .7px; fill: #526581; }
+    </style>
+  </defs>
+
+  <rect width="1900" height="1320" fill="#f7f9fc"/>
+  <text x="55" y="58" class="title">Configuración y schedulers — Donaciones</text>
+  <text x="55" y="88" class="subtitle">Los valores se consultan y persisten en MySQL; al iniciar, Spring registra las tareas programadas.</text>
+
+  <text x="55" y="132" class="section">API ADMINISTRATIVA Y CONFIGURACIÓN</text>
+
+  <!-- Controller -->
+  <rect x="55" y="155" width="360" height="220" class="box api"/>
+  <text x="78" y="188" class="class-name">ConfiguracionController</text>
+  <line x1="55" y1="204" x2="415" y2="204" class="divider"/>
+  <text x="78" y="234" class="body">GET /api/config · listar()</text>
+  <text x="78" y="264" class="body">PUT /api/config · guardar(valores)</text>
+  <text x="78" y="294" class="body">POST /api/config/reinicio</text>
+  <text x="78" y="334" class="small">Expone lectura, edición y reinicio.</text>
+
+  <!-- Configuration service -->
+  <rect x="545" y="145" width="500" height="275" class="box service"/>
+  <text x="570" y="180" class="class-name">ConfiguracionService</text>
+  <line x1="545" y1="196" x2="1045" y2="196" class="divider"/>
+  <text x="570" y="228" class="body">listar() · obtener(clave, defecto)</text>
+  <text x="570" y="258" class="body">entero() · booleano()</text>
+  <text x="570" y="288" class="body">guardar(valores) · validar(...)</text>
+  <text x="570" y="328" class="small">Mantiene claves permitidas y valores por defecto.</text>
+  <text x="570" y="353" class="small">Valida tipos y expresiones cron.</text>
+  <text x="570" y="390" class="small">Sin override en BD, usa el default de properties.</text>
+
+  <!-- Restart handler -->
+  <rect x="1210" y="170" width="330" height="145" class="box api"/>
+  <text x="1235" y="204" class="class-name">ReiniciadorDeServicio</text>
+  <line x1="1210" y1="220" x2="1540" y2="220" class="divider"/>
+  <text x="1235" y="253" class="body">reiniciar()</text>
+  <text x="1235" y="282" class="small">Solicita el reinicio administrado.</text>
+
+  <!-- Metadata records -->
+  <rect x="545" y="475" width="330" height="180" class="box service"/>
+  <text x="570" y="510" class="class-name">Definicion</text>
+  <line x1="545" y1="526" x2="875" y2="526" class="divider"/>
+  <text x="570" y="556" class="body">clave · descripcion · defecto</text>
+  <text x="570" y="586" class="body">tipo · opciones · requiereReinicio</text>
+  <text x="570" y="625" class="small">Catálogo interno del servicio.</text>
+
+  <rect x="930" y="475" width="310" height="180" class="box service"/>
+  <text x="955" y="510" class="class-name">Valor</text>
+  <line x1="930" y1="526" x2="1240" y2="526" class="divider"/>
+  <text x="955" y="556" class="body">clave · valor · defecto</text>
+  <text x="955" y="586" class="body">descripcion · tipo · opciones</text>
+  <text x="955" y="616" class="body">requiereReinicio</text>
+
+  <!-- Repository / entity -->
+  <rect x="1390" y="430" width="420" height="130" class="box persist"/>
+  <text x="1415" y="465" class="class-name">RepositorioConfiguracion</text>
+  <line x1="1390" y1="481" x2="1810" y2="481" class="divider"/>
+  <text x="1415" y="514" class="body">JpaRepository&lt;Configuracion, String&gt;</text>
+  <text x="1415" y="542" class="small">Lee, guarda y elimina overrides.</text>
+
+  <rect x="1390" y="610" width="420" height="175" class="box persist"/>
+  <text x="1415" y="645" class="class-name">Configuracion</text>
+  <line x1="1390" y1="661" x2="1810" y2="661" class="divider"/>
+  <text x="1415" y="694" class="body">clave: String (PK)</text>
+  <text x="1415" y="724" class="body">valor: String</text>
+  <text x="1415" y="754" class="body">actualizadoEn: LocalDateTime</text>
+
+  <!-- Runtime scheduling -->
+  <text x="55" y="720" class="section">PROGRAMACIÓN AL ARRANQUE</text>
+
+  <rect x="55" y="745" width="500" height="390" class="box runtime"/>
+  <text x="80" y="780" class="class-name">ConfiguracionJobsConfig</text>
+  <line x1="55" y1="796" x2="555" y2="796" class="divider"/>
+  <text x="80" y="829" class="body">ApplicationRunner programarJobsDeDonaciones()</text>
+  <text x="80" y="865" class="body">Lee cron e intervalos del ConfiguracionService.</text>
+  <text x="80" y="901" class="body">Registra CronTrigger y fixed delay en TaskScheduler.</text>
+  <line x1="80" y1="923" x2="530" y2="923" class="divider"/>
+  <text x="80" y="955" class="small">Asignación: cada 2 horas</text>
+  <text x="80" y="983" class="small">Actividad de donantes: diaria 00:00</text>
+  <text x="80" y="1011" class="small">Geocoding: diaria 00:30</text>
+  <text x="80" y="1039" class="small">Outbox Incentivos: cada 30 segundos</text>
+  <text x="80" y="1087" class="small">Un cambio de horario se aplica al reiniciar.</text>
+
+  <rect x="660" y="835" width="330" height="170" class="box runtime"/>
+  <text x="685" y="870" class="class-name">TaskScheduler</text>
+  <line x1="660" y1="886" x2="990" y2="886" class="divider"/>
+  <text x="685" y="920" class="body">schedule(task, CronTrigger)</text>
+  <text x="685" y="950" class="body">scheduleWithFixedDelay(...)</text>
+  <text x="685" y="982" class="small">Infraestructura de Spring.</text>
+
+  <rect x="1100" y="835" width="340" height="145" class="box runtime"/>
+  <text x="1125" y="870" class="class-name">AsignacionScheduler</text>
+  <line x1="1100" y1="886" x2="1440" y2="886" class="divider"/>
+  <text x="1125" y="920" class="body">ejecutarAsignacion()</text>
+  <text x="1125" y="950" class="small">Lanza el matchmaking automático.</text>
+
+  <rect x="1490" y="835" width="340" height="145" class="box runtime"/>
+  <text x="1515" y="870" class="class-name">ActividadDonanteScheduler</text>
+  <line x1="1490" y1="886" x2="1830" y2="886" class="divider"/>
+  <text x="1515" y="920" class="body">revisarActividadDonantes(días)</text>
+  <text x="1515" y="950" class="small">Revisa donantes inactivos.</text>
+
+  <rect x="1100" y="1030" width="340" height="145" class="box runtime"/>
+  <text x="1125" y="1065" class="class-name">GeocodingScheduler</text>
+  <line x1="1100" y1="1081" x2="1440" y2="1081" class="divider"/>
+  <text x="1125" y="1115" class="body">geocodificarPendientes()</text>
+  <text x="1125" y="1145" class="small">Reintenta coordenadas faltantes.</text>
+
+  <rect x="1490" y="1030" width="340" height="145" class="box runtime"/>
+  <text x="1515" y="1065" class="class-name">GestorIncentivos</text>
+  <line x1="1490" y1="1081" x2="1830" y2="1081" class="divider"/>
+  <text x="1515" y="1115" class="body">procesarPendientes()</text>
+  <text x="1515" y="1145" class="small">Reintenta la outbox hacia Incentivos.</text>
+
+  <!-- Relationships -->
+  <path d="M415 255 H545" class="edge"/>
+  <text x="438" y="244" class="label">REST</text>
+  <path d="M415 330 H1120 V245 H1210" class="edge"/>
+  <text x="850" y="321" class="label">reinicio</text>
+
+  <path d="M795 420 V448 H710 V475" class="edge-dashed"/>
+  <text x="715" y="456" class="label">catálogo</text>
+  <path d="M920 420 V445 H1080 V475" class="edge-dashed"/>
+  <text x="1000" y="456" class="label">respuesta</text>
+  <path d="M1045 285 H1390" class="edge"/>
+  <text x="1130" y="274" class="label">consulta / guarda</text>
+  <path d="M1600 560 V610" class="edge"/>
+  <text x="1615" y="592" class="label">persiste</text>
+
+  <path d="M555 850 H590 V440 H790 V420" class="edge-dashed"/>
+  <text x="600" y="655" class="label" transform="rotate(-90 600 655)">lee cron e intervalos</text>
+  <path d="M555 1000 H660" class="edge"/>
+  <text x="575" y="989" class="label">registra callbacks</text>
+  <path d="M555 755 H1080 V835 H1100" class="edge-dashed"/>
+  <path d="M555 770 H1465 V835 H1490" class="edge-dashed"/>
+  <path d="M555 785 H1080 V1030 H1100" class="edge-dashed"/>
+  <path d="M555 800 H1465 V1030 H1490" class="edge-dashed"/>
+  <text x="805" y="744" class="label">registra las tareas</text>
+
+  <!-- Legend -->
+  <line x1="55" y1="1220" x2="105" y2="1220" class="edge"/>
+  <text x="120" y="1226" class="small">Dependencia / llamada</text>
+  <line x1="320" y1="1220" x2="370" y2="1220" class="edge-dashed"/>
+  <text x="385" y="1226" class="small">Uso de metadatos o configuración</text>
+  <text x="55" y="1260" class="small">Fuente: donaciones-service · ConfiguracionController, ConfiguracionService y ConfiguracionJobsConfig.</text>
+</svg>

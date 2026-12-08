@@ -7,6 +7,9 @@ import static org.mockito.Mockito.when;
 
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.DatosInvalidosException;
 import java.util.List;
+
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas.EstrategiaDestacadas;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas.FabricaEstrategiasDestacadas;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

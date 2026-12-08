@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.ddsi.incentivos.services.destacadas;
+package ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas;
 
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion;
 import org.springframework.data.domain.Sort;

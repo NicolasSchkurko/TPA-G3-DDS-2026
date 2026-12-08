@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1320" viewBox="0 0 1900 1320" role="img" aria-labelledby="title desc">
+  <title id="title">Diagrama de clases de configuración de Incentivos</title>
+  <desc id="desc">Flujo de configuración entre el panel de administración, la API, el servicio, la base MySQL y los schedulers de Incentivos.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#40566f"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Segoe UI, Arial, sans-serif; fill: #172b4d; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 17px; fill: #526581; }
+      .section { font-size: 16px; font-weight: 700; letter-spacing: .7px; fill: #526581; }
+      .box { fill: #ffffff; stroke: #526b87; stroke-width: 2; rx: 12; }
+      .api { fill: #eaf3ff; stroke: #3974b8; }
+      .service { fill: #edf8f2; stroke: #43845c; }
+      .persist { fill: #fff6e5; stroke: #b27b1e; }
+      .runtime { fill: #f3efff; stroke: #785ab5; }
+      .class-name { font-size: 20px; font-weight: 700; }
+      .body { font-size: 15px; }
+      .small { font-size: 14px; fill: #526581; }
+      .divider { stroke: #b8c5d4; stroke-width: 1; }
+      .edge { fill: none; stroke: #40566f; stroke-width: 2.2; marker-end: url(#arrow); }
+      .edge-dashed { fill: none; stroke: #687d95; stroke-width: 2; stroke-dasharray: 7 6; marker-end: url(#arrow); }
+      .label { font-size: 14px; font-weight: 600; fill: #40566f; paint-order: stroke; stroke: #f7f9fc; stroke-width: 5px; stroke-linejoin: round; }
+      .callout { fill: #fffdf2; stroke: #d3b659; stroke-width: 1.5; rx: 10; }
+    </style>
+  </defs>
+
+  <rect width="1900" height="1320" fill="#f7f9fc"/>
+  <text x="55" y="58" class="title">Configuración de Incentivos</text>
+  <text x="55" y="88" class="subtitle">Del panel de administración a MySQL; de los valores guardados a los schedulers.</text>
+  <text x="55" y="132" class="section">1 · ADMINISTRA Y PERSISTE LA CONFIGURACIÓN</text>
+
+  <rect x="55" y="155" width="290" height="170" class="box api"/>
+  <text x="80" y="190" class="class-name">Panel Admin (Front)</text>
+  <line x1="55" y1="206" x2="345" y2="206" class="divider"/>
+  <text x="80" y="239" class="body">Configuraciones generales</text>
+  <text x="80" y="269" class="body">Sección: Incentivos</text>
+  <text x="80" y="302" class="small">Consulta y envía los cambios.</text>
+
+  <rect x="405" y="145" width="365" height="220" class="box api"/>
+  <text x="430" y="180" class="class-name">ConfiguracionController</text>
+  <line x1="405" y1="196" x2="770" y2="196" class="divider"/>
+  <text x="430" y="229" class="body">GET /api/config · listar()</text>
+  <text x="430" y="259" class="body">PUT /api/config · guardar(valores)</text>
+  <text x="430" y="289" class="body">POST /api/config/reinicio</text>
+  <text x="430" y="330" class="small">La API también valida acceso interno.</text>
+
+  <rect x="835" y="140" width="440" height="285" class="box service"/>
+  <text x="860" y="175" class="class-name">ConfiguracionService</text>
+  <line x1="835" y1="191" x2="1275" y2="191" class="divider"/>
+  <text x="860" y="224" class="body">listar() · obtener(clave, default)</text>
+  <text x="860" y="254" class="body">guardar(valores) · validar(...)</text>
+  <text x="860" y="294" class="small">Define claves permitidas, tipos y defaults.</text>
+  <text x="860" y="320" class="small">Valida cron e intervalos antes de guardar.</text>
+  <text x="860" y="360" class="small">Definicion: metadatos para la UI.</text>
+  <text x="860" y="386" class="small">Valor: valor actual + default + requiereReinicio.</text>
+
+  <rect x="1350" y="175" width="260" height="150" class="box persist"/>
+  <text x="1375" y="210" class="class-name">Repositorio</text>
+  <line x1="1350" y1="226" x2="1610" y2="226" class="divider"/>
+  <text x="1375" y="260" class="body">RepositorioConfiguracion</text>
+  <text x="1375" y="290" class="small">Spring Data JPA</text>
+
+  <rect x="1650" y="165" width="230" height="175" class="box persist"/>
+  <text x="1675" y="200" class="class-name">Configuracion</text>
+  <line x1="1650" y1="216" x2="1880" y2="216" class="divider"/>
+  <text x="1675" y="250" class="body">clave (PK)</text>
+  <text x="1675" y="280" class="body">valor</text>
+  <text x="1675" y="310" class="body">actualizadoEn</text>
+  <text x="1675" y="331" class="small">Tabla MySQL</text>
+
+  <rect x="405" y="410" width="365" height="125" class="box api"/>
+  <text x="430" y="445" class="class-name">ReiniciadorDeServicio</text>
+  <line x1="405" y1="461" x2="770" y2="461" class="divider"/>
+  <text x="430" y="495" class="body">reiniciar()</text>
+  <text x="520" y="495" class="small">Se usa para aplicar nuevos horarios.</text>
+
+  <path d="M345 240 H405" class="edge"/>
+  <text x="350" y="229" class="label">REST</text>
+  <path d="M770 260 H835" class="edge"/>
+  <text x="777" y="248" class="label">delegación</text>
+  <path d="M590 365 V410" class="edge"/>
+  <text x="603" y="395" class="label">reiniciar</text>
+  <path d="M1275 270 H1350" class="edge"/>
+  <text x="1284" y="258" class="label">lee / guarda</text>
+  <path d="M1610 250 H1650" class="edge"/>
+  <text x="1611" y="239" class="label">persiste</text>
+
+  <text x="55" y="595" class="section">2 · AL ARRANCAR, CONFIGURA LOS JOBS</text>
+
+  <rect x="55" y="625" width="535" height="365" class="box runtime"/>
+  <text x="80" y="662" class="class-name">ConfiguracionJobsConfig</text>
+  <line x1="55" y1="678" x2="590" y2="678" class="divider"/>
+  <text x="80" y="712" class="body">ApplicationRunner programarJobsDeIncentivos()</text>
+  <text x="80" y="748" class="body">Lee cron e intervalos desde ConfiguracionService.</text>
+  <text x="80" y="784" class="body">Registra callbacks con CronTrigger / fixed delay.</text>
+  <line x1="80" y1="806" x2="560" y2="806" class="divider"/>
+  <text x="80" y="840" class="small">MISIONES_CRON → MisionesScheduler</text>
+  <text x="80" y="870" class="small">RANKINGS_CRON → RankingScheduler</text>
+  <text x="80" y="900" class="small">OUTBOX_NOTIFICACIONES_INTERVALO → NotificacionClient</text>
+  <text x="80" y="930" class="small">OUTBOX_N8N_INTERVALO → N8nClient</text>
+  <text x="80" y="970" class="small">Cambiar el horario requiere reiniciar Incentivos.</text>
+
+  <rect x="705" y="720" width="320" height="190" class="box runtime"/>
+  <text x="730" y="757" class="class-name">TaskScheduler</text>
+  <line x1="705" y1="773" x2="1025" y2="773" class="divider"/>
+  <text x="730" y="807" class="body">schedule(task, CronTrigger)</text>
+  <text x="730" y="837" class="body">scheduleWithFixedDelay(...)</text>
+  <text x="730" y="878" class="small">Infraestructura de Spring.</text>
+
+  <rect x="1150" y="625" width="700" height="425" class="box runtime"/>
+  <text x="1175" y="662" class="class-name">Componentes programados</text>
+  <line x1="1150" y1="678" x2="1850" y2="678" class="divider"/>
+  <text x="1175" y="715" class="body">MisionesScheduler.evaluarProgresosConstantes()</text>
+  <text x="1175" y="741" class="small">→ PerfilService · revisa constancia de misiones</text>
+  <line x1="1175" y1="760" x2="1825" y2="760" class="divider"/>
+  <text x="1175" y="795" class="body">RankingScheduler.ejecutarRankingMensual()</text>
+  <text x="1175" y="821" class="small">→ RankingService · guarda el snapshot mensual</text>
+  <line x1="1175" y1="840" x2="1825" y2="840" class="divider"/>
+  <text x="1175" y="875" class="body">NotificacionClient.procesarNotificacionesPendientes()</text>
+  <text x="1175" y="901" class="small">→ reintenta notificaciones en la outbox</text>
+  <line x1="1175" y1="920" x2="1825" y2="920" class="divider"/>
+  <text x="1175" y="955" class="body">N8nClient.procesarPendientes()</text>
+  <text x="1175" y="981" class="small">→ reintenta publicaciones de insignias a n8n</text>
+  <text x="1175" y="1025" class="small">Cron por defecto: misiones diario 00:00 · ranking día 1 a las 00:05.</text>
+
+  <rect x="705" y="970" width="320" height="105" class="callout"/>
+  <text x="728" y="1008" class="body">La UI marca estas opciones</text>
+  <text x="728" y="1036" class="body">como “aplica al reiniciar”.</text>
+
+  <path d="M1050 425 V565 H360 V625" class="edge-dashed"/>
+  <text x="630" y="553" class="label">lee overrides de MySQL o usa defaults</text>
+  <path d="M590 790 H705" class="edge"/>
+  <text x="603" y="779" class="label">registra tareas</text>
+  <path d="M590 825 H650 V1085 H1100 V990 H1150" class="edge-dashed"/>
+  <text x="751" y="1108" class="label">callbacks de los cuatro jobs</text>
+  <path d="M1025 815 H1150" class="edge"/>
+  <text x="1032" y="804" class="label">ejecuta</text>
+
+  <text x="55" y="1195" class="section">CLAVES QUE CONTROLAN LOS SCHEDULERS</text>
+  <text x="55" y="1230" class="small">incentivos.misiones.cron · incentivos.rankings.cron · incentivos.outbox.notificaciones.intervalo-ms · incentivos.outbox.n8n.intervalo-ms</text>
+  <text x="55" y="1264" class="small">Idea clave: ConfiguracionService guarda los valores; ConfiguracionJobsConfig los convierte en tareas al arrancar.</text>
+</svg>
