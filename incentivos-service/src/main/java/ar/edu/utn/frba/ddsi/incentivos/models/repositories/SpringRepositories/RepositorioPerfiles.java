@@ -129,7 +129,8 @@ public interface RepositorioPerfiles extends JpaRepository<Perfil, UUID> {
      * categoría ni del total de donaciones. Las insignias del mes cubren finalizaciones cuyo
      * evento no haya quedado marcado en la donación; se toma el mayor de ambos conteos para no
      * duplicar misiones que sí tengan evento. Incluye a todos los perfiles activos, aunque no
-     * hayan completado misiones en el período: esos donantes quedan con 0 y comparten puesto.
+     * hayan completado misiones en el período: esos donantes quedan con 0 misiones y se
+     * desempatan por cantidad de donaciones del período, nombre e identificador.
      * El corte de filas lo aplica el {@link Pageable}.
      *
      * @param inicio primer instante del mes, inclusive
@@ -162,7 +163,11 @@ public interface RepositorioPerfiles extends JpaRepository<Perfil, UUID> {
             + "AND d.fechaEntrega >= :inicio AND d.fechaEntrega < :fin) "
             + "ELSE (SELECT COUNT(io) FROM InsigniaObtenida io "
             + "WHERE io.perfil = p AND io.fechaObtencion >= :inicio AND io.fechaObtencion < :fin) "
-            + "END DESC, p.nombreUsuario ASC")
+            + "END DESC, "
+            + "(SELECT COUNT(d2) FROM ImpactoDonacion d2 "
+            + "WHERE d2.idUsuario = p.idUsuario "
+            + "AND d2.fechaEntrega >= :inicio AND d2.fechaEntrega < :fin) DESC, "
+            + "p.nombreUsuario ASC, p.idUsuario ASC")
     Slice<RankingFilaDTO> calcularRankingMensual(
             @Param("inicio") LocalDateTime inicio,
             @Param("fin") LocalDateTime fin,

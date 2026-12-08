@@ -76,7 +76,7 @@ public class NotificacionClient {
                 crearMensajeMisionCompletada(
                         event.misionAnterior(),
                         event.insigniaObtenida(),
-                        event.impactoDonacion().getEntidadBeneficiaria()
+                              event.impactoDonacion().getEntidadBeneficiaria()
                 )
         ));
     }

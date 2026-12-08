@@ -218,9 +218,7 @@ public class RankingService {
         repoRankings.saveAndFlush(rankingDelMes);
         UUID idRanking = rankingDelMes.getIdRanking();
 
-        int puestoActual = 1;
         int indiceGeneral = 1;
-        Long misionesPrevias = -1L;
         Pageable pagina = PageRequest.of(0, TAMANO_BLOQUE_RANKING);
 
         while (true) {
@@ -238,17 +236,13 @@ public class RankingService {
                     entityManager.getReference(RankingMensual.class, idRanking);
             for (RankingFilaDTO fila : filas) {
                 long total = fila.totalMisiones();
-                if (total != misionesPrevias) {
-                    puestoActual = indiceGeneral;
-                }
                 entityManager.persist(new Ranking(
                         referencia,
                         fila.idUsuario(),
                         fila.nombreUsuario(),
-                        puestoActual,
+                        indiceGeneral,
                         total
                 ));
-                misionesPrevias = total;
                 indiceGeneral++;
             }
 
