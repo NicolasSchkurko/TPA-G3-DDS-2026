@@ -16,6 +16,9 @@ datasources:
     editable: false
     jsonData:
       maxOpenConns: 2
+      # MySQL 8 trae TLS con cert self-signed: cifrar sin validar la cadena.
+      tlsAuth: true
+      tlsSkipVerify: true
     secureJsonData:
       password: ${MYSQL_PASSWORD}
 
@@ -29,5 +32,7 @@ datasources:
     editable: false
     jsonData:
       maxOpenConns: 2
+      tlsAuth: true
+      tlsSkipVerify: true
     secureJsonData:
       password: ${MYSQL_PASSWORD}

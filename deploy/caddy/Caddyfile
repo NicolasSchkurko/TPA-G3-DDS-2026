@@ -106,57 +106,98 @@ grafana.134.65.30.226.nip.io, grafana.donatrk.duckdns.org {
 # Gateway unificado *.donatrk.duckdns.org (todos apuntan a la IP de vm1).
 # El navegador entra siempre por aca; vm1 proxiea a infra por la VCN y a
 # Azure por TLS+SNI, usando los vhosts nip.io existentes.
+#
+# OJO: los vhosts de APIs internas (donaciones, logisticas, tempo, loki,
+# incentivos, notificaciones) tienen ACL. Sin ella, cualquiera en internet
+# entraba por vm1 y los @blocked de infra-1/Azure veian la IP de vm1 (VCN),
+# salteando la restriccion.
 # ---------------------------------------------------------------------------
 
 donaciones.donatrk.duckdns.org {
-	reverse_proxy 10.0.0.83:443 {
-		header_up Host donaciones.144.33.2.80.nip.io
-		transport http {
-			tls
-			tls_server_name donaciones.144.33.2.80.nip.io
+	@blocked not remote_ip 10.0.0.0/8 144.33.2.80 191.232.55.109
+	handle @blocked {
+		respond 403
+	}
+	handle {
+		reverse_proxy 10.0.0.83:443 {
+			header_up Host donaciones.144.33.2.80.nip.io
+			transport http {
+				tls
+				tls_server_name donaciones.144.33.2.80.nip.io
+			}
 		}
 	}
 }
 
 logisticas.donatrk.duckdns.org {
-	reverse_proxy 10.0.0.83:443 {
-		header_up Host logisticas.144.33.2.80.nip.io
-		transport http {
-			tls
-			tls_server_name logisticas.144.33.2.80.nip.io
+	@blocked not remote_ip 10.0.0.0/8 144.33.2.80 191.232.55.109
+	handle @blocked {
+		respond 403
+	}
+	handle {
+		reverse_proxy 10.0.0.83:443 {
+			header_up Host logisticas.144.33.2.80.nip.io
+			transport http {
+				tls
+				tls_server_name logisticas.144.33.2.80.nip.io
+			}
 		}
 	}
 }
 
 tempo.donatrk.duckdns.org {
-	reverse_proxy 10.0.0.83:443 {
-		header_up Host tempo.144.33.2.80.nip.io
-		transport http {
-			tls
-			tls_server_name tempo.144.33.2.80.nip.io
+	@blocked not remote_ip 10.0.0.0/8 144.33.2.80 191.232.55.109
+	handle @blocked {
+		respond 403
+	}
+	handle {
+		reverse_proxy 10.0.0.83:443 {
+			header_up Host tempo.144.33.2.80.nip.io
+			transport http {
+				tls
+				tls_server_name tempo.144.33.2.80.nip.io
+			}
 		}
 	}
 }
 
 loki.donatrk.duckdns.org {
-	reverse_proxy 10.0.0.83:443 {
-		header_up Host loki.144.33.2.80.nip.io
-		transport http {
-			tls
-			tls_server_name loki.144.33.2.80.nip.io
+	@blocked not remote_ip 10.0.0.0/8 144.33.2.80 191.232.55.109
+	handle @blocked {
+		respond 403
+	}
+	handle {
+		reverse_proxy 10.0.0.83:443 {
+			header_up Host loki.144.33.2.80.nip.io
+			transport http {
+				tls
+				tls_server_name loki.144.33.2.80.nip.io
+			}
 		}
 	}
 }
 
 incentivos.donatrk.duckdns.org {
-	reverse_proxy https://incentivos.191.232.55.109.nip.io {
-		header_up Host incentivos.191.232.55.109.nip.io
+	@blocked not remote_ip 10.0.0.0/8 144.33.2.80 191.232.55.109
+	handle @blocked {
+		respond 403
+	}
+	handle {
+		reverse_proxy https://incentivos.191.232.55.109.nip.io {
+			header_up Host incentivos.191.232.55.109.nip.io
+		}
 	}
 }
 
 notificaciones.donatrk.duckdns.org {
-	reverse_proxy https://notificaciones.191.232.55.109.nip.io {
-		header_up Host notificaciones.191.232.55.109.nip.io
+	@blocked not remote_ip 10.0.0.0/8 144.33.2.80 191.232.55.109
+	handle @blocked {
+		respond 403
+	}
+	handle {
+		reverse_proxy https://notificaciones.191.232.55.109.nip.io {
+			header_up Host notificaciones.191.232.55.109.nip.io
+		}
 	}
 }
 

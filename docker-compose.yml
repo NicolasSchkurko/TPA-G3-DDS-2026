@@ -75,7 +75,9 @@ services:
     env_file:
       - ${NOTIFICACIONES_ENV_FILE:-./notificaciones-service/.env}
     ports:
-      - "8083:8083"
+      # Solo loopback: en local se accede por localhost y los contenedores por
+      # la red interna. Evita exponer la API en la LAN.
+      - "127.0.0.1:8083:8083"
     environment:
       SERVER_PORT: 8083
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
@@ -123,7 +125,7 @@ services:
     env_file:
       - ${DONACIONES_ENV_FILE:-./donaciones-service/.env}
     ports:
-      - "8084:8084"
+      - "127.0.0.1:8084:8084"
       - "${DONACIONES_GRPC_BIND_ADDRESS:-127.0.0.1}:${DONACIONES_GRPC_HOST_PORT:-19091}:9091"
     environment:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
@@ -161,7 +163,7 @@ services:
     env_file:
       - ${LOGISTICAS_ENV_FILE:-./logisticas-service/.env}
     ports:
-      - "8086:8086"
+      - "127.0.0.1:8086:8086"
       - "${LOGISTICAS_GRPC_BIND_ADDRESS:-127.0.0.1}:${LOGISTICAS_GRPC_HOST_PORT:-19090}:9090"
     environment:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1

@@ -40,9 +40,11 @@ services:
     container_name: tpa-donaciones
     env_file: /home/ubuntu/tpa-app/donaciones-service/.env
     ports:
-      - "8084:8084"
+      # Solo VCN: Prometheus y el Caddy de infra 1 llegan por 10.0.0.83.
+      # Ya no se publica en 0.0.0.0 (antes quedaba expuesto si el firewall fallaba).
+      - "10.0.0.83:8084:8084"
       # 19091 en el host: 9091/9090 quedan para Prometheus/otros en infra 1.
-      - "19091:9091"
+      - "10.0.0.83:19091:9091"
     extra_hosts:
       - "tempo:10.0.0.83"
     environment:
@@ -54,9 +56,13 @@ services:
       GRPC_SERVER_PORT: 9091
       # VCN: Envoy del front (10.0.0.4) habla gRPC directo, sin TLS.
       GRPC_SECURITY: plain
-      IPS_INTERNAS: 127.0.0.1,10.0.0.0/24,172.16.0.0/12
-      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12,10.0.0.0/16
-      SERVICIOS_INTERNOS: front-service,prometheus
+      # Caddy (tpa-infra) y Prometheus (tpa-obs) llegan por el puerto publicado:
+      # Docker cruza de bridge y MASQUERADEA el origen a 172.20.0.1 (gateway de la
+      # red de apps). Por eso la ACL confía solo en esta red (antes 172.16/12,
+      # que incluía cualquier red Docker del host) + VCN + loopback.
+      IPS_INTERNAS: 127.0.0.1,10.0.0.0/24,172.20.0.0/16
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.20.0.0/16,10.0.0.0/24
+      SERVICIOS_INTERNOS: front-service,prometheus,logisticas-service
       INCENTIVOS_URL: https://incentivos.191.232.55.109.nip.io
       NOTIFICACIONES_URL: https://notificaciones.191.232.55.109.nip.io/api
       LOGISTICAS_URL: http://10.0.0.83:8086/api
@@ -78,18 +84,21 @@ services:
     container_name: tpa-logisticas
     env_file: /home/ubuntu/tpa-app/logisticas-service/.env
     ports:
-      - "8086:8086"
+      # Solo VCN (mismo criterio que donaciones).
+      - "10.0.0.83:8086:8086"
       # 19090 evita el choque con Prometheus (127.0.0.1:9090) en infra 1.
-      - "19090:9090"
+      - "10.0.0.83:19090:9090"
     extra_hosts:
       - "tempo:10.0.0.83"
     environment:
       SERVER_PORT: 8086
       GRPC_SERVER_PORT: 9090
       GRPC_SECURITY: plain
-      IPS_INTERNAS: 127.0.0.1,10.0.0.0/24,172.16.0.0/12
-      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.16.0.0/12,10.0.0.0/16
-      SERVICIOS_INTERNOS: front-service,prometheus
+      # Mismo criterio que donaciones: la red de apps (172.20/16) es el origen
+      # NAT-eado de Caddy/Prometheus y de las llamadas internas.
+      IPS_INTERNAS: 127.0.0.1,10.0.0.0/24,172.20.0.0/16
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.20.0.0/16,10.0.0.0/24
+      SERVICIOS_INTERNOS: front-service,prometheus,donaciones-service
       LOGISTICA_SEGUIMIENTO_URL: https://tpa.134.65.30.226.nip.io/seguimiento/
     mem_limit: 512m
     restart: unless-stopped

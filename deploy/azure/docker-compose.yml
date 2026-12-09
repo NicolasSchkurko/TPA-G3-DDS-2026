@@ -18,12 +18,13 @@ services:
     image: mysql:8.0
     container_name: tpa-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      # Obligatorio: sin valor en ~/tpa-data/.env el compose falla (antes caía a root).
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?falta MYSQL_ROOT_PASSWORD}
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ports: [ "3306:3306" ]
     volumes: [ mysql-data:/var/lib/mysql, ./mysql-init:/docker-entrypoint-initdb.d:ro ]
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:?falta MYSQL_ROOT_PASSWORD}"]
       interval: 10s
       timeout: 5s
       retries: 30
@@ -65,15 +66,16 @@ services:
     build: { context: /home/ubuntu/tpa-app, dockerfile: incentivos-service/Dockerfile }
     container_name: tpa-incentivos
     env_file: /home/ubuntu/tpa-app/incentivos-service/.env
-    # 8082 sigue mapeado solo para la transicion; el NSG ya no lo expone.
-    ports: [ "8082:8082" ]
+    # Solo loopback para debugging local: Caddy llega por nombre de contenedor.
+    ports: [ "127.0.0.1:8082:8082" ]
     environment:
       SERVER_PORT: 8082
       ZIPKIN_URL: https://tempo.144.33.2.80.nip.io/api/v2/spans
-      IPS_INTERNAS: 127.0.0.1,134.65.30.226,144.33.2.80
-      # Prometheus scrapea /actuator/prometheus a través de Caddy: el app ve la IP del
-      # contenedor de Caddy (172.16/12). Sin esto, el filtro responde 403.
-      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,144.33.2.80,172.16.0.0/12,10.0.0.0/8
+      # Todo el tráfico externo entra por Caddy (misma red): no hace falta confiar
+      # en las IPs públicas ni en el rango Docker 172.16/12.
+      IPS_INTERNAS: 127.0.0.1
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,144.33.2.80,10.0.0.0/8
+      SEGURIDAD_OBSERVABILIDAD_HOSTS: caddy
       SERVICIOS_INTERNOS: donaciones-service,front-service,prometheus,n8n,caddy
       DONACIONES_URL: https://donaciones.144.33.2.80.nip.io
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
@@ -89,12 +91,15 @@ services:
     build: { context: /home/ubuntu/tpa-app, dockerfile: notificaciones-service/Dockerfile }
     container_name: tpa-notificaciones
     env_file: /home/ubuntu/tpa-app/notificaciones-service/.env
-    ports: [ "8083:8083" ]
+    # Solo loopback para debugging local: Caddy llega por nombre de contenedor.
+    ports: [ "127.0.0.1:8083:8083" ]
     environment:
       SERVER_PORT: 8083
       ZIPKIN_URL: https://tempo.144.33.2.80.nip.io/api/v2/spans
-      IPS_INTERNAS: 127.0.0.1,134.65.30.226,144.33.2.80
-      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,144.33.2.80,172.16.0.0/12,10.0.0.0/8
+      # Mismo criterio que incentivos: solo loopback + Caddy por hostname.
+      IPS_INTERNAS: 127.0.0.1
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,144.33.2.80,10.0.0.0/8
+      SEGURIDAD_OBSERVABILIDAD_HOSTS: caddy
       SERVICIOS_INTERNOS: incentivos-service,front-service,donaciones-service,prometheus,caddy
     mem_limit: 512m
     restart: unless-stopped
