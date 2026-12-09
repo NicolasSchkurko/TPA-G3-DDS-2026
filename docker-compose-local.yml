@@ -1,0 +1,232 @@
+# Entorno completo de desarrollo local.
+# Uso: docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml --profile observability up -d --build
+
+x-local-health: &local-health
+  interval: 10s
+  timeout: 5s
+  retries: 20
+  start_period: 30s
+
+services:
+  # En local no corre autoheal: con el arranque lento de Docker Desktop reinicia
+  # los servicios antes de que terminen de levantar. En cloud sigue activo.
+  autoheal:
+    profiles: ["local-disabled"]
+
+  grpc-proxy:
+    volumes:
+      - ./deploy/local/envoy/grpc-ratelimit.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on:
+      donaciones-service:
+        condition: service_healthy
+      logisticas-service:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: local-root
+      MYSQL_DATABASE: donaciones_db
+      MYSQL_USER: tpa
+      MYSQL_PASSWORD: tpa-local
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql-local-data:/var/lib/mysql
+      - ./deploy/local/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      <<: *local-health
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    command: ["mongod", "--bind_ip_all", "--replSet", "rs0"]
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongodb-local-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval \"try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongodb:27017'}]}).ok }\" | grep -q 1"]
+      <<: *local-health
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    command: ["sh", "-c", "rabbitmq-plugins enable --offline rabbitmq_prometheus rabbitmq_consistent_hash_exchange && exec rabbitmq-server"]
+    environment:
+      RABBITMQ_DEFAULT_USER: tpa
+      RABBITMQ_DEFAULT_PASS: tpa-local
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-local-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      <<: *local-health
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    command: ["start-dev", "--http-port=8080", "--health-enabled=true", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8180
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - keycloak-local-data:/opt/keycloak/data
+      - ./deploy/local/keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      <<: *local-health
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:2.50.7
+    environment:
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_HOST: localhost
+      N8N_SECURE_COOKIE: "false"
+      N8N_METRICS: "true"
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n-local-data:/home/node/.n8n
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    restart: unless-stopped
+
+  # Reemplaza targets externos configurados en los .env por dependencias locales.
+  donaciones-service:
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/donaciones_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: tpa
+      DB_PASSWORD: tpa-local
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: tpa
+      RABBITMQ_PASSWORD: tpa-local
+      GRPC_SECURITY: plain
+      GEOCODING_NOMINATIM_ENABLED: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  logisticas-service:
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/logistica
+      MONGODB_DB_NAME: logistica
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: tpa
+      RABBITMQ_PASSWORD: tpa-local
+      GRPC_SECURITY: plain
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  incentivos-service:
+    environment:
+      SERVICIOS_INTERNOS: donaciones-service,front-service,prometheus,n8n
+      DB_URL: jdbc:mysql://mysql:3306/incentivos_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: tpa
+      DB_PASSWORD: tpa-local
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: tpa
+      RABBITMQ_PASSWORD: tpa-local
+      N8N_URL: http://n8n:5678/webhook/incentivos
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN:-local-webhook-token-change-me}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notificaciones-service:
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/notificaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: tpa
+      DB_PASSWORD: tpa-local
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: tpa
+      RABBITMQ_PASSWORD: tpa-local
+      N8N_URL: http://n8n:5678/webhook/notificaciones
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  front-service:
+    environment:
+      KEYCLOAK_ADMIN_BASE_URI: http://keycloak:8080/admin
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/ddsi
+      KEYCLOAK_AUTHORIZATION_URI: http://localhost:8180/realms/ddsi/protocol/openid-connect/auth
+      KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/ddsi/protocol/openid-connect/token
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ddsi/protocol/openid-connect/certs
+      KEYCLOAK_USER_INFO_URI: http://keycloak:8080/realms/ddsi/protocol/openid-connect/userinfo
+      KEYCLOAK_LOGOUT_URI: http://localhost:8180/realms/ddsi/protocol/openid-connect/logout
+      KEYCLOAK_POST_LOGOUT_REDIRECT_URI: http://localhost:8080/
+      KEYCLOAK_CLIENT_SECRET: front-service-dev-secret
+      KEYCLOAK_REGISTRATION_CLIENT_SECRET: front-registration-dev-secret
+      KEYCLOAK_VERIFICATION_ENABLED: "true"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: tpa
+      RABBITMQ_PASSWORD: tpa-local
+      FRONT_BASE_URL: http://localhost:8080
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  caddy:
+    depends_on:
+      - front-service
+
+  prometheus:
+    volumes:
+      - ./deploy/local/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    environment:
+      GRAFANA_PROMETHEUS_URL: http://prometheus:9090
+      GRAFANA_LOKI_URL: http://loki:3100
+      GRAFANA_TEMPO_URL: http://tempo:3200
+      GRAFANA_ALERTMANAGER_URL: http://alertmanager:9093
+      MYSQL_HOST: mysql
+      MYSQL_HOST_DONACIONES: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: tpa
+      MYSQL_PASSWORD: tpa-local
+
+  alertmanager:
+    environment:
+      WATCHDOG_URL: http://watchdog-sink:8080/heartbeat
+
+volumes:
+  mysql-local-data:
+  mongodb-local-data:
+  rabbitmq-local-data:
+  keycloak-local-data:
+  n8n-local-data:

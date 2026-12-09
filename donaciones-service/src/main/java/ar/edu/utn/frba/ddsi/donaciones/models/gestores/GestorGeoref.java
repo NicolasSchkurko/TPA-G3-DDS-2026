@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.gestores;
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeorefClient;
 import ar.edu.utn.frba.ddsi.donaciones.clients.GeorefException;
+import ar.edu.utn.frba.ddsi.donaciones.clients.NominatimClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.georef.GeorefDTOs;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDirecciones;
@@ -41,6 +42,7 @@ public class GestorGeoref {
     public static final int TAMANO_LOTE = 1000;
 
     private final GeorefClient georefClient;
+    private final NominatimClient nominatimClient;
     private final RepositorioDeDirecciones repositorioDirecciones;
     private final TransactionTemplate transaccion;
     private final boolean habilitado;
@@ -54,9 +56,24 @@ public class GestorGeoref {
             java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor();
 
     public GestorGeoref(GeorefClient georefClient, boolean habilitado) {
+        this(georefClient, null, null, habilitado, null);
+    }
+
+    public GestorGeoref(GeorefClient georefClient, RepositorioDeDirecciones repositorioDirecciones,
+                        PlatformTransactionManager transactionManager, boolean habilitado) {
+        this(georefClient, repositorioDirecciones, transactionManager, habilitado, null);
+    }
+
+    private GestorGeoref(GeorefClient georefClient, RepositorioDeDirecciones repositorioDirecciones,
+                         PlatformTransactionManager transactionManager, boolean habilitado,
+                         NominatimClient nominatimClient) {
         this.georefClient = georefClient;
-        this.repositorioDirecciones = null;
-        this.transaccion = null;
+        this.nominatimClient = nominatimClient;
+        this.repositorioDirecciones = repositorioDirecciones;
+        this.transaccion = transactionManager != null ? new TransactionTemplate(transactionManager) : null;
+        if (this.transaccion != null) {
+            this.transaccion.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        }
         this.habilitado = habilitado;
     }
 
@@ -65,12 +82,9 @@ public class GestorGeoref {
             GeorefClient georefClient,
             RepositorioDeDirecciones repositorioDirecciones,
             PlatformTransactionManager transactionManager,
+            NominatimClient nominatimClient,
             @Value("${geocoding.enabled:true}") boolean habilitado) {
-        this.georefClient = georefClient;
-        this.repositorioDirecciones = repositorioDirecciones;
-        this.transaccion = new TransactionTemplate(transactionManager);
-        this.transaccion.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        this.habilitado = habilitado;
+        this(georefClient, repositorioDirecciones, transactionManager, habilitado, nominatimClient);
     }
 
     public boolean isEnabled() {
@@ -102,7 +116,7 @@ public class GestorGeoref {
         }
         boolean respondio;
         try {
-            respondio = completarCoordenadas(direccion);
+            respondio = completarCoordenadas(direccion, true);
         } catch (RuntimeException e) {
             log.warn("No se pudo validar la dirección contra Georef; se acepta y se reintenta luego", e);
             return;
@@ -126,7 +140,12 @@ public class GestorGeoref {
     }
 
     public void geocodificarAlta(Direccion direccion) {
-        programarDespuesDelCommit(direccion);
+        programarDespuesDelCommit(direccion, false);
+    }
+
+    /** Nominatim solo recibe domicilios públicos de entidades, nunca direcciones personales de donantes. */
+    public void geocodificarAltaEntidad(Direccion direccion) {
+        programarDespuesDelCommit(direccion, true);
     }
 
     /**
@@ -134,6 +153,14 @@ public class GestorGeoref {
      * de nuevo ni reiniciar los reintentos.
      */
     public void geocodificarActualizacion(Direccion nueva, Direccion existente) {
+        geocodificarActualizacion(nueva, existente, false);
+    }
+
+    public void geocodificarActualizacionEntidad(Direccion nueva, Direccion existente) {
+        geocodificarActualizacion(nueva, existente, true);
+    }
+
+    private void geocodificarActualizacion(Direccion nueva, Direccion existente, boolean usarNominatim) {
         if (nueva == null || nueva.tieneCoordenadas()) {
             return;
         }
@@ -144,7 +171,7 @@ public class GestorGeoref {
             nueva.setUltimoIntentoGeocoding(existente.getUltimoIntentoGeocoding());
             return;
         }
-        programarDespuesDelCommit(nueva);
+        programarDespuesDelCommit(nueva, usarNominatim);
     }
 
     /**
@@ -154,6 +181,10 @@ public class GestorGeoref {
      *         si hubo una falla de infraestructura.
      */
     public boolean completarCoordenadas(List<Direccion> direcciones) {
+        return completarCoordenadas(direcciones, false);
+    }
+
+    private boolean completarCoordenadas(List<Direccion> direcciones, boolean usarNominatim) {
         if (!habilitado || direcciones == null || direcciones.isEmpty()) {
             return true;
         }
@@ -166,7 +197,7 @@ public class GestorGeoref {
         List<String> claves = new ArrayList<>(porClave.keySet());
         for (int inicio = 0; inicio < claves.size(); inicio += TAMANO_LOTE) {
             List<String> lote = claves.subList(inicio, Math.min(inicio + TAMANO_LOTE, claves.size()));
-            if (!geocodificarLote(lote, porClave)) {
+            if (!geocodificarLote(lote, porClave, usarNominatim)) {
                 return false;
             }
         }
@@ -175,6 +206,10 @@ public class GestorGeoref {
 
     public boolean completarCoordenadas(Direccion direccion) {
         return direccion == null || completarCoordenadas(List.of(direccion));
+    }
+
+    private boolean completarCoordenadas(Direccion direccion, boolean usarNominatim) {
+        return direccion == null || completarCoordenadas(List.of(direccion), usarNominatim);
     }
 
     /**
@@ -227,7 +262,7 @@ public class GestorGeoref {
         }
     }
 
-    private void programarDespuesDelCommit(Direccion direccion) {
+    private void programarDespuesDelCommit(Direccion direccion, boolean usarNominatim) {
         if (direccion == null || georefClient == null || !habilitado) {
             return;
         }
@@ -236,13 +271,13 @@ public class GestorGeoref {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    geocodingAsync.submit(() -> geocodificarYGuardar(direccion));
+                    geocodingAsync.submit(() -> geocodificarYGuardar(direccion, usarNominatim));
                 }
             });
         } else {
             // Sin transacción (tests o llamadas directas) se completa en memoria y se persiste
             // junto con la entidad.
-            geocodificar(direccion);
+            geocodificar(direccion, usarNominatim);
         }
     }
 
@@ -251,18 +286,18 @@ public class GestorGeoref {
         geocodingAsync.shutdownNow();
     }
 
-    private void geocodificarYGuardar(Direccion direccion) {
+    private void geocodificarYGuardar(Direccion direccion, boolean usarNominatim) {
         try {
-            boolean georefOk = completarCoordenadas(direccion);
+            boolean georefOk = completarCoordenadas(direccion, usarNominatim);
             guardarResultados(List.of(direccion), georefOk);
         } catch (RuntimeException e) {
             log.warn("No se pudo guardar el geocoding de la dirección {}", direccion.getId(), e);
         }
     }
 
-    private void geocodificar(Direccion direccion) {
+    private void geocodificar(Direccion direccion, boolean usarNominatim) {
         try {
-            completarCoordenadas(direccion);
+            completarCoordenadas(direccion, usarNominatim);
         } catch (RuntimeException e) {
             log.warn("No se pudo geocodificar la dirección {}", direccion.getId(), e);
         }
@@ -279,11 +314,15 @@ public class GestorGeoref {
         return porClave;
     }
 
-    private boolean geocodificarLote(List<String> claves, Map<String, List<Direccion>> porClave) {
+    private boolean geocodificarLote(List<String> claves, Map<String, List<Direccion>> porClave,
+                                    boolean usarNominatim) {
         List<GeorefDTOs.Resultado> resultados;
         try {
             resultados = georefClient.buscar(consultas(claves, porClave, true));
         } catch (GeorefException e) {
+            if (geocodificarConNominatim(claves, porClave, usarNominatim)) {
+                return true;
+            }
             log.warn("No se pudo geocodificar un lote de {} direcciones", claves.size(), e);
             return false;
         }
@@ -299,10 +338,20 @@ public class GestorGeoref {
                 aplicar(sinResultado, porClave,
                         georefClient.buscar(consultas(sinResultado, porClave, false)));
             } catch (GeorefException e) {
+                if (geocodificarConNominatim(sinResultado, porClave, usarNominatim)) {
+                    return true;
+                }
                 log.warn("Georef no respondió en el reintento sin localidad para {} direcciones",
                         sinResultado.size(), e);
                 return false;
             }
+        }
+
+        sinResultado = claves.stream()
+                .filter(clave -> !porClave.get(clave).get(0).tieneCoordenadas())
+                .toList();
+        if (!sinResultado.isEmpty() && geocodificarConNominatim(sinResultado, porClave, usarNominatim)) {
+            return true;
         }
 
         long resueltas = claves.stream()
@@ -310,6 +359,24 @@ public class GestorGeoref {
                 .count();
         log.debug("Geocoding: {} de {} direcciones resueltas", resueltas, claves.size());
         return true;
+    }
+
+    private boolean geocodificarConNominatim(List<String> claves, Map<String, List<Direccion>> porClave,
+                                             boolean usarNominatim) {
+        if (!usarNominatim || nominatimClient == null || !nominatimClient.isEnabled() || claves.isEmpty()) {
+            return false;
+        }
+        try {
+            aplicar(claves, porClave, nominatimClient.buscar(consultas(claves, porClave, true)));
+            long resueltas = claves.stream()
+                    .filter(clave -> porClave.get(clave).get(0).tieneCoordenadas())
+                    .count();
+            log.info("Nominatim geocoded {} of {} addresses missing from Georef", resueltas, claves.size());
+            return true;
+        } catch (GeorefException e) {
+            log.warn("Fallback geocoder did not respond for {} addresses", claves.size(), e);
+            return false;
+        }
     }
 
     private List<GeorefDTOs.Consulta> consultas(

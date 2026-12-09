@@ -81,10 +81,9 @@ public class EntidadBeneficiariaService {
                         "Esa cuenta ya está vinculada a una entidad beneficiaria. Iniciá sesión y agregá el rol desde tu cuenta."); });
             entidad.setKeycloakSub(sub);
         }
-        // El geocoding corre después del commit y en segundo plano: Georef puede tardar hasta
-        // 10 s y el alta (registro de la entidad) no puede quedar colgada esperándolo. Si la
-        // dirección no se puede ubicar, el cron de backfill lo reintenta.
-        gestorGeoref.geocodificarAlta(entidad.getDireccion());
+        // El geocoding corre después del commit y en segundo plano: Georef puede tardar y el alta
+        // no puede quedar colgada. Si la dirección no se ubica, el backfill la reintenta.
+        gestorGeoref.geocodificarAltaEntidad(entidad.getDireccion());
         if (entidad.getPersonaJuridica() != null) repositorioPersonas.registrarPersona(entidad.getPersonaJuridica());
         registrarEntidad(entidad);
         return EntidadBeneficiariaDTO.from(entidad);
@@ -97,10 +96,8 @@ public class EntidadBeneficiariaService {
 
         Ciudad ciudad = resolverCiudad(dto.getDireccion());
         EntidadBeneficiaria entidadActualizada = dto.toDomain(ciudad);
-        gestorGeoref.geocodificarActualizacion(entidadActualizada.getDireccion(), existente.getDireccion());
-        // Si la dirección cambió (y no heredó coordenadas), tiene que existir en el mapa.
-        gestorGeoref.exigirUbicable(entidadActualizada.getDireccion());
-
+        gestorGeoref.geocodificarActualizacionEntidad(
+                entidadActualizada.getDireccion(), existente.getDireccion());
         if (existente.getPersonaJuridica() != null && entidadActualizada.getPersonaJuridica() != null) {
             repositorioPersonas.modificarPersona(existente.getPersonaJuridica().getId(), entidadActualizada.getPersonaJuridica());
         }

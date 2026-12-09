@@ -3,7 +3,6 @@ package ar.edu.utn.frba.ddsi.incentivos.models.repositories;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 import ar.edu.utn.frba.ddsi.incentivos.clients.DonacionClient;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion;
@@ -38,10 +37,10 @@ import ar.edu.utn.frba.ddsi.incentivos.services.MetricasService;
 import ar.edu.utn.frba.ddsi.incentivos.services.PerfilService;
 import ar.edu.utn.frba.ddsi.incentivos.services.RankingService;
 import ar.edu.utn.frba.ddsi.incentivos.services.PublicacionesN8nService;
-import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasPorMagnitud;
-import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasPorMision;
-import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.DestacadasRecientes;
-import ar.edu.utn.frba.ddsi.incentivos.services.destacadas.EstrategiaDestacadas;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas.DestacadasPorMagnitud;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas.DestacadasPorMision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas.DestacadasRecientes;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas.EstrategiaDestacadas;
 import ar.edu.utn.frba.ddsi.incentivos.dto.Persona.ImpactoDonacionDTO;
 import com.fasterxml.jackson.databind.node.TextNode;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -53,7 +52,7 @@ import java.util.List;
 import java.util.Set;
 import java.time.YearMonth;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicBoolean;
+
 import org.hibernate.Hibernate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,9 +65,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @DataJpaTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:incentivos;DB_CLOSE_DELAY=-1;MODE=MySQL",
