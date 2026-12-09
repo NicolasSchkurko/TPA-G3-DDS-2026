@@ -19,11 +19,8 @@ import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
-// Los ítems viven embebidos en paradas[].items[], así que resolver "¿qué ruta lleva esta donación?"
-// es una consulta sobre un array anidado. Sin estos índices es un COLLSCAN sobre `ruta` entera, y
-// corre dentro del deadline de 5 s del gRPC de confirmación de entrega: anda con pocas rutas y
-// empieza a fallar solo a medida que se acumulan.
-// `idDonacion` y `idChofer` son @Id de sus entidades, así que embebidos se guardan como `_id`.
+// Los ítems viven embebidos en paradas[].items[], así que resolver "¿qué ruta lleva esta donación?" es una
+// consulta sobre un array anidado.
 @Document(collection = "ruta")
 @CompoundIndex(name = "idx_ruta_paradas_items_id", def = "{'paradas.items._id': 1}")
 @CompoundIndex(name = "idx_ruta_chofer_estado", def = "{'camionAsignado.chofer._id': 1, 'estado': 1}")

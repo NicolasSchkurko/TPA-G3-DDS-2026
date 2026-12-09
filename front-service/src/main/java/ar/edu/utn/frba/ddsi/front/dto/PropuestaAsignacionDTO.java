@@ -4,10 +4,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Una entidad candidata para recibir una donación, tal como la propone el asignador.
- * Espejo del PropuestaAsignacionDTO de donaciones-service.
- */
+/** Una entidad candidata para recibir una donación, tal como la propone el asignador. Espejo del
+ * PropuestaAsignacionDTO de donaciones-service. */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -41,12 +39,8 @@ public class PropuestaAsignacionDTO {
         };
     }
 
-    /**
-     * El score no significa lo mismo según de dónde salga la propuesta, así que se muestra como
-     * dato de auditoría y no como "puntaje" a secas: en los algoritmos individuales es una
-     * proporción entre 0 y 1 (cuánto cubre la donación de lo que falta), mientras que en la
-     * intersección es la suma de las posiciones en cada ranking, donde más bajo es mejor.
-     */
+    /** El score no significa lo mismo según de dónde salga la propuesta, así que se muestra como dato de
+     * auditoría y no como "puntaje" a secas: en los algoritmos individuales es una proporción entre 0 y 1 */
     public String scoreLegible() {
         if ("Interseccion".equals(algoritmo)) {
             return "suma de posiciones: " + Math.round(score);

@@ -4,10 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-/**
- * Arranque del servicio. {@code @EnableScheduling} habilita los schedulers (constancia,
- * ranking mensual, reintentos de publicaciones a n8n y reintentos de notificaciones).
- */
+/** Arranque del servicio. @EnableScheduling habilita los schedulers (constancia, ranking mensual, reintentos
+ * de publicaciones a n8n y reintentos de notificaciones). */
 @SpringBootApplication
 @EnableScheduling
 public class IncentivosApplication {

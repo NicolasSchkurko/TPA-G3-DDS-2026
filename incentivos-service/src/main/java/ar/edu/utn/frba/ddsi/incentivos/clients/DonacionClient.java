@@ -28,10 +28,8 @@ public class DonacionClient {
         this.restTemplate = restTemplate;
     }
 
-    /**
-     * El medio de contacto del donante, o {@code null} si no tiene ninguno o si el servicio
-     * no respondió. No propaga: el contacto solo se usa para notificar.
-     */
+    /** El medio de contacto del donante, o null si no tiene ninguno o si el servicio no respondió. No propaga:
+     * el contacto solo se usa para notificar. */
     public MedioContacto obtenerContactoPersona(UUID idUsuario) {
         try {
             ResponseEntity<List<Map<String, String>>> response = restTemplate.exchange(

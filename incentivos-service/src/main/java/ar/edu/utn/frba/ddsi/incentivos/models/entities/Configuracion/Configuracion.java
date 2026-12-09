@@ -8,10 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Overrides de configuracion administrables desde el front. Si una clave no tiene fila,
- * rige el default de {@code ConfiguracionService} (que a su vez sale del .env/properties).
- */
+/** Overrides de configuracion administrables desde el front. Si una clave no tiene fila, rige el default de
+ * ConfiguracionService (que a su vez sale del .env/properties). */
 @Getter
 @Setter
 @NoArgsConstructor

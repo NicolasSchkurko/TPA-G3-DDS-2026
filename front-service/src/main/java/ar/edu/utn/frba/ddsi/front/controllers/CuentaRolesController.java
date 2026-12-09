@@ -30,13 +30,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.LinkedHashSet;
 
-/**
- * Self-service de roles: permite que una cuenta autenticada agregue los roles
- * {@code DONANTE} y {@code ENTIDAD} reutilizando su usuario y su email.
- *
- * <p>No crea cuentas de Keycloak: asigna el rol al usuario ya autenticado y refresca
- * las autoridades de la sesión para que las tabs del header se actualicen sin re-login.
- */
+/** Self-service de roles: permite que una cuenta autenticada agregue los roles DONANTE y ENTIDAD
+ * reutilizando su usuario y su email. */
 @Controller
 @RequestMapping("/cuenta/roles")
 public class CuentaRolesController {

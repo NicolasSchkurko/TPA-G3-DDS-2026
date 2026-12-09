@@ -44,10 +44,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Alta, consulta y edición de perfiles de donante, y aplicación del progreso de las misiones.
- * Carga, delega en el agregado {@code Perfil} y guarda.
- */
+/** Alta, consulta y edición de perfiles de donante, y aplicación del progreso de las misiones. Carga, delega
+ * en el agregado Perfil y guarda. */
 @Slf4j
 @Service
 public class PerfilService {
@@ -83,10 +81,7 @@ public class PerfilService {
         this.transactionTemplate = transactionTemplate;
     }
 
-    /**
-     * Recalcula la racha de los perfiles que están en una misión con constancia. Lo llama el
-     * scheduler.
-     */
+    /** Recalcula la racha de los perfiles que están en una misión con constancia. Lo llama el scheduler. */
     public void evaluarConstanciaPerfiles() {
         Pageable corte = PageRequest.of(0, TAMANO_BLOQUE_CONSTANCIA, Sort.by("idUsuario"));
         int bloque = 0;
@@ -149,10 +144,8 @@ public class PerfilService {
         repositorioPerfiles.saveAll(perfiles);
     }
 
-    /**
-     * Crea el perfil de un donante con su categoría base y primera misión.
-     * {@code @Transactional} es necesario porque {@code primeraMision()} toca una colección LAZY.
-     */
+    /** Crea el perfil de un donante con su categoría base y primera misión. @Transactional es necesario porque
+     * primeraMision() toca una colección LAZY. */
     @Transactional
     public PerfilDTO crearPerfil(PerfilDonanteDTO dto) {
         // Se chequea antes de armar nada.
@@ -162,14 +155,7 @@ public class PerfilService {
         return crearPerfilNuevo(dto);
     }
 
-    /**
-     * Alta en lote: la importación CSV de donaciones manda hasta 500 perfiles por llamada.
-     * Un perfil que ya existe se saltea (reintentar una importación parcial es idempotente) y
-     * una fila rota no tumba el resto: el motivo queda en {@code errores}.
-     * La categoría base se resuelve una sola vez y los perfiles se persisten con
-     * {@code saveAll} en bloques acotados; si un bloque falla, se reintenta ítem por ítem
-     * para aislar la fila rota.
-     */
+    /** Alta en lote: la importación CSV de donaciones manda hasta 500 perfiles por llamada. */
     public ResultadoLotePerfilesDTO crearPerfilesEnLote(List<PerfilDonanteDTO> perfiles) {
         if (perfiles.isEmpty()) {
             return new ResultadoLotePerfilesDTO(0, 0, List.of());
@@ -306,10 +292,8 @@ public class PerfilService {
         return convertirPerfilADTO(p);
     }
 
-    /**
-     * Las insignias que ya obtuvo un donante, paginadas. Se consulta sobre
-     * {@code InsigniaObtenida} porque el orden es por fecha de obtención.
-     */
+    /** Las insignias que ya obtuvo un donante, paginadas. Se consulta sobre InsigniaObtenida porque el orden es
+     * por fecha de obtención. */
     @Transactional(readOnly = true)
     public Page<InsigniaDTO> obtenerInsigniasPorIdUsuario(UUID idUsuario, Pageable pageable) {
         repositorioPerfiles.findById(idUsuario)
@@ -320,10 +304,8 @@ public class PerfilService {
                                   .map(obtenida -> convertirInsigniaADTO(obtenida.getInsignia()));
     }
 
-    /**
-     * La misión que el donante tiene en curso, con cuánto lleva recorrido. Un perfil recién
-     * creado ya tiene misión, así que sin misión es 404.
-     */
+    /** La misión que el donante tiene en curso, con cuánto lleva recorrido. Un perfil recién creado ya tiene
+     * misión, así que sin misión es 404. */
     @Transactional(readOnly = true)
     public MisionPerfilDTO obtenerMisionPorIdUsuario(UUID idUsuario) {
         Perfil p = repositorioPerfiles.findById(idUsuario)
@@ -337,10 +319,8 @@ public class PerfilService {
         return convertirProgresoMisionADTO(progreso);
     }
 
-    /**
-     * La vista pública del perfil: solo nombre de usuario y categoría, porque la ruta es
-     * {@code permitAll()}. Sin categoría devuelve {@code null}, no 404.
-     */
+    /** La vista pública del perfil: solo nombre de usuario y categoría, porque la ruta es permitAll(). Sin
+     * categoría devuelve null, no 404. */
     @Transactional(readOnly = true)
     public PerfilPublicoDTO obtenerPerfilPublico(UUID idUsuario) {
         Perfil perfil = repositorioPerfiles.findById(idUsuario)
@@ -355,12 +335,10 @@ public class PerfilService {
         );
     }
 
-    // ========== ACTUALIZAR ==========
+    // ACTUALIZAR
 
-    /**
-     * Registra el impacto de una donación sobre el perfil del donante. Es idempotente por
-     * {@code ImpactoDonacion.idDonacion}.
-     */
+    /** Registra el impacto de una donación sobre el perfil del donante. Es idempotente por
+     * ImpactoDonacion.idDonacion. */
     public boolean actualizarPerfilImpacto(UUID idUsuario, ImpactoDonacionDTO dto) {
         OptimisticLockingFailureException ultimaFalla = null;
 
@@ -406,11 +384,8 @@ public class PerfilService {
         return ThreadLocalRandom.current().nextLong(RETRASO_MINIMO_MS, maximo + 1);
     }
 
-    /**
-     * Aplica el impacto dentro de la transacción abierta por
-     * {@link #actualizarPerfilImpacto}. El reintento es seguro: la fila no se guardó, así que
-     * el {@code findById} no la encuentra.
-     */
+    /** Aplica el impacto dentro de la transacción abierta por #actualizarPerfilImpacto. El reintento es seguro:
+     * la fila no se guardó, así que el findById no la encuentra. */
     private boolean aplicarImpacto(UUID idUsuario, ImpactoDonacionDTO dto) {
         if (idUsuario == null) {
             throw new DatosInvalidosException("El ID del usuario no puede ser nulo");
@@ -444,12 +419,8 @@ public class PerfilService {
         return perfilActualizado;
     }
 
-    /**
-     * Aplica una donación al perfil y, si completó la misión, le pasa la siguiente.
-     *
-     * @return {@code true} si completó la misión; se guarda en la fila para repetirlo ante un
-     *         reintento.
-     */
+    /** Aplica una donación al perfil y, si completó la misión, le pasa la siguiente. true si completó la misión;
+     * se guarda en la fila para repetirlo ante un reintento. */
     private boolean progresarPerfil(Perfil perfil, ImpactoDonacion donacion) {
         List<ImpactoDonacion> donaciones = List.of();
         Mision misionActual = perfil.getProgresoMisionActual() == null
@@ -472,11 +443,8 @@ public class PerfilService {
         return true;
     }
 
-    /**
-     * Le pasa al donante la siguiente misión de su secuencia, de la misma categoría o de la
-     * siguiente. No llama a servicios externos: el listener resuelve el contacto en
-     * {@code AFTER_COMMIT}.
-     */
+    /** Le pasa al donante la siguiente misión de su secuencia, de la misma categoría o de la siguiente. No llama
+     * a servicios externos: el listener resuelve el contacto en AFTER_COMMIT. */
     private void asignarSiguienteMision(Perfil perfil, Mision misionCompletada) {
         Categoria categoriaActual = perfil.getCategoriaActual();
         if (categoriaActual == null) {
@@ -502,10 +470,7 @@ public class PerfilService {
         perfil.finalizarSecuencia();
     }
 
-    /**
-     * Cambia el nombre de usuario del donante. Un nombre vacío se ignora. Exige
-     * administrador.
-     */
+    /** Cambia el nombre de usuario del donante. Un nombre vacío se ignora. Exige administrador. */
     @Transactional
     public PerfilDTO actualizarDatosPerfil(UUID idUsuario, UUID idAdmin, PerfilDTO dto) {
 
@@ -526,7 +491,7 @@ public class PerfilService {
         return convertirPerfilADTO(actualizado);
     }
 
-    // ========== CONVERTIDORES ==========
+    // CONVERTIDORES
 
     /** Proyecta el perfil al DTO de respuesta, centralizando los null checks. */
     public PerfilDTO convertirPerfilADTO(Perfil perfil) {
@@ -558,10 +523,8 @@ public class PerfilService {
             donacion.getEstado());
     }
 
-    /**
-     * Arma el DTO de la misión vigente con el avance y la distancia restante al objetivo.
-     * Con {@code VALORES_DISTINTOS} el faltante puede llegar a 0 sin estar completa.
-     */
+    /** Arma el DTO de la misión vigente con el avance y la distancia restante al objetivo. Con VALORES_DISTINTOS
+     * el faltante puede llegar a 0 sin estar completa. */
     public MisionPerfilDTO convertirProgresoMisionADTO(ProgresoMision progreso) {
         Mision mision = progreso.getMision();
         Integer actual = progreso.getProgreso() == null ? 0 : progreso.getProgreso();
@@ -596,13 +559,8 @@ public class PerfilService {
         );
     }
 
-    // ========== ELIMINAR ==========
-    /**
-     * Da de baja el perfil del donante de forma lógica (soft delete) y minimiza sus datos.
-     * Preserva intacto el historial en ImpactoDonacion para salvaguardar las métricas contables
-     * y los snapshots de ranking.
-     * El 404 va por {@link InexistenteException}. Exige administrador.
-     */
+    // ELIMINAR
+    /** Da de baja el perfil del donante de forma lógica (soft delete) y minimiza sus datos. */
     @Transactional
     public void eliminarPerfil(UUID idUsuario, UUID idAdmin) {
 
@@ -613,13 +571,8 @@ public class PerfilService {
         darDeBajaPerfil(perfil);
     }
 
-    /**
-     * Variante sin autenticación para el borrado en cascada que dispara donaciones-service al
-     * eliminar un donante: la baja ya la autorizó donaciones-service, así que exigir
-     * una autorización de admin acá solo duplicaría (mal) esa validación. Idempotente -- si el donante
-     * nunca llegó a donar o ya fue dado de baja, no falla -- para que donaciones-service no
-     * tenga que distinguir "ya no tenía perfil" de "se dio de baja bien".
-     */
+    /** Variante sin autenticación para el borrado en cascada que dispara donaciones-service al eliminar un
+     * donante: la baja ya la autorizó donaciones-service. */
     @Transactional
     public void eliminarPerfilPorBajaDeDonante(UUID idUsuario) {
         Optional<Perfil> opt = repositorioPerfiles.findById(idUsuario);
@@ -629,10 +582,8 @@ public class PerfilService {
         darDeBajaPerfil(opt.get());
     }
 
-    /**
-     * Variante sin autenticación para propagar cambios de nombre de donante desde donaciones-service.
-     * Idempotente: si el donante no existe o está inactivo, no falla.
-     */
+    /** Variante sin autenticación para propagar cambios de nombre de donante desde donaciones-service.
+     * Idempotente: si el donante no existe o está inactivo, no falla. */
     @Transactional
     public void actualizarPerfilPorModificacionDeDonante(UUID idUsuario, PerfilDonanteDTO dto) {
         if (idUsuario == null || dto == null) return;
@@ -647,10 +598,8 @@ public class PerfilService {
         }
     }
 
-    /**
-     * Aplica la baja lógica y minimización de datos en Perfil.
-     * Las filas de ImpactoDonacion se preservan intactas en la base de datos.
-     */
+    /** Aplica la baja lógica y minimización de datos en Perfil. Las filas de ImpactoDonacion se preservan
+     * intactas en la base de datos. */
     private void darDeBajaPerfil(Perfil perfil) {
         perfil.darDeBaja();
         repositorioPerfiles.save(perfil);

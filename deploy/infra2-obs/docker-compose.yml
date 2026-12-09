@@ -33,15 +33,11 @@ services:
       - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus-data:/prometheus
     ports: [ "10.0.0.83:9090:9090" ]
-    extra_hosts:
-      - "donaciones.134.65.30.226.nip.io:10.0.0.4"
-      - "logisticas.134.65.30.226.nip.io:10.0.0.4"
-      - "auth.144.33.2.80.nip.io:10.0.0.83"
     mem_limit: 256m
     restart: unless-stopped
     logging: *default-logging
   tempo:
-    # 768m: con 384m el replay del WAL lo dejaba en crash-loop (OOM, exit 137).
+    # 768m: con 384m el replay del WAL lo dejaba en crash-loop (OOM).
     image: grafana/tempo:2.7.1
     container_name: obs-tempo
     command: ["-config.file=/etc/tempo/tempo.yml"]

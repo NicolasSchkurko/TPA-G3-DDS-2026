@@ -6,11 +6,7 @@ import jakarta.persistence.Entity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * "N donaciones que superan X": la donación cuenta solo si el atributo es estrictamente mayor
- * que el mínimo. {@code cantidadEsperada} no se compara en {@code esEquivalenteA}: subir el
- * umbral no invalida lo ya acreditado.
- */
+/** "N donaciones que superan X": la donación cuenta solo si el atributo es estrictamente mayor que el mínimo. */
 @Getter
 @Entity
 @NoArgsConstructor

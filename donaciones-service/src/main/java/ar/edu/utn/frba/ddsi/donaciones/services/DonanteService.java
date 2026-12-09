@@ -60,7 +60,7 @@ public class DonanteService {
   /** Máximo de perfiles por llamada al alta en lote de incentivos (contrato: 500). */
   private static final int TAMANO_LOTE_PERFILES = 500;
 
-  /** Donantes inactivos procesados por corrida del scheduler (punto 80). */
+  /** Donantes inactivos procesados por corrida del scheduler. */
   private static final int TAMANO_LOTE_INACTIVIDAD = 500;
 
   private static final Logger log = LoggerFactory.getLogger(DonanteService.class);
@@ -76,7 +76,7 @@ public class DonanteService {
 
   private static final int MAX_REPORTES = 100;
 
-  /** Reportes en memoria de importaciones CSV acotados a las últimas 100 con política LRU (Punto 73). */
+  /** Reportes en memoria de importaciones CSV acotados a las últimas 100 con política LRU. */
   private final Map<UUID, ReporteImportacionDTO> reportesImportacion =
       Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
         @Override
@@ -167,7 +167,7 @@ public class DonanteService {
     }
     gestorGeoref.geocodificarAlta(nuevoDonante.getDireccion());
 
-    // Punto 52: Persistir localmente primero en transacción
+    // Persistir localmente primero en transacción
     if (nuevoDonante.getPersona() != null) {
       repositorioPersonas.registrarPersona(nuevoDonante.getPersona());
     }
@@ -228,10 +228,8 @@ public class DonanteService {
     }
   }
 
-  /**
-   * Persiste una fila del CSV. Si ya existe un donante activo con el mismo email, lo actualiza
-   * en lugar de crear un duplicado (requisito E1 de importación por email).
-   */
+  /** Persiste una fila del CSV. Si ya existe un donante activo con el mismo email, lo actualiza en lugar de
+   * crear un duplicado (requisito E1 de importación por email). */
   private ImportacionPersistida persistirConNotificacion(Donante nuevoDonante) {
     String email = emailDe(nuevoDonante);
     if (email != null) {
@@ -351,10 +349,8 @@ public class DonanteService {
     return PersonaDonanteDTO.from(actualizado);
   }
 
-  /**
- * Baja de donante con soft delete y anonimización (Puntos 35 y 69): conserva la FK para
- * logística y encola la baja en la outbox de incentivos en la misma transacción.
- */
+  /** Baja de donante con soft delete y anonimización: conserva la FK para logística y encola la baja en la
+   * outbox de incentivos en la misma transacción. */
   @Transactional(rollbackFor = Exception.class)
   public void eliminarPersona(UUID id) {
     Donante donante = repositorioDonantes.buscarPorId(id).orElse(null);
@@ -536,10 +532,8 @@ public class DonanteService {
     revisarActividades(20);
   }
 
-  /**
-   * Revisa los donantes inactivos y les avisa. Los días sin donar se configuran desde el
-   * admin (default histórico: 20).
-   */
+  /** Revisa los donantes inactivos y les avisa. Los días sin donar se configuran desde el admin (default
+   * histórico: 20). */
   @Transactional(rollbackFor = Exception.class)
   public void revisarActividades(int diasInactividad){
     LocalDate hoy = LocalDate.now();

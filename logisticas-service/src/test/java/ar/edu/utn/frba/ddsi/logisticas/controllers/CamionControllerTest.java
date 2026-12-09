@@ -69,7 +69,7 @@ class CamionControllerTest {
                 .build();
     }
 
-    // --- CRUD ---
+    // CRUD
 
     @Test
     @DisplayName("POST /api/camiones con patente duplicada devuelve 409 Conflict")
@@ -100,7 +100,7 @@ class CamionControllerTest {
         assertThat(response.getBody()).isEqualTo(dto);
     }
 
-    // --- paginación ---
+    // paginación
 
     @Test
     @DisplayName("GET /api/camiones sin parámetros usa page 0 y size 20")
@@ -123,7 +123,7 @@ class CamionControllerTest {
         assertThat(captor.getValue().getPageSize()).isEqualTo(20);
     }
 
-    // --- validación ---
+    // validación
 
     @Test
     @DisplayName("POST /api/camiones sin campos requeridos devuelve 400 y no llama al servicio")

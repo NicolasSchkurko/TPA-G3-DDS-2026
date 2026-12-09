@@ -1,7 +1,4 @@
-/* =========================================================
-   DDSI · Toasts accesibles
-   aria-live en la región; auto-dismiss; cierre manual.
-   ========================================================= */
+/* DDSI · Toasts accesibles aria-live en la región; auto-dismiss; cierre manual. */
 (function () {
     "use strict";
 

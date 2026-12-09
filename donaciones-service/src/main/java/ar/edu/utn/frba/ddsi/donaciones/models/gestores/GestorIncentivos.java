@@ -20,11 +20,8 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Coordina la outbox de notificaciones hacia incentivos (punto 76): encola en la transacción
- * del llamador, hace un intento inmediato post-commit y reintenta lo pendiente con lease y
- * backoff. El HTTP vive en {@link IncentivosClient}; acá queda la orquestación.
- */
+/** Coordina la outbox de notificaciones hacia incentivos: encola en la transacción del llamador, hace un
+ * intento inmediato post-commit y reintenta lo pendiente con lease y backoff. */
 @Service
 public class GestorIncentivos {
 
@@ -96,11 +93,8 @@ public class GestorIncentivos {
         }
     }
 
-    /**
-     * Reintenta lo que quedó pendiente. Un lease vencido permite recuperar el trabajo si
-     * el proceso se cayó entre el reclamo y el envío. El intervalo se registra desde
-     * {@code ConfiguracionJobsConfig}.
-     */
+    /** Reintenta lo que quedó pendiente. Un lease vencido permite recuperar el trabajo si el proceso se cayó
+     * entre el reclamo y el envío. El intervalo se registra desde ConfiguracionJobsConfig. */
     public void procesarPendientes() {
         for (int procesadas = 0; procesadas < MAX_POR_CICLO; procesadas++) {
             NotificacionReclamada reclamada = requiereNuevaTransaccion.execute(

@@ -13,10 +13,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 
-/**
- * Programa los jobs de donaciones con los horarios guardados en la configuracion (o su
- * default). Un cambio de horario se aplica al reiniciar el servicio.
- */
+/** Programa los jobs de donaciones con los horarios guardados en la configuracion (o su default). Un cambio
+ * de horario se aplica al reiniciar el servicio. */
 @Configuration
 public class ConfiguracionJobsConfig {
 

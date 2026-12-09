@@ -18,10 +18,8 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Consume los eventos de logística y dispara las notificaciones del dominio.
- * La deduplicación durable vive en {@code eventos_logistica_procesados}: una fila por evento.
- */
+/** Consume los eventos de logística y dispara las notificaciones del dominio. La deduplicación durable vive
+ * en eventos_logistica_procesados: una fila por evento. */
 @Component
 public class EventosListener {
 
@@ -85,10 +83,9 @@ public class EventosListener {
             log.info("El evento {} ya fue procesado por otra instancia, se ignora", idEvento);
             return;
         } catch (RuntimeException error) {
-            // El reclamo se hizo dentro de la transacción del gestor y el rollback lo
-            // deshizo: la próxima entrega puede reprocesar el evento. La excepción se
-            // propaga y el mecanismo de reintentos la vuelve a intentar (hasta el límite
-            // configurado); si agota los intentos el broker la descarta sin reenviar.
+            // El reclamo se hizo dentro de la transacción del gestor y el rollback lo deshizo: la próxima entrega puede
+            // reprocesar el evento. La excepción se propaga y el mecanismo de reintentos la vuelve a intentar (hasta el
+            // límite configurado); si agota los intentos el broker la descarta sin reenviar.
             log.error("No se pudo procesar el evento {}: {}",
                     idEvento, error.getMessage(), error);
             throw error;

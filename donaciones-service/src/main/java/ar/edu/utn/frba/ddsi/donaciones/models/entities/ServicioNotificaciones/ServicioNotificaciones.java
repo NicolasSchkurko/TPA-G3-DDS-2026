@@ -8,10 +8,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.Mensaje;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
 
-/**
- * Obtiene el medio o los medios de contacto, hace las validaciones necesarias,
- * crea el NotificacionesDTO, y llama NotificacioneClient
- */
+/** Obtiene el medio o los medios de contacto, hace las validaciones necesarias, crea el NotificacionesDTO, y
+ * llama NotificacioneClient */
 
 @Service
 public class ServicioNotificaciones {

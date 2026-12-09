@@ -37,13 +37,11 @@ public class Donante {
 
     private LocalDateTime fechaBaja;
 
-    /** Último aviso de inactividad enviado; evita repetirlo mientras siga inactivo (punto 67). */
+    /** Último aviso de inactividad enviado; evita repetirlo mientras siga inactivo. */
     private LocalDate ultimaNotificacionInactividad;
 
-    // Lado inverso: el dueño de la relación es Formulario.donante (@JoinColumn donante_id).
-    // Sin cascade acá: agregar/quitar un Formulario de esta lista no debe alterar su ciclo de
-    // vida. Antes estaba @Transient: nunca se cargaba desde la base (obtenerTodos() siempre
-    // traía la lista vacía) y agregarFormularioADonante() no persistía nada.
+    // Lado inverso: el dueño de la relación es Formulario.donante (@JoinColumn donante_id). Sin cascade acá:
+    // agregar/quitar un Formulario de esta lista no debe alterar su ciclo de vida.
     @OneToMany(mappedBy = "donante")
     private List<Formulario> formularios = new ArrayList<>();
 
@@ -53,10 +51,9 @@ public class Donante {
     @JoinColumn(name = "direccion_id")
     private Direccion direccion;
 
-    // ManyToOne (no OneToOne): la Persona vive en su propio repositorio (RepositorioDePersonas),
-    // igual que Administrador.humano / EntidadBeneficiaria.personaJuridica. Sin cascade REMOVE:
-    // dar de baja el donante no debe borrar la Persona asociada. Se registra explícitamente vía
-    // RepositorioDePersonas antes de guardar el Donante (ver DonanteService).
+    // ManyToOne (no OneToOne): la Persona vive en su propio repositorio (RepositorioDePersonas), igual que
+    // Administrador.humano / EntidadBeneficiaria.personaJuridica. Sin cascade REMOVE: dar de baja el donante no
+    // debe borrar la Persona asociada.
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "persona_id")
     private Persona persona;

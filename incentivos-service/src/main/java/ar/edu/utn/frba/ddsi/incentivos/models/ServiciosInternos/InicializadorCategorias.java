@@ -12,10 +12,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Siembra el programa base de categorías y misiones la primera vez que arranca el servicio,
- * en una base vacía. {@code @Order(1)} lo hace correr primero.
- */
+/** Siembra el programa base de categorías y misiones la primera vez que arranca el servicio, en una base
+ * vacía. @Order(1) lo hace correr primero. */
 @Component
 @Order(1)
 public class InicializadorCategorias implements CommandLineRunner {

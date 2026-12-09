@@ -7,10 +7,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-/**
- * Persistencia JPA de {@link EventoProcesado}. La tabla de deduplicación de eventos de
- * logística: clave primaria {@code id_evento} ({@code Long}).
- */
+/** Persistencia JPA de EventoProcesado. La tabla de deduplicación de eventos de logística: clave primaria
+ * id_evento (Long). */
 public interface RepositorioDeEventosProcesados extends JpaRepository<EventoProcesado, Long> {
 
     default boolean existe(long idEvento) { return existsById(idEvento); }

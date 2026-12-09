@@ -1,11 +1,8 @@
-/* =========================================================
-   DonaTrack · Portal del chofer
-   Mapa con paradas unidas + confirmación de entrega con foto.
-   ========================================================= */
+/* DonaTrack · Portal del chofer Mapa con paradas unidas + confirmación de entrega con foto. */
 (function () {
     "use strict";
 
-    /* ----------------------------- Mapa ----------------------------- */
+    /* Mapa */
     let mapa = null;
     const paradaMarkers = new Map();
 

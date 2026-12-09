@@ -15,6 +15,10 @@
 </p>
 
 <p align="center">
+  <a href="https://tpa.donatrk.duckdns.org/"><strong>Demo en vivo — tpa.donatrk.duckdns.org</strong></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/NicolasSchkurko/TPA-G3-DDS-2026/actions/workflows/ci.yml">
     <img src="https://github.com/NicolasSchkurko/TPA-G3-DDS-2026/actions/workflows/ci.yml/badge.svg" alt="CI">
   </a>
@@ -38,7 +42,7 @@ Recorrido por las pantallas principales: mapa público de donaciones, panel de a
 
 La aplicación está compuesta por cuatro microservicios de dominio Spring Boot y un servicio web (`front-service`). Los servicios usan MySQL para los datos relacionales y MongoDB para logística. La integración entre servicios es asíncrona por **RabbitMQ**: las donaciones se publican para logística y los eventos de trazabilidad se consumen para notificar. Los flujos que requieren un workflow externo se resuelven con **n8n** por webhooks.
 
-La demo corre sobre infraestructura gestionada por el grupo. Los hosts, las URLs y las credenciales **no se versionan**: cada servicio las toma de su propio `.env` (ver `.env.example`). El detalle operativo vive en [`deploy/`](deploy/), que no es necesario para correr el proyecto en local.
+La demo está publicada en **[tpa.donatrk.duckdns.org](https://tpa.donatrk.duckdns.org/)** y corre sobre infraestructura gestionada por el grupo. Las credenciales **no se versionan**: cada servicio las toma de su propio `.env` (ver `.env.example`). Los hosts, dominios y composes de cada VM están documentados en [`deploy/`](deploy/), que no es necesario para correr el proyecto en local.
 
 | Servicio | Responsabilidad | Puerto | Base de datos |
 | --- | --- | --- | --- |
@@ -113,7 +117,7 @@ mvn test
 mvn test -pl incentivos-service
 ```
 
-Los tests no necesitan infraestructura: los de persistencia de `incentivos-service` levantan H2 en memoria y el resto son unitarios con mocks. La suite corre en CI (GitHub Actions) por módulo para `donaciones`, `incentivos` y `notificaciones`. La de `logisticas-service` todavía no está estable y queda fuera del CI hasta arreglarla ([issue #2](https://github.com/NicolasSchkurko/TPA-G3-DDS-2026/issues/2)).
+Los tests no necesitan infraestructura: los de persistencia de `incentivos-service` levantan H2 en memoria y el resto son unitarios con mocks. La suite corre en CI (GitHub Actions) por módulo para los cinco servicios.
 
 ## Docker Compose
 
@@ -212,4 +216,4 @@ servicios con `{job="docker"} | request_id = "<id>"`. Detalle y configuración e
 
 Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios).
 
-Los cuatro mantienen un `PENDIENTES.md` propio con los problemas técnicos conocidos que quedaron abiertos. Los IDs nunca se renumeran, así que hay huecos: cada punto dice su severidad, los archivos afectados y una propuesta concreta. Lo que ya se corrigió queda en la sección `# Corregidos` de cada archivo, con el motivo por el que se cambió.
+El detalle de despliegue, observabilidad y operación está en [`deploy/`](deploy/); los diagramas de arquitectura y la demo, en [`docs/`](docs/).

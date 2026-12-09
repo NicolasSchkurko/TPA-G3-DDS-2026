@@ -8,15 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Comando del formulario "Actualizar donación".
- *
- * <p>Es más chico que el de alta porque el PUT de donaciones-service sólo mira dos cosas: la
- * descripción y los bienes (ver DonacionService.actualizarDonacion). El donante, la entidad, la
- * subcategoría y la fecha de entrega no se tocan por esta vía — el donante y la fecha quedan
- * fijados en el alta, la entidad la define el asignador y la fecha de entrega la escribe el propio
- * backend al pasar a ENTREGADO. El estado se cambia aparte, con su motivo (PATCH .../estado).
- */
+/** Comando del formulario "Actualizar donación". Es más chico que el de alta porque el PUT de
+ * donaciones-service sólo mira dos cosas: la descripción y los bienes (ver */
 @Getter
 @Setter
 public class EdicionDonacionDTO {
@@ -37,14 +30,7 @@ public class EdicionDonacionDTO {
         return formulario;
     }
 
-    /**
-     * Arma el body del PUT.
-     *
-     * @param incluirBienes false cuando la donación ya salió del depósito. En ese caso la clave
-     *                      {@code bienes} no se manda: el backend sólo pisa lo que viene en el
-     *                      body, y si la lista viaja con la donación fuera de depósito responde
-     *                      400 ("No se pueden modificar los bienes...").
-     */
+    /** Arma el body del PUT. false cuando la donación ya salió del depósito. */
     public Map<String, Object> aPayload(boolean incluirBienes) {
         if (descripcion != null) {
             descripcion = descripcion.trim();

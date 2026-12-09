@@ -8,10 +8,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Provee la estrategia de notificación correspondiente a un tipo de evento.
- * Actúa como punto central de acceso a las estrategias registradas
- */
+/** Provee la estrategia de notificación correspondiente a un tipo de evento. Actúa como punto central de
+ * acceso a las estrategias registradas */
 
 @Component
 public class FabricaEstrategiasNotificacion {

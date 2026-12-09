@@ -10,10 +10,8 @@ import org.springframework.scheduling.support.CronExpression;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Configuracion operativa de donaciones: catalogo de claves permitidas, defaults del
- * .env/properties y overrides persistidos en la tabla {@code configuracion}.
- */
+/** Configuracion operativa de donaciones: catalogo de claves permitidas, defaults del .env/properties y
+ * overrides persistidos en la tabla configuracion. */
 @Service
 public class ConfiguracionService {
 

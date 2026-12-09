@@ -18,10 +18,8 @@ import org.springframework.boot.autoconfigure.amqp.RabbitTemplateCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Lleva el requestId por RabbitMQ: el productor agrega el header y el listener abre/cierra
- * el contexto de log del consumo.
- */
+/** Lleva el requestId por RabbitMQ: el productor agrega el header y el listener abre/cierra el contexto de
+ * log del consumo. */
 @Configuration
 public class CorrelacionAmqp {
 
@@ -43,11 +41,7 @@ public class CorrelacionAmqp {
         return template -> template.addBeforePublishPostProcessors(agregarHeader);
     }
 
-    /**
-     * Abre el contexto de log de un mensaje consumido. Si el header no vino o vino con
-     * basura se genera uno nuevo: un id propio sigue correlacionando las lineas de este
-     * consumo entre si, que es mejor que dejarlas sueltas.
-     */
+    /** Abre el contexto de log de un mensaje consumido. */
     public static void abrirContexto(String idRecibido) {
         String id = idRecibido != null && FORMATO_VALIDO.matcher(idRecibido).matches()
                     ? idRecibido

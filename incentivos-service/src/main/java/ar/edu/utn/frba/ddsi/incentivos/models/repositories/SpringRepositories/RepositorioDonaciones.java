@@ -13,11 +13,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-/**
- * Consultas sobre las donaciones, fuente de la que se calcula todo el progreso. Las copia
- * {@code donaciones-service} cuando una donación se entrega. Las destacadas del landing se
- * resuelven con {@link JpaSpecificationExecutor}: el criterio vive en cada estrategia.
- */
+/** Consultas sobre las donaciones, fuente de la que se calcula todo el progreso. Las copia
+ * donaciones-service cuando una donación se entrega. */
 @Repository
 public interface RepositorioDonaciones
         extends JpaRepository<ImpactoDonacion, UUID>, JpaSpecificationExecutor<ImpactoDonacion> {
@@ -29,11 +26,8 @@ public interface RepositorioDonaciones
             UUID idMision
     );
 
-    /**
-     * Donaciones que hicieron progresar la misión para un bloque de perfiles, en una sola
-     * consulta y ordenadas por usuario y fecha. El scheduler filtra después por la misión
-     * vigente de cada perfil.
-     */
+    /** Donaciones que hicieron progresar la misión para un bloque de perfiles, en una sola consulta y ordenadas
+     * por usuario y fecha. El scheduler filtra después por la misión vigente de cada perfil. */
     @Query("SELECT d FROM ImpactoDonacion d "
             + "WHERE d.idUsuario IN :ids AND d.idMision IN :misiones "
             + "AND d.hizoProgresarMision = true "

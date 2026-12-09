@@ -19,10 +19,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.util.List;
 
-/**
- * Traduce excepciones a un cuerpo de error uniforme. Extiende {@link ResponseEntityExceptionHandler}
- * para no pisar los status propios de Spring MVC (404, 405, 415, binding).
- */
+/** Traduce excepciones a un cuerpo de error uniforme. Extiende ResponseEntityExceptionHandler para no pisar
+ * los status propios de Spring MVC (404, 405, 415, binding). */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 

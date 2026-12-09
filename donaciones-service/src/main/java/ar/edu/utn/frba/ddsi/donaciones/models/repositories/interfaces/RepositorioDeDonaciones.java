@@ -16,11 +16,7 @@ import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-/**
- * Repositorio Spring Data JPA para Donacion.
- * No se usa directamente desde los Gestores/Services: RepositorioDeDonaciones actúa como
- * fachada, manteniendo los métodos públicos que ya existían cuando era un repositorio en memoria.
- */
+/** Repositorio Spring Data JPA para Donacion. */
 public interface RepositorioDeDonaciones extends JpaRepository<Donacion, UUID> {
     List<Donacion> findByEstado(Estado estado);
 

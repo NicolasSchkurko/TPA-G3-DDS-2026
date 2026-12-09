@@ -15,10 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Arma una {@link Mision} completa a partir de los campos sueltos del admin, validando el
- * texto libre que viene del JSON.
- */
+/** Arma una Mision completa a partir de los campos sueltos del admin, validando el texto libre que viene del JSON. */
 @Component
 public class MisionFactory {
     private final OperacionFactory operacionFactory;
@@ -32,10 +29,8 @@ public class MisionFactory {
         "MINUTOS", "HORAS", "DIAS", "SEMANAS", "MESES", "ANOS"
     );
 
-    /**
-     * Traduce el nombre de unidad. Se aceptan los nombres en español y los identificadores
-     * en inglés que ya se persistían.
-     */
+    /** Traduce el nombre de unidad. Se aceptan los nombres en español y los identificadores en inglés que ya se
+     * persistían. */
     private static final Map<String, UnidadTiempo> UNIDADES_PERMITIDAS = unidadesPermitidas();
 
     private static Map<String, UnidadTiempo> unidadesPermitidas() {
@@ -58,12 +53,8 @@ public class MisionFactory {
         return Map.copyOf(unidades);
     }
 
-    /**
-     * Arma la misión completa desde los campos sueltos del DTO del admin.
-     *
-     * @throws DatosInvalidosException si algún texto no corresponde a un valor válido, o
-     *                               si falta la mitad de la ventana temporal.
-     */
+    /** Arma la misión completa desde los campos sueltos del DTO del admin. DatosInvalidosException si algún
+     * texto no corresponde a un valor válido, o si falta la mitad de la ventana temporal. */
     public Mision crearMision(
         UUID idAdmin,
         String nombreMision,
@@ -214,11 +205,8 @@ public class MisionFactory {
         );
     }
 
-    /**
-     * Pasa a mayúsculas y saca los acentos, así "AÑOS", "años" y "ANOS" son equivalentes.
-     *
-     * @param texto el texto tal cual vino del cliente. No puede ser null.
-     */
+    /** Pasa a mayúsculas y saca los acentos, así "AÑOS", "años" y "ANOS" son equivalentes. el texto tal cual
+     * vino del cliente. No puede ser null. */
     public static String normalizar(String texto) {
         return Normalizer.normalize(texto, Normalizer.Form.NFD)
                          .replaceAll("\\p{M}", "")

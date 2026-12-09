@@ -23,11 +23,8 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Consulta y generación del ranking de colaboradores. Es un snapshot por mes, no un cálculo
- * en vivo: una vez publicado no se toca. Se puntúa por misiones completadas en el mes,
- * sin importar la categoría.
- */
+/** Consulta y generación del ranking de colaboradores. Es un snapshot por mes, no un cálculo en vivo: una
+ * vez publicado no se toca. */
 @Service
 public class RankingService {
 
@@ -99,10 +96,8 @@ public class RankingService {
         );
     }
 
-    /**
-     * Camino del scheduler: genera el ranking del mes anterior sin pedir administrador, por
-     * eso delega en el método privado que no valida permisos.
-     */
+    /** Camino del scheduler: genera el ranking del mes anterior sin pedir administrador, por eso delega en el
+     * método privado que no valida permisos. */
     @Transactional
     public RankingMesDTO crearRankingMensualActual() {
         YearMonth periodo = YearMonth.now().minusMonths(1);
@@ -132,10 +127,8 @@ public class RankingService {
         repoRankings.deleteById(idRanking);
     }
 
-    /**
-     * El trabajo en sí, sin permisos: lo comparten el endpoint y el scheduler. El chequeo de
-     * período va acá para que el scheduler también lo respete.
-     */
+    /** El trabajo en sí, sin permisos: lo comparten el endpoint y el scheduler. El chequeo de período va acá
+     * para que el scheduler también lo respete. */
     private RankingMesDTO generarYGuardar(YearMonth periodo) {
         verificarPeriodoValido(periodo);
 
@@ -176,10 +169,8 @@ public class RankingService {
         );
     }
 
-    /**
-     * Encabezados de todos los rankings publicados, del más reciente al más viejo. No carga
-     * las posiciones: cada ranking se consulta aparte y paginado.
-     */
+    /** Encabezados de todos los rankings publicados, del más reciente al más viejo. No carga las posiciones:
+     * cada ranking se consulta aparte y paginado. */
     @Transactional(readOnly = true)
     public Page<RankingResumenDTO> obtenerHistorialRankings(Pageable pageable) {
         return repoRankings.findAllByOrderByPeriodoDesc(pageable)
@@ -205,11 +196,8 @@ public class RankingService {
         );
     }
 
-    /**
-     * Arma el ranking del período por páginas: proyecta solo donante y total, crea
-     * las posiciones de cada página y limpia el contexto de persistencia antes de la
-     * siguiente, para no retener todo el ranking en memoria.
-     */
+    /** Arma el ranking del período por páginas: proyecta solo donante y total, crea las posiciones de cada
+     * página y limpia el contexto de persistencia antes de la siguiente. */
     private RankingMensual generarRankingMensual(YearMonth periodo) {
         LocalDateTime inicioDelPeriodo = periodo.atDay(1).atStartOfDay();
         LocalDateTime inicioDelPeriodoSiguiente = periodo.plusMonths(1).atDay(1).atStartOfDay();

@@ -37,9 +37,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
     </div>
 
-    <!-- ==================================================================
-         Servicios: reinicio administrado
-    =================================================================== -->
+    <!-- Servicios: reinicio administrado -->
     <section class="admin-section">
         <h2>Servicios</h2>
         <p class="text-muted">Reinicio administrado: el servicio se detiene y Docker lo levanta de nuevo
@@ -64,9 +62,7 @@
         </div>
     </section>
 
-    <!-- ==================================================================
-         Configuración por servicio (desplegable)
-    =================================================================== -->
+    <!-- Configuración por servicio (desplegable) -->
     <details class="admin-section" th:each="s : ${secciones}">
         <summary>
             <span class="config-summary-title" th:text="${s.titulo}">Servicio</span>

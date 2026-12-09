@@ -11,13 +11,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Contrato "barato" del punto 27 del backlog: no hay un common-lib compartido con logística
- * (está desconectado del build), así que estos DTOs se mantienen a mano en los dos servicios con
- * los mismos nombres de campo por convención. Este test no lee el módulo de logística, pero fija
- * la forma exacta de lo que donaciones-service efectivamente publica, para que un rename o un
- * campo borrado de este lado falle acá en vez de en el primer "Failed to convert message".
- */
+/** Contrato "barato" del punto 27 del backlog: no hay un common-lib compartido con logística (está
+ * desconectado del build). */
 class EntregaDTOContractTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper();

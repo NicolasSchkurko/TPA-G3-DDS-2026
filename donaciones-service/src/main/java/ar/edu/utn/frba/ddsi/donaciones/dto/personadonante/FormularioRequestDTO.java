@@ -16,14 +16,14 @@ public class FormularioRequestDTO {
   @NotNull(message = "El formulario requiere el id del donante")
   private UUID idDonante;
 
-  // @Valid hace que cada BienResumenDTO de la lista también se valide (punto 22).
+  // @Valid hace que cada BienResumenDTO de la lista también se valide.
   @Valid
   private List<BienResumenDTO> bienes;
 
   private List<String> imagenes;
 
-  // Obligatoria: es la fechaEntrega que va a incentivos (punto 30) y la que usan
-  // SubAtendidos y NecesidadRecurrente para sus ventanas (punto 10).
+  // Obligatoria: es la fechaEntrega que va a incentivos y la que usan SubAtendidos y NecesidadRecurrente para
+  // sus ventanas.
   @NotNull(message = "El formulario requiere la fecha de realización")
   private LocalDate fechaRealizacion;
 }

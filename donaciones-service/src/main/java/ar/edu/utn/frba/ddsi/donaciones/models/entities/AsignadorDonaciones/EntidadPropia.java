@@ -14,10 +14,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Política que determina si una entidad beneficiaria pertenece al mismo usuario que el donante.
- * Se usa para impedir que una donación se asigne a la entidad propia.
- */
+/** Política que determina si una entidad beneficiaria pertenece al mismo usuario que el donante. Se usa para
+ * impedir que una donación se asigne a la entidad propia. */
 public final class EntidadPropia {
 
     private EntidadPropia() {

@@ -1,7 +1,4 @@
-/* =========================================================
-   DDSI · Dashboard de entidad
-   Mapa de fondo + drawers de necesidades y datos de entidad.
-   ========================================================= */
+/* DDSI · Dashboard de entidad Mapa de fondo + drawers de necesidades y datos de entidad. */
 (function () {
     "use strict";
 
@@ -13,7 +10,7 @@
     const mapError = document.getElementById("mapError");
     const mapRetry = document.getElementById("mapRetry");
 
-    /* ---------- Drawer izquierdo (necesidades) ---------- */
+    /* Drawer izquierdo (necesidades) */
     function setLeftCollapsed(collapsed) {
         if (!main) return;
         main.classList.toggle("sidebar-collapsed", collapsed);
@@ -42,7 +39,7 @@
         });
     }
 
-    /* ---------- Drawer derecho (datos de entidad) ---------- */
+    /* Drawer derecho (datos de entidad) */
     function setRightOpen(open, restoreFocus) {
         if (!rightPanel || !rightToggle) return;
         rightToggle.setAttribute("aria-expanded", String(open));
@@ -85,7 +82,7 @@
     /* Estado inicial */
     setLeftCollapsed(true);
 
-    /* ---------- Mapa + polling ---------- */
+    /* Mapa + polling */
     const data = window.ENTIDAD_SEGUIMIENTO || {};
     const pollingMs = window.ENTIDAD_POLLING_MS || 30000;
     const ctx = window.EntidadMap ? window.EntidadMap.create("map", data) : null;

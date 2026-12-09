@@ -1,7 +1,4 @@
-/* =========================================================
-   DDSI · Cabecera global
-   Menú de usuario: toggle, click afuera y Escape cierran.
-   ========================================================= */
+/* DDSI · Cabecera global Menú de usuario: toggle, click afuera y Escape cierran. */
 (function () {
     "use strict";
 

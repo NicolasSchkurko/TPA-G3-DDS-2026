@@ -12,10 +12,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * Una posición del ranking de un mes. No se edita. El nombre del donante está desnormalizado
- * para que el podio se lea sin cargar el perfil.
- */
+/** Una posición del ranking de un mes. No se edita. El nombre del donante está desnormalizado para que el
+ * podio se lea sin cargar el perfil. */
 @Getter
 @Entity
 @NoArgsConstructor

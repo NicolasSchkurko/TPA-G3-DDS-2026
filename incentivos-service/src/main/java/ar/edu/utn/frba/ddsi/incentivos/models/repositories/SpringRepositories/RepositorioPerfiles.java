@@ -21,10 +21,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-/**
- * Consultas sobre los perfiles de donante. Incluye los {@code countBy...} que usa el borrado
- * para decidir si es seguro.
- */
+/** Consultas sobre los perfiles de donante. Incluye los countBy... que usa el borrado para decidir si es seguro. */
 @Repository
 public interface RepositorioPerfiles extends JpaRepository<Perfil, UUID> {
 
@@ -38,10 +35,8 @@ public interface RepositorioPerfiles extends JpaRepository<Perfil, UUID> {
     })
     Optional<Perfil> findById(UUID idUsuario);
 
-    /**
-     * Perfil para el camino de donaciones: categoría y progreso, sin las insignias. El
-     * EntityGraph completo sigue disponible para las lecturas que arman el DTO de perfil.
-     */
+    /** Perfil para el camino de donaciones: categoría y progreso, sin las insignias. El EntityGraph completo
+     * sigue disponible para las lecturas que arman el DTO de perfil. */
     @EntityGraph(attributePaths = {
             "categoriaActual",
             "progresoMisionActual",
@@ -51,10 +46,7 @@ public interface RepositorioPerfiles extends JpaRepository<Perfil, UUID> {
     @Query("SELECT p FROM Perfil p WHERE p.idUsuario = :idUsuario")
     Optional<Perfil> findByIdParaDonacion(@Param("idUsuario") UUID idUsuario);
 
-    /**
-     * Progreso de la misión vigente. Devuelve el {@link ProgresoMision} entero porque el
-     * avance solo está ahí.
-     */
+    /** Progreso de la misión vigente. Devuelve el ProgresoMision entero porque el avance solo está ahí. */
     @Query("SELECT pm FROM Perfil p JOIN p.progresoMisionActual pm WHERE p.idUsuario = :idUsuario")
     Optional<ProgresoMision> obtenerProgresoMisionPorIdUsuario(@Param("idUsuario") UUID idUsuario);
 
@@ -92,11 +84,8 @@ public interface RepositorioPerfiles extends JpaRepository<Perfil, UUID> {
     @Query("SELECT p.idUsuario FROM Perfil p WHERE p.idUsuario IN :ids")
     List<UUID> buscarIdsExistentes(@Param("ids") Collection<UUID> ids);
 
-    /**
-     * Los perfiles cuya misión vigente exige constancia. La consulta no lleva {@code JOIN
-     * FETCH} para que Hibernate pueda paginar en SQL; las relaciones se hidratan con el
-     * {@code EntityGraph} y el {@code countQuery} va explícito.
-     */
+    /** Los perfiles cuya misión vigente exige constancia. La consulta no lleva JOIN FETCH para que Hibernate
+     * pueda paginar en SQL; las relaciones se hidratan con el EntityGraph y el countQuery va explícito. */
     @Query(value = "SELECT p FROM Perfil p "
             + "WHERE p.activo = true "
             + "AND p.progresoMisionActual.mision.reglaDeProgreso.constancia IS NOT NULL",
@@ -110,11 +99,7 @@ public interface RepositorioPerfiles extends JpaRepository<Perfil, UUID> {
     })
     Page<Perfil> buscarPerfilesConMisionQueRequiereConstancia(Pageable pageable);
 
-    /**
- * Pagina las insignias de un perfil, con la insignia traída en la misma consulta. Devuelve
- * {@link InsigniaObtenida} para poder ordenar por fecha de obtención; el {@code countQuery}
- * va aparte porque el fetch duplica filas.
- */
+    /** Pagina las insignias de un perfil, con la insignia traída en la misma consulta. */
 @Query(value = "SELECT io FROM Perfil p JOIN p.insigniasObtenidas io JOIN FETCH io.insignia "
         + "WHERE p.idUsuario = :idUsuario ORDER BY io.fechaObtencion DESC",
         countQuery = "SELECT COUNT(io) FROM Perfil p JOIN p.insigniasObtenidas io "
@@ -124,18 +109,8 @@ public interface RepositorioPerfiles extends JpaRepository<Perfil, UUID> {
             Pageable pageable
     );
 
-    /**
-     * Ranking del período: cuenta las misiones completadas durante el mes, sin depender de la
-     * categoría ni del total de donaciones. Las insignias del mes cubren finalizaciones cuyo
-     * evento no haya quedado marcado en la donación; se toma el mayor de ambos conteos para no
-     * duplicar misiones que sí tengan evento. Incluye a todos los perfiles activos, aunque no
-     * hayan completado misiones en el período: esos donantes quedan con 0 misiones y se
-     * desempatan por cantidad de donaciones del período, nombre e identificador.
-     * El corte de filas lo aplica el {@link Pageable}.
-     *
-     * @param inicio primer instante del mes, inclusive
-     * @param fin   primer instante del mes siguiente, exclusive
-     */
+    /** Ranking del período: cuenta las misiones completadas durante el mes, sin depender de la categoría ni del
+     * total de donaciones. */
     @Query("SELECT new ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingFilaDTO("
             + "p.idUsuario, p.nombreUsuario, "
             + "CASE WHEN "

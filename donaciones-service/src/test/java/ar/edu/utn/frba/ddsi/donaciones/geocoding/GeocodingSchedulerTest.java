@@ -22,10 +22,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Punto 75: el cron de backfill no debe correr indefinidamente ni marcar intentos cuando la
- * caída es de Georef y no de los datos. Punto 76: el scheduler solo habla con el gestor.
- */
+/** el cron de backfill no debe correr indefinidamente ni marcar intentos cuando la caída es de Georef y no
+ * de los datos. Punto 76: el scheduler solo habla con el gestor. */
 class GeocodingSchedulerTest {
 
     private GestorGeoref gestor;

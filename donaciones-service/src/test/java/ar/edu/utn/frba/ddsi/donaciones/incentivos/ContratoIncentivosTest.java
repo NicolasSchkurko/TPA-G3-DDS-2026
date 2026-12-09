@@ -61,15 +61,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/**
- * Contrato del payload que este servicio le manda a incentivos en
- * PATCH /api/perfiles/donacion/{idUsuario}.
- *
- * <p>El contrato real vive en incentivos-service
- * ({@code dto.Persona.ImpactoDonacionDTO}); acá se mira con una copia mínima del
- * lado receptor (ver punto 27: DTOs duplicados a mano). Si este test falla, la
- * asignación entera muere con un 400 del otro lado.
- */
+/** Contrato del payload que este servicio le manda a incentivos en PATCH /api/perfiles/donacion/{idUsuario}. */
 public class ContratoIncentivosTest {
 
     private final ObjectMapper mapper = com.fasterxml.jackson.databind.json.JsonMapper.builder()

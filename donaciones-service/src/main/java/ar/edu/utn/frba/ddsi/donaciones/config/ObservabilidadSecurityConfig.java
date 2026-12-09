@@ -17,10 +17,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.util.matcher.IpAddressMatcher;
 
-/**
- * Cadena exclusiva para /actuator/**. La cadena principal del servicio queda en @Order(2) y
- * sigue aplicando al resto de las rutas. Solo Prometheus y el propio contenedor leen las métricas.
- */
+/** Cadena exclusiva para /actuator/**. La cadena principal del servicio queda en @Order(2) y sigue aplicando
+ * al resto de las rutas. Solo Prometheus y el propio contenedor leen las métricas. */
 @Configuration
 public class ObservabilidadSecurityConfig {
 

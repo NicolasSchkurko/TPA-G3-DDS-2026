@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Punto 75: las coordenadas viajan en el DTO de ida y de vuelta. */
+/** las coordenadas viajan en el DTO de ida y de vuelta. */
 class DireccionDTOTest {
 
     private final Pais pais = new Pais("Argentina");

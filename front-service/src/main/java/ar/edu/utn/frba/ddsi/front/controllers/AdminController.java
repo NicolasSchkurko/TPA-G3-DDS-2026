@@ -105,9 +105,7 @@ public class AdminController {
         return "admin/admin-landing";
     }
 
-    // ---------------------------------------------------------------------
     // Configuraciones generales
-    // ---------------------------------------------------------------------
 
     public record SeccionConfig(String id, String titulo, String descripcion,
                                 List<ConfiguracionVista.Item> items, String error) {
@@ -446,10 +444,8 @@ public class AdminController {
         return "redirect:/admin/logistica#choferes";
     }
 
-    /**
-     * Dos vistas sobre la misma pantalla: por defecto el listado de rutas y, con
-     * {@code ?vista=no-recibidas}, las entregas rechazadas para revisar y reingresar.
-     */
+    /** Dos vistas sobre la misma pantalla: por defecto el listado de rutas y, con ?vista=no-recibidas, las
+     * entregas rechazadas para revisar y reingresar. */
     @GetMapping("/admin/rutas")
     public String mostrarRutas(@RequestParam(name = "vista", required = false) String vista,
                                Model model) {
@@ -520,15 +516,9 @@ public class AdminController {
         return "redirect:/admin/rutas?vista=no-recibidas";
     }
 
-    // ---------------------------------------------------------------------
     // Administración de donantes
-    // ---------------------------------------------------------------------
 
-    /**
-     * Listado completo de donantes. El filtro por nombre se resuelve en el navegador sobre esta
-     * misma tabla (ver donantes.js): el endpoint /api/personas/buscar del backend devuelve un único
-     * donante y no una lista, así que no sirve para un buscador incremental.
-     */
+    /** Listado completo de donantes. */
     @GetMapping("/admin/donantes")
     public String mostrarDonantes(@AuthenticationPrincipal OidcUser usuario, Model model) {
         agregarDatosDelAdmin(usuario, model);
@@ -602,10 +592,8 @@ public class AdminController {
         return reporte != null ? reporte : Map.of("estado", "DESCONOCIDO");
     }
 
-    /**
-     * Formulario de alta. Es una pantalla propia y no un modal porque son más de veinte campos más
-     * las secciones repetibles de medios de contacto y representantes: no entran en un diálogo.
-     */
+    /** Formulario de alta. Es una pantalla propia y no un modal porque son más de veinte campos más las
+     * secciones repetibles de medios de contacto y representantes: no entran en un diálogo. */
     @GetMapping("/admin/donantes/nuevo")
     public String nuevoDonante(@RequestParam(name = "volverA", required = false) String volverA,
                                @AuthenticationPrincipal OidcUser usuario,
@@ -620,10 +608,8 @@ public class AdminController {
         return "admin/donante-formulario";
     }
 
-    /**
-     * @param volverA pantalla a la que volver con el donante nuevo ya elegido. Lo manda el alta de
-     *                donación cuando el admin no reconoce al donador y lo registra desde ahí.
-     */
+    /** Pantalla a la que volver con el donante nuevo ya elegido. Lo manda el alta de donación cuando el admin no
+     * reconoce al donador y lo registra desde ahí. */
     @PostMapping("/admin/donantes/nuevo")
     public String crearDonante(@RequestParam(name = "volverA", required = false) String volverA,
                                @AuthenticationPrincipal OidcUser usuario,
@@ -654,11 +640,7 @@ public class AdminController {
         }
     }
 
-    /**
-     * Acepta un destino de vuelta sólo si es una ruta del panel de administración. El valor llega
-     * por query string, así que sin este filtro alcanzaría con cambiar la URL a mano para que el
-     * formulario redirija a un sitio externo después de guardar.
-     */
+    /** Acepta un destino de vuelta sólo si es una ruta del panel de administración. */
     private static String rutaInternaONull(String ruta) {
         if (ruta == null || ruta.isBlank()) {
             return null;
@@ -731,15 +713,9 @@ public class AdminController {
         return "redirect:/admin/donantes";
     }
 
-    // ---------------------------------------------------------------------
     // Administración de entidades beneficiarias
-    // ---------------------------------------------------------------------
 
-    /**
-     * Listado completo de entidades. El backend ya filtra las dadas de baja y devuelve las
-     * necesidades embebidas en cada entidad, así que el panel desplegable de necesidades se
-     * renderiza del lado del servidor sin un segundo request por fila.
-     */
+    /** Listado completo de entidades. */
     @GetMapping("/admin/entidades")
     public String mostrarEntidades(@AuthenticationPrincipal OidcUser usuario, Model model) {
         agregarDatosDelAdmin(usuario, model);
@@ -836,23 +812,10 @@ public class AdminController {
         return "redirect:/admin/entidades";
     }
 
-    // ---------------------------------------------------------------------
     // Administración de donaciones
-    // ---------------------------------------------------------------------
 
-    /**
-     * Dos vistas sobre la misma pantalla.
-     *
-     * <ul>
-     *   <li>Por defecto, todas las donaciones del sistema para actualizarlas, cambiarles el estado
-     *       o eliminarlas.</li>
-     *   <li>Con {@code ?vista=matchmaking}, sólo las que esperan asignación, cada una con el
-     *       ranking de entidades que propuso el asignador. Esa lista sale de
-     *       GET /api/donaciones/pendientes, que devuelve un resultado por donación en
-     *       PENDIENTE_ASIGNACION: el backend guarda el resultado y después cambia el estado, así
-     *       que las dos cosas van siempre juntas.</li>
-     * </ul>
-     */
+    /** Dos vistas sobre la misma pantalla. Por defecto, todas las donaciones del sistema para actualizarlas,
+     * cambiarles el estado o eliminarlas. */
     @GetMapping("/admin/donaciones")
     public String mostrarDonaciones(@RequestParam(name = "vista", required = false) String vista,
                                     @AuthenticationPrincipal OidcUser usuario,
@@ -883,12 +846,8 @@ public class AdminController {
         return "admin/donaciones";
     }
 
-    /**
-     * Alta de donación.
-     *
-     * @param donante id a preseleccionar. Lo usa la vuelta desde el alta de donante: si el admin
-     *                no reconocía al donador, lo registra y vuelve acá con el nuevo ya elegido.
-     */
+    /** Alta de donación. id a preseleccionar. Lo usa la vuelta desde el alta de donante: si el admin no
+     * reconocía al donador, lo registra y vuelve acá con el nuevo ya elegido. */
     @GetMapping("/admin/donaciones/nuevo")
     public String nuevaDonacion(@RequestParam(name = "donante", required = false) UUID donante,
                                 @AuthenticationPrincipal OidcUser usuario,
@@ -919,10 +878,8 @@ public class AdminController {
         }
     }
 
-    /**
-     * Pantalla de actualización. Incluye el cambio de estado con su motivo, que viaja por otro
-     * endpoint (PATCH) pero conceptualmente es parte de "actualizar la donación".
-     */
+    /** Pantalla de actualización. Incluye el cambio de estado con su motivo, que viaja por otro endpoint (PATCH)
+     * pero conceptualmente es parte de "actualizar la donación". */
     @GetMapping("/admin/donaciones/{id}/editar")
     public String editarDonacion(@PathVariable UUID id,
                                  @AuthenticationPrincipal OidcUser usuario,
@@ -968,11 +925,7 @@ public class AdminController {
         }
     }
 
-    /**
-     * Cambio de estado con justificación. El motivo es obligatorio acá aunque el backend lo acepte
-     * en null: queda asentado en el historial de la donación y es la única traza de por qué alguien
-     * la movió a mano.
-     */
+    /** Cambio de estado con justificación. */
     @PostMapping("/admin/donaciones/{id}/estado")
     public String cambiarEstadoDonacion(@PathVariable UUID id,
                                         @RequestParam(name = "nuevoEstado", required = false) String nuevoEstado,
@@ -1009,11 +962,7 @@ public class AdminController {
         return "redirect:/admin/donaciones";
     }
 
-    /**
-     * Dispara el asignador sobre todas las donaciones en depósito. Las que consigan al menos una
-     * necesidad compatible pasan a PENDIENTE_ASIGNACION y aparecen en la vista de matchmaking; las
-     * que no, se quedan en depósito y no generan ninguna propuesta.
-     */
+    /** Dispara el asignador sobre todas las donaciones en depósito. */
     @PostMapping("/admin/donaciones/matchmaking/ejecutar")
     public String ejecutarMatchmaking(RedirectAttributes redirect) {
         try {
@@ -1030,13 +979,8 @@ public class AdminController {
         return "redirect:/admin/donaciones?vista=matchmaking";
     }
 
-    /**
-     * Aprueba una propuesta del ranking: la donación queda asignada a esa entidad, se suma a su
-     * necesidad y sale publicada a logística.
-     *
-     * @param posicion posición 1-based de la propuesta elegida.
-     * @param entidad  razón social, sólo para el mensaje de confirmación.
-     */
+    /** Aprueba una propuesta del ranking: la donación queda asignada a esa entidad, se suma a su necesidad y
+     * sale publicada a logística. posición 1-based de la propuesta elegida. */
     @PostMapping("/admin/donaciones/{id}/asignar")
     public String asignarDonacion(@PathVariable UUID id,
                                   @RequestParam(name = "posicion", required = false) Integer posicion,
@@ -1061,10 +1005,8 @@ public class AdminController {
         return "redirect:/admin/donaciones?vista=matchmaking";
     }
 
-    /**
-     * Atributos del formulario de alta de donación: el comando y la lista de donantes entre los
-     * que elegir. Se mandan todos y el filtrado es en el navegador, igual que en /admin/donantes.
-     */
+    /** Atributos del formulario de alta de donación: el comando y la lista de donantes entre los que elegir. Se
+     * mandan todos y el filtrado es en el navegador, igual que en /admin/donantes. */
     private void prepararFormularioDonacion(Model model, FormularioDonacionDTO formulario) {
         if (formulario.getBienes() == null || formulario.getBienes().isEmpty()) {
             formulario.setBienes(new ArrayList<>(List.of(new BienDonacionDTO())));
@@ -1074,15 +1016,7 @@ public class AdminController {
         prepararCatalogoDeBienes(model);
     }
 
-    /**
-     * Catálogo de categorías y subcategorías para los selects de bienes.
-     *
-     * Va tal cual viene del backend, sin catálogo de respaldo escrito a mano (a diferencia de
-     * /entidad/necesidades, donde el alta sí puede crear subcategorías nuevas). Acá el backend
-     * rechaza toda subcategoría que no exista —ver GestorCatalogo.obtenerSubcategoriaExistente—
-     * así que ofrecer opciones inventadas sería ofrecer opciones que el alta va a rechazar. Si el
-     * catálogo viene vacío el formulario lo dice y manda a cargar una necesidad primero.
-     */
+    /** Catálogo de categorías y subcategorías para los selects de bienes. */
     private void prepararCatalogoDeBienes(Model model) {
         Map<String, List<String>> catalogo = donacionesClient.obtenerCatalogoCategorias();
         if (catalogo == null) {
@@ -1109,12 +1043,7 @@ public class AdminController {
                 + "para proponerle entidades.";
     }
 
-    /**
-     * Atributos comunes del formulario de donante: el comando y las filas repetibles ya cargadas.
-     * Las opciones de los combos (género, tipo jurídico, tipo de contacto) van escritas en la
-     * plantilla porque el value tiene que coincidir con el enum del backend pero la etiqueta que ve
-     * el admin no: ahí se muestra "Hombre", no "HOMBRE".
-     */
+    /** Atributos comunes del formulario de donante: el comando y las filas repetibles ya cargadas. */
     private void prepararFormulario(Model model,
                                     FormularioDonanteDTO formulario,
                                     List<MediosContactoDTO> medios,

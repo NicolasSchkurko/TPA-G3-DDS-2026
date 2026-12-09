@@ -12,10 +12,8 @@ public class ActividadDonanteScheduler {
         this.service = service;
     }
 
-    /**
-     * Revisión diaria de donantes inactivos. El horario y los días de inactividad se
-     * configuran desde {@code ConfiguracionJobsConfig}.
-     */
+    /** Revisión diaria de donantes inactivos. El horario y los días de inactividad se configuran desde
+     * ConfiguracionJobsConfig. */
     @Transactional(rollbackFor = Exception.class)
     public void revisarActividadDonantes(int diasInactividad) {
         service.revisarActividades(diasInactividad);

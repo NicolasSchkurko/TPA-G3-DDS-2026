@@ -8,13 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/**
- * Publica las notificaciones por Rabbit (el enunciado exige integración asíncrona por cola
- * entre los servicios de dominio y el de notificaciones).
- *
- * <p>Pasa por la outbox durable: si el broker está caído, el mensaje queda persistido y se
- * reintenta con backoff. La operación de dominio nunca se corta por una falla del broker.
- */
+/** Publica las notificaciones por Rabbit (el enunciado exige integración asíncrona por cola entre los
+ * servicios de dominio y el de notificaciones). */
 @Service
 public class NotificacionesClient {
 

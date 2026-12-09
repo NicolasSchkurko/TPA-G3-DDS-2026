@@ -16,10 +16,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Resuelve el catálogo compartido (país/provincia/ciudad y categoría/subcategoría).
- * Crear subcategorías es solo para necesidades; las donaciones usan una existente.
- */
+/** Resuelve el catálogo compartido (país/provincia/ciudad y categoría/subcategoría). Crear subcategorías es
+ * solo para necesidades; las donaciones usan una existente. */
 @Service
 public class GestorCatalogo {
 
@@ -79,10 +77,8 @@ public class GestorCatalogo {
                         new SubcategoriaBien(subNombre, categorias.obtenerOCrearCategoria(catNombre))));
     }
 
-    /**
- * Resuelve una subcategoría existente o falla. Es la vía de las donaciones: un typo no
- * debe crear una subcategoría paralela que deje la donación sin match.
- */
+    /** Resuelve una subcategoría existente o falla. Es la vía de las donaciones: un typo no debe crear una
+     * subcategoría paralela que deje la donación sin match. */
     @Transactional(readOnly = true)
     public SubcategoriaBien obtenerSubcategoriaExistente(String nombreCategoria, String nombreSubcategoria) {
         String subNombre = normalizar(nombreSubcategoria, null);

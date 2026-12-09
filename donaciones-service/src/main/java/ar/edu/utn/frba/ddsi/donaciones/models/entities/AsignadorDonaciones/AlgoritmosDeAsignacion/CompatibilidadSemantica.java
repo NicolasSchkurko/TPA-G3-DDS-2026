@@ -63,11 +63,8 @@ public class CompatibilidadSemantica implements AlgoritmoAsignacion {
 
     private double calcularScore(Necesidad necesidad, Donacion donacion,
                                  Integer cantidadRecibida) {
-        // cantidadFaltante() usa la misma ventana que esCompatibleCon()/estaSatisfecha(): para
-        // una NecesidadRecurrente eso es cantidadRecibidaEnPeriodo(), no el histórico completo.
-        // Antes medían contra columnas distintas: una recurrente ya llenada en el pasado quedaba
-        // "compatible" (período en 0) pero con score <= 0 (histórico ya cubierto), así que el
-        // filtro de la línea de arriba la descartaba para siempre.
+        // cantidadFaltante() usa la misma ventana que esCompatibleCon()/estaSatisfecha(): para una
+        // NecesidadRecurrente eso es cantidadRecibidaEnPeriodo(), no el histórico completo.
         int cantidadFaltante = cantidadRecibida == null
             ? necesidad.cantidadFaltante()
             : necesidad.cantidadFaltante(cantidadRecibida);

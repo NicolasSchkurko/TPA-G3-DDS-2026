@@ -15,15 +15,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Le avisa a incentivos-service lo que necesita saber.
- *
- * <p>Las rutas reales de incentivos son {@code POST /api/perfiles} y
- * {@code PATCH /api/perfiles/donacion/{idUsuario}}; difieren en método y en que una lleva
- * path variable. La propiedad apunta a la base del servicio y cada método compone su propio
- * sufijo (un cambio de puerto no requiere tocar rutas). Los errores se loguean con nivel y
- * URL antes de relanzar: un fallo de integración no debe confundirse con un noop.
- */
+/** Le avisa a incentivos-service lo que necesita saber. */
 @Service
 public class IncentivosClient {
 
@@ -38,11 +30,7 @@ public class IncentivosClient {
     /** Sufijo del alta en lote (hasta 500 perfiles por llamada). */
     private static final String RUTA_PERFILES_LOTE = "/api/perfiles/lote";
 
-    /**
-     * Sufijo del borrado en cascada por baja de donante, con el id del usuario como path
-     * variable. Es la variante interna de {@code DELETE /api/perfiles/sincronizacion/{idUsuario}}:
-     * la baja ya la autorizó donaciones-service antes de llegar acá.
-     */
+    /** Sufijo del borrado en cascada por baja de donante, con el id del usuario como path variable. */
     private static final String RUTA_PERFIL = "/api/perfiles/sincronizacion";
 
     private final RestTemplate restTemplate;
@@ -68,11 +56,8 @@ public class IncentivosClient {
         }
     }
 
-    /**
-     * Crea perfiles en lote. La importación CSV manda sus perfiles acá en bloques en vez de un
-     * POST por fila: mismos datos, 500 veces menos ida y vuelta. Un error de integración relanza;
-     * los perfiles que ya existían vienen como {@code yaExistian} (idempotente).
-     */
+    /** Crea perfiles en lote. La importación CSV manda sus perfiles acá en bloques en vez de un POST por fila:
+     * mismos datos, 500 veces menos ida y vuelta. */
     public ResultadoLotePerfilesDTO peticionCrearPerfilesEnLote(List<IDDTO> perfiles) {
         String url = url(RUTA_PERFILES_LOTE);
 
@@ -102,12 +87,8 @@ public class IncentivosClient {
         }
     }
 
-    /**
-     * Borra en incentivos el perfil del donante (y su historial de impacto de donaciones):
-     * {@code DELETE /api/perfiles/sincronizacion/{idUsuario}}. Lo llama {@code DonanteService} al dar
-     * de baja a un donante, para que no quede un perfil húerfano del otro lado. Idempotente del
-     * lado de incentivos, así que no hay que distinguir "no tenía perfil" de "se borró bien".
-     */
+    /** Borra en incentivos el perfil del donante (y su historial de impacto de donaciones): DELETE
+     * /api/perfiles/sincronizacion/{idUsuario}. */
     public void eliminarPerfil(UUID idUsuario) {
         String url = url(RUTA_PERFIL + "/" + idUsuario);
 
@@ -120,10 +101,8 @@ public class IncentivosClient {
         }
     }
 
-    /**
-     * Propaga la actualización del donante (nombreUsuario/role) a incentivos:
-     * {@code PUT /api/perfiles/sincronizacion/{idUsuario}}.
-     */
+    /** Propaga la actualización del donante (nombreUsuario/role) a incentivos: PUT
+     * /api/perfiles/sincronizacion/{idUsuario}. */
     public void actualizarPerfil(UUID idUsuario, IDDTO dto) {
         String url = url(RUTA_PERFIL + "/" + idUsuario);
 
@@ -136,13 +115,7 @@ public class IncentivosClient {
         }
     }
 
-    /**
-     * Quita la barra final para poder componer rutas sin duplicar separadores.
-     *
-     * <p>La propiedad puede venir como {@code http://host:8082} o
-     * {@code http://host:8082/}, y sin normalizar la primera ruta salía como
-     * {@code http://host:8082//api/perfiles}, que no matchea ningún mapping.
-     */
+    /** Quita la barra final para poder componer rutas sin duplicar separadores. */
     private String url(String ruta) {
         return incentivosUrl.replaceAll("/+$", "") + ruta;
     }

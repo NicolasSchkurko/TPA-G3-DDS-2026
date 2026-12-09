@@ -9,10 +9,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * La medalla que se otorga al completar una misión. No tiene setters: se modifica con
- * {@link #actualizar} cuando el admin edita la misión.
- */
+/** La medalla que se otorga al completar una misión. No tiene setters: se modifica con #actualizar cuando el
+ * admin edita la misión. */
 @Getter
 @Entity
 @NoArgsConstructor
@@ -41,11 +39,8 @@ public class Insignia {
         this.urlImagen = urlImagen;
     }
 
-    /**
-     * Dos insignias son la misma si tienen el mismo id. Comparar por id tolera los proxies
-     * de Hibernate: la fila puede venir como proxy en una colección y como entidad cargada
-     * en el argumento. Sin id (insignia nueva) solo vale la identidad de referencia.
-     */
+    /** Dos insignias son la misma si tienen el mismo id. Comparar por id tolera los proxies de Hibernate: la
+     * fila puede venir como proxy en una colección y como entidad cargada en el argumento. */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
@@ -62,10 +57,8 @@ public class Insignia {
         return Objects.hashCode(idInsignia);
     }
 
-    /**
-     * Actualiza los datos de la insignia que ya existe, para no dejar huérfanas las insignias
-     * obtenidas. Los campos en null se ignoran.
-     */
+    /** Actualiza los datos de la insignia que ya existe, para no dejar huérfanas las insignias obtenidas. Los
+     * campos en null se ignoran. */
     public void actualizar(String nombreNuevo, String descripcionNueva, String imagenNueva) {
         if (nombreNuevo != null) {
             this.nombre = nombreNuevo;

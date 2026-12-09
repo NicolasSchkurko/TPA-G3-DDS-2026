@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<!--
-  Página de error común. Spring Boot la usa para cualquier error que no maneje un controlador
-  (404, 500, un servicio caído...). Recibe status, error y path del ErrorController.
--->
+<!-- Página de error común. Spring Boot la usa para cualquier error que no maneje un controlador (404, 500, un servicio caído...). -->
 <html xmlns:th="http://www.thymeleaf.org" lang="es"
       th:with="codigo=${status != null ? status : 500},
                noEncontrada=${codigo == 404},

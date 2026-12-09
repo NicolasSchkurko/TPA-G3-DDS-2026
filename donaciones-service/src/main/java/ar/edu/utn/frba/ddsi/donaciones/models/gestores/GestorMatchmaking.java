@@ -15,10 +15,8 @@ public class GestorMatchmaking {
         this.repositorioDeResultadosMatchmaking=repositorioDeResultadosMatchmaking;
     }
 
-    /**
-     * Devuelve la propuesta que el operador eligio por su posicion, tal como la devolvio
-     * {@code GET /donaciones/pendientes}.
-     */
+    /** Devuelve la propuesta que el operador eligio por su posicion, tal como la devolvio GET
+     * /donaciones/pendientes. */
     public PropuestaAsignacion obtenerPropuestaSeleccionadaParaDonacion(UUID donacionId, Integer posicion){
         ResultadoMatchmaking resultado = repositorioDeResultadosMatchmaking
                 .findByDonacionId(donacionId)
@@ -26,10 +24,8 @@ public class GestorMatchmaking {
                         "No hay resultado de matchmaking para la donacion " + donacionId
                 ));
 
-        // posicion es 1-based: así la setean AlgoritmoAsignacion.extraerRanking y
-        // AsignadorDonaciones.obtenerInterseccion, y así la expone PropuestaAsignacionDTO al
-        // front. Indexar con get(posicion) desfasaba en uno: "la propuesta número 1" de la
-        // pantalla terminaba asignando la segunda de la lista.
+        // posicion es 1-based: la setean los algoritmos y la expone PropuestaAsignacionDTO.
+        // Indexar con get(posicion) desfasaba la selección en uno.
         int size = resultado.getPropuestasOrdenadas().size();
         if (posicion == null || posicion < 1 || posicion > size) {
             throw new IllegalArgumentException("Posición de propuesta inválida");

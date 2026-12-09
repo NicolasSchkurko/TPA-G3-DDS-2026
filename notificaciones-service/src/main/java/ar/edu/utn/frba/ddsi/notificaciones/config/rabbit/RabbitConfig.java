@@ -15,10 +15,8 @@ import org.springframework.retry.policy.SimpleRetryPolicy;
 
 import java.util.Map;
 
-/**
- * Topología del broker: el exchange, la cola y su dead letter. Si la cola ya existía sin los
- * argumentos de dead letter, hay que borrarla una vez (RabbitMQ no redeclara distinto).
- */
+/** Topología del broker: el exchange, la cola y su dead letter. Si la cola ya existía sin los argumentos de
+ * dead letter, hay que borrarla una vez (RabbitMQ no redeclara distinto). */
 @Configuration
 @EnableRabbit
 public class RabbitConfig {
@@ -85,12 +83,8 @@ public class RabbitConfig {
                 .with(RK_DONACION);
     }
 
-    /**
-     * Con el retry por defecto, {@link AmqpRejectAndDontRequeueException} se reintenta 3 veces
-     * (gastando llamadas a n8n) recién después de agotar los intentos va a la DLQ. Marcarlo como
-     * no reintentable hace que los errores permanentes (4xx, datos inválidos) vayan directo a la
-     * DLQ, y los transitorios (red/timeout/5xx) sigan reintentándose.
-     */
+    /** Con el retry por defecto, AmqpRejectAndDontRequeueException se reintenta 3 veces (gastando llamadas a
+     * n8n) recién después de agotar los intentos va a la DLQ. */
     @Bean
     public RabbitRetryTemplateCustomizer retryNoReintentaErroresPermanentes(
             @Value("${spring.rabbitmq.listener.simple.retry.max-attempts:3}") int maxIntentos) {

@@ -7,10 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Identidad vinculada a un correo electrónico: perfiles de donante, entidad
- * y administrador que comparten ese mismo contacto.
- */
+/** Identidad vinculada a un correo electrónico: perfiles de donante, entidad y administrador que comparten
+ * ese mismo contacto. */
 @Getter
 @Setter
 public class IdentidadDTO {

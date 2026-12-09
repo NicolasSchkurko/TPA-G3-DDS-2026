@@ -36,8 +36,8 @@ class SecuenciaCategoriaTest {
         @Test
         @DisplayName("crear en una posición baja todas las que están desde ahí para arriba")
         void crearDesplazaHaciaAbajoDesdeLaPosicionNueva() {
-            // Con 10 categorías, meter una en la 3 tiene que correr a las que estaban de la 3
-            // en adelante. El máximo va porque el gestor valida el rango (punto 31).
+            // Con 10 categorías, meter una en la 3 tiene que correr a las que estaban de la 3 en adelante. El máximo va
+            // porque el gestor valida el rango.
             secuencia.desplazarParaCrear(repo, 3, 10);
 
             verify(repo).desplazarHaciaAbajoDesde(3);

@@ -11,10 +11,8 @@ import java.util.Properties;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Verifica que las credenciales de la base no tengan defaults en el código ni en los
- * `.env` versionados; la comprobación es estructural para no escribir secretos.
- */
+/** Verifica que las credenciales de la base no tengan defaults en el código ni en los `.env` versionados; la
+ * comprobación es estructural para no escribir secretos. */
 @DisplayName("La configuracion no deja credenciales por defecto")
 class ConfiguracionArranqueTest {
 
@@ -43,12 +41,7 @@ class ConfiguracionArranqueTest {
         }
     }
 
-    /**
-     * La clave tiene que estar en la variable de entorno y no en el archivo.
-     *
-     * <p>Esto es mas fuerte que "no hay default": exige que la propiedad diga exactamente
-     * {@code ${DB_...}}, o sea que el valor solo pueda venir de afuera.
-     */
+    /** La clave tiene que estar en la variable de entorno y no en el archivo. */
     @Test
     @DisplayName("Las credenciales apuntan a la variable de entorno, sin default ni valor fijo")
     void lasCredencialesVienenDeLaVariableDeEntorno() throws IOException {

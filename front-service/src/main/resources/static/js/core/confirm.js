@@ -1,9 +1,5 @@
-/* =========================================================
-   DDSI · Confirmaciones en modal
-   Reemplaza a window.confirm: cualquier <form data-confirm="...">
-   abre el modal antes de enviarse. Opcionales:
-   data-confirm-title, data-confirm-ok y data-confirm-tone="danger".
-   ========================================================= */
+/* DDSI · Confirmaciones en modal Reemplaza a window.confirm: cualquier <form data-confirm="..."> abre el
+ * modal antes de enviarse. */
 (function () {
     "use strict";
 

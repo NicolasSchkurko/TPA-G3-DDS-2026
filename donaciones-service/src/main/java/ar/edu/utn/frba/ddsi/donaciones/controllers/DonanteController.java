@@ -32,7 +32,6 @@ public class DonanteController {
     this.donanteService = donanteService;
   }
 
-  // CREATE (C)
   @Operation(summary = "Crear/registrar nuevo donante")
   @PostMapping
   public ResponseEntity<?> registrarDonante(@RequestBody PersonaDonanteDTO dto) {
@@ -44,7 +43,6 @@ public class DonanteController {
     }
   }
 
-  // READ (R) - Obtener todas
   @Operation(summary = "Obtener todos los donantes")
   @GetMapping
   public ResponseEntity<Page<PersonaDonanteDTO>> obtenerTodas(
@@ -53,14 +51,12 @@ public class DonanteController {
     return ResponseEntity.ok(donanteService.listarTodas(pageable));
   }
 
-  // READ (R) - Búsqueda por ID
   @Operation(summary = "Obtener donante por id")
   @GetMapping("/{id}")
   public ResponseEntity<PersonaDonanteDTO> obtenerDonantePorId(@PathVariable UUID id) {
     return ResponseEntity.ok(donanteService.buscarPorId(id));
   }
 
-  // READ (R) - Búsqueda por nombre mediante QueryParam
   @Operation(summary = "Obtener donante por nombre")
   @GetMapping("/buscar")
   public ResponseEntity<PersonaDonanteDTO> buscarDonantePorNombre(@RequestParam String nombre) {
@@ -71,7 +67,6 @@ public class DonanteController {
     return ResponseEntity.ok(resultado);
   }
 
-  // UPDATE (U)
   @Operation(summary = "Actualizar donante por id")
   @PutMapping("/{id}")
   public ResponseEntity<PersonaDonanteDTO> actualizarDonante(@PathVariable UUID id, @RequestBody PersonaDonanteDTO dto) {
@@ -79,7 +74,6 @@ public class DonanteController {
     return ResponseEntity.ok(actualizada);
   }
 
-  // DELETE (D)
   @Operation(summary = "Eliminar donante por id")
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> eliminarDonante(@PathVariable UUID id) {
@@ -119,7 +113,7 @@ public class DonanteController {
     return ResponseEntity.ok(donanteService.obtenerReporteImportacion(importId));
   }
 
-  // --- ENDPOINTS DE MEDIOS DE CONTACTO ---
+  // ENDPOINTS DE MEDIOS DE CONTACTO
   @Operation(summary = "Obtener medios de contacto de donante")
   @GetMapping("/{id}/medios-contacto")
   public ResponseEntity<List<MediosContactoDTO>> obtenerMediosContacto(@PathVariable UUID id) {

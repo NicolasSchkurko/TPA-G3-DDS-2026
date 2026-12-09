@@ -43,23 +43,15 @@ public class PublicacionesN8nService {
         }
     }
 
-    /**
-     * Persiste el evento en la transaccion activa que tambien guarda el perfil.
-     *
-     * @param publicacion contenido a publicar
-     */
+    /** Persiste el evento en la transaccion activa que tambien guarda el perfil. contenido a publicar */
     @Transactional
     public void encolar(PerfilPublicacionDTO publicacion) {
         repositorio.save(new PublicacionPendienteN8n(publicacion, LocalDateTime.now()));
         publicaciones.get("encolada").increment();
     }
 
-    /**
-     * Reclama una publicacion disponible y confirma el lease antes de llamar a n8n.
-     *
-     * @param ahora instante usado para buscar y fijar el lease
-     * @return publicacion reclamada, si hay una disponible
-     */
+    /** Reclama una publicacion disponible y confirma el lease antes de llamar a n8n. instante usado para buscar
+     * y fijar el lease publicacion reclamada, si hay una disponible */
     @Transactional
     public Optional<PublicacionReclamada> reclamarSiguiente(LocalDateTime ahora) {
         return repositorio.buscarSiguienteParaEnviar(ahora, PageRequest.of(0, 1)).stream()
@@ -71,10 +63,8 @@ public class PublicacionesN8nService {
                 });
     }
 
-    /**
-     * Extiende el lease de una publicación ya entregada a n8n que espera el callback
-     * asíncrono con la imagen. Sin esto, el scheduler la reenviaría al vencer el lease.
-     */
+    /** Extiende el lease de una publicación ya entregada a n8n que espera el callback asíncrono con la imagen.
+     * Sin esto, el scheduler la reenviaría al vencer el lease. */
     @Transactional
     public void esperarCallback(UUID id) {
         repositorio.findById(id).ifPresent(publicacion ->
@@ -88,24 +78,15 @@ public class PublicacionesN8nService {
                 .map(PublicacionPendienteN8n::getIdInsignia);
     }
 
-    /**
-     * Elimina una publicacion que n8n confirmo.
-     *
-     * @param id identificador de la fila enviada
-     */
+    /** Elimina una publicacion que n8n confirmo. identificador de la fila enviada */
     @Transactional
     public void confirmar(UUID id) {
         repositorio.deleteById(id);
         publicaciones.get("confirmada").increment();
     }
 
-    /**
-     * Libera el lease y agenda el siguiente intento con espera exponencial acotada.
-     *
-     * @param id identificador de la fila fallida
-     * @param ahora instante de referencia
-     * @param error detalle retornado por el cliente HTTP
-     */
+    /** Libera el lease y agenda el siguiente intento con espera exponencial acotada. identificador de la fila
+     * fallida instante de referencia detalle retornado por el cliente HTTP */
     @Transactional
     public void reintentar(UUID id, LocalDateTime ahora, String error) {
         PublicacionPendienteN8n publicacion = repositorio.findById(id)

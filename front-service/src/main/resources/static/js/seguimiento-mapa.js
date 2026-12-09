@@ -1,7 +1,4 @@
-/* =========================================================
-   DonaTrack · Mapa completo de una ruta
-   Paradas, depósito y ubicación del camión sobre el recorrido.
-   ========================================================= */
+/* DonaTrack · Mapa completo de una ruta Paradas, depósito y ubicación del camión sobre el recorrido. */
 (function () {
     "use strict";
 

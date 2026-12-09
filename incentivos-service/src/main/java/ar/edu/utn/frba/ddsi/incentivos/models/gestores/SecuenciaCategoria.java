@@ -4,23 +4,13 @@ import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.Re
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/**
- * Mantiene la secuencia de posiciones de las categorías sin huecos ni repeticiones,
- * desplazando en bloque las que quedan de la posición movida en adelante.
- */
+/** Mantiene la secuencia de posiciones de las categorías sin huecos ni repeticiones, desplazando en bloque
+ * las que quedan de la posición movida en adelante. */
 @Component
 public class SecuenciaCategoria {
 
-    /**
-     * Corrige la secuencia cuando una categoría cambia de posición. Si no tenía posición
-     * (se creó sin ella), la incorpora como un alta. Una posición fuera de rango es un
-     * error, no un "no hacer nada".
-     *
-     * @param posicionMaxima la posición más alta realmente ocupada.
-     * @throws IllegalArgumentException si la posición está fuera de {@code [1, max]}, o de
-     *                                  {@code [1, max + 1]} cuando la categoría no tenía
-     *                                  posición.
-     */
+    /** Corrige la secuencia cuando una categoría cambia de posición. Si no tenía posición (se creó sin ella), la
+     * incorpora como un alta. Una posición fuera de rango es un error, no un "no hacer nada". */
     public void desplazarParaActualizar(RepositorioCategorias repo,
                                         Integer posicionAnterior,
                                         Integer posicionNueva,
@@ -46,14 +36,8 @@ public class SecuenciaCategoria {
         }
     }
 
-    /**
-     * Rechaza una posición fuera de rango. El tope es {@code max + 1} en el alta y {@code max}
-     * en la edición.
-     *
-     * @param posicionMaxima el límite superior real, o {@code null} si no hay categorías con
-     *                       posición
-     * @param esAlta         si la posición es para una categoría nueva
-     */
+    /** Rechaza una posición fuera de rango. El tope es max + 1 en el alta y max en la edición. el límite
+     * superior real, o null si no hay categorías con posición si la posición es para una categoría nueva */
     private void verificarPosicionEnRango(Integer posicion, Integer posicionMaxima, boolean esAlta) {
         int maxima = posicionMaximaOpcero(posicionMaxima);
         int tope = esAlta ? maxima + 1 : maxima;
@@ -77,12 +61,8 @@ public class SecuenciaCategoria {
         return posicionMaxima == null ? 0 : posicionMaxima;
     }
 
-    /**
-     * Deja libre la posición de una categoría nueva, bajando las que están de ahí para
-     * arriba. El tope es {@code max + 1} porque la categoría nueva hace una más.
-     *
-     * @throws IllegalArgumentException si la posición está fuera de {@code [1, max + 1]}
-     */
+    /** Deja libre la posición de una categoría nueva, bajando las que están de ahí para arriba. El tope es max +
+     * 1 porque la categoría nueva hace una más. */
     public void desplazarParaCrear(RepositorioCategorias repo,
                                     Integer posicionNueva,
                                     Integer posicionMaxima) {

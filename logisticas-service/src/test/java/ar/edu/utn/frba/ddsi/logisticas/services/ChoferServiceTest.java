@@ -51,7 +51,7 @@ class ChoferServiceTest {
         service = new ChoferService(repoChoferes, new GestorChoferes(repoChoferes, repoCamiones));
     }
 
-    // --- delete ---
+    // delete
 
     @Test
     @DisplayName("Borrar un chofer que existe aplica baja lógica, desvincula camión y no tira excepción")
@@ -124,7 +124,7 @@ class ChoferServiceTest {
         assertThat(actualizado.getEmail()).isEqualTo("nuevo@ddsi.local");
     }
 
-    // --- paginación ---
+    // paginación
 
     @Test
     @DisplayName("Se pagina con el filtro de activos en la query, no en memoria")

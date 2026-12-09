@@ -10,10 +10,8 @@ import org.springframework.context.annotation.Configuration;
 
 import java.nio.charset.StandardCharsets;
 
-/**
- * Converter JSON sin {@code __TypeId__}: publica con Jackson y al recibir entrega el body crudo, para
- * no acoplar el módulo a las clases del productor.
- */
+/** Converter JSON sin __TypeId__: publica con Jackson y al recibir entrega el body crudo, para no acoplar el
+ * módulo a las clases del productor. */
 @Configuration
 public class MessageConverterConfig {
 

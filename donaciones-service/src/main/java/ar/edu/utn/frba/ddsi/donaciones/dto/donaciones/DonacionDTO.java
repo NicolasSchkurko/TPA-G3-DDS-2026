@@ -30,7 +30,7 @@ public class DonacionDTO {
   private LocalDate fechaEntrega;
   private Integer cantidadTotalBienes;
   private List<String> imagenes = new ArrayList<>();
-  // Cascada de validación (punto 22): cada BienResumenDTO de la lista se valida también.
+  // Cascada de validación: cada BienResumenDTO de la lista se valida también.
   @Valid
   private List<BienResumenDTO> bienes;
 

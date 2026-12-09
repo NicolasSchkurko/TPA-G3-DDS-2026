@@ -27,13 +27,7 @@ public class DonacionDestacadaController {
         this.service = service;
     }
 
-    /**
-     * Devuelve las donaciones destacadas, sin datos personales.
-     *
-     * @param limite     cantidad de donaciones; si se omite se usa la property configurada
-     * @param estrategia criterio de selección; si se omite se usa la property configurada
-     * @return lista de donaciones sin datos personales, con caché de 5 minutos
-     */
+    /** Devuelve las donaciones destacadas, sin datos personales. */
     @Operation(summary = "Obtener donaciones destacadas",
             description = "Donaciones entregadas según la estrategia elegida: "
                     + "'mision' (completaron una misión, por fecha), "

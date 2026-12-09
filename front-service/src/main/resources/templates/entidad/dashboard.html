@@ -20,7 +20,7 @@
 <main class="map-main sidebar-collapsed" id="contenido" tabindex="-1">
     <h1 class="visually-hidden" th:text="${entidad != null ? entidad.razonSocial + ' — Mi entidad' : 'Mi entidad'}">Mi entidad</h1>
 
-    <!-- ============ Drawer izquierdo: necesidades ============ -->
+    <!-- Drawer izquierdo: necesidades -->
     <aside class="donor-sidebar" id="necesidadesPanel" aria-label="Necesidades de la entidad"
            aria-hidden="true" inert>
         <header class="sidebar-heading">
@@ -75,7 +75,7 @@
         <span class="map-corner-toggle-label">Necesidades</span>
     </button>
 
-    <!-- ============ Mapa de entregas activas ============ -->
+    <!-- Mapa de entregas activas -->
     <section class="beneficiary-map" aria-label="Mapa con las entregas activas de tu entidad">
         <div id="map" class="ddsi-map" role="application"
              aria-label="Mapa interactivo. Muestra tu entidad y los camiones con entregas asignadas."></div>

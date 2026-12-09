@@ -14,18 +14,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Locale;
 
-/**
- * Bandeja de avisos de la entidad: combina la actividad derivada del estado de las
- * donaciones y entregas con las notificaciones reales enviadas por notificaciones-service.
- * El estado leído/no leído se guarda en la sesión HTTP del usuario (no persistente).
- */
+/** Bandeja de avisos de la entidad: combina la actividad derivada del estado de las donaciones y entregas
+ * con las notificaciones reales enviadas por notificaciones-service. */
 public final class NotificacionesDerivadasService {
 
-    /**
-     * Aviso de la bandeja.
-     * {@code origen}: "actividad" (derivado del estado de donaciones/entregas) o
-     * "sistema" (enviado por notificaciones-service). {@code meta} resume medio y estado.
-     */
+    /** Aviso de la bandeja. origen: "actividad" (derivado del estado de donaciones/entregas) o "sistema"
+     * (enviado por notificaciones-service). meta resume medio y estado. */
     public record Notificacion(String id, String tipo, String titulo, String detalle,
                                String fecha, String idDonacion, boolean leida,
                                String origen, String meta) {}

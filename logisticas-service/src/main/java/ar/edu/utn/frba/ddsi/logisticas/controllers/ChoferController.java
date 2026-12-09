@@ -30,7 +30,7 @@ public class ChoferController {
         this.choferService = choferService;
     }
 
-    // --- CRUD ---
+    // CRUD
 
     @Operation(summary = "Listar choferes activos de forma paginada")
     @GetMapping
@@ -94,7 +94,7 @@ public class ChoferController {
         return ResponseEntity.noContent().build();
     }
 
-    // --- OPERACIONES DE NEGOCIO ---
+    // OPERACIONES DE NEGOCIO
 
     @Operation(summary = "Actualizar la disponibilidad de un chofer")
     @ApiResponses(value = {

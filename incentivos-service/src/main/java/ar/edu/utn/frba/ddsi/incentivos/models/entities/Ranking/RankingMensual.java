@@ -15,10 +15,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * El ranking de un mes ya publicado. Es un snapshot: una vez generado no se recalcula. No
- * tiene setters; el período se fija al construir.
- */
+/** El ranking de un mes ya publicado. Es un snapshot: una vez generado no se recalcula. No tiene setters; el
+ * período se fija al construir. */
 @Getter
 @Entity
 @NoArgsConstructor

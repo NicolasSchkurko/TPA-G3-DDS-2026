@@ -17,10 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Endpoints de métricas agregadas de solo lectura: totales por período y evolución histórica.
- * Se calculan sobre los impactos copiados por {@code donaciones-service}.
- */
+/** Endpoints de métricas agregadas de solo lectura: totales por período y evolución histórica. Se calculan
+ * sobre los impactos copiados por donaciones-service. */
 @RestController
 @RequestMapping("/api/metricas")
 @Tag(name = "Métricas",
@@ -32,7 +30,7 @@ public class MetricaController {
         this.service = service;
     }
 
-    // ========== MÉTRICAS POR PERÍODO ==========
+    // MÉTRICAS POR PERÍODO
     @Operation(
         summary = "Obtener métricas de donaciones por período",
         description = "Devuelve datos agregados (cantidad, total, categorías) para que el frontend realice comparaciones entre períodos."
@@ -56,7 +54,7 @@ public class MetricaController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // ========== ACTIVIDAD HISTÓRICA ==========
+    // ACTIVIDAD HISTÓRICA
     @Operation(
         summary = "Obtener evolución histórica de actividad del perfil",
         description = "Retorna un registro completo de la evolución y actividad del usuario en el sistema, incluyendo donaciones, misiones completadas y cambios de categoría."

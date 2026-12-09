@@ -44,10 +44,9 @@ public class DonacionesServiceApplication {
         @Value("${http.client.connect-timeout-seconds:5}") int connectTimeoutSeconds,
         @Value("${http.client.read-timeout-seconds:10}") int readTimeoutSeconds
     ) {
-        // La factory default (HttpURLConnection) no soporta PATCH: el avance de donación a
-        // incentivos es PATCH y con ella responde con "Invalid HTTP method: PATCH". El
-        // HttpClient del JDK soporta PATCH sin dependencias extra.
-        // Punto 49: Timeouts explícitos para no colgar hilos ni listeners ante indisponibilidad.
+        // La factory default (HttpURLConnection) no soporta PATCH: el avance de donación a incentivos es PATCH y
+        // con ella responde con "Invalid HTTP method: PATCH". El HttpClient del JDK soporta PATCH sin dependencias
+        // extra.
         HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(connectTimeoutSeconds))
             .build();
@@ -60,12 +59,7 @@ public class DonacionesServiceApplication {
             .build();
     }
 
-    /**
-     * Pool de las importaciones CSV: 2 concurrentes y cola acotada de 8.
-     * Configurado con hilos no-daemon y apagado ordenado (graceful shutdown) que espera
-     * hasta 30 segundos a que las tareas en vuelo completen antes de destruir el DataSource
-     * y cerrar el contexto de la aplicación.
-     */
+    /** Pool de las importaciones CSV: 2 concurrentes y cola acotada de 8. */
     @Bean
     public ThreadPoolTaskExecutor taskExecutorImportacion() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();

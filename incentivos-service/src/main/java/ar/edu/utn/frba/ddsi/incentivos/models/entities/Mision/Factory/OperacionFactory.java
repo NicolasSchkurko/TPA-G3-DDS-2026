@@ -11,24 +11,15 @@ import java.util.List;
 import java.util.Locale;
 import org.springframework.stereotype.Component;
 
-/**
- * Elige y construye la subclase de {@link Operacion} según el tipo que pidió el admin,
- * validando los parámetros de cada una.
- */
+/** Elige y construye la subclase de Operacion según el tipo que pidió el admin, validando los parámetros de
+ * cada una. */
 @Component
 public class OperacionFactory {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    /**
-     * Construye la operación.
-     *
-     * @param tipoOperacion   el texto del tipo, sin distinguir mayúsculas.
-     * @param progresoObjetivo cuántas donaciones hacen falta, siempre mayor a cero.
-     * @param cantidad        parámetro de las operaciones que comparan contra un número.
-     * @param valor           parámetro de las operaciones que comparan contra un texto.
-     * @throws DatosInvalidosException si falta un parámetro o no se reconoce el tipo.
-     */
+    /** Construye la operación. el texto del tipo, sin distinguir mayúsculas. cuántas donaciones hacen falta,
+     * siempre mayor a cero. parámetro de las operaciones que comparan contra un número. */
     public Operacion conseguirOperacion(
             String tipoOperacion,
             Integer progresoObjetivo,

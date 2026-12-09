@@ -28,6 +28,5 @@ public class Ciudad {
     public Ciudad(String nombre, Provincia provincia){
         this.nombre = nombre;
         this.provincia = provincia;
-        /*preguntar */
     }
 }

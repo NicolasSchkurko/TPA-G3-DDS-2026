@@ -1,14 +1,9 @@
-/* =========================================================
-   DDSI · Polling ligero con pausa cuando la pestaña no está visible
-   ========================================================= */
+/* DDSI · Polling ligero con pausa cuando la pestaña no está visible */
 (function () {
     "use strict";
 
-    /**
-     * Ejecuta `fn()` cada `intervaloMs`. Se pausa automáticamente
-     * cuando la pestaña no está visible y reanuda al volver.
-     * Devuelve una función para detener el polling.
-     */
+    /** Ejecuta `fn()` cada `intervaloMs`. Se pausa automáticamente cuando la pestaña no está visible y reanuda
+     * al volver. Devuelve una función para detener el polling. */
     function watch(fn, intervaloMs) {
         let timer = null;
         let activo = true;

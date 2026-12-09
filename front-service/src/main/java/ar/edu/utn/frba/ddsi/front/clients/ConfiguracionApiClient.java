@@ -7,10 +7,8 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-/**
- * Cliente hacia los endpoints {@code /api/config} de cada servicio. Cada servicio guarda y
- * valida su propia configuracion; el front solo agrega y muestra.
- */
+/** Cliente hacia los endpoints /api/config de cada servicio. Cada servicio guarda y valida su propia
+ * configuracion; el front solo agrega y muestra. */
 @Component
 public class ConfiguracionApiClient {
 

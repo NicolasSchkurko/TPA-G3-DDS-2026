@@ -12,12 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Callback asíncrono de n8n (P6): el webhook responde un ACK al instante y este
- * endpoint recibe el resultado cuando termina el procesamiento (AI Horde puede
- * tardar minutos). Con el éxito se actualiza la imagen de la insignia y se
- * confirma la fila del outbox; con el fallo se agenda el reintento.
- */
+/** Callback asíncrono de n8n (P6): el webhook responde un ACK al instante y este endpoint recibe el
+ * resultado cuando termina el procesamiento (AI Horde puede tardar minutos). */
 @RestController
 @RequestMapping("/api/publicaciones")
 public class PublicacionResultadoController {

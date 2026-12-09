@@ -22,10 +22,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Alta, edición, consulta y borrado de misiones. Editar solo reinicia el avance si cambió el
- * criterio de completado, y borrar exige que nadie la haya completado ni la esté haciendo.
- */
+/** Alta, edición, consulta y borrado de misiones. Editar solo reinicia el avance si cambió el criterio de
+ * completado, y borrar exige que nadie la haya completado ni la esté haciendo. */
 @Service
 public class MisionService {
     private final RepositorioMisiones repoMisiones;
@@ -68,10 +66,7 @@ public class MisionService {
         return MisionDTO.desdeEntidad(mision);
     }
 
-    /**
-     * Crea una misión a partir del DTO del admin. La traducción a regla y operación la hace
-     * {@link MisionFactory}.
-     */
+    /** Crea una misión a partir del DTO del admin. La traducción a regla y operación la hace MisionFactory. */
     @Transactional
     public MisionDTO crearMision(UUID idAdmin, MisionDTO dto) {
         Mision mision = construirMision(idAdmin, dto);
@@ -79,10 +74,8 @@ public class MisionService {
         return MisionDTO.desdeEntidad(mision);
     }
 
-    /**
-     * Edita una misión. Si cambia lo que el donante tiene que cumplir, reinicia el avance a
-     * todos los que estaban en ella.
-     */
+    /** Edita una misión. Si cambia lo que el donante tiene que cumplir, reinicia el avance a todos los que
+     * estaban en ella. */
     @Transactional
     public MisionDTO actualizarMision(UUID idAdmin, UUID idMision, MisionDTO dto) {
 
@@ -103,10 +96,8 @@ public class MisionService {
         return MisionDTO.desdeEntidad(actualizada);
     }
 
-    /**
-     * Borra una misión, salvo que alguien la haya completado o la esté haciendo: las
-     * insignias ya otorgadas la referencian.
-     */
+    /** Borra una misión, salvo que alguien la haya completado o la esté haciendo: las insignias ya otorgadas la
+     * referencian. */
     @Transactional
     public void eliminarMision(UUID idAdmin, UUID idMision) {
 
@@ -138,10 +129,7 @@ public class MisionService {
         repoMisiones.delete(mision);
     }
 
-    /**
-     * Traduce el DTO a la entidad. Valida los nulls que Bean Validation no cubre cuando se
-     * llama desde código.
-     */
+    /** Traduce el DTO a la entidad. Valida los nulls que Bean Validation no cubre cuando se llama desde código. */
     private Mision construirMision(UUID idAdmin, MisionDTO dto) {
         ReglaDTO regla = dto.getRegla();
         if (regla == null) {

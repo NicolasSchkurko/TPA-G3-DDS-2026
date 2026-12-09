@@ -2,10 +2,8 @@ package ar.edu.utn.frba.ddsi.incentivos.dto.Persona;
 
 import lombok.Getter;
 
-/**
- * Lo único del perfil visible públicamente: nombre de usuario y categoría. Es un DTO acotado
- * porque el endpoint es {@code permitAll()}.
- */
+/** Lo único del perfil visible públicamente: nombre de usuario y categoría. Es un DTO acotado porque el
+ * endpoint es permitAll(). */
 @Getter
 public class PerfilPublicoDTO {
 

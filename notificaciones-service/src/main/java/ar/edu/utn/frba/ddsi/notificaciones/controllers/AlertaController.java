@@ -12,10 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Receptor de alertas de Alertmanager. Queda detras del filtro de IP interna y no se
- * publica fuera de la red Docker.
- */
+/** Receptor de alertas de Alertmanager. Queda detras del filtro de IP interna y no se publica fuera de la
+ * red Docker. */
 @RestController
 @RequestMapping("/api/notificaciones/alerta")
 @Tag(name = "Alertas del sistema", description = "Webhook interno para convertir alertas de observabilidad en notificaciones.")

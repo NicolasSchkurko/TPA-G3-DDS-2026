@@ -41,6 +41,5 @@ public class Whatsapp extends MedioDeContacto {
     @Override
     public void enviarMensaje(Mensaje mensaje) {
         super.enviarMensaje(mensaje);
-        //enviarNotificacion(tipo, "Notificación", mensaje.getTexto(), numeroDeTelefono);
     }
 }

@@ -7,11 +7,8 @@ import lombok.Setter;
 import java.io.Serializable;
 import java.util.UUID;
 
-/**
- * Lo que este servicio publica en el broker para notificaciones. Los nombres de los campos
- * tienen que coincidir con los del receptor. {@code Serializable} y constructor sin
- * argumentos porque los necesita {@code Jackson2JsonMessageConverter}.
- */
+/** Lo que este servicio publica en el broker para notificaciones. Los nombres de los campos tienen que
+ * coincidir con los del receptor. */
 @Getter
 @Setter
 @NoArgsConstructor

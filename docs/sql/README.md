@@ -27,25 +27,25 @@ Con el stack de `docker-compose.local.yml` levantado:
 
 ```bash
 # MySQL (root local: root / root)
-docker compose -f docker-compose.local.yml exec -T mysql \
+docker compose -f docker-compose.yml -f docker-compose.local.yml exec -T mysql \
     mysql -uroot -proot < docs/sql/donaciones-estructura.sql
-docker compose -f docker-compose.local.yml exec -T mysql \
+docker compose -f docker-compose.yml -f docker-compose.local.yml exec -T mysql \
     mysql -uroot -proot < docs/sql/donaciones-datos-prueba.sql
 
-docker compose -f docker-compose.local.yml exec -T mysql \
+docker compose -f docker-compose.yml -f docker-compose.local.yml exec -T mysql \
     mysql -uroot -proot < docs/sql/incentivos-estructura.sql
-docker compose -f docker-compose.local.yml exec -T mysql \
+docker compose -f docker-compose.yml -f docker-compose.local.yml exec -T mysql \
     mysql -uroot -proot < docs/sql/incentivos-datos-prueba.sql
 
-docker compose -f docker-compose.local.yml exec -T mysql \
+docker compose -f docker-compose.yml -f docker-compose.local.yml exec -T mysql \
     mysql -uroot -proot < docs/sql/notificaciones-estructura.sql
-docker compose -f docker-compose.local.yml exec -T mysql \
+docker compose -f docker-compose.yml -f docker-compose.local.yml exec -T mysql \
     mysql -uroot -proot < docs/sql/notificaciones-datos-prueba.sql
 
 # MongoDB
-docker compose -f docker-compose.local.yml exec -T mongodb \
+docker compose -f docker-compose.yml -f docker-compose.local.yml exec -T mongodb \
     mongosh --quiet logistica < docs/sql/logistica-estructura.js
-docker compose -f docker-compose.local.yml exec -T mongodb \
+docker compose -f docker-compose.yml -f docker-compose.local.yml exec -T mongodb \
     mongosh --quiet logistica < docs/sql/logistica-datos-prueba.js
 ```
 

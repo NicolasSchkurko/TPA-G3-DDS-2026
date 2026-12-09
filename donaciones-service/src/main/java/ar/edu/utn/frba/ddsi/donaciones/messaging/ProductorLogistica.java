@@ -12,10 +12,8 @@ import java.util.Comparator;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Publica las donaciones asignadas hacia logística por el exchange consistent-hash,
- * con el menor id como clave de partición para preservar el orden por donación.
- */
+/** Publica las donaciones asignadas hacia logística por el exchange consistent-hash, con el menor id como
+ * clave de partición para preservar el orden por donación. */
 @Component
 public class ProductorLogistica {
 
@@ -30,18 +28,14 @@ public class ProductorLogistica {
         this.rabbitTemplate = rabbitTemplate;
     }
 
-    /**
-     * Publica la donación asignada para que logisticas la planifique.
-     *
-     * @throws org.springframework.amqp.AmqpException si el broker no acepta el mensaje
-     */
+    /** Publica la donación asignada para que logisticas la planifique. org.springframework.amqp.AmqpException si
+     * el broker no acepta el mensaje */
     public void publicarDonacionAsignada(EntregaDTO entrega) {
         String particion = claveDeParticion(entrega);
 
-        // Al exchange del hash, NO al topic. Este es el que reparte por shard y es el unico que
-        // mira el encabezado de particion. Publicar al topic deja el mensaje en el binding viejo
-        // de la cola unica, que ya no tiene consumidor: la donacion se pierde en silencio y no
-        // hay error ni warning en ningun lado.
+        // Al exchange del hash, NO al topic. Este es el que reparte por shard y es el unico que mira el encabezado
+        // de particion. Publicar al topic deja el mensaje en el binding viejo de la cola unica, que ya no tiene
+        // consumidor: la donacion se pierde en silencio y no hay error ni warning en ningun lado.
         rabbitTemplate.convertAndSend(
                 RabbitMQConfig.EXCHANGE_INTEGRACION_HASH,
                 RabbitMQConfig.RK_NUEVA_DONACION,
@@ -60,13 +54,8 @@ public class ProductorLogistica {
                 RabbitMQConfig.RK_NUEVA_DONACION, particion);
     }
 
-    /**
-     * Clave de partición del mensaje: el menor de los ids de donación que trae.
-     *
-     * <p>Es estable para el mismo conjunto de donaciones, que es lo que hay que particionar. Y
-     * si el contrato llegara a ser un mensaje por donación, este método pasa a particionar por
-     * esa donación sin tocar nada más.
-     */
+    /** Clave de partición del mensaje: el menor de los ids de donación que trae. Es estable para el mismo
+     * conjunto de donaciones, que es lo que hay que particionar. */
     private String claveDeParticion(EntregaDTO entrega) {
         if (entrega == null
                 || entrega.getDonacionResumen() == null

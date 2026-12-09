@@ -122,10 +122,8 @@ public class NotificadorService {
         return repositorioNotificaciones.findById(id);
     }
 
-    /**
-     * Anonimiza la dirección de contacto de las notificaciones de un usuario dado de baja.
-     * Devuelve la cantidad de filas actualizadas. No borra registros.
-     */
+    /** Anonimiza la dirección de contacto de las notificaciones de un usuario dado de baja. Devuelve la cantidad
+     * de filas actualizadas. No borra registros. */
     public int anonimizarDirecciones(Collection<String> direcciones) {
         if (direcciones == null) return 0;
         Set<String> normalizadas = direcciones.stream()
@@ -148,10 +146,8 @@ public class NotificadorService {
         productorNotificaciones.enviar(notificacion);
     }
 
-    /**
-     * Reclama el envío de un aviso en una transacción corta: toma el lock de la fila, la pasa a
-     * ENVIANDO y commitea. La llamada HTTP a n8n queda fuera de la transacción.
-     */
+    /** Reclama el envío de un aviso en una transacción corta: toma el lock de la fila, la pasa a ENVIANDO y
+     * commitea. La llamada HTTP a n8n queda fuera de la transacción. */
     @Transactional
     public Optional<Notificacion> reclamarParaEnvio(UUID id, String medioDeContacto,
                                                     String direccionDeContacto) {

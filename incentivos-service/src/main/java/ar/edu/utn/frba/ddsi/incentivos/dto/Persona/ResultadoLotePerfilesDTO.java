@@ -5,10 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * Resultado de un alta en lote. Los perfiles que ya existían no son un error: hace idempotente
- * reintentar una importación parcial.
- */
+/** Resultado de un alta en lote. Los perfiles que ya existían no son un error: hace idempotente reintentar
+ * una importación parcial. */
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor

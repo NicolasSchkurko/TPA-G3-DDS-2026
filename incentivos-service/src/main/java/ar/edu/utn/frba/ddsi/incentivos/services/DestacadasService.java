@@ -40,13 +40,7 @@ public class DestacadasService {
         this.limitePredeterminado = limitePredeterminado;
     }
 
-    /**
-     * Devuelve las donaciones destacadas según la estrategia y el límite pedidos.
-     *
-     * @param limite      cantidad solicitada; {@code null} usa el valor configurado
-     * @param estrategia  criterio de selección; {@code null} o vacío usa el configurado
-     * @return lista vacía si no hay donaciones que cumplan el criterio
-     */
+    /** Devuelve las donaciones destacadas según la estrategia y el límite pedidos. */
     @Transactional(readOnly = true)
     public List<DonacionDestacadaDTO> obtenerDestacadas(Integer limite, String estrategia) {
         int efectivo = limite == null

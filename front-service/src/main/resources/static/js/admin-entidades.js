@@ -1,24 +1,11 @@
-/**
- * Pantalla "Administrar entidades" (/admin/entidades).
- *
- *  - Buscador incremental: filtra las filas ya renderizadas a medida que se escribe, sin recargar
- *    la página ni esperar un click. El listado completo viene del servidor en el HTML inicial.
- *  - Flecha desplegable: cada fila esconde un panel con las necesidades de esa entidad, que ya
- *    vienen renderizadas en el HTML (GET /api/entidades las devuelve embebidas), así que abrir y
- *    cerrar es puro DOM: no hay request al desplegar.
- *  - Confirmación antes de dar de baja una entidad.
- *
- * El alta y la edición viven en /admin/entidades/nuevo y /admin/entidades/{id}/editar; ese
- * formulario no necesita JS porque no tiene secciones repetibles ni bloques condicionales.
- */
+/** Pantalla "Administrar entidades" (/admin/entidades). Buscador incremental: filtra las filas ya
+ * renderizadas a medida que se escribe, sin recargar la página ni esperar un click. */
 (function () {
     'use strict';
 
     const filas = Array.from(document.querySelectorAll('.fila-entidad'));
 
-    // ------------------------------------------------------------------
     // Flecha que despliega las necesidades
-    // ------------------------------------------------------------------
 
     /** Abre o cierra el panel de una fila y deja la flecha y el aria-expanded en sintonía. */
     function alternar(fila, abrir) {
@@ -56,9 +43,7 @@
         });
     });
 
-    // ------------------------------------------------------------------
     // Buscador por razón social (filtrado en vivo)
-    // ------------------------------------------------------------------
     const buscador = document.getElementById('buscadorEntidades');
     const botonLimpiar = document.getElementById('limpiarBusqueda');
     const sinResultados = document.getElementById('sinResultados');
@@ -118,9 +103,7 @@
         });
     }
 
-    // ------------------------------------------------------------------
     // Confirmación de borrado (el modal lo abre core/confirm.js)
-    // ------------------------------------------------------------------
     document.querySelectorAll('.form-eliminar').forEach(function (formulario) {
         const fila = formulario.closest('.fila-entidad');
         const nombre = fila ? fila.getAttribute('data-nombre') : 'esta entidad';

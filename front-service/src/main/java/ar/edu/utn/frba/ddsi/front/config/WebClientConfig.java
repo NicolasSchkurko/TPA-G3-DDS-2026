@@ -9,10 +9,8 @@ import org.springframework.web.client.RestTemplate;
 
 import java.time.Duration;
 
-/**
- * Clientes HTTP del front. Se construyen con los builders auto-configurados de Boot
- * para que hereden la observabilidad (spans cliente + propagacion del trace context).
- */
+/** Clientes HTTP del front. Se construyen con los builders auto-configurados de Boot para que hereden la
+ * observabilidad (spans cliente + propagacion del trace context). */
 @Configuration
 public class WebClientConfig {
 

@@ -1,8 +1,5 @@
-/* =========================================================
-   DDSI · Mapa Leaflet compartido del portal de entidad
-   Marcador de entidad + camiones con popup y polling.
-   Si Leaflet no carga, muestra un mensaje en lugar de romperse.
-   ========================================================= */
+/* DDSI · Mapa Leaflet compartido del portal de entidad Marcador de entidad + camiones con popup y polling.
+ * Si Leaflet no carga, muestra un mensaje en lugar de romperse. */
 (function () {
     "use strict";
 

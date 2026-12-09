@@ -8,10 +8,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.NecesidadRecu
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Repositorio Spring Data JPA para Necesidad.
- * RepositorioDeNecesidades actúa como fachada sobre esta interfaz (ver RepositorioDeEntidadesBeneficiarias).
- */
+/** Repositorio Spring Data JPA para Necesidad. RepositorioDeNecesidades actúa como fachada sobre esta
+ * interfaz (ver RepositorioDeEntidadesBeneficiarias). */
 public interface RepositorioDeNecesidades extends JpaRepository<Necesidad, UUID> {
 
     default Necesidad guardar(Necesidad necesidad) {

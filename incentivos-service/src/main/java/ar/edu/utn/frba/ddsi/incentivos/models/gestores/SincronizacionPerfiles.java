@@ -19,10 +19,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Reacomoda a los donantes de una categoría cuando su secuencia de misiones cambia, y
- * reinicia el avance de los que estaban en una misión cuyo criterio cambió.
- */
+/** Reacomoda a los donantes de una categoría cuando su secuencia de misiones cambia, y reinicia el avance de
+ * los que estaban en una misión cuyo criterio cambió. */
 @Slf4j
 @Service
 public class SincronizacionPerfiles {
@@ -38,13 +36,8 @@ public class SincronizacionPerfiles {
         this.repositorioPerfiles = repositorioPerfiles;
     }
 
-    /**
-     * Corre a todos los donantes de la categoría a la misión que les toca según la posición
-     * nueva.
-     *
-     * @param posicionesAnteriores dónde estaba cada misión antes del cambio, con su id como
-     *                             clave.
-     */
+    /** Corre a todos los donantes de la categoría a la misión que les toca según la posición nueva. dónde estaba
+     * cada misión antes del cambio, con su id como clave. */
     @Transactional
     public void actualizarMisionesPorCambioDeCategoria(
             Categoria categoria,
@@ -115,16 +108,8 @@ public class SincronizacionPerfiles {
         }
     }
 
-    /**
-     * La misión que le corresponde a un donante que estaba en una posición que ya no existe:
-     * busca la más cercana por debajo, y si no hay, la primera. {@code null} solo si la
-     * categoría quedó vacía. Al crear un {@code ProgresoMision} nuevo pierde el avance de la
-     * misión que se le sacó.
-     *
-     * @param posiciones     las misiones de la categoría con su posición, ya cargadas
-     * @param posicionAnterior la posición que tenía la misión del donante
-     * @return la misión que le toca ahora, o {@code null} solo si la categoría quedó vacía
-     */
+    /** La misión que le corresponde a un donante que estaba en una posición que ya no existe: busca la más
+     * cercana por debajo, y si no hay, la primera. null solo si la categoría quedó vacía. */
     private Mision misionMasCercana(Map<Integer, Mision> misionesPorPosicion, int posicionAnterior) {
         // Caso normal: la posición sigue existiendo y le toca la misma de siempre.
         if (misionesPorPosicion.containsKey(posicionAnterior)) {
@@ -143,11 +128,8 @@ public class SincronizacionPerfiles {
                         .orElse(null));
     }
 
-    /**
-     * Reinicia el avance de todos los que están en una misión, porque su criterio cambió.
-     * Delega en {@code ProgresoMision.reiniciarProgreso} para limpiar también los valores
-     * observados, no solo el contador.
-     */
+    /** Reinicia el avance de todos los que están en una misión, porque su criterio cambió. Delega en
+     * ProgresoMision.reiniciarProgreso para limpiar también los valores observados, no solo el contador. */
     @Transactional
     public void reiniciarProgresoDeMision(UUID idMision) {
         Pageable pagina = PageRequest.of(0, TAMANO_BLOQUE_SINCRONIZACION,

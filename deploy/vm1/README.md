@@ -1,72 +1,43 @@
-# vm1-infra — Deploy P0 (stack completo)
+# vm1 — capa de presentación (front, Caddy, Keycloak, uploader y Grafana)
 
-> RabbitMQ ya no corre en infra-2: está en CloudAMQP (AMQPS 5671). Las
-> referencias a `10.0.0.83:5672` en este documento son históricas; el host,
-> vhost y TLS salen del `.env` de cada servicio.
+Host del VCN `vcn-tpa`. Acá viven la entrada pública y la identidad; los
+servicios de dominio corren en infra 1 (donaciones y logísticas) y en Azure
+(incentivos y notificaciones).
 
-Stack completo (front + 5 servicios + grpc-proxy + caddy) en una sola VM del
-VCN `vcn-tpa`, apuntando a la infraestructura existente de `infra-2`.
-
-## Datos del host (P0)
+## Datos del host
 
 | Dato | Valor |
 |---|---|
 | Instancia | `vm1-infra` (Oracle A1.Flex 2 OCPU / 12 GB, Ubuntu 24.04) |
-| IP pública | `134.65.30.226` (ephemeral: persistente mientras no se detenga; reservar antes de P2/P3) |
+| IP pública | `134.65.30.226` (ephemeral: si la instancia se recrea, cambia) |
 | IP privada VCN | `10.0.0.4` |
-| infra-2 privada | `10.0.0.83` (MySQL `:3306`, RabbitMQ `:5672`, Caddy `:443` para `auth`/`n8n`) |
-| Dominio del front | `https://tpa.donatrk.duckdns.org` (Caddy + Let's Encrypt; fallback `https://tpa.134.65.30.226.nip.io`) |
+| Dominio del front | `https://tpa.donatrk.duckdns.org` |
 | Ruta en la VM | `~/tpa-app` (rsync del repo) |
 
-## Lección clave: no hay hairpin a la IP pública propia
+## Qué corre acá
 
-Desde una VM del VCN **no se puede** llegar a la IP pública de otra VM del
-mismo VCN (`144.33.2.80`): MySQL/RabbitMQ por IP pública dan timeout y las
-llamadas internas a `auth.*.nip.io`/`n8n.*.nip.io` fallan. Solución aplicada:
-
-1. `DB_URL` y `RABBITMQ_HOST` de los `.env` → IP **privada** de infra-2 (`10.0.0.83`).
-2. `docker-compose.override.yml` con `extra_hosts` para resolver los dominios
-   `auth.144.33.2.80.nip.io` / `n8n.144.33.2.80.nip.io` a `10.0.0.83`
-   (el TLS sigue válido: SNI/certificados no cambian).
-
-## Keycloak
-
-- El cliente `front-service` del realm `ddsi` tiene agregadas explícitamente
-  `https://tpa.134.65.30.226.nip.io/*` y `.../login/oauth2/code/keycloak`.
-- Ojo: el wildcard `https://*.nip.io/*` **no** matchea (Keycloak solo acepta
-  comodín al final del path) — por eso hubo que agregar la URI explícita.
-
-## Comandos
-
-**Usar siempre el script** (idempotente; el rsync **no pisa** los `.env`/override de la VM):
-
-```bash
-./deploy/vm1/deploy.sh        # rsync de código + patches de red idempotentes + compose up -d
-```
-
-Manual (solo referencia):
-
-```bash
-ssh ubuntu@134.65.30.226 'cd ~/tpa-app && sudo docker compose ps'
-for s in front:8080 incentivos:8082 notificaciones:8083 donaciones:8084 logisticas:8086; do
-  n=${s%%:*}; p=${s##*:}; docker exec tpa-app-$n-service-1 curl -s http://localhost:$p/actuator/health/readiness; echo " $n"
-done
-```
-
-> ⚠️ No hacer `rsync --delete` sin excluir `.env`: pisa las IPs privadas del VCN
-> y el sitio vuelve a fallar por hairpin.
+| Componente | Contenedor | Función |
+|---|---|---|
+| `front-service` | `tpa-app-front-service-1` | Interfaz web y OAuth2 contra Keycloak |
+| Caddy | `tpa-app-caddy-1` | TLS, rate limit y gateway de todos los subdominios |
+| Envoy | `tpa-app-grpc-proxy-1` | Proxy gRPC front → infra 1 (mTLS/SPIFFE en el front) |
+| Keycloak | `tpa-keycloak-vm1` | Realm `ddsi`, temas y registro de usuarios |
+| Uploader | `tpa-uploads` | Imágenes de donaciones (compatible con catbox) |
+| Grafana | `tpa-grafana` | Dashboards; compose aparte (`deploy/vm1/grafana.yml`) |
+| Alloy | `alloy` | Recolector de logs hacia Loki en infra 1 |
+| Autoheal | `tpa-autoheal` | Reinicia contenedores con `autoheal=true` si falla el liveness |
 
 ## Dominio unificado (DuckDNS)
 
-Todos los hostnames públicos cuelgan de `donatrk.duckdns.org` (DuckDNS apunta
-cualquier sub-subdominio a la IP de vm1) y entran por el Caddy de vm1:
+Todos los hostnames públicos cuelgan de `donatrk.duckdns.org` y DuckDNS los
+resuelve a la IP de vm1. Caddy reparte el tráfico:
 
 | Hostname | Destino |
 |---|---|
-| `tpa.donatrk.duckdns.org` | front-service (local) |
-| `auth.donatrk.duckdns.org` | Keycloak (local) |
-| `img.donatrk.duckdns.org` | uploader (local) |
-| `grafana.donatrk.duckdns.org` | Grafana (local) |
+| `tpa.donatrk.duckdns.org` | front-service local |
+| `auth.donatrk.duckdns.org` | Keycloak local |
+| `img.donatrk.duckdns.org` | uploader local |
+| `grafana.donatrk.duckdns.org` | Grafana local |
 | `donaciones.donatrk.duckdns.org` | infra 1 (`10.0.0.83:443`, TLS+SNI) |
 | `logisticas.donatrk.duckdns.org` | infra 1 |
 | `tempo.donatrk.duckdns.org` / `loki.donatrk.duckdns.org` | infra 1 |
@@ -74,6 +45,50 @@ cualquier sub-subdominio a la IP de vm1) y entran por el Caddy de vm1:
 | `notificaciones.donatrk.duckdns.org` | Azure |
 | `n8n.donatrk.duckdns.org` | Azure |
 
-El Caddyfile mantiene también los vhosts `*.134.65.30.226.nip.io` como
-fallback. Keycloak usa `KC_HOSTNAME=https://auth.donatrk.duckdns.org`, y el
-client `front-service` del realm acepta redirect URIs de ambos dominios.
+El Caddyfile conserva además los vhosts `*.134.65.30.226.nip.io` como
+fallback. Keycloak usa `KC_HOSTNAME=https://auth.donatrk.duckdns.org`.
+
+## Red: no hay hairpin a la IP pública propia
+
+Desde una VM del VCN **no se puede** llegar a la IP pública de otra VM del
+mismo VCN. Las llamadas internas van por IP privada:
+
+1. El front resuelve los vhosts de infra 1 a `10.0.0.83` con `extra_hosts`
+   (`docker-compose.override.yml`, generado por el script de deploy).
+2. Envoy habla gRPC contra `10.0.0.83:19091` (donaciones) y `10.0.0.83:19090`
+   (logísticas) en `plain` dentro de la VCN.
+3. Keycloak se consume internamente como `keycloak:8080` y el navegador por
+   `auth.donatrk.duckdns.org`.
+
+El script de deploy **no pisa** `.env` ni `docker-compose.override.yml`: son
+config del host, no del repo.
+
+## Comandos
+
+Usar siempre el script (idempotente):
+
+```bash
+./deploy/vm1/deploy.sh
+```
+
+El script hace rsync del código, ajusta la config del host (dominio, Keycloak,
+uploader, Grafana, IP privada del front), genera el override, elimina los
+servicios async duplicados y recrea Caddy/front/Envoy/Keycloak/uploads.
+
+Verificación:
+
+```bash
+ssh ubuntu@134.65.30.226 'cd ~/tpa-app && sudo docker compose ps'
+ssh ubuntu@134.65.30.226 \
+  'sudo docker exec tpa-app-front-service-1 curl -fsS http://localhost:8080/actuator/health/readiness'
+```
+
+> No hacer `rsync --delete` sin excluir `.env` y el override: se pierden las
+> IPs privadas del VCN y el sitio vuelve a fallar por hairpin.
+
+## Keycloak
+
+- El cliente `front-service` del realm `ddsi` acepta los redirect URIs de
+  `tpa.donatrk.duckdns.org` y de `localhost` (desarrollo).
+- El cliente `grafana` acepta `grafana.donatrk.duckdns.org`.
+- `deploy.sh` actualiza ambos clientes de forma idempotente con `kcadm.sh`.

@@ -2,13 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.dto.georef;
 
 import java.util.List;
 
-/**
- * Contrato mínimo con la API Georef de datos.gob.ar.
- *
- * <p>Solo se modelan los campos que usa el servicio. El endpoint de direcciones acepta
- * consultas individuales por GET y lotes por POST; acá se usa siempre el POST, incluso para
- * una sola dirección, para tener un único camino de parseo.
- */
+/** Contrato mínimo con la API Georef de datos.gob.ar. Solo se modelan los campos que usa el servicio. */
 public final class GeorefDTOs {
 
     private GeorefDTOs() {
@@ -18,10 +12,8 @@ public final class GeorefDTOs {
     public record Lote(List<Consulta> direcciones) {
     }
 
-    /**
-     * Una consulta. {@code max = 1} pide solo el mejor resultado por dirección, que es lo que
-     * recomienda la documentación para lotes y además mantiene el orden de la respuesta.
-     */
+    /** Una consulta. max = 1 pide solo el mejor resultado por dirección, que es lo que recomienda la
+     * documentación para lotes y además mantiene el orden de la respuesta. */
     public record Consulta(String direccion, String provincia, String localidad, int max) {
         public static Consulta de(String direccion, String provincia, String localidad) {
             return new Consulta(direccion, provincia, localidad, 1);

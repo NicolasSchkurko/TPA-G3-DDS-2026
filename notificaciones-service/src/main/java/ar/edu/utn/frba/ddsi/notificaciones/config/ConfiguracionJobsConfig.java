@@ -8,10 +8,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.TaskScheduler;
 
-/**
- * Programa el reintento de notificaciones con el intervalo guardado en la configuracion.
- * El cambio de intervalo se aplica al reiniciar el servicio.
- */
+/** Programa el reintento de notificaciones con el intervalo guardado en la configuracion. El cambio de
+ * intervalo se aplica al reiniciar el servicio. */
 @Configuration
 public class ConfiguracionJobsConfig {
 

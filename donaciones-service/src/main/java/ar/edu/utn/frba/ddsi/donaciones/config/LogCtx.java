@@ -2,16 +2,8 @@ package ar.edu.utn.frba.ddsi.donaciones.config;
 
 import org.slf4j.MDC;
 
-/**
- * Contexto de negocio para los logs. Agrega pares clave=valor al MDC y los limpia al cerrar,
- * para que todas las lineas de la operacion lleven los mismos tags.
- *
- * <pre>
- * try (LogCtx ctx = LogCtx.de("donacion", id, "entidad", entidadId)) {
- *     ...
- * }
- * </pre>
- */
+/** Contexto de negocio para los logs. Agrega pares clave=valor al MDC y los limpia al cerrar, para que todas
+ * las lineas de la operacion lleven los mismos tags. */
 public final class LogCtx implements AutoCloseable {
 
     private static final String CLAVE = "ctx";

@@ -19,11 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Consolida el seguimiento de donantes y entidades. La ubicación del camión no es GPS:
- * se calcula a partir de la parada actual de la ruta (primera parada con paquetes sin
- * entregar) y del depósito fijo configurado en logística.
- */
+/** Consolida el seguimiento de donantes y entidades. */
 @Service
 public class SeguimientoService {
 

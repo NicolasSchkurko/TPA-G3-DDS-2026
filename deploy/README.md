@@ -14,7 +14,7 @@ de los tests de los cinco servicios Spring.
 | Observabilidad | `deploy/observability/` | Prometheus, Grafana, Loki, Tempo y Alertmanager. |
 | Alloy | `deploy/alloy/` | Recolección de logs de Docker hacia Loki. |
 | Autoheal | `autoheal` en los compose de cada host | Watchdog de Docker: reinicia los servicios con label `autoheal=true` si falla su liveness. |
-| Hosts / composes | `deploy/vm1/`, `deploy/infra1/`, `deploy/azure/`, `deploy/infra2-obs/` | Compose y README por host. |
+| Hosts / composes | `deploy/vm1/`, `deploy/infra1/`, `deploy/azure/`, `deploy/infra2-obs/` | vm1: presentación e identidad; infra 1: donaciones, logísticas y observabilidad; Azure: datos y async. |
 
 ## Cómo se despliega
 

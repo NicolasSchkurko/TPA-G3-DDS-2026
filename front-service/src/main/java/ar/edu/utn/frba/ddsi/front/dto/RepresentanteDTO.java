@@ -4,10 +4,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Representante de una persona jurídica, tal como lo devuelve donaciones-service.
- * Los numéricos son wrappers porque el formulario de administración puede dejarlos vacíos.
- */
+/** Representante de una persona jurídica, tal como lo devuelve donaciones-service. Los numéricos son
+ * wrappers porque el formulario de administración puede dejarlos vacíos. */
 @Getter
 @Setter
 @NoArgsConstructor

@@ -1,7 +1,4 @@
-/* =========================================================
-   DDSI · Seguimiento en vivo
-   Mapa + lista de camiones + "última actualización" relativa.
-   ========================================================= */
+/* DDSI · Seguimiento en vivo Mapa + lista de camiones + "última actualización" relativa. */
 (function () {
     "use strict";
 

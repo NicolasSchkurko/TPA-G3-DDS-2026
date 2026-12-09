@@ -1,12 +1,10 @@
-/* =========================================================
-   DDSI · Necesidades: filtros, catálogo y modal de alta/edición
-   ========================================================= */
+/* DDSI · Necesidades: filtros, catálogo y modal de alta/edición */
 (function () {
     "use strict";
 
     const CATALOGO = (window.CATALOGO && typeof window.CATALOGO === "object") ? window.CATALOGO : {};
 
-    /* ---------- Filtros del listado ---------- */
+    /* Filtros del listado */
     const grid = document.getElementById("needGrid");
     const cards = grid ? Array.from(grid.querySelectorAll(".need-card")) : [];
     const filterText = document.getElementById("filterText");
@@ -49,7 +47,7 @@
 
     aplicarFiltros();
 
-    /* ---------- Datalists del catálogo ---------- */
+    /* Datalists del catálogo */
     const categorias = Object.keys(CATALOGO);
     const catCategorias = document.getElementById("catCategorias");
     const catSubcategorias = document.getElementById("catSubcategorias");
@@ -79,7 +77,7 @@
 
     if (inputCategoria) inputCategoria.addEventListener("input", repoblarSubcategorias);
 
-    /* ---------- Modal alta / edición ---------- */
+    /* Modal alta / edición */
     const modal = document.getElementById("necesidadModal");
     const form = document.getElementById("necesidadForm");
     const modalTitle = document.getElementById("necesidadModalTitle");
@@ -292,7 +290,7 @@
         if (event.key === "Escape" && modal && !modal.hidden) cerrarModal();
     });
 
-    /* ---------- Modal de confirmación de baja ---------- */
+    /* Modal de confirmación de baja */
     const confirmModal = document.getElementById("confirmModal");
     const confirmForm = document.getElementById("confirmForm");
     let lastFocusedConfirm = null;

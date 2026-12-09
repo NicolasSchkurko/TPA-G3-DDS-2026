@@ -24,18 +24,11 @@ public class NecesidadDTO {
     /** Bienes ya entregados que cuentan para esta necesidad en su ventana vigente. */
     private Integer cantidadRecibida;
 
-    /**
-     * Construye la Necesidad de dominio a partir del DTO.
-     * La SubcategoriaBien se recibe ya resuelta (buscada o creada previamente,
-     * ver RepositorioDeSubcategoriasDeBienes.obtenerOCrearSubcategoria) para no duplicar entradas
-     * del catálogo de Bienes en cada alta.
-     */
+    /** Construye la Necesidad de dominio a partir del DTO. */
     public Necesidad toDomain(SubcategoriaBien subcategoria) {
         // cantidadObjetivo/plazoEnDias nulos o no positivos no pueden llegar a persistirse:
-        // Necesidad.cantidadObjetivo es un Integer (autoboxing), así que un null explota con
-        // NPE recién en estaSatisfecha() -- en el scheduler de matchmaking, no en el alta. Y un
-        // plazoEnDias <= 0 rompe NecesidadRecurrente.cantidadRecibidaEnPeriodo (0 días nunca
-        // cuenta nada, negativo cuenta todo el histórico).
+        // Necesidad.cantidadObjetivo es un Integer (autoboxing), así que un null explota con NPE recién en
+        // estaSatisfecha() -- en el scheduler de matchmaking, no en el alta.
         if (this.cantidadObjetivo == null || this.cantidadObjetivo <= 0) {
             throw new IllegalArgumentException("cantidadObjetivo es obligatorio y debe ser positivo");
         }

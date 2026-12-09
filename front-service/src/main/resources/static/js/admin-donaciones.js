@@ -1,28 +1,12 @@
-/**
- * Pantalla "Administrar donaciones" (/admin/donaciones), en sus dos vistas.
- *
- *  - Vista por defecto: todas las donaciones. Cada fila se despliega para ver los bienes y trae
- *    los botones de Actualizar y Eliminar.
- *  - Vista ?vista=matchmaking: sólo las pendientes de asignación. Cada fila se despliega para ver
- *    el ranking de entidades que propuso el asignador y poder elegir una.
- *
- * Las dos comparten el mismo JS porque el comportamiento es el mismo: filtrar en vivo, desplegar
- * el panel de la fila y confirmar las acciones que no se pueden deshacer. Lo que cambia es qué
- * panel esconde cada fila, y eso se resuelve con un selector que acepta los dos.
- *
- * Todo lo que se despliega ya viene renderizado en el HTML (GET /api/donaciones devuelve los
- * bienes embebidos, y GET /api/donaciones/pendientes las propuestas), así que abrir una fila no
- * dispara ningún request.
- */
+/** Pantalla "Administrar donaciones" (/admin/donaciones), en sus dos vistas. Vista por defecto: todas las
+ * donaciones. */
 (function () {
     'use strict';
 
     const PANELES = '.panel-bienes, .panel-propuestas';
     const filas = Array.from(document.querySelectorAll('.fila-donacion'));
 
-    // ------------------------------------------------------------------
     // Flecha que despliega el panel de la fila
-    // ------------------------------------------------------------------
 
     /** Abre o cierra el panel de una fila y deja la flecha y el aria-expanded en sintonía. */
     function alternar(fila, abrir) {
@@ -66,9 +50,7 @@
         alternar(filas[0], true);
     }
 
-    // ------------------------------------------------------------------
     // Buscador (filtrado en vivo)
-    // ------------------------------------------------------------------
     const buscador = document.getElementById('buscadorDonaciones');
     const botonLimpiar = document.getElementById('limpiarBusqueda');
     const sinResultados = document.getElementById('sinResultados');
@@ -128,9 +110,7 @@
         });
     }
 
-    // ------------------------------------------------------------------
     // Confirmaciones (el modal lo abre core/confirm.js)
-    // ------------------------------------------------------------------
     document.querySelectorAll('.form-eliminar').forEach(function (formulario) {
         formulario.dataset.confirm = '¿Seguro que querés eliminar esta donación? No se puede deshacer.';
         formulario.dataset.confirmTitle = 'Eliminar donación';

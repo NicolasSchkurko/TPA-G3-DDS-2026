@@ -19,10 +19,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Optional;
 
-/**
- * Recibe el link del mail de verificación. Si el token es válido y no venció,
- * marca el email de la cuenta de Keycloak como verificado.
- */
+/** Recibe el link del mail de verificación. Si el token es válido y no venció, marca el email de la cuenta
+ * de Keycloak como verificado. */
 @Controller
 public class VerificacionController {
 

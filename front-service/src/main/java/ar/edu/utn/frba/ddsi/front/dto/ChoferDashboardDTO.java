@@ -9,10 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Datos que consume la pantalla del chofer. Se arma en el front a partir de
- * {@code logisticas-service}: perfil de chofer, camión, ruta activa, paradas e historial.
- */
+/** Datos que consume la pantalla del chofer. Se arma en el front a partir de logisticas-service: perfil de
+ * chofer, camión, ruta activa, paradas e historial. */
 @Getter
 @Setter
 @NoArgsConstructor

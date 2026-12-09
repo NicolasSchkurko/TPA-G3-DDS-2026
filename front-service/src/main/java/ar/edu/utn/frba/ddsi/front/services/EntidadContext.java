@@ -22,10 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Locale;
 
-/**
- * Caché por request de los datos de la entidad actual. Evita llamadas duplicadas al backend
- * cuando el header (contador de avisos) y la página necesitan los mismos datos.
- */
+/** Caché por request de los datos de la entidad actual. Evita llamadas duplicadas al backend cuando el
+ * header (contador de avisos) y la página necesitan los mismos datos. */
 @Component
 public class EntidadContext {
 

@@ -1,0 +1,147 @@
+# Reglas de alerta. Alertmanager manda todo por el webhook de
+# notificaciones-service (mail via n8n), salvo Watchdog, que va directo a un
+# servicio externo de heartbeats.
+#
+# El Watchdog es la unica alerta que no puede depender del canal de mail: si
+# Prometheus o Alertmanager se caen, dejan de llegar los heartbeats y el
+# servicio externo avisa. Es la red de seguridad del P0.
+
+groups:
+  - name: tpa-disponibilidad
+    rules:
+      - alert: ServicioCaido
+        # 10m: un rebuild o una corrida de tests que reinicia los servicios no debe
+        # disparar la alerta (antes eran 2m y llenaba el mail en cada build).
+        expr: up{job="spring-services", application!=""} == 0
+        for: 10m
+        labels:
+          severity: critical
+          equipo: infra
+        annotations:
+          summary: "{{ $labels.instance }} no responde"
+          description: "El target de Prometheus lleva 10 minutos caido."
+
+      - alert: Errores5xx
+        expr: |
+          (
+            sum by (application) (rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            /
+            clamp_min(sum by (application) (rate(http_server_requests_seconds_count[5m])), 1e-9)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          equipo: app
+        annotations:
+          summary: "{{ $labels.application }} supera el 5% de 5xx"
+          description: "Tasa de errores 5xx sostenida durante 5 minutos."
+
+      - alert: LatenciaP95Alta
+        # Solo trafico de negocio: con trafico bajo, los /actuator (health y
+        # scrape) dominan el p95 y disparan falsas alarmas ante blips de la
+        # infra remota (MySQL/Rabbit en la VM).
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le, application) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m]))
+          ) > 2
+        for: 10m
+        labels:
+          severity: warning
+          equipo: app
+        annotations:
+          summary: "{{ $labels.application }} con p95 > 2s"
+          description: "Latencia p95 sostenida durante 10 minutos."
+
+  - name: tpa-aplicacion
+    rules:
+      - alert: HeapJvmAlto
+        expr: |
+          (
+            sum by (application) (jvm_memory_used_bytes{area="heap"})
+            /
+            clamp_min(sum by (application) (jvm_memory_max_bytes{area="heap"}), 1)
+          ) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+          equipo: app
+        annotations:
+          summary: "{{ $labels.application }} con heap JVM > 85%"
+          description: "El heap usado supera el 85% del maximo durante 10 minutos."
+
+      - alert: HikariPoolAgotado
+        expr: |
+          sum by (application) (hikaricp_connections_pending) > 0
+          or
+          sum by (application) (increase(hikaricp_connections_timeout_total[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          equipo: app
+        annotations:
+          summary: "{{ $labels.application }} con pool Hikari agotado"
+          description: "Hay conexiones pendientes o timeouts en el pool durante 5 minutos."
+
+      - alert: SinMetricas
+        expr: absent(up{job="spring-services", application!=""})
+        for: 5m
+        labels:
+          severity: critical
+          equipo: infra
+        annotations:
+          summary: "Prometheus no ve targets de spring-services"
+          description: "No hay series up para el job spring-services: se perdio el scrape o la configuracion."
+
+  - name: tpa-infra
+    rules:
+      - alert: DiscoBajo
+        expr: |
+          (
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint=~"/|/host"}
+            /
+            node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint=~"/|/host"}
+          ) < 0.15
+        for: 10m
+        labels:
+          severity: critical
+          equipo: infra
+        annotations:
+          summary: "Disco raiz por debajo del 15%"
+          description: "Queda menos de 15% libre en el filesystem raiz del host."
+
+  - name: tpa-watchdog
+    rules:
+      # Siempre firing: no evalua una condicion, su ausencia es la senal.
+      # Alertmanager lo manda cada 1m a WATCHDOG_URL (Healthchecks.io, Cronitor,
+      # etc.). Si Prometheus o Alertmanager se caen, el servicio externo deja de
+      # recibir el heartbeat y avisa por su propio canal.
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+          equipo: infra
+        annotations:
+          summary: "Heartbeat de observabilidad"
+          description: "Alerta centinela. Si el servicio externo deja de recibirla, Prometheus o Alertmanager dejaron de avisar."
+
+  - name: tpa-rabbitmq-cloudamqp
+    rules:
+      - alert: RabbitBacklogAlto
+        expr: tpa_rabbitmq_queue_messages_ready > 200
+        for: 10m
+        labels:
+          severity: warning
+          equipo: infra
+        annotations:
+          summary: "Backlog en cola {{ $labels.queue }} (CloudAMQP)"
+          description: "La cola {{ $labels.queue }} tiene más de 200 mensajes listos hace 10 minutos."
+
+      - alert: RabbitSinConsumidores
+        expr: tpa_rabbitmq_queue_consumers == 0 and tpa_rabbitmq_queue_messages_ready > 0
+        for: 10m
+        labels:
+          severity: critical
+          equipo: infra
+        annotations:
+          summary: "Cola {{ $labels.queue }} sin consumidores y con mensajes (CloudAMQP)"
+          description: "La cola {{ $labels.queue }} tiene mensajes listos pero ningún consumidor desde hace 10 minutos."

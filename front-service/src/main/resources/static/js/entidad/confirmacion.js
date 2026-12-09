@@ -1,9 +1,4 @@
-/* =========================================================
-   DDSI · Confirmación de recepción con foto (base64)
-   Comprime la imagen en canvas y la envía como data URL.
-   El widget imita el resto de las cargas de imágenes: input file,
-   preview con "Quitar foto" y errores inline.
-   ========================================================= */
+/* DDSI · Confirmación de recepción con foto (base64) Comprime la imagen en canvas y la envía como data URL. */
 (function () {
     "use strict";
 

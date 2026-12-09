@@ -18,10 +18,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Cliente REST para notificaciones-service. Si el servicio no responde, devuelve una lista
- * vacía para que la bandeja del portal siga funcionando con la actividad derivada.
- */
+/** Cliente REST para notificaciones-service. Si el servicio no responde, devuelve una lista vacía para que
+ * la bandeja del portal siga funcionando con la actividad derivada. */
 @Component
 public class NotificacionesServicioClient {
 
@@ -84,10 +82,8 @@ public class NotificacionesServicioClient {
                 .toBodilessEntity();
     }
 
-    /**
-     * Baja de usuario: reemplaza la dirección de contacto de sus notificaciones por un valor
-     * anonimizado (no borra filas). Nunca lanza: la baja no debe depender de este servicio.
-     */
+    /** Baja de usuario: reemplaza la dirección de contacto de sus notificaciones por un valor anonimizado (no
+     * borra filas). Nunca lanza: la baja no debe depender de este servicio. */
     public void anonimizarDirecciones(Collection<String> direcciones) {
         if (direcciones == null) return;
         List<String> limpias = direcciones.stream()

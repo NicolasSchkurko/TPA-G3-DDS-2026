@@ -26,7 +26,7 @@ public class EntregaController {
         this.entregaService = entregaService;
     }
 
-    // --- CRUD ---
+    // CRUD
 
     @Operation(summary = "Listar de forma paginada los ítems de entrega del depósito")
     @GetMapping
@@ -51,7 +51,7 @@ public class EntregaController {
         return ResponseEntity.ok(entregaService.findById(id));
     }
 
-    // --- OPERACIONES DE NEGOCIO ---
+    // OPERACIONES DE NEGOCIO
 
     @Operation(summary = "Registrar nuevas entregas a distribuir",
             description = "Recibe el payload desde el módulo de donaciones y crea los ítems pendientes.")

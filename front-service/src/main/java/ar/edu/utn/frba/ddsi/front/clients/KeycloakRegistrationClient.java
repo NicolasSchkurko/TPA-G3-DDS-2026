@@ -62,24 +62,15 @@ public class KeycloakRegistrationClient {
         return crearUsuario(username, password, email, role, null, null);
     }
 
-    /**
-     * Crea la cuenta en Keycloak. Si se pasan {@code firstName}/{@code lastName} se guardan como
-     * nombre visible; si no se pasan, se usa el username para que el perfil declarativo de
-     * Keycloak quede completo y no se dispare el requerido "Verify Profile".
-     *
-     * <p>Firma canónica (nosotros): {@code (username, password, email, role, firstName, lastName)}.
-     * Sofi usaba otro orden de parámetros; se adaptó para no perder sus llamadas.</p>
-     */
+    /** Crea la cuenta en Keycloak. */
     public String crearUsuario(String username, String password, String email, String role,
                                String firstName, String lastName) {
         return crearUsuarioInterno(username, password, email, role, firstName, lastName,
                 false, !verificacionHabilitada);
     }
 
-    /**
-     * Cuenta creada por un administrador: la password es temporal y Keycloak obliga a cambiarla
-     * en el primer login. El email queda verificado porque las credenciales se envían ahí.
-     */
+    /** Cuenta creada por un administrador: la password es temporal y Keycloak obliga a cambiarla en el primer
+     * login. El email queda verificado porque las credenciales se envían ahí. */
     public String crearUsuarioTemporal(String username, String password, String email, String role,
                                        String firstName, String lastName) {
         return crearUsuarioInterno(username, password, email, role, firstName, lastName,
@@ -121,10 +112,8 @@ public class KeycloakRegistrationClient {
         return userId;
     }
 
-    /**
-     * Marca el email de la cuenta como verificado mediante la Admin API de Keycloak.
-     * No se usa mientras la verificación está desactivada; queda para el flujo de verificación por mail.
-     */
+    /** Marca el email de la cuenta como verificado mediante la Admin API de Keycloak. No se usa mientras la
+     * verificación está desactivada; queda para el flujo de verificación por mail. */
     public void marcarEmailVerificado(String userId) {
         if (userId == null || userId.isBlank()) {
             throw new IllegalArgumentException("El identificador de la cuenta es obligatorio.");

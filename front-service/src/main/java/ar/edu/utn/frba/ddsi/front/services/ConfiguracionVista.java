@@ -7,12 +7,8 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Traduce las claves de configuracion a controles entendibles por un humano:
- * los cron se editan como "diario a las HH:MM" o "mensual el dia D a las HH:MM",
- * y los intervalos en milisegundos como numero + unidad (segundos/minutos).
- * El valor que viaja al backend sigue siendo el original (cron o ms).
- */
+/** Traduce las claves de configuracion a controles entendibles por un humano: los cron se editan como
+ * "diario a las HH:MM" o "mensual el dia D a las HH:MM". */
 public final class ConfiguracionVista {
 
     public record Item(
@@ -85,10 +81,8 @@ public final class ConfiguracionVista {
                 cronCadaHoras, msValor, msUnidad);
     }
 
-    /**
-     * Convierte los campos del formulario al mapa final de claves/valores:
-     * filtra el CSRF y los campos auxiliares, recompone cron y milisegundos.
-     */
+    /** Convierte los campos del formulario al mapa final de claves/valores: filtra el CSRF y los campos
+     * auxiliares, recompone cron y milisegundos. */
     public static Map<String, String> aplicar(Map<String, String> campos) {
         Map<String, String> valores = new LinkedHashMap<>();
         campos.forEach((clave, valor) -> {

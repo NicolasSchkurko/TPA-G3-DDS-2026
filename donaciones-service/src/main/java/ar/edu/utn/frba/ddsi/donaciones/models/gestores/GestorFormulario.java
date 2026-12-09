@@ -11,12 +11,10 @@ import java.util.List;
 @Service
 public class GestorFormulario {
 
-    // --- Lógica de Negocio ---
+    // Lógica de Negocio
 
-    /**
-     * Toma un formulario ya creado y ejecuta la segmentación a través de la Fachada.
-     * Devuelve las Donaciones segmentadas, pero NO altera el formulario original.
-     */
+    /** Toma un formulario ya creado y ejecuta la segmentación a través de la Fachada. Devuelve las Donaciones
+     * segmentadas, pero NO altera el formulario original. */
     public List<Donacion> procesarFormulario(Formulario formulario) {
         DonacionFacade donacionFacade = new DonacionFacade(
             new SegmentadorDonaciones()

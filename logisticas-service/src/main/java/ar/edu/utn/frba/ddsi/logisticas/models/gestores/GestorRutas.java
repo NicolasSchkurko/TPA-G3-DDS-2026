@@ -31,18 +31,8 @@ public class GestorRutas {
         this.repoItemEntrega = repoItemEntrega;
     }
 
-    /**
-     * Refresca los ítems embebidos en la ruta con la versión autoritativa de `item_entrega`.
-     *
-     * <p>Si un ítem no está en `item_entrega` se conserva la copia embebida. Antes se descartaba
-     * (un {@code filter(Objects::nonNull)} sobre el resultado del lookup), y como los llamadores
-     * guardan la ruta después — {@code RutaService.iniciarRuta} hace {@code repoRutas.save} —
-     * esa pérdida se persistía: la parada quedaba vacía para siempre. El camino era real, porque
-     * {@code terminarRuta} borra de `item_entrega` los ítems ya ENTREGADA vía
-     * {@code eliminarItemSiExiste}. Una ruta sin ítems embebidos además rompe
-     * {@code findFirstByParadasItemsIdDonacion}, que es como se resuelve la ruta al confirmar
-     * una entrega.
-     */
+    /** Refresca los ítems embebidos en la ruta con la versión autoritativa de `item_entrega`. Si un ítem no está
+     * en `item_entrega` se conserva la copia embebida. */
     public Ruta obtenerRutaActualizada(UUID idRuta) {
         Ruta ruta = repoRutas.findById(idRuta)
                 .orElseThrow(() -> new RecursoNoEncontradoException(

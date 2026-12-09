@@ -24,10 +24,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Resuelve el chofer autenticado y arma el estado de su jornada:
- * camión asignado, ruta activa, paradas, entregas e historial paginado.
- */
+/** Resuelve el chofer autenticado y arma el estado de su jornada: camión asignado, ruta activa, paradas,
+ * entregas e historial paginado. */
 @Service
 public class ChoferPortalService {
 

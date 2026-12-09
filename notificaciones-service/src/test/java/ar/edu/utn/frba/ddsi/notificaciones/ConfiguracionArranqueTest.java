@@ -11,10 +11,8 @@ import java.util.Properties;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Configuración que no rompe un test hasta que está en producción: el log de SQL apagado por
- * defecto y la cola sin reintentos infinitos.
- */
+/** Configuración que no rompe un test hasta que está en producción: el log de SQL apagado por defecto y la
+ * cola sin reintentos infinitos. */
 class ConfiguracionArranqueTest {
 
     private static Properties propiedadesDe(String recurso) throws IOException {

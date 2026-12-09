@@ -93,14 +93,7 @@ public class GestorEventosLogistica {
     }
   }
 
-  /**
-   * Inserta la fila de deduplicación al comienzo de esta transacción.
-   *
-   * <p>Si otra réplica ya reclamó el evento, la violación de clave primaria se traduce a
-   * {@link EventoYaProcesadoException}: el listener la confirma sin reprocesar. Cualquier
-   * otra falla de base de datos durante el procesamiento se propaga como está para que el
-   * broker reintente.
-   */
+  /** Inserta la fila de deduplicación al comienzo de esta transacción. */
   private void reclamarEvento(Long idEvento) {
     try {
       repoEventosProcesados.reclamar(idEvento);
@@ -155,11 +148,7 @@ public class GestorEventosLogistica {
     }
   }
 
-  /**
-   * Un INICIO_RUTA sólo puede mover una donación que todavía no llegó a un estado terminal.
-   * Los eventos de RabbitMQ no garantizan orden: un inicio de ruta publicado antes puede
-   * consumirse después de ENTREGA_CONFIRMADA y no debe volver a EN_TRASLADO una entrega.
-   */
+  /** Un INICIO_RUTA sólo puede mover una donación que todavía no llegó a un estado terminal. */
   private static boolean puedeIniciarRuta(Estado estado) {
     return estado == Estado.EN_DEPOSITO
         || estado == Estado.PENDIENTE_ASIGNACION
@@ -186,11 +175,9 @@ public class GestorEventosLogistica {
             donacion.getNecesidad().getId(), idDonacion);
       }
 
-      // Recién ahora la donación está ENTREGADA: es el momento en el que incentivos cuenta el
-      // impacto (sus reglas de misión exigen estado "ENTREGADA", no "ASIGNADO"). El id va como
-      // clave de idempotencia: un reintento del evento no duplica el impacto.
-      // Punto 61: La llamada se ejecuta post-commit (afterCommit) o aislada en try/catch para
-      // que una falla externa de red/500 en incentivos-service no aborte la transacción de entrega.
+      // Recién ahora la donación está ENTREGADA: es el momento en el que incentivos cuenta el impacto (sus reglas
+      // de misión exigen estado "ENTREGADA", no "ASIGNADO"). El id va como clave de idempotencia: un reintento
+      // del evento no duplica el impacto.
       UUID donanteId = donacion.getDonante() != null ? donacion.getDonante().getId() : null;
       if (donanteId != null) {
         IncentivosDonacionDTO dto = IncentivosDonacionDTO.desde(donacion);

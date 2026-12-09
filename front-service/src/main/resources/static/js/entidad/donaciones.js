@@ -1,6 +1,4 @@
-/* =========================================================
-   DDSI · Donaciones: búsqueda y filtro de estado (cliente)
-   ========================================================= */
+/* DDSI · Donaciones: búsqueda y filtro de estado (cliente) */
 (function () {
     "use strict";
 

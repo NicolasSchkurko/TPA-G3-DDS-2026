@@ -14,21 +14,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface RepositorioDeDirecciones extends JpaRepository<Direccion, UUID> {
 
-    /**
-     * Direcciones que el cron de geocoding todavía puede reintentar.
-     *
-     * <p>Se excluyen:
-     * <ul>
-     *   <li>las que ya tienen ambas coordenadas;</li>
-     *   <li>las anonimizadas por soft delete ({@code calleUno == null});</li>
-     *   <li>las que ya agotaron los intentos;</li>
-     *   <li>las intentadas hace menos de {@code limite} (backoff entre corridas).</li>
-     * </ul>
-     *
-     * <p>Se pide siempre la primera página: cada corrida actualiza
-     * {@code ultimoIntentoGeocoding}, así que las filas salen del resultado en la próxima
-     * iteración. No se usa offset para no saltear filas mientras se modifican.
-     */
+    /** Direcciones que el cron de geocoding todavía puede reintentar. */
     @Query("""
             select d from Direccion d
             where (d.latitud is null or d.longitud is null)
@@ -43,12 +29,8 @@ public interface RepositorioDeDirecciones extends JpaRepository<Direccion, UUID>
             @Param("intentosMaximos") int intentosMaximos,
             Pageable pageable);
 
-    /**
-     * Relee las direcciones con lock de escritura antes de aplicar resultados de Georef.
-     *
-     * <p>Evita pisar coordenadas que otra instancia haya guardado mientras esta esperaba la
-     * respuesta HTTP.
-     */
+    /** Relee las direcciones con lock de escritura antes de aplicar resultados de Georef. Evita pisar
+     * coordenadas que otra instancia haya guardado mientras esta esperaba la respuesta HTTP. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select d from Direccion d where d.id in :ids")
     List<Direccion> buscarParaActualizar(@Param("ids") Collection<UUID> ids);

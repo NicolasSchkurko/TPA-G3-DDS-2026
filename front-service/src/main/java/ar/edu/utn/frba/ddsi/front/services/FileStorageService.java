@@ -19,10 +19,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Sube las imágenes a un alojamiento externo (catbox.moe por defecto) y devuelve la URL pública.
- * Así el front no guarda archivos en disco y los servicios de dominio sólo persisten la URL.
- */
+/** Sube las imágenes a un alojamiento externo (catbox.moe por defecto) y devuelve la URL pública. Así el
+ * front no guarda archivos en disco y los servicios de dominio sólo persisten la URL. */
 @Service
 public class FileStorageService {
 

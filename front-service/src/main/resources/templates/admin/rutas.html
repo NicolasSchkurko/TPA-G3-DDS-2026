@@ -82,9 +82,7 @@
         </div>
     </div>
 
-    <!-- ==================================================================
-         VISTA 1: rutas generadas con acceso al seguimiento
-    =================================================================== -->
+    <!-- VISTA 1: rutas generadas con acceso al seguimiento -->
     <div class="admin-list-card" th:unless="${vistaNoRecibidas}">
         <div class="table-responsive" th:if="${!#lists.isEmpty(rutas)}">
             <table class="table admin-list-table align-middle mb-0">
@@ -160,9 +158,7 @@
         </div>
     </div>
 
-    <!-- ==================================================================
-         VISTA 2: entregas rechazadas pendientes de reingreso
-    =================================================================== -->
+    <!-- VISTA 2: entregas rechazadas pendientes de reingreso -->
     <div class="admin-list-card" th:if="${vistaNoRecibidas}">
         <div class="table-responsive" th:if="${!#lists.isEmpty(entregasNoRecibidas)}">
             <table class="table admin-list-table align-middle mb-0">

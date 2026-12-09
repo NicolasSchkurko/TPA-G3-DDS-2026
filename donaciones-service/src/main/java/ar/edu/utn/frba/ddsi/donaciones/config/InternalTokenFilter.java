@@ -14,15 +14,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Protege los endpoints internos de identidad con un token compartido.
- *
- * <p>{@code donaciones-service} no tiene autenticación propia: sólo debe ser accesible
- * desde {@code front-service} (u otro caller autorizado). Los servicios internos que
- * necesitan hablar con este servicio envían el header {@code X-Internal-Token}.</p>
- *
- * <p>Si {@code INTERNAL_TOKEN} está vacío (modo desarrollo/test), el filtro no exige nada.</p>
- */
+/** Protege los endpoints internos de identidad con un token compartido. donaciones-service no tiene
+ * autenticación propia: sólo debe ser accesible desde front-service (u otro caller autorizado). */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class InternalTokenFilter extends OncePerRequestFilter {

@@ -25,7 +25,7 @@
 </header>
 <main class="main-admin" id="contenido" tabindex="-1">
 
-    <!-- ===== Mensajes de resultado ===== -->
+    <!-- Mensajes de resultado -->
     <div th:if="${exito}" class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
         <i class="bi bi-check-circle-fill me-2"></i>
         <span th:text="${exito}">Operación exitosa</span>
@@ -37,7 +37,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
     </div>
 
-    <!-- ===== Barra de herramientas: buscador + importar CSV ===== -->
+    <!-- Barra de herramientas: buscador + importar CSV -->
     <div class="barra-herramientas">
 
         <!-- Buscador: filtra la tabla mientras se escribe, sin necesidad de clickear -->
@@ -107,7 +107,7 @@
         </div>
     </section>
 
-    <!-- ===== Tabla de donantes ===== -->
+    <!-- Tabla de donantes -->
     <div class="tabla-donantes">
 
         <div class="tabla-encabezado">

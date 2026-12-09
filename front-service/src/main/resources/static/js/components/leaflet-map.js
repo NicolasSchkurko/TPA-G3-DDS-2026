@@ -1,8 +1,5 @@
-/* =========================================================
-   Componente de mapa reutilizable (Leaflet + OpenStreetMap).
-   Pensado para cliente liviano: sin framework y con las capas
-   que cada página necesite agregar encima.
-   ========================================================= */
+/* Componente de mapa reutilizable (Leaflet + OpenStreetMap). Pensado para cliente liviano: sin framework y
+ * con las capas que cada página necesite agregar encima. */
 (function () {
     "use strict";
 
@@ -30,11 +27,8 @@
         return typeof container === "string" ? document.getElementById(container) : container;
     }
 
-    /**
-     * Crea el mapa base. Devuelve null si Leaflet no cargó o no existe el contenedor.
-     * Options override DEFAULTS. Cada página agrega después sus marcadores, polylines
-     * o capas GeoJSON.
-     */
+    /** Crea el mapa base. Devuelve null si Leaflet no cargó o no existe el contenedor. Options override
+     * DEFAULTS. Cada página agrega después sus marcadores, polylines o capas GeoJSON. */
     function create(options) {
         if (!isAvailable()) return null;
 
@@ -71,10 +65,7 @@
         return map;
     }
 
-    /**
-     * Agrega una capa GeoJSON. Sirve para rutas o para cualquier geometría
-     * que el backend devuelva ya calculada.
-     */
+    /** Agrega una capa GeoJSON. Sirve para rutas o para cualquier geometría que el backend devuelva ya calculada. */
     function addGeoJson(map, geojson, options) {
         if (!map || !geojson) return null;
 

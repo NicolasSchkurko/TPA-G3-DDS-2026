@@ -1,8 +1,4 @@
-/* =========================================================
-   DDSI · Información institucional
-   Modal compartido por el footer global: quiénes somos,
-   qué hacemos y contacto.
-   ========================================================= */
+/* DDSI · Información institucional Modal compartido por el footer global: quiénes somos, qué hacemos y contacto. */
 (function () {
     "use strict";
 

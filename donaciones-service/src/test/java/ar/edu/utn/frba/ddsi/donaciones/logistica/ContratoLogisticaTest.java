@@ -200,10 +200,8 @@ import static org.mockito.Mockito.when;
 
 
 
-/**
- * Contrato del mensaje de donación asignada que consume logística (campos y nombres).
- * Detecta renombres o campos faltantes en el primer test (punto 27).
- */
+/** Contrato del mensaje de donación asignada que consume logística (campos y nombres). Detecta renombres o
+ * campos faltantes en el primer test. */
 
 
 
@@ -223,7 +221,7 @@ private final Validator validator = Validation.buildDefaultValidatorFactory().ge
 
 
 
-// --- Copias mínimas de los DTO de logisticas-service (el lado que consume) ---
+// Copias mínimas de los DTO de logisticas-service (el lado que consume)
 
 
 
@@ -337,7 +335,7 @@ public String departamento;
 
 @NotBlank public String pais;
 
-/** Punto 75: coordenadas opcionales; logística las usa para las paradas. */
+/** coordenadas opcionales; logística las usa para las paradas. */
 
 public Double latitud;
 
@@ -541,7 +539,7 @@ assertNotNull(recibido.donacionResumen, "logística necesita idsDonaciones y bie
 
 
 
-// para que los bienes 2..N no se pierdan como "repetidos" (punto 31).
+// para que los bienes 2..N no se pierdan como "repetidos".
 
 
 

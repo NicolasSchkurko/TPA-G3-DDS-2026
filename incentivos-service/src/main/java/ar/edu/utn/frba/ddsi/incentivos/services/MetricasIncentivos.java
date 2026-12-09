@@ -9,12 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/**
- * Contadores de negocio del servicio. Se enganchan a los eventos de dominio en
- * {@code AFTER_COMMIT} en vez de al {@code Perfil} o al {@code PerfilService}: la insignia se
- * otorga dentro del agregado, que es una entidad JPA y no puede recibir infraestructura, y así
- * no se cuenta nada que después se vaya en un rollback.
- */
+/** Contadores de negocio del servicio. */
 @Component
 public class MetricasIncentivos {
 

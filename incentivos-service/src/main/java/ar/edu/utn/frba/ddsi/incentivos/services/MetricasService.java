@@ -15,10 +15,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Métricas agregadas sobre las donaciones de un donante. Se calculan contra los impactos
- * copiados localmente, no contra {@code donaciones-service}.
- */
+/** Métricas agregadas sobre las donaciones de un donante. Se calculan contra los impactos copiados
+ * localmente, no contra donaciones-service. */
 @Service
 public class MetricasService {
     private final RepositorioDonaciones repositorioDonaciones;
@@ -30,10 +28,8 @@ public class MetricasService {
         this.repositorioPerfiles = repositorioPerfiles;
     }
 
-    /**
-     * La actividad de un donante agrupada por mes, más sus totales históricos. El agrupado lo
-     * hace la base. Si el perfil no existe es 404.
-     */
+    /** La actividad de un donante agrupada por mes, más sus totales históricos. El agrupado lo hace la base. Si
+     * el perfil no existe es 404. */
     public ActividadDTO obtenerEvolucionHistorica(UUID idUsuario) {
         if (!repositorioPerfiles.existsById(idUsuario)) {
             throw new InexistenteException();
@@ -58,19 +54,14 @@ public class MetricasService {
         );
     }
 
-    /**
-     * Saca un número de la fila de agregación. El cast es a {@code Number} porque el driver
-     * puede devolver {@code Long} o {@code BigInteger}.
-     */
+    /** Saca un número de la fila de agregación. El cast es a Number porque el driver puede devolver Long o
+     * BigInteger. */
     private static long numero(Object valor) {
         return ((Number) valor).longValue();
     }
 
-    /**
-     * Las donaciones del donante en un rango de fechas, con total y entidades. Devuelve
-     * {@code Optional}: no donar en el período no es un error. El rango es inclusivo en
-     * {@code hasta}.
-     */
+    /** Las donaciones del donante en un rango de fechas, con total y entidades. Devuelve Optional: no donar en
+     * el período no es un error. El rango es inclusivo en ambos extremos. */
     public Optional<MetricaDonacionesDTO> obtenerMetrica(
             UUID idUsuario,
             LocalDate desde,

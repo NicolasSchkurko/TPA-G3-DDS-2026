@@ -117,10 +117,8 @@ public class DonacionesClient {
         }
     }
 
-    /**
-     * Estado del donante en donaciones. Un 404 se traduce a {@code false}; una falla de
-     * infraestructura a {@link Optional#empty()} para no reconciliar durante una caída.
-     */
+    /** Estado del donante en donaciones. Un 404 se traduce a false; una falla de infraestructura a
+     * Optional#empty() para no reconciliar durante una caída. */
     public Optional<Boolean> donanteSigueActivo(UUID id) {
         try {
             PersonaDonanteDTO donante = restClient.get()
@@ -176,10 +174,8 @@ public class DonacionesClient {
         }
     }
 
-    /**
- * Mapeo de columnas por defecto para la importación de donantes por CSV (los siete campos
- * lógicos que entiende el backend; la búsqueda de encabezados es case-insensitive).
- */
+    /** Mapeo de columnas por defecto para la importación de donantes por CSV (los siete campos lógicos que
+     * entiende el backend; la búsqueda de encabezados es case-insensitive). */
     private static final String MAPEOS_CSV_POR_DEFECTO = """
             [
               {"campo":"TIPO_PERSONA","nombresColumnas":["tipo_persona","tipoPersona","tipo persona","tipo"]},
@@ -207,10 +203,8 @@ public class DonacionesClient {
         }
     }
 
-    /**
- * Actualiza los campos indicados preservando los que no se mandan: el PUT del backend
- * reemplaza la persona entera, así que se lee el JSON crudo y se devuelve completo.
- */
+    /** Actualiza los campos indicados preservando los que no se mandan: el PUT del backend reemplaza la persona
+     * entera, así que se lee el JSON crudo y se devuelve completo. */
     public void actualizarDonanteCampos(UUID id, Map<String, Object> cambios) {
         try {
             Map<String, Object> actual = restClient.get()
@@ -247,10 +241,8 @@ public class DonacionesClient {
         }
     }
 
-    /**
-     * Sube el CSV a donaciones-service. La importación es asincrónica: devuelve el id con el que
-     * después se consulta el reporte en {@link #obtenerReporteImportacion(UUID)}.
-     */
+    /** Sube el CSV a donaciones-service. La importación es asincrónica: devuelve el id con el que después se
+     * consulta el reporte en #obtenerReporteImportacion(UUID). */
     public UUID importarDonantesCSV(byte[] contenido, String nombreArchivo) {
         return importarDonantesCSV(contenido, nombreArchivo, null);
     }
@@ -337,18 +329,9 @@ public class DonacionesClient {
                 .toBodilessEntity();
     }
 
-    // ------------------------------------------------------------------
     // Administración de donaciones
-    // ------------------------------------------------------------------
 
-    /**
-     * Carga el formulario y devuelve las donaciones que generó.
-     *
-     * <p>Son varias y no una: el segmentador parte el formulario en una donación por
-     * subcategoría + unidad (+ vencimiento o estado de uso), porque cada segmento se asigna y se
-     * entrega por separado. El panel lo informa para que el admin no se sorprenda de ver tres
-     * filas nuevas después de cargar un formulario con tres tipos de bien.
-     */
+    /** Carga el formulario y devuelve las donaciones que generó. */
     public List<DonacionDTO> registrarDonacion(FormularioDonacionDTO formulario) {
         try {
             DonacionDTO[] creadas = restClient.post()
@@ -400,10 +383,8 @@ public class DonacionesClient {
         }
     }
 
-    /**
-     * Donaciones pendientes de asignación, cada una con su ranking de entidades candidatas.
-     * Devuelve lista vacía si donaciones no responde: es una pantalla de sólo lectura.
-     */
+    /** Donaciones pendientes de asignación, cada una con su ranking de entidades candidatas. Devuelve lista
+     * vacía si donaciones no responde: es una pantalla de sólo lectura. */
     public List<ResultadoMatchmakingDTO> obtenerResultadosMatchmaking() {
         try {
             int pageSize = 100;
@@ -432,10 +413,8 @@ public class DonacionesClient {
         }
     }
 
-    /**
-     * Dispara el asignador a demanda sobre todas las donaciones en depósito. Es sincrónico, pero
-     * no devuelve nada: para saber qué propuso hay que volver a leer los pendientes.
-     */
+    /** Dispara el asignador a demanda sobre todas las donaciones en depósito. Es sincrónico, pero no devuelve
+     * nada: para saber qué propuso hay que volver a leer los pendientes. */
     public void ejecutarMatchmaking() {
         try {
             restClient.post()
@@ -448,12 +427,8 @@ public class DonacionesClient {
         }
     }
 
-    /**
-     * Aprueba una de las propuestas del ranking: asigna la entidad, la suma a la necesidad, pasa
-     * la donación por ASIGNADO y LISTA_PARA_ENTREGAR y publica la entrega a logística.
-     *
-     * @param posicion posición 1-based dentro de propuestasOrdenadas.
-     */
+    /** Aprueba una de las propuestas del ranking: asigna la entidad, la suma a la necesidad, pasa la donación
+     * por ASIGNADO y LISTA_PARA_ENTREGAR y publica la entrega a logística. */
     public void asignarPropuesta(UUID donacionId, int posicion) {
         Map<String, Object> cuerpo = new LinkedHashMap<>();
         cuerpo.put("donacionId", donacionId);
@@ -705,10 +680,8 @@ public class DonacionesClient {
         }
     }
 
-    /**
- * Actualiza la entidad con el payload completo del formulario. El backend pisa solo los datos
- * de la persona jurídica; necesidades y donaciones de la entidad sobreviven.
- */
+    /** Actualiza la entidad con el payload completo del formulario. El backend pisa solo los datos de la persona
+     * jurídica; necesidades y donaciones de la entidad sobreviven. */
     public void actualizarEntidad(UUID id, Map<String, Object> payload) {
         try {
             restClient.put()

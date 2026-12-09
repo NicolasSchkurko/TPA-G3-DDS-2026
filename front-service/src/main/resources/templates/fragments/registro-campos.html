@@ -2,14 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <body>
 
-<!--
-  Secciones de campos compartidas entre el registro público (register.html) y
-  la adición de roles desde la cuenta (cuenta/roles.html).
-
-  Cada fragmento acepta {@code oculto} (true/false): cuando es true la sección arranca
-  oculta y la muestra el JS de la página según el tipo elegido; cuando es false se
-  muestra siempre (páginas de un solo rol).
--->
+<!-- Secciones de campos compartidas entre el registro público (register.html) y la adición de roles desde la cuenta (cuenta/roles.html). -->
 
 <section th:fragment="donante(oculto)" class="registration-fields" data-registration="DONANTE"
          th:classappend="${oculto} ? ' d-none' : ''">

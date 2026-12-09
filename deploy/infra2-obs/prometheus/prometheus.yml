@@ -1,7 +1,8 @@
-# Topología distribuida (P3): los servicios viven en 3 hosts.
-# - donaciones/logísticas: vm1 (134.65.30.226), vía vhost 443 + ACL (VCN privada).
+# Topología distribuida: los servicios viven en 3 hosts.
+# - donaciones/logísticas: infra 1 (10.0.0.83).
+# - front: vm1 (10.0.0.4).
 # - incentivos/notificaciones: Azure (191.232.55.109).
-# - node-exporter: infra-2 local. RabbitMQ: CloudAMQP (sin scrape Prometheus).
+# - node-exporter: infra 1. RabbitMQ: CloudAMQP (vía exporter).
 global:
   scrape_interval: 30s
   evaluation_interval: 30s
@@ -49,7 +50,7 @@ scrape_configs:
   - job_name: node
     static_configs:
       - targets: ["10.0.0.83:9100"]
-        labels: { host: infra-2 }
+        labels: { host: infra1 }
   # RabbitMQ está en CloudAMQP (AMQPS 5671); el free no expone
   # rabbitmq_prometheus (:15692). El exporter consulta la management API y
   # publica métricas en :9419 (servicio `rabbitmq-exporter` del compose).

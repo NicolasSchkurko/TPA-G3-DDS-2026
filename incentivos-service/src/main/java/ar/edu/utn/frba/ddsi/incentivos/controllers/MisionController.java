@@ -29,10 +29,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Endpoints de administración de misiones. Editar el nombre no borra el avance de nadie;
- * cambiar el criterio de completado sí.
- */
+/** Endpoints de administración de misiones. Editar el nombre no borra el avance de nadie; cambiar el
+ * criterio de completado sí. */
 @RestController
 @RequestMapping("/api/misiones")
 @Tag(name = "Administración - Misiones", description = "Gestión de misiones del sistema gamificado.")

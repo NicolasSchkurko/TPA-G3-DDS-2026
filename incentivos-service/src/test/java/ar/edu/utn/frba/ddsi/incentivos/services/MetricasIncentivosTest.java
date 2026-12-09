@@ -16,16 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/**
- * Los contadores de incentivos no cuelgan de un service sino de los eventos de dominio que
- * ya publicaba {@code Perfil}. Esto evitó tocar {@code PerfilService} (y sus ~10 sitios de
- * construcción en tests) y, sobre todo, la entidad JPA donde se otorga la insignia.
- *
- * <p>Lo que estos tests protegen no es el {@code .increment()} —eso es una línea— sino la
- * fase {@code AFTER_COMMIT}: si alguien la cambia a {@code BEFORE_COMMIT} o la reemplaza por
- * un {@code @EventListener} común, las misiones de transacciones que después hacen rollback
- * se cuentan igual y la métrica queda inflada sin que falle nada.
- */
+/** Los contadores de incentivos no cuelgan de un service sino de los eventos de dominio que ya publicaba Perfil. */
 @DisplayName("MetricasIncentivos")
 class MetricasIncentivosTest {
 

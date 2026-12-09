@@ -4,11 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/**
- * Reinicio del propio front desde el panel: sale de forma asincronica (exit 0) para que Docker
- * lo levante de nuevo con la politica {@code restart: unless-stopped}. Las sesiones viven en
- * memoria, asi que al volver todos tienen que loguearse otra vez.
- */
+/** Reinicio del propio front desde el panel: sale de forma asincronica (exit 0) para que Docker lo levante
+ * de nuevo con la politica restart: unless-stopped. */
 @Component
 public class ReiniciadorFront {
 

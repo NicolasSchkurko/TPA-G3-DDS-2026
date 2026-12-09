@@ -33,14 +33,8 @@ public class SubAtendidos implements AlgoritmoAsignacion {
                                             Map<UUID, Integer> cantidadesVigentesPorNecesidad) {
         String nombreAlgoritmo = this.getClass().getSimpleName();
 
-        /*
-         * EXPLICACIÓN DEL MAX-HEAP:
-         * Priorizamos a las necesidades con MENOS donaciones en el último trimestre.
-         * Usamos .reversed() para convertir el Heap en un Max-Heap.
-         * El elemento con el score MÁS ALTO (el que tiene más donaciones, o sea,
-         * el "peor" de nuestro Top 10) se queda en la puerta (peek).
-         * Si encontramos una propuesta con MENOS donaciones, sacamos al peor y metemos el nuevo.
-         */
+        /* EXPLICACIÓN DEL MAX-HEAP: Priorizamos a las necesidades con MENOS donaciones en el último trimestre.
+         * Usamos .reversed() para convertir el Heap en un Max-Heap. */
         // thenComparing por ID de necesidad: determinista y no depende del orden en que
         // vienen las entidades (antes, dos elementos con el mismo score quedaban desempatados
         // por el orden arbitrario del heap).
@@ -72,10 +66,9 @@ public class SubAtendidos implements AlgoritmoAsignacion {
                 if (top10.size() < 10) {
                     agregarPropuesta(top10, entidad, necesidad, cantidadDonaciones);
                 } else if (cantidadDonaciones <= top10.peek().getScore()) {
-                    // <= (no <): con una comparación estricta, una entidad con 0 donaciones
-                    // llenaba el top10 entero y ninguna otra entidad con el mismo score (0)
-                    // podía desplazarla nunca. Con <=, el desempate lo decide el thenComparing
-                    // del heap en vez del orden de llegada de las entidades.
+                    // <= (no <): con una comparación estricta, una entidad con 0 donaciones llenaba el top10 entero y ninguna
+                    // otra entidad con el mismo score (0) podía desplazarla nunca. Con <=, el desempate lo decide el
+                    // thenComparing del heap en vez del orden de llegada de las entidades.
                     reemplazarPeorPropuesta(top10, entidad, necesidad, cantidadDonaciones);
                 }
             }

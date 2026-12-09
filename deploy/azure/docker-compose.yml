@@ -31,8 +31,7 @@ services:
     mem_limit: 1g
     restart: unless-stopped
     logging: *default-logging
-  # RabbitMQ vive en CloudAMQP (AMQPS 5671). El broker self-hosted se retiró;
-  # el volumen `rabbit-data` se conserva unos días para rollback.
+  # RabbitMQ vive en CloudAMQP (AMQPS 5671).
   n8n:
     image: n8nio/n8n:latest
     container_name: tpa-n8n
@@ -48,7 +47,7 @@ services:
     mem_limit: 1g
     restart: unless-stopped
     logging: *default-logging
-  # TLS + ACL + rate limit de borde para las APIs que consume vm1/infra-2.
+  # TLS + ACL + rate limit de borde para las APIs que consumen vm1 e infra 1.
   caddy:
     build: { context: ./caddy }
     container_name: tpa-caddy-azure
@@ -65,7 +64,7 @@ services:
     build: { context: /home/ubuntu/tpa-app, dockerfile: incentivos-service/Dockerfile }
     container_name: tpa-incentivos
     env_file: /home/ubuntu/tpa-app/incentivos-service/.env
-    # 8082 sigue mapeado solo para la transicion; el NSG ya no lo expone.
+    # 8082 sigue mapeado en el host, pero el NSG no lo expone.
     ports: [ "8082:8082" ]
     environment:
       SERVER_PORT: 8082

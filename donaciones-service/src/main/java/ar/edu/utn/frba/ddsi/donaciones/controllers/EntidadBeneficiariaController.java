@@ -29,7 +29,7 @@ public class EntidadBeneficiariaController {
         this.service = service;
     }
 
-    // --- ENDPOINTS DE ENTIDAD BENEFICIARIA ---
+    // ENDPOINTS DE ENTIDAD BENEFICIARIA
 
     @Operation(summary = "Ver entidades", description = "permite ver todas las entidades del repositorio de entidades")
     @ApiResponses(value = {
@@ -75,7 +75,7 @@ public class EntidadBeneficiariaController {
         return ResponseEntity.noContent().build();
     }
 
-    // --- ENDPOINTS DE NECESIDADES ---
+    // ENDPOINTS DE NECESIDADES
 
     @Operation(summary = "Ver necesidades")
     @GetMapping("/{id}/necesidades")
@@ -120,7 +120,7 @@ public class EntidadBeneficiariaController {
         }
     }
 
-    // --- ENDPOINTS DE DONACIONES DE LA ENTIDAD ---
+    // ENDPOINTS DE DONACIONES DE LA ENTIDAD
 
     @Operation(summary = "Ver donaciones")
     @GetMapping("/{id}/donaciones")

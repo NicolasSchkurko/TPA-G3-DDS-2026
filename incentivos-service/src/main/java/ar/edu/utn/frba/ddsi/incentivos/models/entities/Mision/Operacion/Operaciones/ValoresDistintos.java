@@ -7,10 +7,8 @@ import java.util.Objects;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * "N donaciones de M valores distintos". Es solo la configuración: los valores que vio cada
- * donante se guardan en su {@code ProgresoMision}, no acá. No tiene setters.
- */
+/** "N donaciones de M valores distintos". Es solo la configuración: los valores que vio cada donante se
+ * guardan en su ProgresoMision, no acá. No tiene setters. */
 @Getter
 @Entity
 @NoArgsConstructor
@@ -18,10 +16,7 @@ public class ValoresDistintos extends Operacion {
 
     private Integer cantValoresDistintos;
 
-    /**
-     * Acá sí se compara {@code cantValoresDistintos}: cambiarlo cambia lo que el donante
-     * tiene que haber hecho.
-     */
+    /** Acá sí se compara cantValoresDistintos: cambiarlo cambia lo que el donante tiene que haber hecho. */
     @Override
     public boolean esEquivalenteA(Operacion otra) {
         return super.esEquivalenteA(otra)

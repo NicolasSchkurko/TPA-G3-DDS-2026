@@ -1,7 +1,4 @@
-/* =========================================================
-   Mapa base (Leaflet) — estilos compartidos por todas las
-   páginas con mapa de front-service.
-   ========================================================= */
+/* Mapa base (Leaflet) — estilos compartidos por todas las páginas con mapa de front-service. */
 
 /* Área táctil mínima WCAG 2.5.5 (48x48) para los controles de zoom */
 .leaflet-control-zoom a {

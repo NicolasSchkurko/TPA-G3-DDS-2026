@@ -33,11 +33,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * El 400 de Bean Validation tiene que dejar rastro en el log del servicio (es la cara de
- * incentivos del incidente en que donaciones mandó el alta sin nombreUsuario), y el alta en
- * lote valida y delega como corresponde.
- */
+/** El 400 de Bean Validation tiene que dejar rastro en el log del servicio (es la cara de incentivos del
+ * incidente en que donaciones mandó el alta sin nombreUsuario). */
 public class PerfilControllerTest {
 
   private MockMvc mockMvc;

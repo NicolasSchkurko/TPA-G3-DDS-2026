@@ -134,8 +134,8 @@ public class SegmentadorDonacionesTest {
 
     List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null);
 
-    // Kilos no son litros: cada unidad es su propio segmento (punto 23 de PENDIENTES.md),
-    // que es lo que hace que el item que recibe logística sea sumable con sentido.
+    // Kilos no son litros: cada unidad es su propio segmento, que es lo que hace que el item que recibe
+    // logística sea sumable con sentido.
     assertEquals(2, donaciones.size());
   }
 

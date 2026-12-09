@@ -51,7 +51,7 @@ class CamionServiceTest {
         service = new CamionService(new GestorCamiones(), repoCamiones, repoChoferes, repoRutas);
     }
 
-    // --- update: chofer ---
+    // update: chofer
 
     @Test
     @DisplayName("Sin idChofer en el body, el chofer asignado se conserva")
@@ -195,7 +195,7 @@ class CamionServiceTest {
         verify(repoCamiones, never()).save(any());
     }
 
-    // --- delete ---
+    // delete
 
     @Test
     @DisplayName("Borrar un camión que existe no tira excepción")
@@ -220,7 +220,7 @@ class CamionServiceTest {
         verify(repoCamiones, never()).deleteById("AB123CD");
     }
 
-    // --- paginación ---
+    // paginación
 
     @Test
     @DisplayName("Se pasa el Pageable al repositorio y se devuelve la página")

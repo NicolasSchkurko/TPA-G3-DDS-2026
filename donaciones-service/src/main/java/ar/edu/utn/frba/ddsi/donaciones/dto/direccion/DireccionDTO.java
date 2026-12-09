@@ -12,11 +12,7 @@ import java.util.UUID;
 @Getter
 @Setter
 public class DireccionDTO {
-    /**
-     * Id de la EntidadBeneficiaria dueña de esta dirección. Es lo que logística usa para
-     * resolver la entidad destino del item de entrega (su EntregaService.resolverEntidad hace
-     * findById(idEntidad)); si sale en null, su DonacionListener descarta el mensaje (punto 27).
-     */
+    /** Id de la EntidadBeneficiaria dueña de esta dirección. */
     private UUID idEntidad;
     private String calleUno;
     private String calleDos;
@@ -81,11 +77,7 @@ public class DireccionDTO {
         return dto;
     }
 
-    /**
-     * Variante sin coordenadas para los datos de donantes que se devuelven al frontend. Las
-     * coordenadas de una dirección particular no se publican en los listados; logística las
-     * recibe por evento, no por este DTO.
-     */
+    /** Variante sin coordenadas para los datos de donantes que se devuelven al frontend. */
     public static DireccionDTO fromSinCoordenadas(Direccion dir) {
         DireccionDTO dto = from(dir);
         if (dto != null) {

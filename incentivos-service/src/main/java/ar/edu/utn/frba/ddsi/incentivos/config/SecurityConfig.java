@@ -15,10 +15,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.util.matcher.IpAddressMatcher;
 
-/**
- * El servicio no valida identidad: el front es el único que autentica y autoriza admins.
- * El acceso queda restringido por red a los servicios internos y a las IPs extra configuradas.
- */
+/** El servicio no valida identidad: el front es el único que autentica y autoriza admins. El acceso queda
+ * restringido por red a los servicios internos y a las IPs extra configuradas. */
 @Configuration
 public class SecurityConfig {
 

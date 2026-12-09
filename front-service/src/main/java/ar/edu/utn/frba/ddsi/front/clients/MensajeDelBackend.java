@@ -6,13 +6,8 @@ import org.springframework.web.client.RestClientResponseException;
 
 import java.util.Optional;
 
-/**
- * Extrae el mensaje legible que devuelven los servicios al rechazar un pedido.
- *
- * <p>Los servicios responden los 400 como {@code {"mensaje": "...", "codigoEstado": 400}}. Ese
- * texto ya está pensado para la persona (por ejemplo, "No encontramos la dirección ... en el
- * mapa"), así que conviene mostrarlo tal cual en vez de un error genérico.
- */
+/** Extrae el mensaje legible que devuelven los servicios al rechazar un pedido. Los servicios responden los
+ * 400 como {"mensaje": "...", "codigoEstado": 400}. */
 public final class MensajeDelBackend {
 
     private static final ObjectMapper JSON = new ObjectMapper();

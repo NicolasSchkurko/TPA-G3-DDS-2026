@@ -1,9 +1,5 @@
-/* =========================================================
-   DDSI · Compresión de imágenes antes de subirlas
-   Evita mandar fotos gigantes (y el 502 del proxy): si la imagen
-   es grande o supera las dimensiones máximas, se re-encodea a JPEG
-   en el navegador. Si es chica, se devuelve tal cual.
-   ========================================================= */
+/* DDSI · Compresión de imágenes antes de subirlas Evita mandar fotos gigantes (y el 502 del proxy): si la
+ * imagen es grande o supera las dimensiones máximas, se re-encodea a JPEG en el navegador. */
 (function () {
     "use strict";
 
@@ -30,10 +26,8 @@
         });
     }
 
-    /**
-     * Devuelve una versión comprimida de la imagen cuando hace falta.
-     * Si no es una imagen, es chica y no excede el tamaño máximo, devuelve el mismo archivo.
-     */
+    /** Devuelve una versión comprimida de la imagen cuando hace falta. Si no es una imagen, es chica y no excede
+     * el tamaño máximo, devuelve el mismo archivo. */
     async function comprimir(archivo, opciones) {
         if (!archivo || !archivo.type || !archivo.type.startsWith("image/")) {
             return archivo;

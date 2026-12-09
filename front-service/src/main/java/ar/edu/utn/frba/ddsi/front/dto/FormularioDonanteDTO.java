@@ -9,10 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Formulario de alta y edición de donantes del panel de administración (/admin/donantes).
- * Los repetibles viajan como arrays paralelos de strings para que borrar filas no deje huecos.
- */
+/** Formulario de alta y edición de donantes del panel de administración (/admin/donantes). Los repetibles
+ * viajan como arrays paralelos de strings para que borrar filas no deje huecos. */
 @Getter
 @Setter
 public class FormularioDonanteDTO {
@@ -65,13 +63,7 @@ public class FormularioDonanteDTO {
         return "JURIDICA".equalsIgnoreCase(trim(tipoPersona));
     }
 
-    /**
-     * Arma el body que espera {@code PUT/POST /api/personas}.
-     *
-     * <p>Escribe <em>todas</em> las claves, incluso vacías o nulas, porque en la actualización el
-     * payload se mergea con el estado actual del donante: si una lista no viajara, borrar el último
-     * medio de contacto no tendría efecto y los datos viejos quedarían pegados.
-     */
+    /** Arma el body que espera PUT/POST /api/personas. */
     public Map<String, Object> aPayload() {
         if (!esJuridica() && !"HUMANA".equalsIgnoreCase(trim(tipoPersona))) {
             throw new IllegalArgumentException("Seleccioná si el donante es persona humana o jurídica.");
@@ -143,10 +135,8 @@ public class FormularioDonanteDTO {
         return medios;
     }
 
-    /**
-     * El medio marcado con el radio, o el primero. Se clampea el índice porque las filas vacías se
-     * descartan y el radio elegido puede haber quedado fuera de rango.
-     */
+    /** El medio marcado con el radio, o el primero. Se clampea el índice porque las filas vacías se descartan y
+     * el radio elegido puede haber quedado fuera de rango. */
     private Map<String, String> predeterminado(List<Map<String, String>> medios) {
         if (medios.isEmpty()) {
             return null;
@@ -199,11 +189,8 @@ public class FormularioDonanteDTO {
         return direccion.isEmpty() ? null : direccion;
     }
 
-    /**
-     * Filas de contacto tal como las tipeó el admin, para repintar el formulario cuando la carga
-     * falla (así no pierde lo que escribió). Incluye las vacías: la idea es devolver la pantalla
-     * igual a como la mandó.
-     */
+    /** Filas de contacto tal como las tipeó el admin, para repintar el formulario cuando la carga falla (así no
+     * pierde lo que escribió). */
     public List<MediosContactoDTO> mediosPrecargados() {
         List<MediosContactoDTO> filas = new ArrayList<>();
         int cantidad = medioValor != null ? medioValor.length : 0;
@@ -267,11 +254,8 @@ public class FormularioDonanteDTO {
         return formulario;
     }
 
-    /**
-     * Posición del medio predeterminado dentro de la lista de medios, para marcar el radio correcto
-     * en el formulario de edición. El backend no devuelve el índice sino el medio repetido aparte,
-     * así que se busca por tipo + valor igual que hace {@code resolverMedioPredeterminado()} allá.
-     */
+    /** Posición del medio predeterminado dentro de la lista de medios, para marcar el radio correcto en el
+     * formulario de edición. */
     private static Integer indiceDelPredeterminado(PersonaDonanteDTO donante) {
         List<MediosContactoDTO> medios = donante.getMediosDeContacto();
         MediosContactoDTO predeterminado = donante.getMedioPredeterminado();
@@ -324,11 +308,7 @@ public class FormularioDonanteDTO {
         return permitidos.contains(normalizado) ? normalizado : porDefecto;
     }
 
-    /**
-     * "activo" del representante. Viaja como &lt;select&gt; y no como checkbox a propósito: un
-     * checkbox sin marcar no se manda, y eso correría una posición el array repActivo respecto de
-     * repNombre, mezclando los datos de filas distintas. Sin valor, el representante queda activo.
-     */
+    /** "activo" del representante. */
     private static boolean marcado(String valor) {
         String normalizado = trim(valor);
         return normalizado == null || !"false".equalsIgnoreCase(normalizado);

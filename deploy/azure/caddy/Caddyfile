@@ -3,7 +3,7 @@
 # Los vhosts nip.io resuelven a 191.232.55.109 (IP estatica de la VM).
 # TLS automatico: Let's Encrypt via HTTP-01 (los nip.io son publicos).
 #
-# ACL por IP: solo vm1 (front), infra-2 (prometheus/obs) y rangos internos.
+# ACL por IP: solo vm1 (front), infra 1 (Prometheus/obs) y rangos internos.
 # El rate limit del edge complementa el RateLimitFilter de cada servicio Spring.
 
 incentivos.191.232.55.109.nip.io {

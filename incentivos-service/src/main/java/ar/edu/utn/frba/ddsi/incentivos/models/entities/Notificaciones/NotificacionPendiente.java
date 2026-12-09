@@ -13,10 +13,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * Outbox durable de notificaciones hacia el broker. La fila se guarda cuando la publicación
- * falla y se reintenta con lease y backoff, igual que la outbox de n8n.
- */
+/** Outbox durable de notificaciones hacia el broker. La fila se guarda cuando la publicación falla y se
+ * reintenta con lease y backoff, igual que la outbox de n8n. */
 @Getter
 @Entity
 @Table(name = "notificacion_pendiente", indexes = {

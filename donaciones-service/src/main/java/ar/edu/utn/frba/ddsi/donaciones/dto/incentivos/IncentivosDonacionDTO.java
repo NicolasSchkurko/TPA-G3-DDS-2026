@@ -7,18 +7,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/**
- * Payload del reporte de impacto de una donación a incentivos
- * ({@code PATCH /api/perfiles/donacion/{idUsuario}}).
- *
- * <p>El contrato lo define el lado receptor: incentivos exige {@code idDonacion}
- * (clave de idempotencia) y {@code fechaEntrega} como {@code LocalDateTime}
- * ({@code YearMonth.from(...)} para sus métricas mensuales). Un {@code LocalDate}
- * serializa como "2026-10-07" y Jackson del otro lado no lo parsea.
- *
- * <p>{@code estado} viaja en el vocabulario de incentivos (el de sus reglas de misión:
- * "ENTREGADA"), no con el nombre del enum local.
- */
+/** Payload del reporte de impacto de una donación a incentivos (PATCH /api/perfiles/donacion/{idUsuario}). */
 @Getter
 @Setter
 public class IncentivosDonacionDTO {

@@ -33,10 +33,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Endpoints de perfiles de donante: datos, misión en curso, insignias e historial. El perfil
- * público es el único abierto; el resto queda detrás de la ACL de red y el front valida el rol ADMIN.
- */
+/** Endpoints de perfiles de donante: datos, misión en curso, insignias e historial. El perfil público es el
+ * único abierto; el resto queda detrás de la ACL de red y el front valida el rol ADMIN. */
 @RestController
 @RequestMapping("/api/perfiles")
 @Tag(name = "Gestión de Perfiles e Incentivos",
@@ -48,7 +46,7 @@ public class PerfilController {
         this.perfilService = perfilService;
     }
 
-    // ========== CREAR ==========
+    // CREAR
     @Operation(
         summary = "Crear un nuevo perfil de donante",
         description = "Permite al microservicio de Donaciones solicitar la creación e inicialización de un perfil gamificado cuando un nuevo colaborador se registra en el sistema."
@@ -65,7 +63,7 @@ public class PerfilController {
                 .body(nuevo);
     }
 
-    // ========== CREAR EN LOTE ==========
+    // CREAR EN LOTE
     @Operation(
         summary = "Crear perfiles de donante en lote",
         description = "Pensado para la importación CSV de donaciones: hasta 500 perfiles por llamada. "
@@ -82,7 +80,7 @@ public class PerfilController {
         return ResponseEntity.ok(perfilService.crearPerfilesEnLote(lote.getPerfiles()));
     }
 
-    // ========== BUSCAR ==========
+    // BUSCAR
     @Operation(
         summary = "Obtener perfil por id de usuario",
         description = "Busca el perfil asociado al UUID del usuario de donaciones-service."
@@ -132,12 +130,10 @@ public class PerfilController {
         return ResponseEntity.ok(perfilService.obtenerInsigniasPorIdUsuario(idUsuario, pageable));
     }
 
-    // ========== PÚBLICO (sin autenticación) ==========
+    // PÚBLICO (sin autenticación)
 
-    /**
-     * Único endpoint abierto del servicio. Devuelve un DTO acotado (nombre de usuario y
-     * categoría), sin misión, insignias ni ids internos.
-     */
+    /** Único endpoint abierto del servicio. Devuelve un DTO acotado (nombre de usuario y categoría), sin misión,
+     * insignias ni ids internos. */
     @Operation(
         summary = "Consultar la categoría actual de un donante (público)",
         description = "Devuelve el nombre de usuario y el nombre de su categoría actual, que es lo que el enunciado declara visible públicamente. No expone misión vigente, insignias ni identificadores internos. No requiere autenticación."
@@ -153,7 +149,7 @@ public class PerfilController {
         return ResponseEntity.ok(perfilService.obtenerPerfilPublico(idUsuario));
     }
 
-    // ========== ACTUALIZAR ==========
+    // ACTUALIZAR
     @Operation(
         summary = "Actualizar perfil por impacto de donación",
         description = "Permite registrar una nueva donación realizada por el usuario. El servicio procesará el impacto del evento, actualizará las métricas, evaluará las reglas de las misiones y guardará el histórico."

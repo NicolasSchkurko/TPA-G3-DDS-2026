@@ -7,11 +7,7 @@
 </head>
 <body>
 
-<!--
-  Cabecera global del portal: brand, tabs multi-rol, campana de avisos
-  y menú de usuario. Emite sus propios CSS/JS para funcionar en cualquier página.
-  Para visitantes anónimos muestra el acceso a login/registro.
--->
+<!-- Cabecera global del portal: brand, tabs multi-rol, campana de avisos y menú de usuario. Emite sus propios CSS/JS para funcionar en cualquier página. -->
 <th:block th:fragment="appHeader">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -197,10 +193,7 @@
     </script>
 </th:block>
 
-<!--
-  Pie global: la barra de la landing (quiénes somos / qué hacemos / contactanos)
-  es la que se reutiliza en todo el portal. También trae el modal informativo.
--->
+<!-- Pie global: la barra de la landing (quiénes somos / qué hacemos / contactanos) es la que se reutiliza en todo el portal. -->
 <th:block th:fragment="appFooter">
     <footer class="app-footer">
         <div class="app-footer-inner">

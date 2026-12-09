@@ -16,10 +16,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-/**
- * Traduce las excepciones de la capa de servicios a códigos HTTP con un mensaje: 403, 404,
- * 409 y 400 en vez de un 500 opaco.
- */
+/** Traduce las excepciones de la capa de servicios a códigos HTTP con un mensaje: 403, 404, 409 y 400 en vez
+ * de un 500 opaco. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -49,10 +47,7 @@ public class GlobalExceptionHandler {
         return respuesta(HttpStatus.CONFLICT, exception.getMessage());
     }
 
-    /**
-     * Carrera de concurrencia: el {@code @Version} de {@code Perfil} detectó otra
-     * transacción. Es 409 (reintentable) y no 500.
-     */
+    /** Carrera de concurrencia: el @Version de Perfil detectó otra transacción. Es 409 (reintentable) y no 500. */
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<Map<String, String>> manejarConcurrencia(
             OptimisticLockingFailureException exception) {

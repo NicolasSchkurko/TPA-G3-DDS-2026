@@ -530,10 +530,7 @@
     color: #c92a2a;
 }
 
-/* --- Tabla de donantes y de entidades ---
-   Comparten contenedor, encabezado y columnas. La diferencia es que la fila de entidad envuelve
-   un .fila-principal (la grilla propiamente dicha) más el panel de necesidades desplegable, y por
-   eso suma una primera columna angosta para la flecha. */
+/* Tabla de donantes y de entidades Comparten contenedor, encabezado y columnas. */
 .tabla-donantes,
 .tabla-entidades {
     background-color: var(--white);

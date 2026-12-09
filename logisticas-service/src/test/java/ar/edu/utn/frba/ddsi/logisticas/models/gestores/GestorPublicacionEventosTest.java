@@ -276,7 +276,7 @@ class GestorPublicacionEventosTest {
         verify(productorEventos, times(1)).publicar(any(EventoLogistica.class));
     }
 
-    // --- El reingreso a deposito usa el mismo camino ---
+    // El reingreso a deposito usa el mismo camino
 
     @Test
     @DisplayName("El reingreso a deposito tambien guarda con la FK y publica al commit")

@@ -10,10 +10,8 @@ import org.springframework.scheduling.support.CronExpression;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Configuracion operativa de incentivos: catalogo de claves permitidas, defaults (tomados
- * del .env/properties al arrancar) y overrides persistidos en la tabla {@code configuracion}.
- */
+/** Configuracion operativa de incentivos: catalogo de claves permitidas, defaults (tomados del
+ * .env/properties al arrancar) y overrides persistidos en la tabla configuracion. */
 @Service
 public class ConfiguracionService {
 

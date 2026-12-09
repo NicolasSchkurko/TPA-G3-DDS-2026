@@ -1,9 +1,5 @@
-/* =========================================================
-   DDSI · Detalle de insignia
-   Abre un modal con la foto, el nombre y la descripción de la
-   insignia tocada. Se usa en mi perfil, el perfil público y la
-   página del donante.
-   ========================================================= */
+/* DDSI · Detalle de insignia Abre un modal con la foto, el nombre y la descripción de la insignia tocada.
+ * Se usa en mi perfil, el perfil público y la página del donante. */
 (function () {
     "use strict";
 

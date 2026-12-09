@@ -28,14 +28,7 @@ public class FormularioDonacionDTO {
 
     private List<String> imagenes = new ArrayList<>();
 
-    /**
-     * Valida y normaliza lo que cargó el admin. Se usa en el panel de administración en vez de
-     * {@code @Valid} porque ahí el formulario se repinta con los mensajes en castellano y con las
-     * filas que el admin ya había tipeado, en lugar de mostrar los errores de binding crudos.
-     *
-     * <p>Las filas completamente vacías se descartan en silencio: el JS que agrega filas deja una
-     * de más si el admin la abrió y no la usó.
-     */
+    /** Valida y normaliza lo que cargó el admin. */
     public void validarYNormalizar() {
         if (idDonante == null) {
             throw new IllegalArgumentException("Elegí a qué donante corresponde la donación.");

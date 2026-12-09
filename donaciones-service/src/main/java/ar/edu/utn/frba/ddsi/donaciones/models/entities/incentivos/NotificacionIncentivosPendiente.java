@@ -12,14 +12,7 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * Outbox durable de notificaciones hacia incentivos-service (Punto 76).
- *
- * <p>La fila se guarda en la misma transacción que la entrega o la actualización del
- * donante, así que no se pierde si el servicio de incentivos está caído. El gestor la
- * reclama con un lease, la envía y la borra al confirmar; si falla, la reprograma con
- * backoff. El id de la donación viaja como clave de idempotencia del lado de incentivos.
- */
+/** Outbox durable de notificaciones hacia incentivos-service. */
 @Entity
 @Table(name = "notificacion_incentivos_pendiente", indexes = {
     @Index(name = "idx_notificacion_incentivos_reintento",

@@ -6,10 +6,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-/**
- * Repositorio JPA de SubcategoriaBien, expuesto a través de la fachada de repositorios.
- * Las búsquedas exactas son para el alta; las laxa (IgnoreCase) para resolver bienes.
- */
+/** Repositorio JPA de SubcategoriaBien, expuesto a través de la fachada de repositorios. Las búsquedas
+ * exactas son para el alta; las laxa (IgnoreCase) para resolver bienes. */
 public interface RepositorioDeSubcategoriasDeBienes extends JpaRepository<SubcategoriaBien, UUID> {
     Optional<SubcategoriaBien> findByNombreAndCategoriaNombre(String nombre, String categoriaNombre);
 

@@ -28,7 +28,7 @@ public class CamionController {
     this.camionService = camionService;
   }
 
-  // --- CRUD ---
+  // CRUD
   @Operation(summary = "Listar camiones de forma paginada")
   @GetMapping
   public ResponseEntity<Page<CamionDTO>> obtenerTodos(
@@ -91,7 +91,7 @@ public class CamionController {
     return ResponseEntity.noContent().build();
   }
 
-  // --- OPERACIONES DE NEGOCIO ---
+  // OPERACIONES DE NEGOCIO
 
   @Operation(summary = "Actualizar disponibilidad de un camión")
   @ApiResponses(value = {

@@ -20,11 +20,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Outbox durable de publicaciones a RabbitMQ. El patrón es el mismo que el de incentivos:
- * se persiste la fila en la transacción de negocio, se intenta publicar después del commit
- * y un job reintenta lo pendiente con lease y backoff si el broker está caído.
- */
+/** Outbox durable de publicaciones a RabbitMQ. */
 @Service
 public class GestorOutbox {
 

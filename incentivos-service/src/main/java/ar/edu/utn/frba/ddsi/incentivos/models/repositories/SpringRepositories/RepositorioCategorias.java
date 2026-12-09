@@ -13,19 +13,15 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-/**
- * Consultas sobre las categorías y su secuencia de posiciones, incluidos los {@code UPDATE}
- * en bloque que desplazan posiciones en una sola sentencia.
- */
+/** Consultas sobre las categorías y su secuencia de posiciones, incluidos los UPDATE en bloque que desplazan
+ * posiciones en una sola sentencia. */
 @Repository
 public interface RepositorioCategorias extends JpaRepository<Categoria, UUID> {
 
     List<Categoria> findAllByOrderByPosicionSecuenciaAsc();
 
-    /**
-     * La categoría base (la primera) con su secuencia de misiones ya cargada: sin el
-     * {@code fetch}, la colección LAZY volvería desligada.
-     */
+    /** La categoría base (la primera) con su secuencia de misiones ya cargada: sin el fetch, la colección LAZY
+     * volvería desligada. */
     @Query("SELECT c FROM Categoria c LEFT JOIN FETCH c.categoriaMisiones WHERE c.posicionSecuencia = "
             + "(SELECT MIN(c2.posicionSecuencia) FROM Categoria c2)")
     Optional<Categoria> obtenerCategoriaBase();
@@ -65,20 +61,16 @@ public interface RepositorioCategorias extends JpaRepository<Categoria, UUID> {
     @Query("UPDATE Categoria c SET c.posicionSecuencia = c.posicionSecuencia - 1 WHERE c.posicionSecuencia >= :inicio")
     void desplazarHaciaArribaDesde(@Param("inicio") Integer inicio);
 
-    /**
-     * Posiciones ocupadas, ordenadas. Se usa en vez de {@code count()}: con huecos,
-     * {@code count()} daría un límite superior mayor que la posición realmente ocupada.
-     */
+    /** Posiciones ocupadas, ordenadas. Se usa en vez de count(): con huecos, count() daría un límite superior
+     * mayor que la posición realmente ocupada. */
     @Query("SELECT c.posicionSecuencia FROM Categoria c WHERE c.posicionSecuencia IS NOT NULL ORDER BY c.posicionSecuencia ASC")
     List<Integer> listarPosiciones();
 
     /** Si la posición ya está tomada por otra categoría. */
     boolean existsByPosicionSecuencia(Integer posicionSecuencia);
 
-    /**
-     * Categorías que tienen esta misión en su secuencia. Hay que soltar la referencia antes
-     * de borrarla: {@code CategoriaMision} es el lado propietario y no tiene cascada.
-     */
+    /** Categorías que tienen esta misión en su secuencia. Hay que soltar la referencia antes de borrarla:
+     * CategoriaMision es el lado propietario y no tiene cascada. */
     List<Categoria> findAllByCategoriaMisionesMision(Mision mision);
 
     default Page<Categoria> obtenerTodas(String nombre, Integer posicionSecuencia, UUID misionId, Pageable pageable) {

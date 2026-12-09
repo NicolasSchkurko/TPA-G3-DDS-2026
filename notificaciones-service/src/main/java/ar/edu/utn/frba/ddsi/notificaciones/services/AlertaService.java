@@ -10,14 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-/**
- * Traduce las alertas de Alertmanager a notificaciones del dominio.
- *
- * <p>Reusa el pipeline existente: se persiste la notificación, se publica en Rabbit,
- * se envía por n8n y queda con reintentos y DLQ. La deduplicación la hace
- * {@link NotificadorService} por {@code idSolicitud}: una alerta disparada una vez
- * genera un solo aviso por destinatario, aunque Alertmanager repita el webhook.
- */
+/** Traduce las alertas de Alertmanager a notificaciones del dominio. Reusa el pipeline existente: se
+ * persiste la notificación, se publica en Rabbit, se envía por n8n y queda con reintentos y DLQ. */
 @Service
 public class AlertaService {
 
@@ -85,10 +79,8 @@ public class AlertaService {
         return dto;
     }
 
-    /**
-     * La clave incluye startsAt: un mismo fingerprint que vuelve a dispararse despues de
-     * resolverse es un episodio nuevo y debe notificarse otra vez.
-     */
+    /** La clave incluye startsAt: un mismo fingerprint que vuelve a dispararse despues de resolverse es un
+     * episodio nuevo y debe notificarse otra vez. */
     private String idSolicitud(AlertaWebhookDTO.Alerta alerta, String estado) {
         String inicio = alerta.getStartsAt() == null || alerta.getStartsAt().isBlank()
                 ? "sin-inicio"

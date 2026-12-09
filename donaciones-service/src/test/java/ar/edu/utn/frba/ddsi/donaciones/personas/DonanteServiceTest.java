@@ -105,7 +105,7 @@ public class DonanteServiceTest {
     inOrder.verify(repositorioDonantes).flush();
     inOrder.verify(incentivosClient).eliminarPerfil(donanteId);
 
-    // Punto 69: NUNCA se desvinculan las donaciones ni formularios, ni se borra físicamente el donante
+    // NUNCA se desvinculan las donaciones ni formularios, ni se borra físicamente el donante
     verify(repositorioDonaciones, never()).desvincularDonante(any());
     verify(repositorioFormularios, never()).desvincularDonante(any());
     verify(repositorioDonantes, never()).eliminarPorId(any());
@@ -537,14 +537,8 @@ public class DonanteServiceTest {
       }
     }
 
-    // -------------------------------------------------------------------------
-    // Contador de negocio tpa.importacion.filas
-    //
-    // El contador se emite una sola vez al cerrar el reporte, con los dos valores del
-    // tag "resultado" derivados del mismo par (totalFilas, filasOk). Si alguien lo mueve
-    // a dentro del bucle por fila, el total deja de cerrar con el del reporte y el panel
-    // empieza a contradecir a la pantalla de importación.
-    // -------------------------------------------------------------------------
+    // Contador de negocio tpa.importacion.filas El contador se emite una sola vez al cerrar el reporte, con los
+    // dos valores del tag "resultado" derivados del mismo par (totalFilas, filasOk).
 
     private DonanteService servicioConMetricas(ExecutorService executor,
                                                SimpleMeterRegistry metricas) {

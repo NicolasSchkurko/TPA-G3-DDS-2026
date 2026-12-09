@@ -28,11 +28,8 @@ public class PersonaDonanteDTO {
   private Boolean activo;
   private String tipoPersona;
 
-  /**
-   * Si es false, no se envía la bienvenida automática al crear el perfil. El front la manda
-   * recién cuando terminó todo el registro (así no salen mails de altas que después fallan).
-   * Null/true conserva el comportamiento anterior (altas desde el admin, importaciones).
-   */
+  /** Si es false, no se envía la bienvenida automática al crear el perfil. El front la manda recién cuando
+   * terminó todo el registro (así no salen mails de altas que después fallan). */
   private Boolean notificarRegistro;
 
   /** Identificador inmutable de la cuenta de Keycloak. Solo se acepta al crear, nunca se expone. */
@@ -57,10 +54,9 @@ public class PersonaDonanteDTO {
     return construirDonante(dir);
   }
 
-  // Variante que recibe una Ciudad ya persistida/managed (resuelta vía RepositorioDeCiudades,
-  // buscar-o-crear) en lugar de construir la cadena Pais/Provincia/Ciudad "al vuelo" — mismo
-  // bug que se corrigió en EntidadBeneficiariaDTO/DireccionDTO (EntityNotFoundException en
-  // merge() por Ciudad no cascadeada). Usar esta variante siempre que el Donante se persista vía JPA.
+  // Variante que recibe una Ciudad ya persistida/managed (resuelta vía RepositorioDeCiudades, buscar-o-crear)
+  // en lugar de construir la cadena Pais/Provincia/Ciudad "al vuelo" — mismo bug que se corrigió en
+  // EntidadBeneficiariaDTO/DireccionDTO (EntityNotFoundException en merge() por Ciudad no cascadeada).
   public Donante toDomain(Ciudad ciudad) {
     Direccion dir = this.direccion != null ? this.direccion.toDomain(ciudad) : null;
     return construirDonante(dir);

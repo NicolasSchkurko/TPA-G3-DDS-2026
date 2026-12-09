@@ -6,10 +6,8 @@ import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Payload que manda Alertmanager a un contact point de tipo webhook.
- * Solo se modelan los campos que se usan; el resto se ignora.
- */
+/** Payload que manda Alertmanager a un contact point de tipo webhook. Solo se modelan los campos que se
+ * usan; el resto se ignora. */
 @Getter
 @Setter
 @JsonIgnoreProperties(ignoreUnknown = true)

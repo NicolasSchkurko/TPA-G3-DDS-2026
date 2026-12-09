@@ -13,12 +13,8 @@ import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
 
-/**
- * Crea los índices únicos sobre {@code keycloak_sub} si todavía no existen.
- *
- * <p>{@code ddl-auto=update} no genera la constraint en la configuración actual del dialecto,
- * así que la unicidad se aplica explícitamente acá. Es idempotente: sólo crea lo que falta.</p>
- */
+/** Crea los índices únicos sobre keycloak_sub si todavía no existen. ddl-auto=update no genera la constraint
+ * en la configuración actual del dialecto, así que la unicidad se aplica explícitamente acá. */
 @Component
 @Order(org.springframework.core.Ordered.LOWEST_PRECEDENCE)
 public class UniqueKeycloakSubInitializer implements ApplicationRunner {

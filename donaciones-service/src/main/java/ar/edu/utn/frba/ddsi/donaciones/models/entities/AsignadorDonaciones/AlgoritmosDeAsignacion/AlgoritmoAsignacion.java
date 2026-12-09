@@ -38,11 +38,9 @@ public interface AlgoritmoAsignacion {
         agregarPropuesta(top10, entidad, necesidad, score); // Reutilizamos el métod0 anterior
     }
 
-    // Métod0 default para abstraer la conversión del Heap a la lista ordenada final
-    // Como el Heap saca primero el PEOR del top 10, al insertarlo siempre
-    // en la posición 0 vamos empujándolo hacia atrás. Al terminar,
-    // el último en salir (el MEJOR) quedará en la posición 0.
-    // Al mismo tiempo, aprovechamos para setear los metadatos.
+    // Métod0 default para abstraer la conversión del Heap a la lista ordenada final Como el Heap saca primero
+    // el PEOR del top 10, al insertarlo siempre en la posición 0 vamos empujándolo hacia atrás. Al terminar, el
+    // último en salir (el MEJOR) quedará en la posición 0.
     default List<PropuestaAsignacion> extraerRanking(PriorityQueue<PropuestaAsignacion> top10, String nombreAlgoritmo) {
         List<PropuestaAsignacion> ranking = new ArrayList<>();
 

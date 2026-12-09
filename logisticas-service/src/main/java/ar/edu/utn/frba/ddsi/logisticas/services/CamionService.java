@@ -40,7 +40,7 @@ public class CamionService {
     this.repoRutas = repoRutas;
   }
 
-  // --- MÉTODOS CRUD ---
+  // MÉTODOS CRUD
   public Page<CamionDTO> findAll(Pageable pageable) {
     return repoCamiones.findAll(pageable).map(camion -> new CamionDTO().aplicar(camion));
   }
@@ -83,10 +83,8 @@ public class CamionService {
     return new CamionDTO().aplicar(camionActualizado);
   }
 
-  /**
-   * El chofer de un camión con una ruta programada o en curso no se puede cambiar: la ruta ya se
-   * le asignó a esa persona. Tampoco se puede asignar un chofer que ya maneja otra ruta activa.
-   */
+  /** El chofer de un camión con una ruta programada o en curso no se puede cambiar: la ruta ya se le asignó a
+   * esa persona. Tampoco se puede asignar un chofer que ya maneja otra ruta activa. */
   private void validarCambioDeChofer(Camion camion, Chofer nuevoChofer) {
     if (nuevoChofer == null || repoRutas == null) {
       return;

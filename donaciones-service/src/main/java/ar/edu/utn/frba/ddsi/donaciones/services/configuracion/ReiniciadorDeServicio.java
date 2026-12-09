@@ -4,10 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/**
- * Reinicio administrado desde el panel: sale de forma asincronica (exit 0) para que Docker
- * levante el contenedor de nuevo con la politica {@code restart: unless-stopped}.
- */
+/** Reinicio administrado desde el panel: sale de forma asincronica (exit 0) para que Docker levante el
+ * contenedor de nuevo con la politica restart: unless-stopped. */
 @Component
 public class ReiniciadorDeServicio {
 

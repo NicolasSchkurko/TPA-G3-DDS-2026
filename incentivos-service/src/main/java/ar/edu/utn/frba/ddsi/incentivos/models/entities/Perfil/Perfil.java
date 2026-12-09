@@ -51,18 +51,13 @@ public class Perfil extends AbstractAggregateRoot<Perfil> {
     @JoinColumn(name = "categoria_id")
     private Categoria categoriaActual;
 
-    /**
-     * Insignias que ya tiene este donante. Es un {@code Set} para que una misma insignia no
-     * se guarde dos veces; depende de que {@link InsigniaObtenida} defina
-     * {@code equals}/{@code hashCode}.
-     */
+    /** Insignias que ya tiene este donante. Es un Set para que una misma insignia no se guarde dos veces;
+     * depende de que InsigniaObtenida defina equals/hashCode. */
     @OneToMany(mappedBy = "perfil", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<InsigniaObtenida> insigniasObtenidas;
 
-    /**
-     * La misión que el donante está haciendo y cuánto lleva. {@code orphanRemoval} borra el
-     * progreso viejo al reemplazarlo en cada cambio de misión o categoría.
-     */
+    /** La misión que el donante está haciendo y cuánto lleva. orphanRemoval borra el progreso viejo al
+     * reemplazarlo en cada cambio de misión o categoría. */
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     private ProgresoMision progresoMisionActual;
 
@@ -75,12 +70,8 @@ public class Perfil extends AbstractAggregateRoot<Perfil> {
         this.progresoMisionActual = null;
     }
 
-    /**
-     * Ubica al donante en una categoría, empezando por su primera misión. Es el alta, así
-     * que no dispara eventos.
-     *
-     * @param categoria la categoría base. Si no tiene misiones, el donante queda sin misión.
-     */
+    /** Ubica al donante en una categoría, empezando por su primera misión. Es el alta, así que no dispara
+     * eventos. la categoría base. Si no tiene misiones, el donante queda sin misión. */
     public void iniciarEn(Categoria categoria) {
         this.categoriaActual = categoria;
 
@@ -98,13 +89,8 @@ public class Perfil extends AbstractAggregateRoot<Perfil> {
         this.nombreUsuario = nombre;
     }
 
-    /**
-     * Da de baja lógica al perfil (soft delete) y minimiza sus datos:
-     * desactiva el perfil, anonimiza el nombre de usuario, desvincula la categoría,
-     * limpia el progreso de la misión actual y remueve todas las insignias obtenidas
-     * (eliminadas de la persistencia por {@code orphanRemoval = true}).
-     * Preserva el historial en {@code ImpactoDonacion} y snapshots de ranking.
-     */
+    /** Da de baja lógica al perfil (soft delete) y minimiza sus datos: desactiva el perfil, anonimiza el nombre
+     * de usuario, desvincula la categoría. */
     public void darDeBaja() {
         this.activo = false;
         this.nombreUsuario = null;
@@ -115,22 +101,16 @@ public class Perfil extends AbstractAggregateRoot<Perfil> {
         }
     }
 
-    /**
-     * Recalcula la racha de la misión vigente. Recibe solo las donaciones que progresaron y
-     * en orden ascendente; el scheduler las trae así de una sola consulta por bloque.
-     */
+    /** Recalcula la racha de la misión vigente. Recibe solo las donaciones que progresaron y en orden
+     * ascendente; el scheduler las trae así de una sola consulta por bloque. */
     public void verificarProgresoMision(List<ImpactoDonacion> donaciones) {
         if (progresoMisionActual != null) {
             progresoMisionActual.evaluarConstanciaOrdenada(donaciones, LocalDateTime.now());
         }
     }
 
-    /**
-     * Hace progresar la misión con una donación.
-     *
-     * @return {@code true} si completó la misión (aunque la insignia ya la tuviera), y hay
-     *         que asignarle la siguiente.
-     */
+    /** Hace progresar la misión con una donación. true si completó la misión (aunque la insignia ya la tuviera),
+     * y hay que asignarle la siguiente. */
     public boolean progresarMision(ImpactoDonacion donacion,
                                    List<ImpactoDonacion> donaciones) {
         if (progresoMisionActual == null) {
@@ -162,10 +142,8 @@ public class Perfil extends AbstractAggregateRoot<Perfil> {
         return true;
     }
 
-    /**
-     * Asigna una misión nueva y, si corresponde, registra el evento. {@code misionNueva ==
-     * null} significa que la categoría se quedó sin misiones, no un error.
-     */
+    /** Asigna una misión nueva y, si corresponde, registra el evento. misionNueva == null significa que la
+     * categoría se quedó sin misiones, no un error. */
     public void cambiarMision(Mision misionNueva, Mision misionAnterior) {
         if (misionNueva == null) {
             this.progresoMisionActual = null;

@@ -140,14 +140,7 @@ class AdminViewSmokeTest {
         assertThat(incentivesPage).contains("src=\"/js/core/toast.js\"");
     }
 
-    /**
-     * Categoría y subcategoría tienen que ser selects alimentados por el catálogo, no texto libre.
-     *
-     * Esto no es cosmético: el asignador empareja donaciones con necesidades comparando el NOMBRE
-     * de la subcategoría con equals(), así que un input de texto permite escribir "Frazada" donde
-     * la necesidad dice "Frazadas" y la donación queda en depósito para siempre, sin error visible.
-     * Si alguien vuelve a poner un <input type="text"> acá, este test tiene que fallar.
-     */
+    /** Categoría y subcategoría tienen que ser selects alimentados por el catálogo, no texto libre. */
     @Test
     void adminDonorAndEntityListsLinkToPublicProfiles() throws Exception {
         UUID idDonante = UUID.randomUUID();

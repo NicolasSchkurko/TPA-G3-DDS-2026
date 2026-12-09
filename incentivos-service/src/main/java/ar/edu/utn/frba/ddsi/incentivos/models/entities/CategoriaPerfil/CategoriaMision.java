@@ -12,10 +12,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * La posición de una misión dentro de la secuencia de una categoría. No tiene setters: la
- * posición solo la cambia {@link Categoria} al renumerar.
- */
+/** La posición de una misión dentro de la secuencia de una categoría. No tiene setters: la posición solo la
+ * cambia Categoria al renumerar. */
 @Getter
 @NoArgsConstructor // Requerido por JPA
 @Entity

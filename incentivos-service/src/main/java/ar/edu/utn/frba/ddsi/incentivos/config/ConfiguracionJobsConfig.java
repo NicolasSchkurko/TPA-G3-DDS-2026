@@ -12,10 +12,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 
-/**
- * Programa los jobs con los horarios guardados en la configuracion (o su default). Un cambio
- * de horario se aplica al reiniciar el servicio, igual que cualquier propiedad de arranque.
- */
+/** Programa los jobs con los horarios guardados en la configuracion (o su default). Un cambio de horario se
+ * aplica al reiniciar el servicio, igual que cualquier propiedad de arranque. */
 @Configuration
 public class ConfiguracionJobsConfig {
 

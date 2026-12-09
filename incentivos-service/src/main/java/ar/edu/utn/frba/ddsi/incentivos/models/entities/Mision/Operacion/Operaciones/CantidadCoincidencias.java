@@ -10,10 +10,8 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * Cuenta las donaciones cuyo atributo coincide con el valor esperado. Se guarda como
- * {@link JsonNode} porque así llega del JSON del admin.
- */
+/** Cuenta las donaciones cuyo atributo coincide con el valor esperado. Se guarda como JsonNode porque así
+ * llega del JSON del admin. */
 @Getter
 @Entity
 @NoArgsConstructor
@@ -29,11 +27,8 @@ public class CantidadCoincidencias extends Operacion {
         this.valorEsperado = valorEsperado;
     }
 
-    /**
-     * Una donación cuenta si su atributo iguala al esperado, sin mayúsculas ni espacios.
-     *
-     * @param donante no se usa: solo mira la donación actual.
-     */
+    /** Una donación cuenta si su atributo iguala al esperado, sin mayúsculas ni espacios. no se usa: solo mira
+     * la donación actual. */
     @Override
     public boolean calcularProgreso(Object valorAtributo, ProgresoDelDonante donante) {
         if (valorEsperado == null || valorAtributo == null) {
@@ -42,10 +37,8 @@ public class CantidadCoincidencias extends Operacion {
         return valorEsperado.asText().equalsIgnoreCase(valorAtributo.toString().trim());
     }
 
-    /**
-     * {@code valorEsperado} sí se compara: cambiarlo cambia qué donaciones cuentan. El
-     * {@code equals} de {@code JsonNode} compara la estructura.
-     */
+    /** valorEsperado sí se compara: cambiarlo cambia qué donaciones cuentan. El equals de JsonNode compara la
+     * estructura. */
     @Override
     public boolean esEquivalenteA(Operacion otra) {
         return super.esEquivalenteA(otra)

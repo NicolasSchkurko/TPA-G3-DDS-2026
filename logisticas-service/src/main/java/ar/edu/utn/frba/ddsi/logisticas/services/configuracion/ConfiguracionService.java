@@ -9,10 +9,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.support.CronExpression;
 import org.springframework.stereotype.Service;
 
-/**
- * Configuracion operativa de logistica: deposito, horario de planificacion y reintentos del
- * listener. Defaults del .env/properties + overrides persistidos en Mongo.
- */
+/** Configuracion operativa de logistica: deposito, horario de planificacion y reintentos del listener.
+ * Defaults del .env/properties + overrides persistidos en Mongo. */
 @Service
 public class ConfiguracionService {
 

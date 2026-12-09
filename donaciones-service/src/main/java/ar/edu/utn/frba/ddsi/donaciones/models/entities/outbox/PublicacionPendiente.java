@@ -12,13 +12,7 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * Outbox durable de publicaciones a RabbitMQ (logística y notificaciones).
- *
- * <p>La fila se guarda en la misma transacción que el cambio de negocio; el gestor la
- * reclama con un lease, la publica y la borra al confirmar. Si el broker está caído,
- * la fila queda pendiente y se reintenta con backoff: el evento no se pierde.
- */
+/** Outbox durable de publicaciones a RabbitMQ (logística y notificaciones). */
 @Entity
 @Table(name = "publicacion_pendiente", indexes = {
     @Index(name = "idx_publicacion_pendiente_reintento",

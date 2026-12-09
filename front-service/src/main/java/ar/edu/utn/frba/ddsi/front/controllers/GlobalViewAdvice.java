@@ -19,11 +19,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Atributos globales de la cabecera: rol activo, roles disponibles, cantidad de avisos sin leer
- * y la URL de la bandeja de notificaciones correspondiente.
- * Solo aplica a controladores MVC (las respuestas JSON los ignoran).
- */
+/** Atributos globales de la cabecera: rol activo, roles disponibles, cantidad de avisos sin leer y la URL de
+ * la bandeja de notificaciones correspondiente. */
 @ControllerAdvice(annotations = org.springframework.stereotype.Controller.class)
 public class GlobalViewAdvice {
 
@@ -63,10 +60,8 @@ public class GlobalViewAdvice {
         return authentication != null ? authentication.getName() : "";
     }
 
-    /**
-     * Destino del logo DonaTrack: la página principal del rol activo, no la landing pública.
-     * Para anónimos sigue siendo la landing.
-     */
+    /** Destino del logo DonaTrack: la página principal del rol activo, no la landing pública. Para anónimos
+     * sigue siendo la landing. */
     @ModelAttribute("homeUrl")
     public String homeUrl(HttpSession session, Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -99,11 +94,8 @@ public class GlobalViewAdvice {
         return usarBandejaEntidad(session, authentication, request) ? "/entidad/notificaciones" : "/notificaciones";
     }
 
-    /**
-     * Avisos sin leer del usuario autenticado (0 para anónimos).
-     * Si un servicio no responde también es 0: es solo el numerito de la campana y no puede
-     * tirar abajo todas las páginas.
-     */
+    /** Avisos sin leer del usuario autenticado (0 para anónimos). Si un servicio no responde también es 0: es
+     * solo el numerito de la campana y no puede tirar abajo todas las páginas. */
     @ModelAttribute("notifNoLeidas")
     public long notifNoLeidas(HttpServletRequest request, HttpSession session, Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()

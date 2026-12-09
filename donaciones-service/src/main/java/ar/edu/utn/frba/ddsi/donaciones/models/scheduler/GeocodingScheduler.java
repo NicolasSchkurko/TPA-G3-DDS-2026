@@ -11,17 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Backfill nocturno de coordenadas (Punto 75).
- *
- * <p>No reemplaza el geocoding del alta: solo reintenta lo que quedó nulo porque Georef estaba
- * caído o no encontró la dirección en ese momento. El horario se registra desde
- * {@code ConfiguracionJobsConfig}; el toggle y el tope se leen de la configuracion en cada
- * corrida.
- *
- * <p>No lleva {@code @Transactional} sobre todo el método a propósito: cada lote se persiste
- * por separado (Punto 74). Una fila que falle no revierte las anteriores.
- */
+/** Backfill nocturno de coordenadas. No reemplaza el geocoding del alta: solo reintenta lo que quedó nulo
+ * porque Georef estaba caído o no encontró la dirección en ese momento. */
 @Component
 public class GeocodingScheduler {
 

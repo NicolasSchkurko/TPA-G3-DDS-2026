@@ -42,7 +42,7 @@ public class Direccion {
 
     private Ciudad ciudad;
 
-    /** Coordenadas WGS84 que llegan desde donaciones-service (Punto 75). */
+    /** Coordenadas WGS84 que llegan desde donaciones-service. */
     @Field(name = "latitud")
     private Double latitud;
 

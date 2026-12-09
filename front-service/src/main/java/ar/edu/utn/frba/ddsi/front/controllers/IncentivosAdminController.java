@@ -22,13 +22,8 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Pantallas de administración de incentivos.
- *
- * <p>Las operaciones administrativas se delegan a incentivos-service con el identificador
- * del administrador autenticado.</p>
- * <p>Las lecturas y la generación de rankings se realizan contra incentivos-service.</p>
- */
+/** Pantallas de administración de incentivos. Las operaciones administrativas se delegan a
+ * incentivos-service con el identificador del administrador autenticado. */
 @Controller
 public class IncentivosAdminController {
 

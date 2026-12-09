@@ -6,10 +6,8 @@ import lombok.Getter;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Entidad que representa la relación entre un campo de destino (representado por un String)
- * y una lista de posibles nombres de columna en un archivo CSV.
- */
+/** Entidad que representa la relación entre un campo de destino (representado por un String) y una lista de
+ * posibles nombres de columna en un archivo CSV. */
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter

@@ -10,10 +10,7 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * La condición de tiempo de una regla: "una donación cada {@code cantidad}
- * {@code unidadTiempo}". No tiene setters.
- */
+/** La condición de tiempo de una regla: "una donación cada cantidad unidadTiempo". No tiene setters. */
 @Getter
 @Entity
 @NoArgsConstructor

@@ -1,8 +1,5 @@
-/* =========================================================
-   DDSI · Landing
-   Mapa de donaciones destacadas con Leaflet + datos reales del backend.
-   Si Leaflet no carga, se dibuja un mapa estático de respaldo.
-   ========================================================= */
+/* DDSI · Landing Mapa de donaciones destacadas con Leaflet + datos reales del backend. Si Leaflet no carga,
+ * se dibuja un mapa estático de respaldo. */
 (function () {
     "use strict";
 
@@ -23,12 +20,12 @@
         coords: [-34.5986317, -58.4226973]
     };
 
-    /* ----------------------------- Estado ----------------------------- */
+    /* Estado */
     let map = null;
     let markersById = new Map();
     let activeId = null;
 
-    /* ----------------------------- Utilidades ----------------------------- */
+    /* Utilidades */
     function mapOnlyAndFeaturedDonations() {
         return Array.from(document.querySelectorAll(".map-donation-data")).flatMap((card) => {
             if (!card.dataset.latitude || !card.dataset.longitude) {
@@ -451,7 +448,7 @@
         bindCardMarkerInteractions();
     }
 
-    /* ----------------------------- Arranque ----------------------------- */
+    /* Arranque */
     function init() {
         renderList();
         initDonationDrawer();

@@ -13,10 +13,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * Una misión del programa: qué hay que hacer, con qué regla se cuenta y qué insignia otorga.
- * Es dueño de su insignia objetivo (cascade); cada misión crea su propia fila de insignia.
- */
+/** Una misión del programa: qué hay que hacer, con qué regla se cuenta y qué insignia otorga. Es dueño de su
+ * insignia objetivo (cascade); cada misión crea su propia fila de insignia. */
 @Getter
 @Entity
 @NoArgsConstructor
@@ -32,11 +30,8 @@ public class Mision {
     @JoinColumn(name = "insignia_objetivo_id", nullable = false)
     private Insignia insigniaObjetivo;
 
-    /**
-     * Qué tiene que cumplir el donante para completar esta misión. El {@code orphanRemoval}
-     * borra la regla vieja (con su constancia y operación) al reemplazarla. La insignia, en
-     * cambio, se modifica en el lugar: ya está referenciada por insignias obtenidas.
-     */
+    /** Qué tiene que cumplir el donante para completar esta misión. El orphanRemoval borra la regla vieja (con
+     * su constancia y operación) al reemplazarla. */
     @OneToOne(cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     @JoinColumn(name = "regla_id")
     private Regla reglaDeProgreso;
@@ -50,13 +45,8 @@ public class Mision {
         this(nombre, idAdmin, descripcion, nombreInsignia, null, null, regla);
     }
 
-    /**
-     * Crea la misión con su insignia objetivo.
-     *
-     * @param descripcionInsignia el texto propio de la insignia, separado de la descripción
-     *                           de la misión.
-     * @param urlImagenInsignia   la imagen de la insignia. Acepta null.
-     */
+    /** Crea la misión con su insignia objetivo. el texto propio de la insignia, separado de la descripción de la
+     * misión. la imagen de la insignia. Acepta null. */
     public Mision(String nombre,
                   UUID idAdmin,
                   String descripcion,
@@ -72,13 +62,8 @@ public class Mision {
         this.reglaDeProgreso = regla;
     }
 
-    /**
-     * Aplica los cambios de una misión. La insignia se actualiza en el lugar para no romper
-     * las insignias ya obtenidas.
-     *
-     * @return {@code true} si cambió lo que el donante tiene que cumplir, así se evita
-     *         borrar el avance solo por un retoque de texto.
-     */
+    /** Aplica los cambios de una misión. La insignia se actualiza en el lugar para no romper las insignias ya
+     * obtenidas. */
     public boolean actualizar(Mision misionModificada) {
         if (misionModificada.getNombreMision() != null) {
             this.nombreMision = misionModificada.getNombreMision();

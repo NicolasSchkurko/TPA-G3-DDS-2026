@@ -1,12 +1,21 @@
 # Observabilidad
 
-Stack self-hosted: Prometheus, Alertmanager, Grafana, node-exporter, Loki + Alloy (logs) y
+Stack: Prometheus, Alertmanager, Grafana, node-exporter, Loki + Alloy (logs) y
 Tempo (trazas).
 
-## Levantarlo
+Hay dos despliegues:
+
+- **Producción**: Prometheus, Alertmanager, Loki, Tempo, Alloy, node-exporter y
+  RabbitMQ exporter en **infra 1** (`deploy/infra2-obs/`); Grafana en **vm1**
+  (`deploy/vm1/grafana.yml`); Alloy también en vm1 y Azure.
+- **Local**: el compose raíz levanta el stack completo con el perfil
+  `observability`.
+
+## Levantarlo en local
 
 ```bash
-docker compose --profile observability up -d --build
+docker compose -f docker-compose.yml -f docker-compose.local.yml \
+  --profile observability up -d --build
 ```
 
 | Servicio | URL local |
@@ -16,6 +25,9 @@ docker compose --profile observability up -d --build
 | Alertmanager | http://localhost:9093 |
 | Tempo | http://localhost:3200 (solo API; las trazas se ven en Grafana) |
 | Loki | http://localhost:3100 |
+
+En producción se entra por `https://grafana.donatrk.duckdns.org`; los
+datasources apuntan a infra 1 por la VCN.
 
 ## Dashboards
 
@@ -177,144 +189,61 @@ externo: si el front no responde, el panel tampoco; autoheal actúa si falla el 
 El stdout de autoheal lo recolecta Alloy y queda en Loki (`container=tpa-autoheal`), así
 cada reinicio automático se ve en Grafana.
 
-### Runbook de la VM (`infra-2`)
+### Runbook por host
 
-n8n, Keycloak y MySQL viven en la VM y **no** se reinician desde el panel
-(no son servicios Spring). RabbitMQ vive en CloudAMQP y se opera desde su
-consola. Para los servicios de la VM:
+Los servicios Spring se pueden reiniciar desde el panel. La infraestructura no:
 
-```bash
-ssh infra-2
-cd <directorio-del-compose-de-infra>
-docker compose restart n8n       # o keycloak | mysql
-```
+| Host | Qué corre | Cómo se reinicia |
+|---|---|---|
+| vm1 (`134.65.30.226`) | Keycloak, Caddy, uploads, Grafana | `cd ~/tpa-app && sudo docker compose restart keycloak`; Grafana: `sudo docker compose -f deploy/vm1/grafana.yml restart grafana` |
+| infra 1 (`144.33.2.80`) | Prometheus, Alertmanager, Loki, Tempo, Alloy, MySQL de donaciones | `cd ~/tpa-obs && sudo docker compose restart <servicio>` |
+| Azure (`191.232.55.109`) | n8n, MySQL, Caddy | `cd ~/tpa-data && sudo docker compose restart n8n` (o `mysql`/`caddy`) |
+| CloudAMQP | Broker | Consola de CloudAMQP |
 
-Blast radius a tener en cuenta antes de cada reinicio:
+Blast radius antes de cada reinicio:
 
-- **n8n**: dejan de salir mails de alertas y avisos por n8n. Alertmanager sigue firing
-  y notificaciones-service responde 202: las notificaciones quedan `PENDIENTE` y el
+- **n8n**: dejan de salir mails de alertas y avisos. Alertmanager sigue firing y
+  notificaciones-service responde 202: las notificaciones quedan `PENDIENTE` y el
   reintento las republica cuando n8n vuelve.
-- **Keycloak**: nadie puede loguearse ni registrarse mientras esté caído; las sesiones
-  existentes del front siguen hasta expirar.
-- **MySQL**: donaciones, incentivos y notificaciones devuelven 500 y el front degrada
-  (los listados pueden quedar vacíos). Reiniciar en una ventana sin demo.
-- **RabbitMQ (CloudAMQP)**: si el broker externo falla, se frenan entregas y
-  outboxes; al volver, los reintentos programados retoman lo pendiente. Se
-  monitorea desde la consola de CloudAMQP y el exporter de la VM de obs.
+- **Keycloak**: nadie puede loguearse ni registrarse mientras esté caído; las
+  sesiones existentes del front siguen hasta expirar.
+- **MySQL de Azure**: incentivos y notificaciones devuelven 500 y el front
+  degrada; los paneles de Grafana de esas bases quedan sin datos. Donaciones no
+  se afecta (usa su MySQL en infra 1).
+- **MySQL de infra 1**: donaciones devuelve 500; logísticas sigue operando.
+- **RabbitMQ (CloudAMQP)**: si el broker falla, se frenan entregas y outboxes; al
+  volver, los reintentos programados retoman lo pendiente. Se monitorea desde la
+  consola de CloudAMQP y el exporter de infra 1.
 
-## Métricas de infraestructura (VM `infra-2`)
+## Métricas de infraestructura
 
-Objetivo: que Prometheus vea la salud de la infraestructura, no solo de los 5
-servicios Spring. La infra vive en las VMs y su compose no está versionado acá.
-Estado actual: **n8n ya está scrapeado** en `prometheus/prometheus.yml`;
-**RabbitMQ está en CloudAMQP** (AMQPS 5671). El free shared no expone
-`rabbitmq_prometheus` (:15692), así que en la VM de observabilidad corre un
-**exporter externo (infra, no versionado en este repo)** que consulta la
-management API y expone `tpa_rabbitmq_*` en `:9419`; el Prometheus de la VM
-scrapea ese exporter. En las plantillas del repo el job `rabbitmq` queda
-comentado. **MySQL** sigue pendiente de `mysqld-exporter` (job comentado).
-
-### Qué se necesita en la VM
-
-| Exporter | Cambio en infra | Puerto | Qué aporta |
-|---|---|---|---|
-| RabbitMQ | CloudAMQP: exporter externo contra la management API (`rabbitmq-exporter:9419`, infra). Self-host: `rabbitmq_prometheus` | 9419 / 15692 | colas, consumers, mensajes ready/unacked, conexiones |
-| MySQL | Levantar `mysqld-exporter` con usuario de solo lectura | 9104 | conexiones, queries lentas, buffer pool, uptime |
-| n8n | `N8N_METRICS=true` en el entorno de n8n | 5678 `/metrics` | ejecuciones, fallos, cola interna de n8n |
+Prometheus (infra 1) tiene **7 targets**: los cinco servicios Spring, el
+node-exporter de infra 1 y el exporter de RabbitMQ. Donaciones y logísticas se
+scrapean por la VCN; incentivos y notificaciones, por Caddy de Azure; el front,
+por la IP privada de vm1.
 
 ### RabbitMQ
 
-El broker de producción está en **CloudAMQP** y se consume por AMQPS en 5671. El
-plan free shared **no expone** el plugin `rabbitmq_prometheus` ni un endpoint
-`/metrics`, pero sí la management API HTTP. En la VM de observabilidad corre un
-exporter externo (infra, fuera de este repo) que consulta `/api/overview` y
-`/api/queues/<vhost>` y expone:
+El broker está en **CloudAMQP** y se consume por AMQPS en 5671. El plan free
+shared no expone `rabbitmq_prometheus` (:15692), pero sí la management API HTTP.
+El exporter versionado en `deploy/infra2-obs/rabbitmq-api-exporter/` consulta
+`/api/overview` y `/api/queues/<vhost>` y publica en `:9419`:
 
 - `tpa_rabbitmq_queue_messages_ready{queue}`
 - `tpa_rabbitmq_queue_messages_unacked{queue}`
 - `tpa_rabbitmq_queue_consumers{queue}`
 - `tpa_rabbitmq_connections`, `tpa_rabbitmq_channels`, `tpa_rabbitmq_queues_total`
 
-El job `rabbitmq` del Prometheus de la VM apunta a `rabbitmq-exporter:9419`.
 `/api/nodes` da 401 en shared, así que no hay métricas de memoria/disco del nodo.
 
-Si en algún momento se vuelve a self-host (o se pasa a un plan dedicated), se
-puede volver al plugin nativo:
+### Pendientes
 
-```bash
-docker exec <rabbit-container> rabbitmq-plugins enable rabbitmq_prometheus
-curl -fsS http://<host>:15692/metrics | head
-```
-
-y se cambia el job `rabbitmq` de `prometheus.yml` al target `:15692`.
-
-### MySQL
-
-Crear un usuario de exportación (solo lectura de estado):
-
-```sql
-CREATE USER 'exporter'@'%' IDENTIFIED BY '<clave>' WITH MAX_USER_CONNECTIONS 3;
-GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'%';
-FLUSH PRIVILEGES;
-```
-
-Levantar el exporter en la VM (misma red Docker que MySQL, idealmente):
-
-```yaml
-mysqld-exporter:
-  image: prom/mysqld-exporter:v0.15.1
-  command:
-    - "--mysqld.address=mysql:3306"
-    - "--mysqld.username=exporter"
-  environment:
-    MYSQLD_EXPORTER_PASSWORD: <clave>
-  ports:
-    - "127.0.0.1:9104:9104"
-```
-
-O pasar el DSN por `DATA_SOURCE_NAME`. No exponer 9104 a internet; si Prometheus
-corre en otra máquina, usar túnel SSH o red privada.
-
-### n8n
-
-Agregar en el entorno de n8n:
-
-```env
-N8N_METRICS=true
-```
-
-Verificar:
-
-```bash
-curl -fsS http://144.33.2.80:5678/metrics | head
-```
-
-Si n8n está detrás de auth/proxy, el scrape necesita configuración extra. En la
-VM actual el puerto 5678 no está publicado al host; lo expuesto es el vhost nip.io.
-El job `n8n` ya está activo en `prometheus.yml`; mientras el puerto no sea
-alcanzable desde Prometheus, el target queda DOWN.
-
-### Qué deja listo este repositorio
-
-- Job `n8n` activo en `deploy/observability/prometheus/prometheus.yml`; job `rabbitmq`
-  comentado en las plantillas porque el exporter de CloudAMQP es infra y vive
-  fuera del repo.
-- `docker/rabbitmq/Dockerfile` con `rabbitmq_prometheus` habilitado para builds
-  propios, solo relevante si se vuelve a self-host.
-- `watchdog-sink` versionado para probar el circuito del Watchdog sin servicio
-  externo.
-- Documentación y checklist de lo que falta del lado de la VM (MySQL exporter y
-  publicación de puertos).
-
-### Qué no puedo hacer desde este repo
-
-- Modificar el compose de infraestructura de la VM: no está versionado acá.
-- Abrir puertos 9104/9419 en la VM o en su firewall (9419 queda solo en la red
-  del compose; no se publica).
-- Cambiar la configuración de n8n/Rabbit/MySQL en producción sin acceso a esa VM.
-
-Cuando la infra esté versionada, conviene agregar estos exporters al compose de
-infra y un dashboard simple de colas/DB/n8n.
+- **MySQL exporter**: no está desplegado. Si se agrega, usar `mysqld-exporter`
+  con un usuario de solo lectura (`PROCESS`, `REPLICATION CLIENT`, `SELECT`) y
+  no publicar el 9104 a internet.
+- **n8n**: no se scrapea. En Azure escucha en `127.0.0.1:5678` y no hay job en
+  Prometheus; para medirlo habría que habilitar `N8N_METRICS=true` y exponer
+  `/metrics` por la VCN o un túnel, nunca en el vhost público.
 
 ## Métricas de negocio
 
@@ -376,11 +305,6 @@ se rompen sin que falle nada.
 | `NotificacionAsignacionUnicaTest` | si `cambiarEstado` no cuenta, el panel de transiciones queda vacío |
 | `NotificadorServiceTest` | una solicitud idempotente no debe inflar `tpa.notificaciones.recibidas` |
 | `PublicacionesN8nServiceTest` | cada resultado de la outbox (`encolada`, `confirmada`, `reintentada`, `descartada`) tiene que caer en su propio tag |
-
-## Logs
-
-Alloy lee los logs de Docker, agrega `job=docker`, `servicio` y `nivel`, y los manda a Loki.
-Los servicios loguean `[servicio] [requestId] [traceId/spanId]`.
 
 ## Trazas
 

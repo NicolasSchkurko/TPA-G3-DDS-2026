@@ -6,10 +6,8 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
-/**
- * Repositorio Spring Data JPA para Bien (jerarquía JOINED: BienConEstado/BienPerecedero).
- * No se usa directamente desde los Gestores/Services: RepositorioDeBienes actúa como fachada.
- */
+/** Repositorio Spring Data JPA para Bien (jerarquía JOINED: BienConEstado/BienPerecedero). No se usa
+ * directamente desde los Gestores/Services: RepositorioDeBienes actúa como fachada. */
 public interface RepositorioDeBienes extends JpaRepository<Bien, UUID> {
 
   default void guardar(Bien bien) {

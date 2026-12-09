@@ -31,10 +31,8 @@ public class Categoria {
     private String nombre;
     private Integer posicionSecuencia;
 
-    /**
-     * Control de concurrencia optimista: evita que dos ediciones simultáneas dejen la
-     * secuencia de posiciones con huecos o repetida.
-     */
+    /** Control de concurrencia optimista: evita que dos ediciones simultáneas dejen la secuencia de posiciones
+     * con huecos o repetida. */
     @Version
     private Long version;
 
@@ -59,10 +57,7 @@ public class Categoria {
         }
     }
 
-    /**
-     * Agrega una misión al final de la secuencia. Es {@code final} porque el constructor la
-     * llama.
-     */
+    /** Agrega una misión al final de la secuencia. Es final porque el constructor la llama. */
     public final void agregarMision(Mision mision) {
         if (mision == null) {
             return;
@@ -87,10 +82,7 @@ public class Categoria {
         }
     }
 
-    /**
-     * Cambia la posición de la categoría. No renumera: eso lo hace
-     * {@code SecuenciaCategoria}.
-     */
+    /** Cambia la posición de la categoría. No renumera: eso lo hace SecuenciaCategoria. */
     public void moverAPosicion(Integer posicion) {
         this.posicionSecuencia = posicion;
     }
@@ -103,10 +95,8 @@ public class Categoria {
         return this.categoriaMisiones.getFirst().getMision();
     }
 
-    /**
-     * La misión que sigue a la dada, o {@code null} si era la última: quien llama usa ese
-     * null para pasar a la categoría siguiente.
-     */
+    /** La misión que sigue a la dada, o null si era la última: quien llama usa ese null para pasar a la
+     * categoría siguiente. */
     public Mision siguienteMision(Mision misionActual) {
         if (this.categoriaMisiones.isEmpty() || misionActual == null) {
             return null;
@@ -129,11 +119,8 @@ public class Categoria {
                                      .orElse(null);
     }
 
-    /**
-     * Compara por id para tolerar los proxies de Hibernate: la misma fila puede venir como
-     * proxy en la colección y como entidad cargada en el argumento. Sin id (entidad nueva)
-     * solo vale la identidad de referencia.
-     */
+    /** Compara por id para tolerar los proxies de Hibernate: la misma fila puede venir como proxy en la
+     * colección y como entidad cargada en el argumento. */
     private static boolean esLaMismaMision(Mision una, Mision otra) {
         if (una == null || otra == null) {
             return false;
@@ -144,10 +131,8 @@ public class Categoria {
         return una.getIdMision().equals(otra.getIdMision());
     }
 
-    /**
-     * Reemplaza nombre y secuencia por los de otra categoría. Las posiciones se recalculan
-     * desde el orden en que vienen.
-     */
+    /** Reemplaza nombre y secuencia por los de otra categoría. Las posiciones se recalculan desde el orden en
+     * que vienen. */
     public void actualizarCon(Categoria cambios) {
         if (cambios.getNombre() != null) {
             this.nombre = cambios.getNombre();

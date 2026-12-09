@@ -26,12 +26,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
 
-/**
- * Lector de archivos CSV genérico
- * Delega la responsabilidad de convertir una fila en un objeto a un 'FilaConverter'.
- *
- * @param <T> El tipo de objeto a crear desde cada fila del CSV.
- */
+/** Lector de archivos CSV genérico Delega la responsabilidad de convertir una fila en un objeto a un
+ * 'FilaConverter'. El tipo de objeto a crear desde cada fila del CSV. */
 public class LectorCSV<T> implements Lector<T> {
 
   private static final Logger logger = Logger.getLogger(LectorCSV.class.getName());
@@ -57,11 +53,8 @@ public class LectorCSV<T> implements Lector<T> {
     return new ResultadoLectura<>(resultados, resumen.getErrores(), resumen.getTotalFilas());
   }
 
-  /**
-   * Variante streaming: entrega cada fila convertida al consumidor sin retener la lista
-   * completa. La usa la importación CSV para no acumular todos los donantes en memoria
-   * (punto 78). Los errores de conversión o del consumidor se acumulan por fila.
-   */
+  /** Variante streaming: entrega cada fila convertida al consumidor sin retener la lista completa. La usa la
+   * importación CSV para no acumular todos los donantes en memoria. */
   public ResultadoLectura<T> importar(InputStream contenido, Consumer<T> consumidor) {
     // Antes cada fila descartada solo se logueaba (logger.warning) y se perdía: el caller no
     // tenía forma de saber cuántas ni por qué. Ahora se acumulan y se devuelven junto al resultado.
@@ -87,10 +80,8 @@ public class LectorCSV<T> implements Lector<T> {
     return new ResultadoLectura<>(List.of(), errores, numeroLinea - 1);
   }
 
-  /**
-   * Inicializa un CSVReader con el separador configurado y asegurando la lectura en UTF-8.
-   * Se utiliza InputStreamReader para garantizar que el contenido se interprete correctamente como texto.
-   */
+  /** Inicializa un CSVReader con el separador configurado y asegurando la lectura en UTF-8. Se utiliza
+   * InputStreamReader para garantizar que el contenido se interprete correctamente como texto. */
   private CSVReader inicializarLectorDeArchivo(InputStream contenido) {
     return new CSVReaderBuilder(new InputStreamReader(contenido, StandardCharsets.UTF_8))
         .withCSVParser(new CSVParserBuilder().withSeparator(this.separador).build())
@@ -106,10 +97,8 @@ public class LectorCSV<T> implements Lector<T> {
     }
   }
 
-  /**
-   * Procesa una fila del CSV, vinculando cada valor con su encabezado correspondiente.
-   * Luego utiliza el conversor para crear un objeto del tipo T.
-   */
+  /** Procesa una fila del CSV, vinculando cada valor con su encabezado correspondiente. Luego utiliza el
+   * conversor para crear un objeto del tipo T. */
   private void procesarYGuardarFila(String[] valoresFila, String[] encabezados, int numeroLinea, Consumer<T> consumidor, List<String> errores) {
     Map<String, String> filaMapeada = vincularEncabezadosConValores(valoresFila, encabezados);
 
@@ -154,10 +143,8 @@ public class LectorCSV<T> implements Lector<T> {
     encabezadosYaVistos.add(nombreEncabezado);
   }
 
-  /**
-   * Extrae el valor de una celda dada su posición en la fila, asegurando que no se intente acceder a un índice fuera de rango.
-   * Si no existe un valor para esa columna, se devuelve null.
-   */
+  /** Extrae el valor de una celda dada su posición en la fila, asegurando que no se intente acceder a un
+   * índice fuera de rango. Si no existe un valor para esa columna, se devuelve null. */
   private String extraerValorDeCelda(String[] valoresFila, int indiceColumna) {
     boolean existeValorParaEstaColumna = indiceColumna < valoresFila.length && valoresFila[indiceColumna] != null;
     if (existeValorParaEstaColumna) {

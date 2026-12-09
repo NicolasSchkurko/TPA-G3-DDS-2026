@@ -28,11 +28,8 @@ public class Formulario {
     @JoinColumn(name = "donante_id")
     private Donante donante;
 
-    // Los Bien ya se persisten individualmente vía RepositorioDeBienes antes de armar el
-    // Formulario (ver DonacionService.procesarFormulario). Mismo criterio que Donacion.bienes:
-    // cascade PERSIST/MERGE (no ALL), sin orphanRemoval, ya que cada Bien también queda referenciado
-    // desde la Donacion segmentada correspondiente (columnas donacion_id/formulario_id separadas
-    // en la tabla bien, sin conflicto entre sí).
+    // Los Bien ya se persisten individualmente vía RepositorioDeBienes antes de armar el Formulario (ver
+    // DonacionService.procesarFormulario).
     @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "formulario_id")
     private List<Bien> donaciones;

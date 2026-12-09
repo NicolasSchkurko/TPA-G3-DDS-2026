@@ -35,12 +35,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @DisplayName("ACL de la gestión de camiones")
 class CamionAclTest {
 
-    /**
-     * {@code @WebMvcTest} levanta los beans de tipo Filter pero no la autoconfiguración de métricas,
-     * así que {@link ar.edu.utn.frba.ddsi.logisticas.config.RateLimitFilter} se queda sin
-     * {@code MeterRegistry} y el contexto no arranca. Va un registry real y no un mock: el filtro
-     * resuelve sus Counter en el constructor, y un mock devolvería null en {@code counter(...)}.
-     */
+    /** @WebMvcTest levanta los beans de tipo Filter pero no la autoconfiguración de métricas, así que
+     * ar.edu.utn.frba.ddsi.logisticas.config.RateLimitFilter se queda sin MeterRegistry y el contexto no */
     @TestConfiguration
     static class MetricasDePrueba {
         @Bean

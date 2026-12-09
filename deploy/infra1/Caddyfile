@@ -44,8 +44,6 @@ logisticas.144.33.2.80.nip.io {
 	}
 }
 
-# Temporal: Grafana sigue en infra 1 hasta terminar la migracion a vm1.
-
 # Tempo (Zipkin) para los servicios de Azure. ACL Azure + VCN.
 tempo.144.33.2.80.nip.io {
 	@blocked not remote_ip 191.232.55.109 10.0.0.0/8

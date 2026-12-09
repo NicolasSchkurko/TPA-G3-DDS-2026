@@ -95,8 +95,8 @@ class MisionTest {
                     "Texto nuevo de la insignia", 10);
             actual.actualizar(editada);
 
-            // Antes el nombre de la misión era lo que quedaba en la insignia, porque el
-            // constructor no recibía otro texto y lo derivaba de ahí (punto 24).
+            // Antes el nombre de la misión era lo que quedaba en la insignia, porque el constructor no recibía otro
+            // texto y lo derivaba de ahí.
             assertThat(actual.getInsigniaObjetivo().getDescripcion())
                     .isEqualTo("Texto nuevo de la insignia");
             assertThat(actual.getDescripcion()).isEqualTo("Otro texto de mision");

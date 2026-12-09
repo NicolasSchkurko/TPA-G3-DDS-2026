@@ -28,10 +28,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Endpoints de consulta del ranking. No expone la generación: eso corre solo, una vez al mes,
- * por {@code RankingScheduler}.
- */
+/** Endpoints de consulta del ranking. No expone la generación: eso corre solo, una vez al mes, por RankingScheduler. */
 @RestController
 @RequestMapping("/api/rankings")
 @Tag(name = "Rankings",
@@ -43,7 +40,7 @@ public class RankingController {
         this.service = service;
     }
 
-    // ========== CREAR ==========
+    // CREAR
     @Operation(
             summary = "Crear ranking para un período específico",
             description = "Genera un ranking mensual según la cantidad de misiones completadas en ese período, "
@@ -68,7 +65,7 @@ public class RankingController {
     }
 
 
-    // ========== CONSULTAR ==========
+    // CONSULTAR
     @Operation(
                     summary = "Consultar el puesto ranking por ID",
                     description = "Obtiene la posicion en el ranking actual para un perfil especifico"
@@ -155,7 +152,7 @@ public class RankingController {
         return ResponseEntity.ok(service.obtenerHistorialRankings(pageable));
     }
 
-    // ========== ELIMINAR ==========
+    // ELIMINAR
     @Operation(
             summary = "Eliminar un ranking",
             description = "Elimina un ranking específico del sistema. Es una operación de administración: el front valida el rol ADMIN y el backend está detrás de la ACL."

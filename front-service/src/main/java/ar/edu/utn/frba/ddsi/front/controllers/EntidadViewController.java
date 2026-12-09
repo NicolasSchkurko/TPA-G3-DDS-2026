@@ -56,7 +56,7 @@ public class EntidadViewController {
         this.fileStorageService = fileStorageService;
     }
 
-    /* ============================ Dashboard ============================ */
+    /* Dashboard */
 
     @GetMapping
     public String dashboard(Authentication authentication, HttpServletRequest request, Model model) {
@@ -82,7 +82,7 @@ public class EntidadViewController {
         return "entidad/dashboard";
     }
 
-    /* ============================ Necesidades ============================ */
+    /* Necesidades */
 
     @GetMapping("/necesidades")
     public String necesidades(Authentication authentication, HttpServletRequest request, Model model) {
@@ -161,7 +161,7 @@ public class EntidadViewController {
         return "redirect:/entidad/necesidades";
     }
 
-    /* ============================ Donaciones ============================ */
+    /* Donaciones */
 
     @GetMapping("/donaciones")
     public String donaciones(Authentication authentication, HttpServletRequest request, Model model) {
@@ -299,7 +299,7 @@ public class EntidadViewController {
         return "redirect:/entidad/donaciones/" + id;
     }
 
-    /* ============================ Seguimiento ============================ */
+    /* Seguimiento */
 
     @GetMapping("/seguimiento")
     public String seguimiento(Authentication authentication, HttpServletRequest request, Model model) {
@@ -312,7 +312,7 @@ public class EntidadViewController {
         return "entidad/seguimiento";
     }
 
-    /* ============================ Notificaciones ============================ */
+    /* Notificaciones */
 
     @GetMapping("/notificaciones")
     public String notificaciones(@RequestParam(value = "filtro", defaultValue = "todas") String filtro,
@@ -363,7 +363,7 @@ public class EntidadViewController {
         return "redirect:/entidad/notificaciones";
     }
 
-    /* ============================ Vincular perfil ============================ */
+    /* Vincular perfil */
 
     @GetMapping("/vincular")
     public String vincular(Authentication authentication, HttpServletRequest request, Model model) {
@@ -406,7 +406,7 @@ public class EntidadViewController {
         }
     }
 
-    /* ============================ Helpers ============================ */
+    /* Helpers */
 
     /** Identificador inmutable de la cuenta de Keycloak del usuario autenticado. */
     private static String subDe(Authentication authentication) {
@@ -417,10 +417,8 @@ public class EntidadViewController {
         return null;
     }
 
-    /**
-     * Resuelve los datos del portal (reales o demo) y los expone en el modelo.
-     * Devuelve null si el usuario todavía no vinculó su entidad (se muestra el onboarding).
-     */
+    /** Resuelve los datos del portal (reales o demo) y los expone en el modelo. Devuelve null si el usuario
+     * todavía no vinculó su entidad (se muestra el onboarding). */
     private DatosPortal prepararPortal(Authentication authentication, HttpServletRequest request, Model model) {
         EntidadBeneficiariaDTO entidad = entidadContext.entidad(request, authentication);
         boolean tieneVinculo = entidadContext.entidadId(request, authentication) != null;

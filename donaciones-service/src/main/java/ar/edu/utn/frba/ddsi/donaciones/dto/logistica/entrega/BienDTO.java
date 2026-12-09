@@ -6,10 +6,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Cómo viaja un bien en el mensaje de integración con logística.
- *  Describe datos de logística (estado, comprobante, eventos); es la copia que serializa
- *  hacia el broker, y el {@code Jackson2JsonMessageConverter} la empareja con la del otro
- *  lado por los nombres de campo (punto 28: conviene separarlas a propósito). */
+/** Cómo viaja un bien en el mensaje de integración con logística. */
 @Getter
 @Setter
 public class BienDTO {

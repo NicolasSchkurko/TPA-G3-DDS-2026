@@ -10,10 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Repositorio Spring Data JPA para Persona (incluye Humana y Juridica, mapeadas con herencia JOINED).
- * RepositorioDePersonas actúa como fachada sobre esta interfaz (ver RepositorioDeEntidadesBeneficiarias).
- */
+/** Repositorio Spring Data JPA para Persona (incluye Humana y Juridica, mapeadas con herencia JOINED). */
 public interface RepositorioDePersonas extends JpaRepository<Persona, UUID> {
 
     default void guardar(Persona persona) {

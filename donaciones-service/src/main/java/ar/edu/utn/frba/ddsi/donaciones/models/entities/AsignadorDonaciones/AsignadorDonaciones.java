@@ -17,12 +17,8 @@ import org.slf4j.LoggerFactory;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * Asignador de donaciones.
- *
- * Procesa donaciones mediante múltiples algoritmos, calcula intersecciones de propuestas
- * y asigna scores basándose en la suma de posiciones.
- */
+/** Asignador de donaciones. Procesa donaciones mediante múltiples algoritmos, calcula intersecciones de
+ * propuestas y asigna scores basándose en la suma de posiciones. */
 
 public class AsignadorDonaciones {
 
@@ -51,10 +47,8 @@ public class AsignadorDonaciones {
             donacionesUltimoTrimestrePorEntidad, cantidadesVigentesPorNecesidad, null);
     }
 
-    /**
-     * Variante con algoritmos elegidos por configuracion (admin). Con {@code null} corren
-     * ambos algoritmos, como históricamente.
-     */
+    /** Variante con algoritmos elegidos por configuracion (admin). Con null corren ambos algoritmos, como
+     * históricamente. */
     public AsignadorDonaciones(GestorMatchmaking gestorMatchmaking, GestorAsignaciones gestorAsignaciones, RepositorioDeResultadosMatchmaking repositorioDeResultadosMatchmaking, Map<UUID, Integer> donacionesUltimoTrimestrePorEntidad, Map<UUID, Integer> cantidadesVigentesPorNecesidad, List<AlgoritmoAsignacion> algoritmosElegidos) {
         this.repositorioDeResultadosMatchmaking = repositorioDeResultadosMatchmaking;
         this.algoritmos = new ArrayList<>();
@@ -89,12 +83,8 @@ public class AsignadorDonaciones {
         }
     }
 
-    /**
-     * Procesa una donación:
-     * 1. Ejecuta algoritmos y obtiene una lista plana de propuestas.
-     * 2. Calcula la intersección y la devuelve ya consolidada y enriquecida.
-     * 3. Si NO hay intersección, devuelve las propuestas originales intactas.
-     */
+    /** Procesa una donación: 1. Ejecuta algoritmos y obtiene una lista plana de propuestas. 2. Calcula la
+     * intersección y la devuelve ya consolidada y enriquecida. 3. */
     public void procesarMatchmaking(Donacion donacion, List<EntidadBeneficiaria> todasLasEntidades) {
         if (donacion != null && donacion.getId() != null) {
             // Un rerun debe limpiar también duplicados históricos. La consulta singular fallaba
@@ -147,9 +137,7 @@ public class AsignadorDonaciones {
     }
 
 
-    // --------------------------------------------------
     // Métodos privados
-    // --------------------------------------------------
 
     private void validarAlgoritmosConfigurados() {
         if (algoritmos.isEmpty()) {
@@ -171,10 +159,8 @@ public class AsignadorDonaciones {
         return listaPlana;
     }
 
-    /**
-     * Agrupa, filtra la intersección y consolida los datos en una sola lista final.
-     * Todo el uso de Maps queda contenido y aislado aquí dentro.
-     */
+    /** Agrupa, filtra la intersección y consolida los datos en una sola lista final. Todo el uso de Maps queda
+     * contenido y aislado aquí dentro. */
     private List<PropuestaAsignacion> obtenerInterseccion(List<PropuestaAsignacion> todasLasPropuestas) {
         int totalAlgoritmos = this.algoritmos.size();
 
@@ -224,10 +210,7 @@ public class AsignadorDonaciones {
         log.debug("Propuestas para la donación {}: {}", donacion.getId(), resultadoFinal);
 
         // Guardar el resultado PRIMERO: si ya existe uno para esta donación (guardar() tira
-        // IllegalArgumentException), el estado no debe cambiar a PENDIENTE_ASIGNACION. Con el
-        // orden inverso, una donación podía quedar en PENDIENTE_ASIGNACION sin
-        // ResultadoMatchmaking y, como buscarIdsSinAsignar() sólo trae EN_DEPOSITO, el
-        // scheduler nunca la volvía a recoger.
+        // IllegalArgumentException), el estado no debe cambiar a PENDIENTE_ASIGNACION.
         ResultadoMatchmaking resultado = new ResultadoMatchmaking(
                 donacion,
                 resultadoFinal,

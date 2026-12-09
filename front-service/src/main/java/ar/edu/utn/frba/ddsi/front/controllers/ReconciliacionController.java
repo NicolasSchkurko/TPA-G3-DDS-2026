@@ -13,11 +13,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Hook de reconciliación puntual: si el donante ya no existe o está inactivo en donaciones,
- * da de baja su perfil en incentivos. La outbox de donaciones sigue siendo el camino normal;
- * esto cubre el caso en que el front detecta el huérfano y quiere resolverlo al vuelo.
- */
+/** Hook de reconciliación puntual: si el donante ya no existe o está inactivo en donaciones, da de baja su
+ * perfil en incentivos. */
 @RestController
 @RequestMapping("/api/reconciliacion")
 public class ReconciliacionController {

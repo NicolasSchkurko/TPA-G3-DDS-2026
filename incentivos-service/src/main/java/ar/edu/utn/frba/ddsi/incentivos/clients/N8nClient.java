@@ -61,13 +61,7 @@ public class N8nClient {
         this(restTemplate, publicaciones, null, null);
     }
 
-    /**
-     * Guarda el mensaje en la outbox dentro de la misma transaccion que guarda el perfil.
-     * Si no se puede persistir, la transaccion de la insignia falla en vez de confirmar una
-     * actualizacion que no podria publicarse luego.
-     *
-     * @param event mision completada que genero una insignia
-     */
+    /** Guarda el mensaje en la outbox dentro de la misma transaccion que guarda el perfil. */
     @EventListener
     public void encolarInsignia(MisionCompletada event) {
         log.info("Insignia otorgada usuario={} insignia={} mision={}",
@@ -84,11 +78,8 @@ public class N8nClient {
         publicaciones.encolar(publicar);
     }
 
-    /**
-     * Envía filas reclamadas fuera de la transaccion de persistencia. Un lease vencido
-     * permite recuperar el trabajo tras una caida del proceso. El intervalo se registra desde
-     * {@code ConfiguracionJobsConfig}.
-     */
+    /** Envía filas reclamadas fuera de la transaccion de persistencia. Un lease vencido permite recuperar el
+     * trabajo tras una caida del proceso. El intervalo se registra desde ConfiguracionJobsConfig. */
     public void procesarPendientes() {
         for (int procesadas = 0; procesadas < MAX_PUBLICACIONES_POR_CICLO; procesadas++) {
             Optional<PublicacionReclamada> siguiente =

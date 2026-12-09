@@ -8,11 +8,7 @@ import lombok.Setter;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Espejo del PersonaDonanteDTO de donaciones-service. Se mantiene completo (y no sólo con los
- * campos que se listan en la tabla) porque la pantalla de administración renderiza el formulario
- * de edición del lado del servidor y necesita todos los datos modificables del donante.
- */
+/** Espejo del PersonaDonanteDTO de donaciones-service. */
 @Getter
 @Setter
 @NoArgsConstructor

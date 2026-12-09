@@ -70,7 +70,7 @@ class RutaServiceTest {
                 repoCamiones, gestorPublicacionEventos, gestorRutas, configuracion);
     }
 
-    // --- iniciar ruta ---
+    // iniciar ruta
 
     @Test
     @DisplayName("iniciarRuta debe persistir urlSeguimiento calculada y no perderla en recarga")
@@ -110,7 +110,7 @@ class RutaServiceTest {
                 "La URL de seguimiento debe conservarse intacta tras iniciar la ruta");
     }
 
-    // --- terminar ruta ---
+    // terminar ruta
 
     @Test
     @DisplayName("Terminar ruta no debe reingresar a depósito un ítem ya ENTREGADA")
@@ -207,7 +207,7 @@ class RutaServiceTest {
         verify(repoChoferes).save(choferFresco);
     }
 
-    // --- paginación ---
+    // paginación
 
     @Test
     @DisplayName("Se pasa el Pageable al repositorio y se devuelve la página")

@@ -9,14 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-/**
- * Cliente HTTP de Georef Argentina.
- *
- * <p>Usa el {@link RestTemplate} compartido, que ya tiene timeouts de conexión y lectura
- * (Punto 49). No conoce reglas de negocio: solo manda consultas y devuelve los resultados.
- * Un fallo de infraestructura se relanza como {@link GeorefException} para que la capa de
- * servicio pueda distinguirlo de una dirección sin resultado.
- */
+/** Cliente HTTP de Georef Argentina. Usa el RestTemplate compartido, que ya tiene timeouts de conexión y
+ * lectura. No conoce reglas de negocio: solo manda consultas y devuelve los resultados. */
 @Service
 public class GeorefClient {
 
@@ -34,13 +28,8 @@ public class GeorefClient {
         this.georefUrl = georefUrl;
     }
 
-    /**
-     * Normaliza y geocodifica un lote de direcciones.
-     *
-     * @return un resultado por consulta, en el mismo orden. Puede venir con
-     *         {@code direcciones} vacío si Georef no encontró la dirección.
-     * @throws GeorefException si la API no está disponible o responde un error HTTP.
-     */
+    /** Normaliza y geocodifica un lote de direcciones. un resultado por consulta, en el mismo orden. Puede venir
+     * con direcciones vacío si Georef no encontró la dirección. */
     public List<GeorefDTOs.Resultado> buscar(List<GeorefDTOs.Consulta> consultas) {
         if (consultas == null || consultas.isEmpty()) {
             return List.of();

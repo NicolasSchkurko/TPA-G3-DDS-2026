@@ -10,10 +10,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Una donación copiada desde {@code donaciones-service}, y la fila de la que se calcula el
- * progreso. Los dos índices cubren las consultas por donante y por misión.
- */
+/** Una donación copiada desde donaciones-service, y la fila de la que se calcula el progreso. Los dos
+ * índices cubren las consultas por donante y por misión. */
 @Getter
 @Entity
 @NoArgsConstructor
@@ -24,10 +22,8 @@ import lombok.Setter;
 })
 public class ImpactoDonacion {
 
-    /**
-     * Id de la donación de origen: es la primary key, sin {@code @GeneratedValue}, lo que
-     * hace idempotente el endpoint. Por eso es obligatorio en el DTO.
-     */
+    /** Id de la donación de origen: es la primary key, sin @GeneratedValue, lo que hace idempotente el endpoint.
+     * Por eso es obligatorio en el DTO. */
     @Id
     @Setter // Lo asigna el servicio de origen.
     private UUID idDonacion;
@@ -40,10 +36,8 @@ public class ImpactoDonacion {
     private String entidadBeneficiaria;
     private String estado;
 
-    /**
-     * Si esta donación hizo progresar la misión. La constancia cuenta solo las que aportaron
-     * al avance para reconstruir la racha.
-     */
+    /** Si esta donación hizo progresar la misión. La constancia cuenta solo las que aportaron al avance para
+     * reconstruir la racha. */
     private Boolean hizoProgresarMision = false;
 
     /** La misión que el donante tenía cuando entró esta donación, aunque no haya aportado. */

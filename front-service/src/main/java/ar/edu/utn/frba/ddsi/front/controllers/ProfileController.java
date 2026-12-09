@@ -202,10 +202,8 @@ public class ProfileController {
         }
     }
 
-    /**
-     * Baja de la propia cuenta: minimiza los datos del donante en donaciones-service
-     * (soft delete + anonimización), elimina el usuario de Keycloak y cierra la sesión.
-     */
+    /** Baja de la propia cuenta: minimiza los datos del donante en donaciones-service (soft delete +
+     * anonimización), elimina el usuario de Keycloak y cierra la sesión. */
     @PostMapping("/perfil/donante/eliminar")
     public String eliminarCuentaDonante(Authentication authentication,
                                         HttpServletRequest request,
@@ -459,10 +457,8 @@ public class ProfileController {
                 !publico.isEmpty() || !mision.isEmpty() || !insignias.isEmpty() || !rankingMensual.isEmpty());
     }
 
-    /**
-     * El endpoint /api/rankings/actual devuelve un RankingMesDTO con una página en "ranking";
-     * también toleramos la forma antigua que traía una lista directa.
-     */
+    /** El endpoint /api/rankings/actual devuelve un RankingMesDTO con una página en "ranking"; también toleramos
+     * la forma antigua que traía una lista directa. */
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> primerasPosiciones(Map<String, Object> ranking, int limite) {
         Object pagina = ranking.get("ranking");

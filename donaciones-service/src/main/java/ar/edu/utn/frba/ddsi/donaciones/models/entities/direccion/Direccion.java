@@ -33,17 +33,13 @@ public class Direccion {
   @JoinColumn(name = "ciudad_id", referencedColumnName = "id")
   private Ciudad ciudad;
 
-  /**
-   * Coordenadas geocodificadas por Georef. Nullable: las filas viejas y las direcciones que
-   * Georef no pudo resolver no tienen coordenadas.
-   */
+  /** Coordenadas geocodificadas por Georef. Nullable: las filas viejas y las direcciones que Georef no pudo
+   * resolver no tienen coordenadas. */
   private Double latitud;
   private Double longitud;
 
-  /**
-   * Control de reintentos del cron de geocoding. No son datos de negocio: existen para no
-   * consultar Georef todas las noches por una dirección que nunca va a resolverse.
-   */
+  /** Control de reintentos del cron de geocoding. No son datos de negocio: existen para no consultar Georef
+   * todas las noches por una dirección que nunca va a resolverse. */
   private LocalDateTime ultimoIntentoGeocoding;
   private int intentosGeocoding;
 
@@ -90,7 +86,7 @@ public class Direccion {
     this.altura = null;
     this.piso = 0;
     this.departamento = null;
-    // Las coordenadas también identifican el domicilio: se borran con el resto (Punto 75).
+    // Las coordenadas también identifican el domicilio: se borran con el resto.
     this.latitud = null;
     this.longitud = null;
     this.ultimoIntentoGeocoding = null;
@@ -101,11 +97,8 @@ public class Direccion {
     return latitud != null && longitud != null;
   }
 
-  /**
-   * Compara la ubicación textual (no las coordenadas) para decidir si un PUT cambió la
-   * dirección o solo otros datos del donante/entidad. Si no cambió, se conservan las
-   * coordenadas existentes y no se vuelve a llamar a Georef.
-   */
+  /** Compara la ubicación textual (no las coordenadas) para decidir si un PUT cambió la dirección o solo otros
+   * datos del donante/entidad. */
   public boolean mismaDireccion(Direccion otra) {
     if (otra == null) {
       return false;
@@ -160,11 +153,7 @@ public class Direccion {
     return valor == null ? null : valor.trim().toLowerCase(java.util.Locale.ROOT);
   }
 
-  /**
-   * Permite obtener la direccion completa.
-   *
-   * @return String con la direccion completa, incluyendo ciudad, provincia y pais.
-   */
+  /** Permite obtener la direccion completa. String con la direccion completa, incluyendo ciudad, provincia y pais. */
   public String getDireccion() {
     String valorAltura = altura == null ? "S/N" : String.valueOf(altura);
 

@@ -9,19 +9,15 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Impacto de una donación, reportado por {@code donaciones-service}. {@code fechaEntrega} es
- * obligatoria porque las métricas y la constancia la usan.
- */
+/** Impacto de una donación, reportado por donaciones-service. fechaEntrega es obligatoria porque las
+ * métricas y la constancia la usan. */
 @Getter
 @Setter
 @NoArgsConstructor
 public class ImpactoDonacionDTO {
 
-    /**
-     * Id de la donación en el servicio de origen: la primary key local que hace idempotente
-     * el endpoint. Obligatorio para poder deduplicar.
-     */
+    /** Id de la donación en el servicio de origen: la primary key local que hace idempotente el endpoint.
+     * Obligatorio para poder deduplicar. */
     @NotNull(message = "La donación requiere su id de origen")
     private UUID idDonacion;
 

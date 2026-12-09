@@ -5,10 +5,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-/**
- * Repositorio Spring Data JPA para CategoriaBien.
- * RepositorioDeCategoriasDeBienes actúa como fachada sobre esta interfaz (ver RepositorioDeEntidadesBeneficiarias).
- */
+/** Repositorio Spring Data JPA para CategoriaBien. RepositorioDeCategoriasDeBienes actúa como fachada sobre
+ * esta interfaz (ver RepositorioDeEntidadesBeneficiarias). */
 public interface RepositorioDeCategoriasDeBienes extends JpaRepository<CategoriaBien, UUID> {
     Optional<CategoriaBien> findByNombre(String nombre);
 

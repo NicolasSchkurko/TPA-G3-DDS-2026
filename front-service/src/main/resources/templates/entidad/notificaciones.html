@@ -51,7 +51,7 @@
 
     <div class="notif-sections">
 
-        <!-- ============ Notificaciones del sistema ============ -->
+        <!-- Notificaciones del sistema -->
         <section class="notif-section" aria-labelledby="notif-sistema-title" th:if="${!#lists.isEmpty(notificacionesSistema) or filtro == 'todas'}">
             <div class="notif-section-head">
                 <h2 class="notif-section-title" id="notif-sistema-title">Notificaciones del sistema</h2>
@@ -84,7 +84,7 @@
             </div>
         </section>
 
-        <!-- ============ Actividad de donaciones ============ -->
+        <!-- Actividad de donaciones -->
         <section class="notif-section" aria-labelledby="notif-actividad-title" th:if="${!#lists.isEmpty(actividad)}">
             <div class="notif-section-head">
                 <h2 class="notif-section-title" id="notif-actividad-title">Actividad de donaciones</h2>

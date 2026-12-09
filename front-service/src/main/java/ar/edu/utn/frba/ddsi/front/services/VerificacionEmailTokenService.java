@@ -15,11 +15,8 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.Optional;
 
-/**
- * Genera y valida el token del link de verificación de email.
- * El token lleva cifrados el id de Keycloak y su vencimiento (AES/GCM),
- * así que no se puede falsificar ni estirar sin la clave del servidor.
- */
+/** Genera y valida el token del link de verificación de email. El token lleva cifrados el id de Keycloak y
+ * su vencimiento (AES/GCM), así que no se puede falsificar ni estirar sin la clave del servidor. */
 @Service
 public class VerificacionEmailTokenService {
 

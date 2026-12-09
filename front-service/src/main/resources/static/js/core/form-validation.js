@@ -1,14 +1,5 @@
-/* =========================================================
-   DDSI · Validación de formularios
-   Reemplaza el globito del navegador por un aviso debajo de cada
-   campo, con el nombre exacto del campo y qué hay que corregir.
-
-   - Valida al enviar cualquier formulario (también los que tienen novalidate).
-   - Los campos cuya etiqueta lleva el asterisco de obligatorio (.obligatorio / .req)
-     se marcan como required, así la etiqueta y la validación no se contradicen.
-   - Solo valida lo que se ve: un campo oculto o deshabilitado no bloquea el envío.
-   - Si la página quiere su propia validación, data-validate="off" en el <form>.
-   ========================================================= */
+/* DDSI · Validación de formularios Reemplaza el globito del navegador por un aviso debajo de cada campo,
+ * con el nombre exacto del campo y qué hay que corregir. */
 (function () {
     "use strict";
 
@@ -16,7 +7,7 @@
     const MARCA_OBLIGATORIO = ".obligatorio, .req";
     let contador = 0;
 
-    /* ---------- Utilidades ---------- */
+    /* Utilidades */
 
     function visible(el) {
         return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
@@ -128,7 +119,7 @@
         return el.validity.valid && !cortoSinMarcar(el) && !errorDocumento(el);
     }
 
-    /* ---------- DNI y CUIT ---------- */
+    /* DNI y CUIT */
 
     function soloDigitos(valor) {
         return String(valor || "").replace(/[\s.\-]/g, "");
@@ -159,7 +150,7 @@
         return "";
     }
 
-    /* ---------- Mostrar y sacar el aviso ---------- */
+    /* Mostrar y sacar el aviso */
 
     /** Dónde va el aviso: debajo del campo, o del grupo cuando son radios o van con un botón. */
     function anclaDe(el) {
@@ -218,7 +209,7 @@
         if (aviso) aviso.remove();
     }
 
-    /* ---------- Validación ---------- */
+    /* Validación */
 
     function marcarObligatorios(raiz) {
         (raiz || document).querySelectorAll("label").forEach(function (label) {

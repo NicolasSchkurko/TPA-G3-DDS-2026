@@ -1,25 +1,4 @@
-/**
- * Formularios de donación: alta (/admin/donaciones/nuevo) y actualización
- * (/admin/donaciones/{id}/editar). Las dos pantallas comparten este archivo porque comparten las
- * filas de bienes; el selector de donante existe sólo en el alta y acá se saltea si no está.
- *
- *  - Filas de bienes: agregar, quitar y mantener los índices de los name. A diferencia del
- *    formulario de donante (que bindea arrays paralelos y por eso sólo depende del orden del DOM),
- *    acá Spring bindea una lista de objetos y necesita el índice explícito:
- *    bienes[0].descripcion, bienes[1].descripcion... Por eso cada campo declara su data-campo y
- *    el name se reescribe cada vez que cambia la cantidad de filas.
- *  - Dentro de cada fila, "estado (nuevo/usado)" y "fecha de vencimiento" son excluyentes: el
- *    backend elige la subclase del bien por tipoBien e ignora el campo del otro tipo, así que el
- *    que no corresponde se esconde y se deshabilita para que el navegador no lo mande.
- *  - Categoría y subcategoría son selects encadenados contra el catálogo real (window.CATALOGO,
- *    que viene de /api/categorias). Antes eran inputs de texto libre y eso era un pozo: el
- *    asignador empareja donaciones con necesidades por NOMBRE de subcategoría, así que escribir
- *    "Frazada" donde la necesidad decía "Frazadas" dejaba la donación sin match posible, sin un
- *    solo mensaje de error. El backend ahora también rechaza las subcategorías que no existen
- *    (GestorCatalogo.obtenerSubcategoriaExistente); esto es la mitad que evita llegar a eso.
- *  - Selector de donante: filtra en vivo y, cuando no hay coincidencias, ofrece registrarlo o ir
- *    a administrar donantes (el caso "no reconozco al donador").
- */
+/** Formularios de donación: alta (/admin/donaciones/nuevo) y actualización (/admin/donaciones/{id}/editar). */
 (function () {
     'use strict';
 
@@ -34,9 +13,7 @@
             .replace(DIACRITICOS, '');
     }
 
-    // ==================================================================
     // Filas de bienes
-    // ==================================================================
     const contenedorBienes = document.getElementById('filasBienes');
     const moldeBien = document.getElementById('moldeBien');
     const botonAgregarBien = document.getElementById('agregarBien');
@@ -58,11 +35,7 @@
         });
     }
 
-    /**
-     * Muestra el campo que corresponde al tipo de bien elegido y deshabilita el otro.
-     * Deshabilitado = el navegador no lo manda, así que el backend no recibe, por ejemplo, un
-     * vencimiento para un bien con estado.
-     */
+    /** Muestra el campo que corresponde al tipo de bien elegido y deshabilita el otro. */
     function aplicarTipoDeBien(fila) {
         const selector = fila.querySelector('.selector-tipo-bien');
         if (!selector) {
@@ -87,9 +60,7 @@
         contenedorBienes.querySelectorAll('.fila-bien').forEach(aplicarTipoDeBien);
     }
 
-    // ------------------------------------------------------------------
     // Categoría -> subcategoría
-    // ------------------------------------------------------------------
     const CATALOGO = (window.CATALOGO && typeof window.CATALOGO === 'object') ? window.CATALOGO : {};
     const CATEGORIAS = Object.keys(CATALOGO);
 
@@ -103,15 +74,7 @@
         return clave && Array.isArray(CATALOGO[clave]) ? CATALOGO[clave] : [];
     }
 
-    /**
-     * Repuebla el select de subcategoría de una fila según su categoría.
-     *
-     * El select llega del servidor con TODAS las subcategorías del catálogo (así th:field puede
-     * marcar la que el bien ya tenía); acá se recorta a las de la categoría elegida. El valor
-     * actual se conserva sólo si sigue perteneciendo a esa categoría: si no, se limpia a propósito,
-     * porque un par categoría/subcategoría que no existe lo rechaza el backend y es mejor que el
-     * admin lo vea vacío ahora que descubra el error al guardar.
-     */
+    /** Repuebla el select de subcategoría de una fila según su categoría. */
     function repoblarSubcategorias(fila) {
         const selectorCategoria = fila.querySelector('.selector-categoria-bien');
         const selectorSubcategoria = fila.querySelector('.selector-subcategoria-bien');
@@ -327,9 +290,7 @@
         });
     }
 
-    // ==================================================================
     // Selector de donante (sólo en el alta)
-    // ==================================================================
     const buscadorDonante = document.getElementById('buscadorDonante');
     const listaDonantes = document.getElementById('listaDonantes');
     const sinDonante = document.getElementById('donanteNoEncontrado');

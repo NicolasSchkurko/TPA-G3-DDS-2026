@@ -112,11 +112,7 @@ class NotificacionAsignacionUnicaTest {
     return donacion;
   }
 
-  /**
-   * Antes del fix el gestor tenía un constructor con NotificacionesClient; después ya no.
-   * Se resuelve por reflexión para que el test compile contra ambas versiones y sirva de
-   * regresión real (con el constructor viejo, el cliente recibe 4 avisos).
-   */
+  /** Antes del fix el gestor tenía un constructor con NotificacionesClient; después ya no. */
   private GestorAsignaciones crearGestor(NotificacionesClient client,
                                          RepositorioDeDonaciones repoDonaciones,
                                          RepositorioDeNecesidades repoNecesidades,

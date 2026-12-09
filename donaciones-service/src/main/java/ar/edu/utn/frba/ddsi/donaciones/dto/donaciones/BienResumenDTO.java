@@ -16,7 +16,7 @@ public class BienResumenDTO {
   private String subcategoria;
   private String categoria;
 
-  // El peso del Bien: sin validación entraba -50 y arrastraba los conteos y scores (punto 22).
+  // El peso del Bien: sin validación entraba -50 y arrastraba los conteos y scores.
   @NotNull(message = "El bien requiere una cantidad")
   @Positive(message = "La cantidad del bien debe ser positiva")
   private Integer cantidad;
@@ -24,17 +24,14 @@ public class BienResumenDTO {
   private String unidadDeMedida;
   private String urlFoto;
 
-  // Si falta, toDomain() devuelve null y el null llega a la segmentación (punto 7).
+  // Si falta, toDomain() devuelve null y el null llega a la segmentación.
   @NotBlank(message = "El bien requiere su tipo (CON_ESTADO o PERECEDERO)")
   private String tipoBien;
 
   private Boolean usado;
   private LocalDate fechaVencimiento;
 
-  // Variante "liviana" que arma una SubcategoriaBien transitoria al vuelo. Válida solo para
-  // flujos que todavía NO persisten el Bien resultante vía JPA (hoy: Donacion.bienes, que sigue
-  // siendo un repositorio en memoria) — si se llega a mapear Donacion como @Entity, este método
-  // hay que migrarlo al mismo patrón buscar-o-crear que toDomain(SubcategoriaBien).
+  // Variante "liviana" que arma una SubcategoriaBien transitoria al vuelo.
   public Bien toDomain() {
     String nombreCat = (categoria != null && !categoria.trim().isEmpty()) ? categoria : "General";
     String nombreSub = (subcategoria != null && !subcategoria.trim().isEmpty()) ? subcategoria : "General";
@@ -44,9 +41,8 @@ public class BienResumenDTO {
   }
 
   // Recibe la SubcategoriaBien ya resuelta (buscar-o-crear vía RepositorioDeSubcategoriasDeBienes) en vez de
-  // construir CategoriaBien/SubcategoriaBien "al vuelo": eso rompía merge() por no estar
-  // cascadeadas (son catálogo compartido, igual que Necesidad.subcategoria). Usar esta variante
-  // siempre que el Bien resultante se vaya a persistir vía JPA.
+  // construir CategoriaBien/SubcategoriaBien "al vuelo": eso rompía merge() por no estar cascadeadas (son
+  // catálogo compartido, igual que Necesidad.subcategoria).
   public Bien toDomain(SubcategoriaBien subcat) {
     UnidadDeMedida um = null;
     if (unidadDeMedida != null) {

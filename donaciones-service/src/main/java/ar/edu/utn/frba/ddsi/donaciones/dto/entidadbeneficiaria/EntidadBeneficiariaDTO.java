@@ -25,10 +25,8 @@ public class EntidadBeneficiariaDTO {
     private String telefono;
     /** Email canónico de la entidad. */
     private String email;
-    /**
-     * Alias de compatibilidad con el frontend/formularios de Sofi: apunta al mismo
-     * Mail que {@link #email}. Si se envía solo este, se mapea al Mail de la entidad.
-     */
+    /** Alias de compatibilidad con el frontend/formularios de Sofi: apunta al mismo Mail que #email. Si se envía
+     * solo este, se mapea al Mail de la entidad. */
     private String correoElectronico;
     private DireccionDTO direccion;
     private UUID id;

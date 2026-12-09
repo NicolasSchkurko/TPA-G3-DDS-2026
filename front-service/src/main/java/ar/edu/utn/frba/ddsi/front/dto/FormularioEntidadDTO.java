@@ -7,10 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Formulario de alta y edición de entidades beneficiarias (/admin/entidades).
- * Los numéricos del domicilio entran como String y se convierten acá.
- */
+/** Formulario de alta y edición de entidades beneficiarias (/admin/entidades). Los numéricos del domicilio
+ * entran como String y se convierten acá. */
 @Getter
 @Setter
 public class FormularioEntidadDTO {
@@ -38,13 +36,7 @@ public class FormularioEntidadDTO {
     private String provincia;
     private String pais;
 
-    /**
-     * Arma el body que espera {@code POST/PUT /api/entidades}.
-     *
-     * <p>Escribe todas las claves aunque estén vacías: el PUT del backend reconstruye la jurídica
-     * desde cero con lo que venga, así que un campo ausente y un campo nulo tienen el mismo efecto
-     * y mandar todo deja explícito que vaciar un dato lo borra.
-     */
+    /** Arma el body que espera POST/PUT /api/entidades. */
     public Map<String, Object> aPayload() {
         exigir(razonSocial, "la razón social");
 

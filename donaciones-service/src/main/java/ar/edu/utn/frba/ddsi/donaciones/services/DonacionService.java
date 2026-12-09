@@ -203,10 +203,8 @@ public class DonacionService {
     repositorioFormularios.eliminarPorId(id);
   }
 
-  /**
-   * Cada donación se procesa en su propia transacción (REQUIRES_NEW): un fallo de integridad
-   * en una no tumba el lote completo por rollback-only (punto 74).
-   */
+  /** Cada donación se procesa en su propia transacción (REQUIRES_NEW): un fallo de integridad en una no tumba
+   * el lote completo por rollback-only. */
   public void ejecutarMatchmakingADemanda() {
     List<UUID> ids = repositorioDonaciones.buscarIdsSinAsignar();
     if (ids.isEmpty()) {
@@ -243,10 +241,8 @@ public class DonacionService {
             .procesarMatchmaking(donacion, entidades);
   }
 
-  /**
-   * Traduce la configuracion del admin a la lista de algoritmos del asignador. Con
-   * {@code null} (tests o sin configuracion) corren ambos, como históricamente.
-   */
+  /** Traduce la configuracion del admin a la lista de algoritmos del asignador. Con null (tests o sin
+   * configuracion) corren ambos, como históricamente. */
   private List<AlgoritmoAsignacion> seleccionarAlgoritmos(Map<UUID, Integer> conteosPorEntidad) {
     if (configuracion == null) {
       return null;
@@ -296,9 +292,8 @@ public class DonacionService {
   }
 
   // A diferencia de dto.toDomain() (que sólo completa id/descripcion/bienes, dejando
-  // donante/entidad/estado/subcategoria/fechaEntrega en null), acá partimos de la Donacion
-  // existente y sólo pisamos los campos que vienen en el DTO. Con persistencia real (merge()),
-  // guardar un objeto mayormente-null hubiera nuleado esas columnas en la base.
+  // donante/entidad/estado/subcategoria/fechaEntrega en null), acá partimos de la Donacion existente y sólo
+  // pisamos los campos que vienen en el DTO.
   @Transactional(rollbackFor = Exception.class)
   public DonacionDTO actualizarDonacion(UUID id, DonacionDTO dto) {
     Donacion existente = repositorioDonaciones.obtenerPorId(id)
@@ -308,30 +303,20 @@ public class DonacionService {
       existente.setDescripcion(dto.getDescripcion());
     }
     if (dto.getBienes() != null) {
-      // Los bienes que la lista deja afuera no se borran (ver RepositorioDeBienes: la fila es
-      // compartida con Formulario.donaciones) ni se cuentan como entregados, así que reescribir
-      // el contenido de una donación ya asignada/entregada dejaría los conteos de
-      // Necesidad.cantidadRecibida() sin correspondencia con lo realmente entregado. Por eso el
-      // PUT sólo se permite mientras la donación sigue en depósito.
+      // Los bienes que la lista deja afuera no se borran (ver RepositorioDeBienes: la fila es compartida con
+      // Formulario.donaciones) ni se cuentan como entregados.
       if (existente.getEstado() != Estado.EN_DEPOSITO) {
         throw new IllegalArgumentException(
                 "No se pueden modificar los bienes de una donación que no está en depósito (estado actual: " + existente.getEstado() + ")");
       }
-      // Los bienes nuevos NO se guardan acá uno por uno: Bien.id se inicializa en el campo
-      // (UUID.randomUUID()), así que para Spring Data nunca son "nuevos" y save() termina en
-      // em.merge(), que deja en la sesión una copia administrada aparte de la instancia que
-      // guardamos en la colección. Al flushear una Donacion ya administrada, Hibernate se
-      // encontraba con las dos y cortaba con NonUniqueObjectException ("A different object with
-      // the same identifier value was already associated with the session"). Donacion.bienes
-      // cascadea PERSIST/MERGE, así que el insert sale solo al guardar la donación.
+      // Los bienes nuevos NO se guardan acá uno por uno: Bien.id se inicializa en el campo (UUID.randomUUID()),
+      // así que para Spring Data nunca son "nuevos" y save() termina en em.merge(), que deja en la sesión una
+      // copia administrada aparte de la instancia que guardamos en la colección.
       existente.setBienes(resolverBienes(dto.getBienes()));
 
       // La subcategoría DE LA DONACIÓN es la que lee el asignador (Necesidad.esCompatibleCon mira
-      // donacion.getSubcategoria(), no la de los bienes), así que tiene que recalcularse con la
-      // misma regla con la que se fijó en el alta: la del primer bien del grupo
-      // (ver SegmentadorDonaciones.crearDonacion). Sin esto, corregir la subcategoría de un bien
-      // dejaba la donación apuntando a la vieja y el asignador seguía buscando por la anterior:
-      // la pantalla mostraba el dato nuevo y el matchmaking usaba el viejo.
+      // donacion.getSubcategoria(), no la de los bienes), así que tiene que recalcularse con la misma regla con
+      // la que se fijó en el alta: la del primer bien del grupo (ver SegmentadorDonaciones.crearDonacion).
       existente.getBienes().stream().findFirst()
               .map(Bien::getSubcategoria)
               .ifPresent(existente::setSubcategoria);
@@ -342,8 +327,8 @@ public class DonacionService {
 
   @Transactional(rollbackFor = Exception.class)
   public void eliminarDonacion(UUID id) {
-    // Punto 54: el resultado de matchmaking referencia la donación por FK y no tiene
-    // cascade REMOVE. Se borra primero para que el DELETE no termine en 409.
+    // el resultado de matchmaking referencia la donación por FK y no tiene cascade REMOVE. Se borra primero
+    // para que el DELETE no termine en 409.
     repositorioDeResultadosMatchmaking.eliminarResultadosPorDonacionId(id);
     repositorioDonaciones.eliminarPorId(id);
   }
@@ -481,10 +466,7 @@ public class DonacionService {
   }
 
 
-  // obtenerSubcategoriaExistente y no obtenerOCrearSubcategoria: una donación no da de alta
-  // catálogo. Si la subcategoría no existe es un error de carga y tiene que fallar acá, con el
-  // detalle de las opciones válidas, en vez de inventar una subcategoría huérfana que ninguna
-  // necesidad va a matchear (ver GestorCatalogo).
+  // obtenerSubcategoriaExistente y no obtenerOCrearSubcategoria: una donación no da de alta catálogo.
   private Bien resolverBien(BienResumenDTO dto) {
     SubcategoriaBien subcategoria = gestorCatalogo.obtenerSubcategoriaExistente(dto.getCategoria(), dto.getSubcategoria());
     return dto.toDomain(subcategoria);

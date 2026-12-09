@@ -29,10 +29,9 @@ public class ResultadoMatchmaking {
   @JoinColumn(name = "donacion_id")
   private Donacion donacion;
 
-  // Las PropuestaAsignacion no tienen repositorio/ciclo de vida propio (se generan al vuelo por
-  // los algoritmos de AsignadorDonaciones y sólo cobran sentido dentro de este resultado), así
-  // que se mapean como @Embeddable en una tabla de colección propia en lugar de una entidad
-  // independiente. @OrderColumn preserva el orden/ranking de las propuestas tal cual se calculó.
+  // Las PropuestaAsignacion no tienen repositorio/ciclo de vida propio (se generan al vuelo por los
+  // algoritmos de AsignadorDonaciones y sólo cobran sentido dentro de este resultado), así que se mapean como
+  // @Embeddable en una tabla de colección propia en lugar de una entidad independiente.
   @ElementCollection
   @CollectionTable(name = "resultado_matchmaking_propuestas", joinColumns = @JoinColumn(name = "resultado_id"))
   @OrderColumn(name = "orden")

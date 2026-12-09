@@ -5,10 +5,8 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.notificaciones.NotificacionDTO;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
-/**
- * Publica una notificación en Rabbit. A diferencia del cliente viejo, propaga la falla:
- * la usa la outbox para saber si tiene que reintentar.
- */
+/** Publica una notificación en Rabbit. A diferencia del cliente viejo, propaga la falla: la usa la outbox
+ * para saber si tiene que reintentar. */
 @Component
 public class NotificacionRabbitPublisher {
 

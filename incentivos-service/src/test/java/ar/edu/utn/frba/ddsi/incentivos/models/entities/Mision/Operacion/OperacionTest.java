@@ -112,7 +112,7 @@ class OperacionTest {
                 SuperaCantidad operacion = new SuperaCantidad(1, 6);
 
                 assertThat(operacion.calcularProgreso(7, donante())).isTrue();
-                // El 6 exacto NO cuenta: "supera 6" es 7 o más (punto 33).
+                // El 6 exacto NO cuenta: "supera 6" es 7 o más.
                 assertThat(operacion.calcularProgreso(6, donante())).isFalse();
                 assertThat(operacion.calcularProgreso(5, donante())).isFalse();
             }

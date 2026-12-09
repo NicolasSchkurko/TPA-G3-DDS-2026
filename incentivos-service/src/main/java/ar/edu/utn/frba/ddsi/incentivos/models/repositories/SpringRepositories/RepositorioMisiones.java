@@ -18,10 +18,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-/**
- * Consultas sobre las misiones. {@code conseguirMisiones} garantiza el orden que pidió el
- * admin, porque {@code findAllById} no lo preserva.
- */
+/** Consultas sobre las misiones. conseguirMisiones garantiza el orden que pidió el admin, porque findAllById
+ * no lo preserva. */
 @Repository
 public interface RepositorioMisiones extends JpaRepository<Mision, UUID> {
 
@@ -70,10 +68,8 @@ public interface RepositorioMisiones extends JpaRepository<Mision, UUID> {
         return this.findAllByFiltros(patronNombre, patronInsignia, atributo, pageable);
     }
 
-    /**
-     * Resuelve los ids de misiones del DTO: deduplica y devuelve en el orden que pidió el
-     * admin, que es la secuencia de progresión del donante. Lanza si falta alguna.
-     */
+    /** Resuelve los ids de misiones del DTO: deduplica y devuelve en el orden que pidió el admin, que es la
+     * secuencia de progresión del donante. Lanza si falta alguna. */
     default List<Mision> conseguirMisiones(List<UUID> idMisiones) {
         if (idMisiones == null || idMisiones.isEmpty()) {
             return List.of();

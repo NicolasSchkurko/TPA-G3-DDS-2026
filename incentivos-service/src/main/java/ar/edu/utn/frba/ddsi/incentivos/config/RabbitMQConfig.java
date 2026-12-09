@@ -9,10 +9,8 @@ import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Topología del broker para las notificaciones: declara el exchange (no la cola, que ata el
- * consumidor) y un converter JSON con el {@code ObjectMapper} de la aplicación.
- */
+/** Topología del broker para las notificaciones: declara el exchange (no la cola, que ata el consumidor) y
+ * un converter JSON con el ObjectMapper de la aplicación. */
 @Configuration
 @EnableRabbit
 public class RabbitMQConfig {

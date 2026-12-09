@@ -11,10 +11,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Un bien del formulario de donación. Espeja BienResumenDTO y sirve para enviar y leer.
- * categoria/subcategoria deben existir en el catálogo: definen segmentación y matchmaking.
- */
+/** Un bien del formulario de donación. Espeja BienResumenDTO y sirve para enviar y leer.
+ * categoria/subcategoria deben existir en el catálogo: definen segmentación y matchmaking. */
 @Getter
 @Setter
 public class BienDonacionDTO {
@@ -69,14 +67,8 @@ public class BienDonacionDTO {
         return texto.toString();
     }
 
-    /**
-     * Deja la lista lista para mandar al backend: descarta filas vacías, recorta, completa los
-     * valores que el backend exige y limpia los campos que no corresponden al tipo de bien.
-     *
-     * <p>Lo último importa porque BienResumenDTO.toDomain() elige la subclase por tipoBien y lo
-     * demás lo ignora: un PERECEDERO con "usado" marcado guardaría un BienPerecedero y el flag se
-     * perdería en silencio. Mejor no mandarlo.
-     */
+    /** Deja la lista lista para mandar al backend: descarta filas vacías, recorta, completa los valores que el
+     * backend exige y limpia los campos que no corresponden al tipo de bien. */
     public static List<BienDonacionDTO> normalizar(List<BienDonacionDTO> bienes) {
         List<BienDonacionDTO> limpios = new ArrayList<>();
         if (bienes == null) {
@@ -136,10 +128,7 @@ public class BienDonacionDTO {
             }
         }
 
-        // Antes esto completaba "General" (el viejo default del backend). Ya no: el backend sólo
-        // acepta subcategorías que existan en el catálogo (ver
-        // GestorCatalogo.obtenerSubcategoriaExistente) y "General" casi nunca es una de ellas, así
-        // que el default convertía un "me olvidé de elegir" en un 400 que no decía qué fila fue.
+        // Antes esto completaba "General" (el viejo default del backend).
         if (vacio(categoria)) {
             throw new IllegalArgumentException("Elegí la categoría del bien " + numeroDeFila + ".");
         }

@@ -22,10 +22,9 @@ public class MediosDeContacto {
     @Id
     private UUID id = UUID.randomUUID();
 
-    // Referencia a uno de los medios de la lista de abajo.
-    // Cascade PERSIST/MERGE (sin REMOVE) porque suele apuntar a un medio recién creado
-    // que todavía no existe en la base (p.ej. al dar de alta una entidad con teléfono predeterminado);
-    // el borrado de la fila la maneja la lista de abajo vía orphanRemoval.
+    // Referencia a uno de los medios de la lista de abajo. Cascade PERSIST/MERGE (sin REMOVE) porque suele
+    // apuntar a un medio recién creado que todavía no existe en la base (p.ej. al dar de alta una entidad con
+    // teléfono predeterminado); el borrado de la fila la maneja la lista de abajo vía orphanRemoval.
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "medio_predeterminado_id")
     private MedioDeContacto medioDeContactoPredeterminado;
@@ -52,10 +51,9 @@ public class MediosDeContacto {
 
     public void eliminarMedioDeContacto(MedioDeContacto medioDeContacto) {
         if (medioDeContacto == null) return;
-        // Si se borra el predeterminado, hay que promover otro ANTES de sacarlo de la lista:
-        // listaMediosDeContacto tiene orphanRemoval=true, así que Hibernate borra la fila en el
-        // flush, y medioDeContactoPredeterminado (que no es dueño de la relación) quedaba
-        // apuntando a un id inexistente.
+        // Si se borra el predeterminado, hay que promover otro ANTES de sacarlo de la lista: listaMediosDeContacto
+        // tiene orphanRemoval=true, así que Hibernate borra la fila en el flush, y medioDeContactoPredeterminado
+        // (que no es dueño de la relación) quedaba apuntando a un id inexistente.
         if (medioDeContacto.equals(this.medioDeContactoPredeterminado)) {
             this.listaMediosDeContacto.stream()
                     .filter(m -> !m.equals(medioDeContacto))

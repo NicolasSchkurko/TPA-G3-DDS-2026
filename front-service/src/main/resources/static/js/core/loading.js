@@ -1,14 +1,5 @@
-/* =========================================================
-   DDSI · Indicadores de carga y de problemas de conexión
-   A) Barra arriba de la pantalla mientras se pide la página siguiente.
-   B) El botón que se tocó pasa a "Guardando…" y no deja enviar dos veces.
-   C) Acciones largas (data-loading-modal en el <form>): modal "Cargando".
-   D) "Está tardando más de lo normal", banner de sin conexión.
-
-   Todo aparece recién después de 300 ms para no parpadear cuando la página
-   carga rápido. El texto del botón se puede fijar con data-loading-text (en el
-   botón) o data-submit-lock (en el formulario).
-   ========================================================= */
+/* DDSI · Indicadores de carga y de problemas de conexión A) Barra arriba de la pantalla mientras se pide la
+ * página siguiente. B) El botón que se tocó pasa a "Guardando…" y no deja enviar dos veces. */
 (function () {
     "use strict";
 
@@ -32,7 +23,7 @@
         return nodo;
     }
 
-    /* ---------- A) Barra de progreso ---------- */
+    /* A) Barra de progreso */
 
     function iniciarCarga(opciones) {
         opciones = opciones || {};
@@ -63,7 +54,7 @@
         ocultarAvisoLento();
     }
 
-    /* ---------- C) Modal para acciones largas ---------- */
+    /* C) Modal para acciones largas */
 
     function mostrarModal(titulo, detalle) {
         if (!modal) {
@@ -87,7 +78,7 @@
         document.body.classList.remove("dt-loading-open");
     }
 
-    /* ---------- D) Está tardando más de lo normal ---------- */
+    /* D) Está tardando más de lo normal */
 
     function mostrarAvisoLento() {
         const texto = "Está tardando más de lo normal. Puede ser tu conexión o que un servicio esté lento.";
@@ -124,7 +115,7 @@
         if (avisoLento) avisoLento.classList.remove("is-open");
     }
 
-    /* ---------- D) Sin conexión ---------- */
+    /* D) Sin conexión */
 
     function mostrarSinConexion() {
         if (!bannerConexion) {
@@ -163,7 +154,7 @@
     });
     window.addEventListener("online", avisarReconexion);
 
-    /* ---------- B) Botón ocupado ---------- */
+    /* B) Botón ocupado */
 
     const VERBOS = [
         [/^guardar/i, "Guardando…"],
@@ -238,7 +229,7 @@
         });
     }
 
-    /* ---------- Cuándo se dispara ---------- */
+    /* Cuándo se dispara */
 
     function destinoDe(link) {
         if (!link || !link.href || link.hasAttribute("download")) return null;

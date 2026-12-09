@@ -13,25 +13,15 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Republica los avisos de notificaciones que quedaron {@code PENDIENTE} (por ejemplo, si el
- * mensaje se perdió y nunca llegó al consumidor). No toca las {@code FALLIDA}: esas se reintentan
- * a mano por {@code POST /api/notificaciones/{id}/reintento}.
- *
- * <p>Antes de publicar, cada notificación se reclama con un compare-and-set sobre su contador de
- * intentos: solo una réplica gana el reclamo y el tope corta las repúblicaciones de una
- * {@code PENDIENTE} que nunca se consume. Si la publicación falla, el intento se devuelve.
- */
+/** Republica los avisos de notificaciones que quedaron PENDIENTE (por ejemplo, si el mensaje se perdió y
+ * nunca llegó al consumidor). */
 @Component
 public class ReintentoNotificacionesScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(ReintentoNotificacionesScheduler.class);
 
-    /**
-     * Tope por corrida para acotar el heap. Las primeras 100 (por fecha) se reintentan hasta
-     * agotar el tope antes de que el scheduler pase a las siguientes; el lote no drena la cola
-     * entera de una vez.
-     */
+    /** Tope por corrida para acotar el heap. Las primeras 100 (por fecha) se reintentan hasta agotar el tope
+     * antes de que el scheduler pase a las siguientes; el lote no drena la cola entera de una vez. */
     private static final int TAMANO_LOTE = 100;
 
     private final RepositorioNotificaciones repositorioNotificaciones;

@@ -26,13 +26,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Gestor de geocoding: coordina Georef con las direcciones del dominio.
- *
- * <p>El service de alta/edición solo le pasa la dirección; acá vive la decisión de cuándo
- * consultar, cómo deduplicar y lotear, y cómo persistir el resultado sin frenar la transacción
- * de negocio.
- */
+/** Gestor de geocoding: coordina Georef con las direcciones del dominio. */
 @Service
 public class GestorGeoref {
 
@@ -45,11 +39,8 @@ public class GestorGeoref {
     private final TransactionTemplate transaccion;
     private final boolean habilitado;
 
-    /**
-     * Geocoding fuera del request: Georef puede tardar hasta 10 s y bloquear la respuesta
-     * del alta. Se ejecuta después del commit en un hilo aparte; si falla, el cron de
-     * backfill lo reintenta.
-     */
+    /** Geocoding fuera del request: Georef puede tardar hasta 10 s y bloquear la respuesta del alta. Se ejecuta
+     * después del commit en un hilo aparte; si falla, el cron de backfill lo reintenta. */
     private final java.util.concurrent.ExecutorService geocodingAsync =
             java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor();
 
@@ -86,15 +77,8 @@ public class GestorGeoref {
                 limite, intentosMaximos, PageRequest.of(0, tamano));
     }
 
-    /**
-     * Consulta Georef en el momento y rechaza la dirección si no aparece en el mapa.
-     *
-     * <p>Solo rechaza cuando Georef respondió y no la encontró. Si Georef está caído o la
-     * integración está apagada, la deja pasar: el alta no puede depender de un servicio externo,
-     * y el cron de backfill la vuelve a intentar.
-     *
-     * @throws IllegalArgumentException si Georef respondió y no encontró la dirección.
-     */
+    /** Consulta Georef en el momento y rechaza la dirección si no aparece en el mapa. Solo rechaza cuando Georef
+     * respondió y no la encontró. */
     public void exigirUbicable(Direccion direccion) {
         if (!habilitado || georefClient == null || direccion == null
                 || direccion.tieneCoordenadas() || sinCalle(direccion)) {
@@ -129,10 +113,8 @@ public class GestorGeoref {
         programarDespuesDelCommit(direccion);
     }
 
-    /**
-     * Si la dirección textual no cambió, conserva coordenadas y backoff para no consultar Georef
-     * de nuevo ni reiniciar los reintentos.
-     */
+    /** Si la dirección textual no cambió, conserva coordenadas y backoff para no consultar Georef de nuevo ni
+     * reiniciar los reintentos. */
     public void geocodificarActualizacion(Direccion nueva, Direccion existente) {
         if (nueva == null || nueva.tieneCoordenadas()) {
             return;
@@ -147,12 +129,8 @@ public class GestorGeoref {
         programarDespuesDelCommit(nueva);
     }
 
-    /**
-     * Geocodifica las direcciones que todavía no tienen coordenadas.
-     *
-     * @return {@code true} si Georef respondió (aunque no haya encontrado algunas), {@code false}
-     *         si hubo una falla de infraestructura.
-     */
+    /** Geocodifica las direcciones que todavía no tienen coordenadas. true si Georef respondió (aunque no haya
+     * encontrado algunas), false si hubo una falla de infraestructura. */
     public boolean completarCoordenadas(List<Direccion> direcciones) {
         if (!habilitado || direcciones == null || direcciones.isEmpty()) {
             return true;
@@ -177,13 +155,8 @@ public class GestorGeoref {
         return direccion == null || completarCoordenadas(List.of(direccion));
     }
 
-    /**
-     * Persiste el resultado de un lote del cron en una transacción corta.
-     *
-     * <p>Vuelve a leer las filas con lock para no pisar coordenadas que otra instancia haya
-     * resuelto mientras se llamaba a Georef. Si {@code georefOk} es {@code false}, solo guarda
-     * las direcciones resueltas y no consume intentos de las que quedaron nulas.
-     */
+    /** Persiste el resultado de un lote del cron en una transacción corta. Vuelve a leer las filas con lock para
+     * no pisar coordenadas que otra instancia haya resuelto mientras se llamaba a Georef. */
     public void guardarResultados(List<Direccion> resultados, boolean georefOk) {
         if (!habilitado || repositorioDirecciones == null || transaccion == null
                 || resultados == null || resultados.isEmpty()) {

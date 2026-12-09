@@ -1,21 +1,9 @@
-/**
- * Pantalla "Administrar donantes" (/admin/donantes).
- *
- *  - Buscador incremental: filtra las filas ya renderizadas a medida que se escribe, sin recargar
- *    la página ni esperar un click. El listado completo viene del servidor en el HTML inicial.
- *  - Importar CSV: el <input type="file"> está oculto y lo dispara el botón "Importar CSV";
- *    una vez elegido el archivo se muestra el nombre y recién ahí se habilita el submit.
- *  - Confirmación antes de dar de baja a un donante.
- *
- * El alta y la edición viven en /admin/donantes/nuevo y /admin/donantes/{id}/editar, con su propio
- * script (admin-donante-formulario.js).
- */
+/** Pantalla "Administrar donantes" (/admin/donantes). Buscador incremental: filtra las filas ya renderizadas
+ * a medida que se escribe, sin recargar la página ni esperar un click. */
 (function () {
     'use strict';
 
-    // ------------------------------------------------------------------
     // Buscador por nombre (filtrado en vivo)
-    // ------------------------------------------------------------------
     const buscador = document.getElementById('buscadorDonantes');
     const botonLimpiar = document.getElementById('limpiarBusqueda');
     const sinResultados = document.getElementById('sinResultados');
@@ -72,9 +60,7 @@
         });
     }
 
-    // ------------------------------------------------------------------
     // Importar CSV
-    // ------------------------------------------------------------------
     const botonElegirCsv = document.getElementById('botonElegirCsv');
     const inputCsv = document.getElementById('inputCsv');
     const archivoElegido = document.getElementById('archivoElegido');
@@ -223,9 +209,7 @@
         });
     }
 
-    // ------------------------------------------------------------------
     // Confirmación de borrado (el modal lo abre core/confirm.js)
-    // ------------------------------------------------------------------
     document.querySelectorAll('.form-eliminar').forEach(function (formulario) {
         const fila = formulario.closest('.fila-donante');
         const nombre = fila ? fila.getAttribute('data-nombre') : 'este donante';

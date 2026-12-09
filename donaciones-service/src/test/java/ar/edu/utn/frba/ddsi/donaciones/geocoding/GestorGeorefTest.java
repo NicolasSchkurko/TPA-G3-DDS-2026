@@ -35,13 +35,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/**
- * Punto 75: geocoding contra Georef.
- *
- * <p>Se prueba el gestor aislado del HTTP: el cliente se mockea. Lo que importa es que no se
- * consulte de más (direcciones ya resueltas o repetidas), que los lotes respeten el máximo de
- * 1000 y que una caída de Georef no se confunda con "la dirección no existe".
- */
+/** geocoding contra Georef. Se prueba el gestor aislado del HTTP: el cliente se mockea. */
 class GestorGeorefTest {
 
     private GeorefClient georef;

@@ -60,7 +60,7 @@ class OperacionFactoryTest {
         assertThat(operacion).isInstanceOf(SuperaCantidad.class);
         assertThat(((SuperaCantidad) operacion).getCantidadEsperada()).isEqualTo(5);
         assertThat(operacion.calcularProgreso(4, donante())).isFalse();
-        // El 5 exacto NO cuenta: "supera N" es estricto (punto 33).
+        // El 5 exacto NO cuenta: "supera N" es estricto.
         assertThat(operacion.calcularProgreso(5, donante())).isFalse();
         assertThat(operacion.calcularProgreso(6, donante())).isTrue();
     }

@@ -5,10 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Datos de un perfil donante, de entrada y de respuesta. La actualización es parcial: un campo
- * en null significa "no lo cambies".
- */
+/** Datos de un perfil donante, de entrada y de respuesta. La actualización es parcial: un campo en null
+ * significa "no lo cambies". */
 @Getter
 @Setter
 @NoArgsConstructor

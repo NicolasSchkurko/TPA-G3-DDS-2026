@@ -9,11 +9,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Repositorio Spring Data JPA para Administrador.
- * No se usa directamente desde los Gestores/Services: RepositorioDeAdministradores actúa como
- * fachada, manteniendo los métodos públicos que ya existían cuando era un repositorio en memoria.
- */
+/** Repositorio Spring Data JPA para Administrador. */
 public interface RepositorioDeAdministradores extends JpaRepository<Administrador, UUID> {
 
     /** Administrador vinculado a la cuenta de Keycloak indicada. */

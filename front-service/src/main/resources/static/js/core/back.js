@@ -1,9 +1,5 @@
-/* Botón "Volver".
-   - data-back="true": va siempre a su href. Solo usa el historial cuando la página
-     anterior ES ese destino, para conservar filtros y scroll. Así, después de guardar
-     un formulario no se vuelve a caer en el formulario.
-   - data-back="history": destinos genéricos ("Volver"), vuelve a la página anterior
-     del sitio y usa el href solo como alternativa. */
+/* Botón "Volver". data-back="true": va siempre a su href. Solo usa el historial cuando la página anterior
+ * ES ese destino, para conservar filtros y scroll. */
 (function () {
     var SIN_RETORNO = ["/login", "/register"];
 

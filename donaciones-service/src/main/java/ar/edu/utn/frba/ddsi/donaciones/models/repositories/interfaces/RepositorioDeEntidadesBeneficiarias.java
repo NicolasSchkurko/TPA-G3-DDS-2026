@@ -13,12 +13,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.Mail;
 import java.util.Optional;
 
-/**
- * Repositorio Spring Data JPA para EntidadBeneficiaria.
- * No se usa directamente desde los Gestores/Services: RepositorioDeEntidadesBeneficiarias
- * actúa como fachada sobre esta interfaz, manteniendo los métodos públicos que ya existían
- * cuando el repositorio era en memoria (guardar, obtenerTodas, buscarPorId, actualizar, eliminarPorId).
- */
+/** Repositorio Spring Data JPA para EntidadBeneficiaria. */
 public interface RepositorioDeEntidadesBeneficiarias extends JpaRepository<EntidadBeneficiaria, UUID> {
     Page<EntidadBeneficiaria> findByActivaTrue(Pageable pageable);
 

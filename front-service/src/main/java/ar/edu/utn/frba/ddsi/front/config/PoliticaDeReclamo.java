@@ -6,16 +6,7 @@ import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Component;
 
-/**
- * Única regla de reclamo de perfiles de dominio en todo el front.
- *
- * <p>Un perfil solo puede reclamarse si está huérfano ({@code keycloak_sub == null}) y,
- * si la verificación de email está habilitada, si el correo de la cuenta está verificado.
- * Ningún otro lugar del código debería tomar esta decisión.</p>
- *
- * <p>La verificación está habilitada por defecto; al desactivarla explícitamente alcanza con
- * que el perfil esté huérfano.</p>
- */
+/** Única regla de reclamo de perfiles de dominio en todo el front. */
 @Component
 public class PoliticaDeReclamo {
 
@@ -30,12 +21,8 @@ public class PoliticaDeReclamo {
         return verificacionHabilitada;
     }
 
-    /**
-     * Decide si el perfil indicado puede reclamarse con el email indicado.
-     *
-     * @param perfilYaVinculado true si el perfil ya tiene un sub de Keycloak (no se puede robar)
-     * @param emailVerificado   true si el correo de la cuenta está verificado
-     */
+    /** Decide si el perfil indicado puede reclamarse con el email indicado. true si el perfil ya tiene un sub de
+     * Keycloak (no se puede robar) true si el correo de la cuenta está verificado */
     public boolean puedeReclamar(boolean perfilYaVinculado, boolean emailVerificado) {
         if (perfilYaVinculado) {
             return false;

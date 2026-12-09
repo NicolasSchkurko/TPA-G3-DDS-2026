@@ -7,10 +7,8 @@ import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
 
-/**
- * Propaga el requestId del hilo actual a las llamadas HTTP salientes, para que el
- * servicio destino pueda correlacionar sus logs con el request original.
- */
+/** Propaga el requestId del hilo actual a las llamadas HTTP salientes, para que el servicio destino pueda
+ * correlacionar sus logs con el request original. */
 public class RequestIdInterceptor implements ClientHttpRequestInterceptor {
 
     @Override

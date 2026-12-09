@@ -6,10 +6,8 @@ import org.springframework.boot.autoconfigure.mongo.MongoClientSettingsBuilderCu
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Pool y timeouts de Mongo dimensionados para el servicio (punto 70). Sin esto el driver usa
- * maxPoolSize=100 por instancia y no falla rápido si Atlas no responde.
- */
+/** Pool y timeouts de Mongo dimensionados para el servicio. Sin esto el driver usa maxPoolSize=100 por
+ * instancia y no falla rápido si Atlas no responde. */
 @Configuration
 public class MongoConfig {
 

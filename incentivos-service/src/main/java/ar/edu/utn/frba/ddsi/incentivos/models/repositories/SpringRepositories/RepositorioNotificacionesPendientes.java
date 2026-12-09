@@ -17,10 +17,8 @@ import org.springframework.stereotype.Repository;
 public interface RepositorioNotificacionesPendientes
         extends JpaRepository<NotificacionPendiente, UUID> {
 
-    /**
-     * Trae las notificaciones disponibles ordenadas por creación. El {@code Pageable} acota
-     * el bloqueo pesimista a la fila que se va a reclamar.
-     */
+    /** Trae las notificaciones disponibles ordenadas por creación. El Pageable acota el bloqueo pesimista a la
+     * fila que se va a reclamar. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT n FROM NotificacionPendiente n "
             + "WHERE n.descartada = false "

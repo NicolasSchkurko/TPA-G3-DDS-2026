@@ -21,11 +21,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Alta, edición, consulta y borrado de categorías. Garantiza las invariantes de la secuencia:
- * sin posiciones repetidas ni huecos, y no borra una categoría con donantes. Se verifican
- * antes de escribir.
- */
+/** Alta, edición, consulta y borrado de categorías. Garantiza las invariantes de la secuencia: sin
+ * posiciones repetidas ni huecos, y no borra una categoría con donantes. Se verifican antes de escribir. */
 @Service
 public class CategoriaService {
 
@@ -48,10 +45,8 @@ public class CategoriaService {
         this.gestorSincronizacion = gestorSincronizacion;
     }
 
-    /**
-     * Lista paginada, con filtro opcional por nombre, posición o misión. La búsqueda por
-     * nombre es parcial y sin distinguir mayúsculas.
-     */
+    /** Lista paginada, con filtro opcional por nombre, posición o misión. La búsqueda por nombre es parcial y
+     * sin distinguir mayúsculas. */
     @Transactional(readOnly = true)
     public Page<CategoriaDTO> obtenerCategorias(CategoriaFiltroRequest filtros, Pageable pageable) {
         return repoCategorias.obtenerTodas(
@@ -72,10 +67,8 @@ public class CategoriaService {
         return CategoriaDTO.desdeEntidad(categoria);
     }
 
-    /**
-     * Crea una categoría y abre un hueco en su posición. Sin posición explícita queda al final;
-     * una posición fuera de rango es inválida.
-     */
+    /** Crea una categoría y abre un hueco en su posición. Sin posición explícita queda al final; una posición
+     * fuera de rango es inválida. */
     @Transactional
     public CategoriaDTO agregarCategoria(UUID idAdmin, CategoriaDTO dto) {
         List<Mision> misiones = repoMisiones.conseguirMisiones(dto.getMisiones());
@@ -102,10 +95,8 @@ public class CategoriaService {
         return CategoriaDTO.desdeEntidad(categoriaCreada);
     }
 
-    /**
-     * Edita nombre, posición y secuencia de misiones. Si cambian las misiones o sus
-     * posiciones, {@link SincronizacionPerfiles} reacomoda a los donantes.
-     */
+    /** Edita nombre, posición y secuencia de misiones. Si cambian las misiones o sus posiciones,
+     * SincronizacionPerfiles reacomoda a los donantes. */
     @Transactional
     public CategoriaDTO actualizarCategoria(UUID idAdmin, UUID id, CategoriaDTO dto) {
 
@@ -152,10 +143,7 @@ public class CategoriaService {
         return CategoriaDTO.desdeEntidad(repoCategorias.save(categoriaActual));
     }
 
-    /**
-     * Borra una categoría, salvo que tenga donantes asignados. La guarda se verifica antes de
-     * tocar la secuencia.
-     */
+    /** Borra una categoría, salvo que tenga donantes asignados. La guarda se verifica antes de tocar la secuencia. */
     @Transactional
     public void eliminarCategoria(UUID idAdmin, UUID id) {
 

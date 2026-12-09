@@ -19,10 +19,8 @@ public class CategoriaDTO {
     @NotBlank(message = "La categoría requiere un nombre")
     private String nombre;
 
-    /**
-     * En qué lugar del programa queda la categoría. Opcional: sin posición queda al final. El
-     * límite superior lo revisa {@code SecuenciaCategoria}.
-     */
+    /** En qué lugar del programa queda la categoría. Opcional: sin posición queda al final. El límite superior
+     * lo revisa SecuenciaCategoria. */
     @Min(value = 1, message = "La posición en la secuencia tiene que ser 1 o más")
     private Integer posicionSecuencia;
 

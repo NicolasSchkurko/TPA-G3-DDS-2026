@@ -28,10 +28,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Endpoints de administración de categorías. El front valida el rol ADMIN; el backend
- * solo acepta llamadas de la red interna. Borrar una categoría con donantes responde 409.
- */
+/** Endpoints de administración de categorías. El front valida el rol ADMIN; el backend solo acepta llamadas
+ * de la red interna. Borrar una categoría con donantes responde 409. */
 @RestController
 @RequestMapping("/api/categorias")
 @Tag(name = "Administración - Categorías",

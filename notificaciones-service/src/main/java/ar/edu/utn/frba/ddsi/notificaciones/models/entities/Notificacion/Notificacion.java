@@ -34,10 +34,8 @@ public class Notificacion implements Persistable<UUID> {
     @Id
     private UUID id = UUID.randomUUID();
 
-    /**
-     * Spring Data decide persist vs merge con esto: el id ya viene asignado, así que sin el flag
-     * creería que la fila existe y haría un SELECT antes de cada INSERT.
-     */
+    /** Spring Data decide persist vs merge con esto: el id ya viene asignado, así que sin el flag creería que la
+     * fila existe y haría un SELECT antes de cada INSERT. */
     @Transient
     private boolean isNew = true;
 

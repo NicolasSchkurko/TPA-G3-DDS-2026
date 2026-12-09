@@ -11,11 +11,8 @@ import org.springframework.web.client.RestTemplate;
 @Configuration
 public class HttpClientConfig {
 
-    /**
-     * El {@code RestTemplate} para llamar a {@code donaciones-service},
-     * {@code notificaciones-service} y n8n. Los timeouts evitan que un servicio que no
-     * responde bloquee el hilo y retenga una conexión del pool. Son configurables.
-     */
+    /** El RestTemplate para llamar a donaciones-service, notificaciones-service y n8n. Los timeouts evitan que
+     * un servicio que no responde bloquee el hilo y retenga una conexión del pool. Son configurables. */
     @Bean
     public RestTemplate restTemplate(
             RestTemplateBuilder builder,

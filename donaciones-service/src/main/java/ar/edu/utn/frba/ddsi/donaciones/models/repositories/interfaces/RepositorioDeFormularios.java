@@ -11,11 +11,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-/**
- * Repositorio Spring Data JPA para Formulario.
- * No se usa directamente desde los Gestores/Services: RepositorioDeFormularios actúa como
- * fachada, manteniendo los métodos públicos que ya existían cuando era un repositorio en memoria.
- */
+/** Repositorio Spring Data JPA para Formulario. */
 public interface RepositorioDeFormularios extends JpaRepository<Formulario, UUID> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Formulario f SET f.donante = null WHERE f.donante.id = :donanteId")

@@ -22,10 +22,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Publica los eventos de logística: inicio de ruta/entrega, recepción, entrega confirmada,
- * entrega fallida y reingreso.
- */
+/** Publica los eventos de logística: inicio de ruta/entrega, recepción, entrega confirmada, entrega fallida
+ * y reingreso. */
 @Component
 public class GestorPublicacionEventos {
     private static final Logger log = LoggerFactory.getLogger(GestorPublicacionEventos.class);
@@ -157,8 +155,8 @@ public class GestorPublicacionEventos {
 
     private void guardarEventoDeItem(ItemEntrega item, EventoLogistica evento) {
         repoEventos.save(evento);
-        // El historial completo vive en evento_logistica; el ítem solo conserva el último
-        // evento para no crecer sin cota dentro del documento (punto 69).
+        // El historial completo vive en evento_logistica; el ítem solo conserva el último evento para no crecer sin
+        // cota dentro del documento.
         List<EventoLogistica> eventos = item.getEventos();
         if (eventos == null) {
             eventos = new ArrayList<>();

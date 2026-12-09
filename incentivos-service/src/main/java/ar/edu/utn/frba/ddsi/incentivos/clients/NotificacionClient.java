@@ -19,10 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/**
- * Publica las notificaciones del donante en el broker, de forma asíncrona. Si el broker falla,
- * la notificación queda en pendientes y se propaga {@link EnvioNotificacionException}.
- */
+/** Publica las notificaciones del donante en el broker, de forma asíncrona. Si el broker falla, la
+ * notificación queda en pendientes y se propaga EnvioNotificacionException. */
 @Slf4j
 @Service
 public class NotificacionClient {
@@ -45,11 +43,8 @@ public class NotificacionClient {
         this.notificacionExecutor = notificacionExecutor;
     }
 
-    /**
-     * Publica la notificación en el exchange.
-     *
-     * @throws EnvioNotificacionException si el broker no acepta el mensaje; queda pendiente
-     */
+    /** Publica la notificación en el exchange. EnvioNotificacionException si el broker no acepta el mensaje;
+     * queda pendiente */
     public void enviarNotificacion(PerfilNotificacionDTO dto) throws EnvioNotificacionException {
         try {
             rabbitTemplate.convertAndSend(
@@ -99,11 +94,8 @@ public class NotificacionClient {
                         crearMensajeCategoria(event.categoriaAnterior(), event.categoriaNueva())));
     }
 
-    /**
-     * Reintenta las notificaciones que quedaron en la outbox. Publica fuera de la transacción
-     * de reclamo, igual que la outbox de n8n. El intervalo se registra desde
-     * {@code ConfiguracionJobsConfig}.
-     */
+    /** Reintenta las notificaciones que quedaron en la outbox. Publica fuera de la transacción de reclamo, igual
+     * que la outbox de n8n. El intervalo se registra desde ConfiguracionJobsConfig. */
     public void procesarNotificacionesPendientes() {
         for (int procesadas = 0; procesadas < MAX_POR_CICLO; procesadas++) {
             Optional<NotificacionReclamada> siguiente =

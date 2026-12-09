@@ -44,7 +44,6 @@ public class Mail extends MedioDeContacto {
     @Override
     public void enviarMensaje(Mensaje mensaje) {
         super.enviarMensaje(mensaje);
-        //enviarNotificacion(tipo, "Notificación", mensaje.getTexto(), direccionMail);
     }
 
     @Override

@@ -17,10 +17,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * Qué tiene que cumplir el donante para completar una misión: sobre qué atributo se lo mide,
- * con qué operación y con qué condición de tiempo. No tiene setters.
- */
+/** Qué tiene que cumplir el donante para completar una misión: sobre qué atributo se lo mide, con qué
+ * operación y con qué condición de tiempo. No tiene setters. */
 @Getter
 @Entity
 @NoArgsConstructor
@@ -76,10 +74,8 @@ public class Regla {
         return operacion.calcularProgreso(valorAtributo, donante);
     }
 
-    /**
-     * Si dos reglas piden exactamente lo mismo (atributo, constancia y operación). Decide si
-     * el avance acumulado sigue siendo válido al editar una misión.
-     */
+    /** Si dos reglas piden exactamente lo mismo (atributo, constancia y operación). Decide si el avance
+     * acumulado sigue siendo válido al editar una misión. */
     public boolean esEquivalenteA(Regla otra) {
         if (otra == null
                 || atributo != otra.atributo
@@ -90,10 +86,7 @@ public class Regla {
         return esMismaConstancia(otra.constancia);
     }
 
-    /**
-     * La constancia se compara campo por campo porque {@code ReglaConstancia} es una entidad
-     * sin {@code equals}.
-     */
+    /** La constancia se compara campo por campo porque ReglaConstancia es una entidad sin equals. */
     private boolean esMismaConstancia(ReglaConstancia otra) {
         if (constancia == null || otra == null) {
             return constancia == otra;

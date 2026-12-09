@@ -1,15 +1,5 @@
-/**
- * Formulario de alta y edición de donantes (/admin/donantes/nuevo y /admin/donantes/{id}/editar).
- *
- *  - Muestra los bloques de persona humana o jurídica según el tipo elegido.
- *  - Permite agregar y quitar filas de medios de contacto y de representantes, clonando los
- *    <template> del final del HTML.
- *
- * Las filas se bindean en el servidor como arrays paralelos (medioTipo[]/medioValor[], repNombre[]
- * y compañía), así que el orden de los inputs en el DOM es lo único que importa: no hay índices que
- * mantener en los name. La excepción es el radio del medio predeterminado, cuyo value sí es la
- * posición de la fila; por eso se renumera cada vez que se agrega o se borra una.
- */
+/** Formulario de alta y edición de donantes (/admin/donantes/nuevo y /admin/donantes/{id}/editar). Muestra
+ * los bloques de persona humana o jurídica según el tipo elegido. */
 (function () {
     'use strict';
 
@@ -18,9 +8,7 @@
         return;
     }
 
-    // ------------------------------------------------------------------
     // Humana / jurídica
-    // ------------------------------------------------------------------
     const radiosTipo = formulario.querySelectorAll('input[type="radio"][name="tipoPersona"]');
     const bloquesPorTipo = document.querySelectorAll('[data-persona]');
 
@@ -49,9 +37,7 @@
         radio.addEventListener('change', aplicarTipo);
     });
 
-    // ------------------------------------------------------------------
     // Filas repetibles
-    // ------------------------------------------------------------------
 
     const contenedorMedios = document.getElementById('filasMedios');
 

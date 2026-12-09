@@ -17,10 +17,8 @@ import org.springframework.stereotype.Repository;
 public interface RepositorioPublicacionesPendientes
         extends JpaRepository<PublicacionPendienteN8n, UUID> {
 
-    /**
-     * Trae las publicaciones disponibles ordenadas por creación. El {@code Pageable} acota
-     * el bloqueo pesimista a la fila que se va a reclamar.
-     */
+    /** Trae las publicaciones disponibles ordenadas por creación. El Pageable acota el bloqueo pesimista a la
+     * fila que se va a reclamar. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM PublicacionPendienteN8n p "
             + "WHERE p.descartada = false "

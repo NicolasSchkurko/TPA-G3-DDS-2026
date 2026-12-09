@@ -19,11 +19,8 @@ public interface RepositorioRankings extends JpaRepository<RankingMensual, UUID>
 
     Optional<RankingMensual> findByPeriodo(YearMonth periodo);
 
-    /**
-     * El historial de rankings paginado, ordenado por período descendente.
-     * La paginación se realiza en base de datos con SQL LIMIT/OFFSET sin cargar
-     * el histórico completo en memoria.
-     */
+    /** El historial de rankings paginado, ordenado por período descendente. La paginación se realiza en base de
+     * datos con SQL LIMIT/OFFSET sin cargar el histórico completo en memoria. */
     Page<RankingMensual> findAllByOrderByPeriodoDesc(Pageable pageable);
 
     /** Último ranking publicado hasta el mes indicado, incluyendo un snapshot del mes en curso. */

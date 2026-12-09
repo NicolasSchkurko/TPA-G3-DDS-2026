@@ -7,12 +7,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.UUID;
 
-// Resumen de lectura para Formulario: antes no existía ningún endpoint para listar/borrar
-// formularios (RepositorioDeFormularios.obtenerTodos()/eliminarPorId() estaban sin usar desde
-// ningún controller), lo que hacía estructuralmente imposible borrar un Donante que ya hubiera
-// donado (Formulario.donante_id es FK no nula, sin cascade REMOVE a propósito -- ver comentario
-// en Formulario.java). Este DTO solo expone lo necesario para identificar y borrar formularios
-// desde fuera, no se usa para crear (eso lo sigue haciendo FormularioRequestDTO).
+// Resumen de lectura de Formulario: permite identificar y borrar formularios con el mínimo de datos.
 @Getter
 @Setter
 public class FormularioResumenDTO {

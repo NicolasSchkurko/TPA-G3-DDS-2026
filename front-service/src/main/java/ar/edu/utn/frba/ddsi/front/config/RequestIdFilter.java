@@ -13,13 +13,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Propaga un identificador de correlacion por request.
- *
- * <p>Si el llamador manda {@code X-Request-Id} se reusa (solo si es un valor seguro);
- * si no, se genera. Queda en el MDC para que aparezca en cada linea de log y se
- * devuelve en la respuesta para poder buscarlo desde el cliente.
- */
+/** Propaga un identificador de correlacion por request. Si el llamador manda X-Request-Id se reusa (solo si
+ * es un valor seguro); si no, se genera. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class RequestIdFilter extends OncePerRequestFilter {

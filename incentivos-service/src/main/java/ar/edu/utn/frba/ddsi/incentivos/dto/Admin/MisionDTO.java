@@ -27,10 +27,8 @@ public class MisionDTO {
     @NotBlank(message = "La misión requiere una insignia objetivo")
     private String insigniaObjetivo;
 
-    /**
-     * El texto propio de la insignia objetivo. Opcional. Ojo: {@code descripcion} es el de la
-     * misión y este el de la insignia.
-     */
+    /** El texto propio de la insignia objetivo. Opcional. Ojo: descripcion es el de la misión y este el de la
+     * insignia. */
     private String insigniaDescripcion;
 
     /** La URL de la imagen de la insignia, no los bytes. */

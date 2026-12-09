@@ -17,11 +17,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * La insignia que un donante ya obtuvo, y cuándo. No se edita: la fila se crea al obtenerla.
- * Los tres índices cubren el detalle por insignia, la paginación por perfil y el ranking
- * mensual.
- */
+/** La insignia que un donante ya obtuvo, y cuándo. No se edita: la fila se crea al obtenerla. Los tres
+ * índices cubren el detalle por insignia, la paginación por perfil y el ranking mensual. */
 @Getter
 @Entity
 @Table(
@@ -45,10 +42,8 @@ public class InsigniaObtenida {
     @JoinColumn(name = "perfil_id")
     private Perfil perfil;
 
-    /**
-     * La insignia conseguida, {@code LAZY} para no disparar una consulta por fila. Quien
-     * necesita el nombre la trae con {@code @EntityGraph}.
-     */
+    /** La insignia conseguida, LAZY para no disparar una consulta por fila. Quien necesita el nombre la trae con
+     * @EntityGraph. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "insignia_id")
     private Insignia insignia;
@@ -61,10 +56,8 @@ public class InsigniaObtenida {
         this.fechaObtencion = LocalDateTime.now();
     }
 
-    /**
-     * Dos Obtenidas son la misma si son del mismo perfil y de la misma insignia. Es lo que
-     * permite deduplicar en el {@code Set} de {@code Perfil}.
-     */
+    /** Dos Obtenidas son la misma si son del mismo perfil y de la misma insignia. Es lo que permite deduplicar
+     * en el Set de Perfil. */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {

@@ -30,10 +30,8 @@ public class DonacionDTO {
     private Integer cantidadTotalBienes;
     private List<String> imagenes = new ArrayList<>();
 
-    /**
-     * Bienes de la donación. GET /api/donaciones los devuelve embebidos, así que el panel de
-     * detalle y el formulario de edición se arman sin un segundo request.
-     */
+    /** Bienes de la donación. GET /api/donaciones los devuelve embebidos, así que el panel de detalle y el
+     * formulario de edición se arman sin un segundo request. */
     private List<BienDonacionDTO> bienes = new ArrayList<>();
 
 
@@ -88,11 +86,8 @@ public class DonacionDTO {
                 && !"No asignada".equalsIgnoreCase(entidadBeneficiaria);
     }
 
-    /**
-     * Los bienes sólo se pueden reescribir mientras la donación está en depósito: después, los
-     * conteos de las necesidades ya cuentan lo entregado y el PUT del backend responde 400
-     * (ver DonacionService.actualizarDonacion).
-     */
+    /** Los bienes sólo se pueden reescribir mientras la donación está en depósito: después, los conteos de las
+     * necesidades ya cuentan lo entregado y el PUT del backend responde 400 (ver DonacionService.actua. */
     public boolean puedeEditarBienes() {
         return "EN_DEPOSITO".equalsIgnoreCase(estado);
     }

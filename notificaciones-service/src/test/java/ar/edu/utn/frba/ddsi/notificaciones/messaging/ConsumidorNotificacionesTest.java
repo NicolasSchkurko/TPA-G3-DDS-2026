@@ -703,14 +703,8 @@ class ConsumidorNotificacionesTest {
         assertEquals(0, servicio.llamadasEnviarSolicitud);
     }
 
-    // ---------------------------------------------------------------------------
-    // Contadores de negocio (tpa.notificaciones.envios)
-    //
-    // El tag "resultado" es lo unico que distingue un envio exitoso de cada clase de
-    // fallo, y es sobre el que corren los paneles y las alertas. Sin estos tests, borrar
-    // un .increment() o cambiar un valor del tag no rompe nada y la metrica queda
-    // mintiendo en silencio.
-    // ---------------------------------------------------------------------------
+    // Contadores de negocio (tpa.notificaciones.envios) El tag "resultado" es lo unico que distingue un envio
+    // exitoso de cada clase de fallo, y es sobre el que corren los paneles y las alertas.
 
     /** Deja la notificación en el repositorio y devuelve el aviso que la referencia. */
     private Message avisoDeNotificacionExistente(UUID id, String medio) {

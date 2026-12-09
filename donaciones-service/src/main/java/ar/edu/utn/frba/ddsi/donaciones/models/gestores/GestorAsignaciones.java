@@ -70,11 +70,8 @@ public class GestorAsignaciones {
         log.info("Cambio de estado donacion={} de={} a={} motivo={}",
                 donacion.getId(), anterior, estado, justificacion);
 
-        // Las acciones posteriores van ANTES de guardar: si fallan (por ejemplo porque la
-        // donación todavía no tiene entidad asignada), el estado nuevo no debe quedar
-        // persistido. Antes el guardar pasaba primero y una falla acá dejaba el cambio de
-        // estado ya commiteado mientras el controller, al atrapar la excepción como
-        // RuntimeException, respondía 404 (como si la donación no existiera).
+        // Las acciones posteriores van ANTES de guardar: si fallan (por ejemplo porque la donación todavía no tiene
+        // entidad asignada), el estado nuevo no debe quedar persistido.
         procesarAccionesPostCambioEstado(donacion, estado, nuevoEstado);
 
         repositorioDonaciones.guardar(donacion);
@@ -163,7 +160,6 @@ public class GestorAsignaciones {
         }
     }
 
-    //Lo agregué para poder registrar donaciones
     private void agregarDonacionANecesidad(UUID necesidadId, Donacion donacion) {
         try {
             Necesidad necesidad = repositorioNecesidades.findById(necesidadId)

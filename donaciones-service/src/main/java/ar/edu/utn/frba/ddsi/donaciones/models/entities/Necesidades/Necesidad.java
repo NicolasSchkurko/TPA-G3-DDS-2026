@@ -69,21 +69,16 @@ public abstract class Necesidad {
                          .sum();
     }
 
-    // Misma noción de "cuánto falta" que usa estaSatisfecha(): por defecto, contra el
-    // histórico. NecesidadRecurrente la redefine contra cantidadRecibidaEnPeriodo(), para que
-    // CompatibilidadSemantica no la mida contra una columna distinta de la que decide
-    // esCompatibleCon().
+    // Misma noción de "cuánto falta" que usa estaSatisfecha(): por defecto, contra el histórico.
+    // NecesidadRecurrente la redefine contra cantidadRecibidaEnPeriodo(), para que CompatibilidadSemantica no
+    // la mida contra una columna distinta de la que decide esCompatibleCon().
     public Integer cantidadFaltante() {
         return cantidadObjetivo - cantidadRecibida();
     }
 
     public abstract boolean estaSatisfecha();
 
-    /**
-     * Indica si la necesidad debe cerrarse (activa = false) al quedar satisfecha.
-     * Las extraordinarias se cumplen una sola vez; las recurrentes siguen vigentes
-     * para el próximo período aunque hayan alcanzado el objetivo del período actual.
-     */
+    /** Indica si la necesidad debe cerrarse (activa = false) al quedar satisfecha. */
     public boolean seCierraAlSatisfacerse() {
         return false;
     }
@@ -92,10 +87,8 @@ public abstract class Necesidad {
         return this.activa && !this.estaSatisfecha() && this.subcategoria != null && donacion != null && donacion.getSubcategoria() != null && this.subcategoria.getNombre().equals(donacion.getSubcategoria().getNombre());
     }
 
-    /**
-     * Variante para matchmaking: usa la cantidad ya precomputada por necesidad en vez de
-     * navegar la colección de donaciones.
-     */
+    /** Variante para matchmaking: usa la cantidad ya precomputada por necesidad en vez de navegar la colección
+     * de donaciones. */
     public boolean esCompatibleCon(Donacion donacion, int cantidadRecibidaVigente) {
         return this.activa
             && this.cantidadObjetivo != null

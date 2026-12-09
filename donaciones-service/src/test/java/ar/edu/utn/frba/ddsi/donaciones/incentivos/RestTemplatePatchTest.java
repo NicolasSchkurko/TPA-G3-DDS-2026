@@ -19,11 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * El transporte del RestTemplate inyectado tiene que soportar PATCH: el avance de
- * donación es {@code PATCH /api/perfiles/donacion/{idUsuario}} y la factory default
- * ({@code HttpURLConnection}) lo rechaza con "Invalid HTTP method: PATCH".
- */
+/** El transporte del RestTemplate inyectado tiene que soportar PATCH: el avance de donación es PATCH
+ * /api/perfiles/donacion/{idUsuario} y la factory default (HttpURLConnection) lo rechaza con "Invalid HTTP */
 public class RestTemplatePatchTest {
 
   private HttpServer servidor;

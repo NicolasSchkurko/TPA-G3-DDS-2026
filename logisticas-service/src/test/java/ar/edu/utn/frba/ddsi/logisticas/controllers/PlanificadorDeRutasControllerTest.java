@@ -35,7 +35,7 @@ class PlanificadorDeRutasControllerTest {
         return new Ruta(new Camion(patente, 10.0, 3.0, 1000.0, true));
     }
 
-    // --- Tests para POST /api/PlanificacionRutas/callback ---
+    // Tests para POST /api/PlanificacionRutas/callback
 
     @Test
     @DisplayName("Callback: cuando se asignan todas las rutas devuelve 200 OK con mensaje de éxito completo")
@@ -109,7 +109,7 @@ class PlanificadorDeRutasControllerTest {
         assertThat(response.getBody()).contains("Error interno del servidor");
     }
 
-    // --- Tests para POST /api/PlanificacionRutas/planificar-manual ---
+    // Tests para POST /api/PlanificacionRutas/planificar-manual
 
     @Test
     @DisplayName("Planificación manual: ejecución exitosa devuelve 200 OK")

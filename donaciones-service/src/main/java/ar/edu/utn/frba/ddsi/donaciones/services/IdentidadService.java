@@ -14,13 +14,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Resuelve qué perfiles de dominio están vinculados a una identidad.
- *
- * <p>La identidad estable es el {@code sub} de Keycloak: es inmutable aunque cambie el
- * email o el username. El email se mantiene como medio de contacto y como fallback
- * transitorio para cuentas creadas antes de que existiera el vínculo.</p>
- */
+/** Resuelve qué perfiles de dominio están vinculados a una identidad. La identidad estable es el sub de
+ * Keycloak: es inmutable aunque cambie el email o el username. */
 @Service
 public class IdentidadService {
 
@@ -99,10 +94,8 @@ public class IdentidadService {
         return dto;
     }
 
-    /**
-     * Vincula la cuenta de Keycloak indicada con el perfil de dominio indicado.
-     * Idempotente: si ya están vinculados, no hace nada.
-     */
+    /** Vincula la cuenta de Keycloak indicada con el perfil de dominio indicado. Idempotente: si ya están
+     * vinculados, no hace nada. */
     public void vincular(String sub, String rol, UUID perfilId) {
         String keycloakSub = validarSub(sub);
         if (perfilId == null) {
@@ -141,10 +134,8 @@ public class IdentidadService {
         }
     }
 
-    /**
-     * Reglas: un perfil no puede estar vinculado a dos cuentas, y una cuenta no puede
-     * estar vinculada a dos perfiles del mismo rol.
-     */
+    /** Reglas: un perfil no puede estar vinculado a dos cuentas, y una cuenta no puede estar vinculada a dos
+     * perfiles del mismo rol. */
     private void verificarVinculo(String subActual, String keycloakSub, Optional<UUID> vinculadoA, UUID perfilId) {
         if (subActual != null && !subActual.isBlank()) {
             if (!subActual.equals(keycloakSub)) {

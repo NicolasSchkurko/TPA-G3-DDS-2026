@@ -18,10 +18,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Endpoints BFF para AJAX/polling del portal de entidad. Reutilizan el mismo caché por request
- * que las páginas, así el header y los widgets no duplican llamadas al backend.
- */
+/** Endpoints BFF para AJAX/polling del portal de entidad. Reutilizan el mismo caché por request que las
+ * páginas, así el header y los widgets no duplican llamadas al backend. */
 @RestController
 @RequestMapping("/api/entidad")
 public class EntidadApiController {

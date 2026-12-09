@@ -23,11 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Consume la cola: distingue avisos (con {@code id}) de solicitudes (sin {@code id}).
- * Los errores de datos no recuperables se derivan a la dead letter; los fallos transitorios
- * se relanzan para activar el reintento configurado en Spring AMQP.
- */
+/** Consume la cola: distingue avisos (con id) de solicitudes (sin id). */
 @Component
 public class ConsumidorNotificaciones {
 

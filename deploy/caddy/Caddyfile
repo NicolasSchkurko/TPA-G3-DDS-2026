@@ -64,7 +64,7 @@
 # entrar. Los servicios, ademas, aplican su propio filtro Spring (IPS_INTERNAS).
 
 
-# P4: Keycloak migrado a vm1 (la vieja de infra-2 queda standby).
+# Keycloak: identidad de la capa de presentación.
 auth.134.65.30.226.nip.io, auth.donatrk.duckdns.org {
 	reverse_proxy keycloak:8080
 }

@@ -16,10 +16,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
-/**
- * Bandeja genérica de notificaciones del sistema para cualquier usuario autenticado.
- * La entidad conserva su bandeja enriquecida en /entidad/notificaciones.
- */
+/** Bandeja genérica de notificaciones del sistema para cualquier usuario autenticado. La entidad conserva su
+ * bandeja enriquecida en /entidad/notificaciones. */
 @Controller
 @RequestMapping("/notificaciones")
 public class NotificacionesController {

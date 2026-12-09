@@ -9,21 +9,16 @@ import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Deduplicación de eventos de logística (Punto 75): una fila por evento procesado.
- * Se inserta al inicio de la transacción; el rollback permite el reintento.
- */
+/** Deduplicación de eventos de logística: una fila por evento procesado. Se inserta al inicio de la
+ * transacción; el rollback permite el reintento. */
 @Entity
 @Table(name = "eventos_logistica_procesados")
 @Getter
 @Setter
 public class EventoProcesado {
 
-    /**
-     * Clave primaria: el id del evento de logística.
-     *
-     * @see ar.edu.utn.frba.ddsi.donaciones.dto.logistica.EventoLogisticaDTO
-     */
+    /** Clave primaria: el id del evento de logística.
+     * ar.edu.utn.frba.ddsi.donaciones.dto.logistica.EventoLogisticaDTO */
     @Id
     @Column(name = "id_evento", nullable = false)
     private Long idEvento;

@@ -13,10 +13,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Cambia el rol activo de la sesión (tabs de la cabecera multi-rol).
- * Solo acepta roles que el usuario realmente tiene; si no, redirige con aviso.
- */
+/** Cambia el rol activo de la sesión (tabs de la cabecera multi-rol). Solo acepta roles que el usuario
+ * realmente tiene; si no, redirige con aviso. */
 @Controller
 @RequestMapping("/rol")
 public class RolController {

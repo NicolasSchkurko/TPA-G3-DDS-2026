@@ -28,14 +28,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Bandeja genérica de notificaciones del sistema para cualquier rol.
- *
- * <p>Busca los avisos enviados por notificaciones-service a todos los medios de contacto
- * asociados al usuario: el correo de la cuenta, los medios del perfil de donante
- * (email, teléfono, WhatsApp) y los datos de contacto del perfil de entidad.
- * El estado leído/no leído se persiste por usuario en notificaciones-service.
- */
+/** Bandeja genérica de notificaciones del sistema para cualquier rol. */
 @Service
 public class NotificacionesUsuarioService {
 

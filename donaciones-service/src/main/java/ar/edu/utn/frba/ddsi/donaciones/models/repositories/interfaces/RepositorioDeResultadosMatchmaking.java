@@ -7,11 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.domain.Sort;
 import java.util.List;
 
-/**
- * Repositorio Spring Data JPA para ResultadoMatchmaking.
- * No se usa directamente desde los Gestores/Services: RepositorioDeResultadosMatchmaking actúa
- * como fachada, manteniendo los métodos públicos que ya existían cuando era un repositorio en memoria.
- */
+/** Repositorio Spring Data JPA para ResultadoMatchmaking. */
 public interface RepositorioDeResultadosMatchmaking extends JpaRepository<ResultadoMatchmaking, UUID> {
     Optional<ResultadoMatchmaking> findByDonacion_Id(UUID donacionId);
 

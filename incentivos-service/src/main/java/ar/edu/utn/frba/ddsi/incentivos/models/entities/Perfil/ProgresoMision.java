@@ -28,10 +28,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/**
- * El avance de un donante en una misión: todo lo que la regla necesita recordar del donante
- * vive acá y no en la misión compartida.
- */
+/** El avance de un donante en una misión: todo lo que la regla necesita recordar del donante vive acá y no
+ * en la misión compartida. */
 @Entity
 @Getter
 @NoArgsConstructor
@@ -46,10 +44,8 @@ public class ProgresoMision implements ProgresoDelDonante {
 
     private Integer progreso;
 
-    /**
-     * Valores del atributo que este donante ya vio, para las reglas del tipo "N valores
-     * distintos". Es un {@code Set} para que el mismo valor no cuente dos veces.
-     */
+    /** Valores del atributo que este donante ya vio, para las reglas del tipo "N valores distintos". Es un Set
+     * para que el mismo valor no cuente dos veces. */
     @ElementCollection
     @CollectionTable(
             name = "valor_observado",
@@ -65,10 +61,8 @@ public class ProgresoMision implements ProgresoDelDonante {
         this.progreso = 0;
     }
 
-    /**
-     * Guarda el valor si es nuevo y todavía no se alcanzó la cantidad que pide la regla.
-     * Acotarlo evita que el set crezca indefinidamente en misiones de larga duración.
-     */
+    /** Guarda el valor si es nuevo y todavía no se alcanzó la cantidad que pide la regla. Acotarlo evita que el
+     * set crezca indefinidamente en misiones de larga duración. */
     @Override
     public boolean registrarValorObservado(String valor) {
         int maximo = maxValoresObservados();
@@ -98,10 +92,8 @@ public class ProgresoMision implements ProgresoDelDonante {
         valoresObservados.clear();
     }
 
-    /**
-     * Calcula la racha de una misión con constancia contando meses calendario consecutivos
-     * hacia atrás desde la última donación. Ordena y filtra el historial completo.
-     */
+    /** Calcula la racha de una misión con constancia contando meses calendario consecutivos hacia atrás desde la
+     * última donación. Ordena y filtra el historial completo. */
     public void evaluarConstancia(List<ImpactoDonacion> donaciones,
                                    LocalDateTime fechaEvaluacion) {
         ReglaConstancia constancia = mision.getReglaDeProgreso().getConstancia();
@@ -121,11 +113,8 @@ public class ProgresoMision implements ProgresoDelDonante {
         evaluarConstanciaOrdenada(donacionesQueProgresaron, fechaEvaluacion);
     }
 
-    /**
-     * Igual que {@link #evaluarConstancia}, pero recibe solo las donaciones que progresaron,
-     * ordenadas por fecha ascendente. Es el camino del scheduler, que ya las trae así de la
-     * consulta y evita filtrar y ordenar 500 historiales por pasada.
-     */
+    /** Igual que #evaluarConstancia, pero recibe solo las donaciones que progresaron, ordenadas por fecha
+     * ascendente. */
     public void evaluarConstanciaOrdenada(
             List<ImpactoDonacion> donacionesQueProgresaron,
             LocalDateTime fechaEvaluacion) {
@@ -204,12 +193,8 @@ public class ProgresoMision implements ProgresoDelDonante {
         return mision.getReglaDeProgreso().estaCompleta(progreso, this);
     }
 
-    /**
-     * Aplica la regla a una donación y registra el resultado en la propia donación, que la
-     * constancia necesita después para reconstruir la racha.
-     *
-     * @return si esta donación hizo progresar la misión.
-     */
+    /** Aplica la regla a una donación y registra el resultado en la propia donación, que la constancia necesita
+     * después para reconstruir la racha. si esta donación hizo progresar la misión. */
     public boolean evaluarProgreso(ImpactoDonacion donacion) {
         Object valorAtributo = mision.getReglaDeProgreso().aplicar(donacion);
         boolean hizoProgresar = mision.getReglaDeProgreso().operar(valorAtributo, this);
@@ -219,13 +204,8 @@ public class ProgresoMision implements ProgresoDelDonante {
         return hizoProgresar;
     }
 
-    /**
-     * Aplica una donación al avance y devuelve la insignia si con esto se completó la
-     * misión. Con constancia el avance lo decide {@link #evaluarConstancia}; sin ella, uno
-     * por donación.
-     *
-     * @return la insignia a otorgar, o {@code null} si la misión sigue sin completarse.
-     */
+    /** Aplica una donación al avance y devuelve la insignia si con esto se completó la misión. Con constancia el
+     * avance lo decide #evaluarConstancia; sin ella, uno por donación. */
     public Insignia progresarMision(ImpactoDonacion donacion,
                                     List<ImpactoDonacion> donaciones) {
         boolean hizoProgresar = evaluarProgreso(donacion);
@@ -244,10 +224,7 @@ public class ProgresoMision implements ProgresoDelDonante {
         return null;
     }
 
-    /**
-     * Deja el avance en cero: contador y valores observados, juntos para no dejar el avance
-     * a medias.
-     */
+    /** Deja el avance en cero: contador y valores observados, juntos para no dejar el avance a medias. */
     public void reiniciarProgreso() {
         progreso = 0;
         limpiarValoresObservados();

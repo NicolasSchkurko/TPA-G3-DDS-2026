@@ -27,7 +27,7 @@
 </header>
 <main class="main-admin" id="contenido" tabindex="-1">
 
-    <!-- ===== Mensajes de resultado ===== -->
+    <!-- Mensajes de resultado -->
     <div th:if="${exito}" class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
         <i class="bi bi-check-circle-fill me-2"></i>
         <span th:text="${exito}">Operación exitosa</span>
@@ -39,7 +39,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
     </div>
 
-    <!-- ===== Barra de herramientas ===== -->
+    <!-- Barra de herramientas -->
     <div class="barra-herramientas">
 
         <!-- Buscador: filtra las filas ya renderizadas mientras se escribe -->
@@ -95,9 +95,7 @@
         </div>
     </div>
 
-    <!-- ==================================================================
-         VISTA 1: todas las donaciones (actualizar / cambiar estado / eliminar)
-         ================================================================== -->
+    <!-- VISTA 1: todas las donaciones (actualizar / cambiar estado / eliminar) -->
     <div th:unless="${vistaMatchmaking}" class="tabla-donaciones">
 
         <div class="tabla-encabezado">
@@ -248,9 +246,7 @@
         </div>
     </div>
 
-    <!-- ==================================================================
-         VISTA 2: matchmaking — sólo pendientes de asignación, con propuestas
-         ================================================================== -->
+    <!-- VISTA 2: matchmaking — sólo pendientes de asignación, con propuestas -->
     <div th:if="${vistaMatchmaking}">
 
         <div class="aviso-informativo">

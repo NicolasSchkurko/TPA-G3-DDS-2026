@@ -21,10 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Cliente de logisticas-service. Usa REST para consultas y gRPC para actualizar el estado
- * de una entrega. Si el servicio no responde, varias consultas degradan a modo demo.
- */
+/** Cliente de logisticas-service. Usa REST para consultas y gRPC para actualizar el estado de una entrega.
+ * Si el servicio no responde, varias consultas degradan a modo demo. */
 @Component
 public class LogisticasClient {
 
@@ -73,7 +71,7 @@ public class LogisticasClient {
         }
     }
 
-    /** Bien por id de donación (el id de ítem de entrega ES el id de la donación). REVISAR*/
+    /** Bien por id de donación: el id de ítem de entrega es el id de la donación. */
     public LogisticaDTOs.Bien obtenerBienPorDonacion(UUID idDonacion) {
         try {
             return restClient.get()
@@ -101,11 +99,8 @@ public class LogisticasClient {
         }
     }
 
-    /**
-     * Las vistas muestran el mensaje de las excepciones de dominio, así que el motivo que devuelve
-     * logística tiene que viajar en el mensaje. Sin esta traducción, cualquier rechazo (estado
-     * inválido, ruta inexistente, proxy caído) terminaba en el mismo "Intentá de nuevo" genérico.
-     */
+    /** Las vistas muestran el mensaje de las excepciones de dominio, así que el motivo que devuelve logística
+     * tiene que viajar en el mensaje. */
     private static RuntimeException traducir(StatusRuntimeException e) {
         String detalle = e.getStatus().getDescription();
         boolean hayDetalle = detalle != null && !detalle.isBlank();

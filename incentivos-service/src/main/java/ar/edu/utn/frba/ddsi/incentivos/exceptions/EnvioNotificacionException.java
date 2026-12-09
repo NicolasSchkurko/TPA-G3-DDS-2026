@@ -3,10 +3,8 @@ package ar.edu.utn.frba.ddsi.incentivos.exceptions;
 import ar.edu.utn.frba.ddsi.incentivos.dto.Notificaciones.PerfilNotificacionDTO;
 import lombok.Getter;
 
-/**
- * No se pudo entregar una notificación. Lleva el mensaje que falló para poder reintentarlo;
- * es {@code transient} porque la excepción no se serializa.
- */
+/** No se pudo entregar una notificación. Lleva el mensaje que falló para poder reintentarlo; es transient
+ * porque la excepción no se serializa. */
 @Getter
 public class EnvioNotificacionException extends RuntimeException {
 

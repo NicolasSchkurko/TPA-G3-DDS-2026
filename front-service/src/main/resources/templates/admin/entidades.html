@@ -25,7 +25,7 @@
 </header>
 <main class="main-admin" id="contenido" tabindex="-1">
 
-    <!-- ===== Mensajes de resultado ===== -->
+    <!-- Mensajes de resultado -->
     <div th:if="${exito}" class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
         <i class="bi bi-check-circle-fill me-2"></i>
         <span th:text="${exito}">Operación exitosa</span>
@@ -37,7 +37,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
     </div>
 
-    <!-- ===== Barra de herramientas: buscador + registrar ===== -->
+    <!-- Barra de herramientas: buscador + registrar -->
     <!-- Sin importación por CSV: el backend sólo tiene importador de donantes (/api/personas/importar). -->
     <div class="barra-herramientas">
 
@@ -63,7 +63,7 @@
         </div>
     </div>
 
-    <!-- ===== Tabla de entidades ===== -->
+    <!-- Tabla de entidades -->
     <div class="tabla-entidades">
 
         <div class="tabla-encabezado">
@@ -164,9 +164,7 @@
                     </div>
                 </div>
 
-                <!-- ===== Panel de necesidades (server-rendered) =====
-                     GET /api/entidades ya devuelve las necesidades embebidas en cada entidad, así
-                     que no hace falta un request extra por fila al desplegar. -->
+                <!-- Panel de necesidades (server-rendered) GET /api/entidades ya devuelve las necesidades embebidas en cada entidad. -->
                 <div class="panel-necesidades" th:id="${idPanel}" hidden>
 
                     <p class="panel-vacio" th:if="${#lists.isEmpty(necesidades)}">

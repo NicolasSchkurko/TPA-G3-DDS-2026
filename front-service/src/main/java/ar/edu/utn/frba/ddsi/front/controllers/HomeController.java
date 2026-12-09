@@ -441,10 +441,8 @@ public class HomeController {
         return "terminos";
     }
 
-    /**
-     * Landing pública: si incentivos no responde, la lista de destacadas queda vacía y el
-     * landing se sigue mostrando.
-     */
+    /** Landing pública: si incentivos no responde, la lista de destacadas queda vacía y el landing se sigue
+     * mostrando. */
     @GetMapping({"/", "/landing"})
     public String landing(Authentication authentication, Model model) {
         boolean esDonante = authentication != null

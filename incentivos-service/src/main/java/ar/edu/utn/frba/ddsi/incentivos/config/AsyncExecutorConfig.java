@@ -5,11 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
-/**
- * Pools acotados para tareas de red fuera del hilo que commitea o del scheduler.
- * Si una cola se llena, {@code CallerRunsPolicy} ejecuta la tarea en el hilo llamador
- * como backpressure deliberado en vez de descartarla.
- */
+/** Pools acotados para tareas de red fuera del hilo que commitea o del scheduler. */
 @Configuration
 public class AsyncExecutorConfig {
 

@@ -16,10 +16,8 @@ import org.springframework.security.web.util.matcher.IpAddressMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Solo acepta pedidos HTTP de los servicios internos o de las IPs extra configuradas.
- * El canal normal entre servicios es RabbitMQ; este filtro cubre el endpoint HTTP de respaldo.
- */
+/** Solo acepta pedidos HTTP de los servicios internos o de las IPs extra configuradas. El canal normal entre
+ * servicios es RabbitMQ; este filtro cubre el endpoint HTTP de respaldo. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class InternalIpFilter extends OncePerRequestFilter {

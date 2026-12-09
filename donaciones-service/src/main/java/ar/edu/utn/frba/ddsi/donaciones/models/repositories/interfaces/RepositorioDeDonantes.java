@@ -13,11 +13,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Formulario.For
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.Mail;
 import java.util.Optional;
 
-/**
- * Repositorio Spring Data JPA para Donante.
- * No se usa directamente desde los Gestores/Services: RepositorioDeDonantes actúa como
- * fachada, manteniendo los métodos públicos que ya existían cuando era un repositorio en memoria.
- */
+/** Repositorio Spring Data JPA para Donante. */
 public interface RepositorioDeDonantes extends JpaRepository<Donante, UUID> {
 
   @Query("SELECT d FROM Donante d WHERE d.activo = true AND ("
@@ -47,10 +43,8 @@ public interface RepositorioDeDonantes extends JpaRepository<Donante, UUID> {
   List<Donante> buscarPorEmailContactoList(@Param("email") String email);
 
 
-  /**
-   * Donantes activos cuya última donación es anterior a {@code limite} y que no recibieron
-   * el aviso de inactividad desde esa última donación (punto 67).
-   */
+  /** Donantes activos cuya última donación es anterior a limite y que no recibieron el aviso de inactividad
+   * desde esa última donación. */
   @Query("""
       SELECT d FROM Donante d
       WHERE d.activo = true
