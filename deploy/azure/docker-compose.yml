@@ -71,6 +71,9 @@ services:
       SERVER_PORT: 8082
       ZIPKIN_URL: https://tempo.144.33.2.80.nip.io/api/v2/spans
       IPS_INTERNAS: 127.0.0.1,134.65.30.226,144.33.2.80
+      # Prometheus scrapea /actuator/prometheus a través de Caddy: el app ve la IP del
+      # contenedor de Caddy (172.16/12). Sin esto, el filtro responde 403.
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,144.33.2.80,172.16.0.0/12,10.0.0.0/8
       SERVICIOS_INTERNOS: donaciones-service,front-service,prometheus,n8n,caddy
       DONACIONES_URL: https://donaciones.144.33.2.80.nip.io
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
@@ -91,6 +94,7 @@ services:
       SERVER_PORT: 8083
       ZIPKIN_URL: https://tempo.144.33.2.80.nip.io/api/v2/spans
       IPS_INTERNAS: 127.0.0.1,134.65.30.226,144.33.2.80
+      SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,144.33.2.80,172.16.0.0/12,10.0.0.0/8
       SERVICIOS_INTERNOS: incentivos-service,front-service,donaciones-service,prometheus,caddy
     mem_limit: 512m
     restart: unless-stopped

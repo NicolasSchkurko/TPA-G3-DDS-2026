@@ -92,5 +92,5 @@ scripts/ui-audit/test-results/
 !/certs/grpc-dev/grpc-proxy.key
 
 # Compose de infraestructura local
-/docker-compose.local.yml
+# overlay de desarrollo local (versionado para que un clon fresco pueda correrlo)
 /docker-compose.proxy.yml

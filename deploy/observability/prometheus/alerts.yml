@@ -123,3 +123,25 @@ groups:
         annotations:
           summary: "Heartbeat de observabilidad"
           description: "Alerta centinela. Si el servicio externo deja de recibirla, Prometheus o Alertmanager dejaron de avisar."
+
+  - name: tpa-rabbitmq-cloudamqp
+    rules:
+      - alert: RabbitBacklogAlto
+        expr: tpa_rabbitmq_queue_messages_ready > 200
+        for: 10m
+        labels:
+          severity: warning
+          equipo: infra
+        annotations:
+          summary: "Backlog en cola {{ $labels.queue }} (CloudAMQP)"
+          description: "La cola {{ $labels.queue }} tiene más de 200 mensajes listos hace 10 minutos."
+
+      - alert: RabbitSinConsumidores
+        expr: tpa_rabbitmq_queue_consumers == 0 and tpa_rabbitmq_queue_messages_ready > 0
+        for: 10m
+        labels:
+          severity: critical
+          equipo: infra
+        annotations:
+          summary: "Cola {{ $labels.queue }} sin consumidores y con mensajes (CloudAMQP)"
+          description: "La cola {{ $labels.queue }} tiene mensajes listos pero ningún consumidor desde hace 10 minutos."

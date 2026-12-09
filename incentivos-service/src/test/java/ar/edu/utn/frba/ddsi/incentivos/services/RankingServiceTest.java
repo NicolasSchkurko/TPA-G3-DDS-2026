@@ -303,7 +303,7 @@ class RankingServiceTest {
         }
 
         @Test
-        @DisplayName("los empates comparten puesto aunque crucen una página")
+        @DisplayName("los empates no comparten puesto aunque crucen una página")
         void losEmpatesCruzanLaPagina() {
             List<RankingFilaDTO> primeraPagina = new ArrayList<>();
             for (int i = 0; i < 499; i++) {
@@ -326,9 +326,9 @@ class RankingServiceTest {
             verify(entityManager, times(501)).persist(captor.capture());
             List<Ranking> persistidos = captor.getAllValues();
 
-            assertThat(persistidos.get(498).getPuesto()).isEqualTo(1);
+            assertThat(persistidos.get(498).getPuesto()).isEqualTo(499);
             assertThat(persistidos.get(499).getPuesto()).isEqualTo(500);
-            assertThat(persistidos.get(500).getPuesto()).isEqualTo(500);
+            assertThat(persistidos.get(500).getPuesto()).isEqualTo(501);
             verify(entityManager, times(2)).clear();
         }
 

@@ -236,6 +236,8 @@ public class RankingService {
                     entityManager.getReference(RankingMensual.class, idRanking);
             for (RankingFilaDTO fila : filas) {
                 long total = fila.totalMisiones();
+                // Puesto único por donante: si hay empate en misiones, el orden de la consulta
+                // (nombre e id como desempate) define quién va antes, sin compartir puesto.
                 entityManager.persist(new Ranking(
                         referencia,
                         fila.idUsuario(),

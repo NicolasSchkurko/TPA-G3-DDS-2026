@@ -154,7 +154,8 @@ class FrontApplicationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("No asignada")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Camisas")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("ROPA")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("src=\"/images/donaciones/")))
+                // Sin foto real no se carga un placeholder de stock: se usa el bloque CSS.
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("donation-cover-placeholder")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/css/detalle-donacion.css")));
     }
 

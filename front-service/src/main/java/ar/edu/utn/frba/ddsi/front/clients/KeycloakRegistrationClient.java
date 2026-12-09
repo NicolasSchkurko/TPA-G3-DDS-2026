@@ -145,7 +145,9 @@ public class KeycloakRegistrationClient {
         String token = obtenerToken();
         for (String role : roles) {
             if (role == null || role.isBlank()) continue;
-            String normalizado = role.trim().toUpperCase();
+            // Keycloak es case-sensitive: los roles de la app son MAYÚSCULAS, pero los
+            // estándar (default-roles-ddsi, offline_access...) van en minúsculas.
+            String normalizado = role.trim();
             try {
                 Map<?, ?> roleRepresentation = restClient.get()
                         .uri(adminBaseUri + "/realms/{realm}/roles/{role}", realm, normalizado)
@@ -195,7 +197,8 @@ public class KeycloakRegistrationClient {
             for (Map<String, Object> mapping : mappings) {
                 Object name = mapping.get("name");
                 if (name != null) {
-                    roles.add(name.toString().toUpperCase());
+                    // Se conserva el nombre exacto: Keycloak distingue mayúsculas.
+                    roles.add(name.toString());
                 }
             }
         } catch (RuntimeException e) {
