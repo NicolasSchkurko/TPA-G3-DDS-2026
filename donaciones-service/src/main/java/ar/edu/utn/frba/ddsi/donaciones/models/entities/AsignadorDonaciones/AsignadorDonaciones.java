@@ -11,6 +11,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorAsignaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeResultadosMatchmaking;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -23,6 +25,11 @@ import java.util.stream.Collectors;
  */
 
 public class AsignadorDonaciones {
+
+    // Logger en vez de System.out/System.err: el matchmaking corre desde un scheduler, así que
+    // su salida es la única traza de qué pasó. Por stdout crudo no queda ni el nivel ni el
+    // timestamp ni la clase, y no es consultable desde Loki como el resto de los servicios.
+    private static final Logger log = LoggerFactory.getLogger(AsignadorDonaciones.class);
 
     private final List<AlgoritmoAsignacion> algoritmos;
     private final Map<UUID, Integer> cantidadesVigentesPorNecesidad;
@@ -75,7 +82,9 @@ public class AsignadorDonaciones {
             try {
                 procesarMatchmaking(donacion, todasLasEntidades);
             } catch (Exception e) {
-                System.err.println("Error al procesar matchmaking para la donación " + donacion.getId() + ": " + e.getMessage());
+                // El stack trace importa: la excepción se traga acá para que una donación fallada
+                // no corte el lote, así que este log es el único rastro que queda.
+                log.error("Error al procesar matchmaking para la donación {}: {}", donacion.getId(), e.getMessage(), e);
             }
         }
     }
@@ -129,7 +138,7 @@ public class AsignadorDonaciones {
         // la donación se queda en su estado actual (EN_DEPOSITO) en lugar de pasar a
         // PENDIENTE_ASIGNACION con un ResultadoMatchmaking sin propuestas.
         if (resultadoFinal == null || resultadoFinal.isEmpty()) {
-            System.out.println("Sin propuestas para la donación " + donacion.getId() + ": se mantiene en EN_DEPOSITO.");
+            log.info("Sin propuestas para la donación {}: se mantiene en EN_DEPOSITO.", donacion.getId());
             return;
         }
 
@@ -191,11 +200,6 @@ public class AsignadorDonaciones {
     private PropuestaAsignacion consolidarApariciones(List<PropuestaAsignacion> apariciones) {
         PropuestaAsignacion representativa = apariciones.get(0);
 
-        // Determinar la mejor aparición individual de esta propuesta
-        PropuestaAsignacion mejorAparicion = apariciones.stream()
-                .min(Comparator.comparingInt(PropuestaAsignacion::getPosicion))
-                .orElse(representativa);
-
         // En la intersección, el score es simplemente la suma de posiciones
         double scoreNumerico = apariciones.stream().mapToInt(PropuestaAsignacion::getPosicion).sum();
 
@@ -214,7 +218,10 @@ public class AsignadorDonaciones {
             Donacion donacion,
             List<PropuestaAsignacion> resultadoFinal,
             boolean huboCoincidenciaTotal) {
-        System.out.println("propuestas:" + resultadoFinal);
+        // A debug: volcar todas las propuestas en cada donación llenaba el log del scheduler.
+        // Con el {} de slf4j el toString de la lista recién se arma si debug está habilitado;
+        // la concatenación anterior lo construía siempre, incluso sin nadie leyéndolo.
+        log.debug("Propuestas para la donación {}: {}", donacion.getId(), resultadoFinal);
 
         // Guardar el resultado PRIMERO: si ya existe uno para esta donación (guardar() tira
         // IllegalArgumentException), el estado no debe cambiar a PENDIENTE_ASIGNACION. Con el
