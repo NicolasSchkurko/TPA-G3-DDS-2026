@@ -228,11 +228,14 @@
     <script th:src="@{/js/entity-search.js(v=2)}"></script>
     <script>
         (function () {
-            if (new URLSearchParams(window.location.search).get("cuentaEliminada") !== "1") return;
+            var parametros = new URLSearchParams(window.location.search);
+            if (parametros.get("cuentaEliminada") !== "1") return;
             var aviso = document.createElement("div");
             aviso.className = "aviso-cuenta-eliminada";
             aviso.setAttribute("role", "status");
-            aviso.textContent = "Tu cuenta fue eliminada y tus datos personales se anonimizaron.";
+            aviso.textContent = parametros.get("accesoPendiente") === "1"
+                ? "Tus perfiles se dieron de baja, pero no pudimos borrar tu acceso. Contactá a administración."
+                : "Tu cuenta fue eliminada y tus datos personales se anonimizaron.";
             document.body.appendChild(aviso);
             window.history.replaceState({}, "", window.location.pathname);
         })();
