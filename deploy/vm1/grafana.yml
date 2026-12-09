@@ -13,14 +13,14 @@ services:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
       GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_SERVER_ROOT_URL: https://grafana.134.65.30.226.nip.io
-      GF_SERVER_DOMAIN: grafana.134.65.30.226.nip.io
+      GF_SERVER_ROOT_URL: https://grafana.donatrk.duckdns.org
+      GF_SERVER_DOMAIN: grafana.donatrk.duckdns.org
       GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
       GF_AUTH_GENERIC_OAUTH_NAME: DonaTrack
       GF_AUTH_GENERIC_OAUTH_CLIENT_ID: grafana
       GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: grafana-dev-secret
       GF_AUTH_GENERIC_OAUTH_SCOPES: openid profile email
-      GF_AUTH_GENERIC_OAUTH_AUTH_URL: https://auth.134.65.30.226.nip.io/realms/ddsi/protocol/openid-connect/auth
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL: https://auth.donatrk.duckdns.org/realms/ddsi/protocol/openid-connect/auth
       GF_AUTH_GENERIC_OAUTH_TOKEN_URL: http://keycloak:8080/realms/ddsi/protocol/openid-connect/token
       GF_AUTH_GENERIC_OAUTH_API_URL: http://keycloak:8080/realms/ddsi/protocol/openid-connect/userinfo
       GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH: email

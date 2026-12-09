@@ -15,7 +15,7 @@ VCN `vcn-tpa`, apuntando a la infraestructura existente de `infra-2`.
 | IP pública | `134.65.30.226` (ephemeral: persistente mientras no se detenga; reservar antes de P2/P3) |
 | IP privada VCN | `10.0.0.4` |
 | infra-2 privada | `10.0.0.83` (MySQL `:3306`, RabbitMQ `:5672`, Caddy `:443` para `auth`/`n8n`) |
-| Dominio del front | `https://tpa.134.65.30.226.nip.io` (Caddy + Let's Encrypt) |
+| Dominio del front | `https://tpa.donatrk.duckdns.org` (Caddy + Let's Encrypt; fallback `https://tpa.134.65.30.226.nip.io`) |
 | Ruta en la VM | `~/tpa-app` (rsync del repo) |
 
 ## Lección clave: no hay hairpin a la IP pública propia
@@ -55,3 +55,25 @@ done
 
 > ⚠️ No hacer `rsync --delete` sin excluir `.env`: pisa las IPs privadas del VCN
 > y el sitio vuelve a fallar por hairpin.
+
+## Dominio unificado (DuckDNS)
+
+Todos los hostnames públicos cuelgan de `donatrk.duckdns.org` (DuckDNS apunta
+cualquier sub-subdominio a la IP de vm1) y entran por el Caddy de vm1:
+
+| Hostname | Destino |
+|---|---|
+| `tpa.donatrk.duckdns.org` | front-service (local) |
+| `auth.donatrk.duckdns.org` | Keycloak (local) |
+| `img.donatrk.duckdns.org` | uploader (local) |
+| `grafana.donatrk.duckdns.org` | Grafana (local) |
+| `donaciones.donatrk.duckdns.org` | infra 1 (`10.0.0.83:443`, TLS+SNI) |
+| `logisticas.donatrk.duckdns.org` | infra 1 |
+| `tempo.donatrk.duckdns.org` / `loki.donatrk.duckdns.org` | infra 1 |
+| `incentivos.donatrk.duckdns.org` | Azure (TLS+SNI al vhost nip.io) |
+| `notificaciones.donatrk.duckdns.org` | Azure |
+| `n8n.donatrk.duckdns.org` | Azure |
+
+El Caddyfile mantiene también los vhosts `*.134.65.30.226.nip.io` como
+fallback. Keycloak usa `KC_HOSTNAME=https://auth.donatrk.duckdns.org`, y el
+client `front-service` del realm acepta redirect URIs de ambos dominios.

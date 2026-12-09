@@ -47,13 +47,19 @@
         "http://127.0.0.1:8080/login/oauth2/code/keycloak",
         "http://127.0.0.1:8080/*",
         "https://front.144.33.2.80.nip.io/login/oauth2/code/keycloak",
-        "https://front.144.33.2.80.nip.io/*"
+        "https://front.144.33.2.80.nip.io/*",
+        "https://tpa.134.65.30.226.nip.io/login/oauth2/code/keycloak",
+        "https://tpa.134.65.30.226.nip.io/*",
+        "https://tpa.donatrk.duckdns.org/login/oauth2/code/keycloak",
+        "https://tpa.donatrk.duckdns.org/*"
       ],
       "webOrigins": [
         "http://localhost:8080",
         "https://localhost",
         "http://127.0.0.1:8080",
-        "https://front.144.33.2.80.nip.io"
+        "https://front.144.33.2.80.nip.io",
+        "https://tpa.134.65.30.226.nip.io",
+        "https://tpa.donatrk.duckdns.org"
       ],
       "defaultClientScopes": [
         "profile",
@@ -64,7 +70,7 @@
         "basic"
       ],
       "attributes": {
-        "post.logout.redirect.uris": "https://localhost/##http://localhost:8080/##http://127.0.0.1:8080/##https://localhost/*##http://localhost:8080/*##http://127.0.0.1:8080/*##https://front.144.33.2.80.nip.io/##https://front.144.33.2.80.nip.io/*"
+        "post.logout.redirect.uris": "https://localhost/##http://localhost:8080/##http://127.0.0.1:8080/##https://localhost/*##http://localhost:8080/*##http://127.0.0.1:8080/*##https://front.144.33.2.80.nip.io/##https://front.144.33.2.80.nip.io/*##https://tpa.134.65.30.226.nip.io/##https://tpa.134.65.30.226.nip.io/*##https://tpa.donatrk.duckdns.org/##https://tpa.donatrk.duckdns.org/*"
       },
       "protocolMappers": [
         {
@@ -96,11 +102,15 @@
       "serviceAccountsEnabled": false,
       "redirectUris": [
         "http://localhost:3000/login/generic_oauth",
-        "http://127.0.0.1:3000/login/generic_oauth"
+        "http://127.0.0.1:3000/login/generic_oauth",
+        "https://grafana.134.65.30.226.nip.io/login/generic_oauth",
+        "https://grafana.donatrk.duckdns.org/login/generic_oauth"
       ],
       "webOrigins": [
         "http://localhost:3000",
-        "http://127.0.0.1:3000"
+        "http://127.0.0.1:3000",
+        "https://grafana.134.65.30.226.nip.io",
+        "https://grafana.donatrk.duckdns.org"
       ],
       "defaultClientScopes": [
         "profile",

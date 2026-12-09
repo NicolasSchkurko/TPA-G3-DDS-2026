@@ -1,4 +1,4 @@
-{$FRONT_DOMAIN:localhost} {
+{$FRONT_DOMAIN:localhost}, tpa.134.65.30.226.nip.io {
 
     # Fotos de donación/bienes: el front acepta hasta 10 MB por archivo. Si algo lo supera,
     # Caddy responde 413 limpio en vez de cortar el stream y devolver 502.
@@ -65,14 +65,14 @@
 
 
 # P4: Keycloak migrado a vm1 (la vieja de infra-2 queda standby).
-auth.134.65.30.226.nip.io {
+auth.134.65.30.226.nip.io, auth.donatrk.duckdns.org {
 	reverse_proxy keycloak:8080
 }
 
 # Uploader propio de imágenes (compatible con la API de catbox; catbox bloquea
 # IPs de datacenter). El front sube por la red interna del compose; Caddy solo
 # publica lecturas. Las escrituras públicas se rechazan.
-img.134.65.30.226.nip.io {
+img.134.65.30.226.nip.io, img.donatrk.duckdns.org {
 	request_body {
 		max_size 12MB
 	}
@@ -97,6 +97,71 @@ img.134.65.30.226.nip.io {
 	}
 }
 
-grafana.134.65.30.226.nip.io {
+grafana.134.65.30.226.nip.io, grafana.donatrk.duckdns.org {
 	reverse_proxy grafana:3000
+}
+
+
+# ---------------------------------------------------------------------------
+# Gateway unificado *.donatrk.duckdns.org (todos apuntan a la IP de vm1).
+# El navegador entra siempre por aca; vm1 proxiea a infra por la VCN y a
+# Azure por TLS+SNI, usando los vhosts nip.io existentes.
+# ---------------------------------------------------------------------------
+
+donaciones.donatrk.duckdns.org {
+	reverse_proxy 10.0.0.83:443 {
+		header_up Host donaciones.144.33.2.80.nip.io
+		transport http {
+			tls
+			tls_server_name donaciones.144.33.2.80.nip.io
+		}
+	}
+}
+
+logisticas.donatrk.duckdns.org {
+	reverse_proxy 10.0.0.83:443 {
+		header_up Host logisticas.144.33.2.80.nip.io
+		transport http {
+			tls
+			tls_server_name logisticas.144.33.2.80.nip.io
+		}
+	}
+}
+
+tempo.donatrk.duckdns.org {
+	reverse_proxy 10.0.0.83:443 {
+		header_up Host tempo.144.33.2.80.nip.io
+		transport http {
+			tls
+			tls_server_name tempo.144.33.2.80.nip.io
+		}
+	}
+}
+
+loki.donatrk.duckdns.org {
+	reverse_proxy 10.0.0.83:443 {
+		header_up Host loki.144.33.2.80.nip.io
+		transport http {
+			tls
+			tls_server_name loki.144.33.2.80.nip.io
+		}
+	}
+}
+
+incentivos.donatrk.duckdns.org {
+	reverse_proxy https://incentivos.191.232.55.109.nip.io {
+		header_up Host incentivos.191.232.55.109.nip.io
+	}
+}
+
+notificaciones.donatrk.duckdns.org {
+	reverse_proxy https://notificaciones.191.232.55.109.nip.io {
+		header_up Host notificaciones.191.232.55.109.nip.io
+	}
+}
+
+n8n.donatrk.duckdns.org {
+	reverse_proxy https://n8n.191.232.55.109.nip.io {
+		header_up Host n8n.191.232.55.109.nip.io
+	}
 }

@@ -7,7 +7,8 @@
 # El rate limit del edge complementa el RateLimitFilter de cada servicio Spring.
 
 incentivos.191.232.55.109.nip.io {
-	@blocked not remote_ip 134.65.30.226 144.33.2.80 10.0.0.0/8
+	# IP de demo para mostrar Swagger; quitar al terminar.
+	@blocked not remote_ip 134.65.30.226 144.33.2.80 10.0.0.0/8 186.56.194.231 2802:8010:8d09:c600:e4ad:a626:277a:ff38
 	handle @blocked {
 		respond 403
 	}
@@ -30,7 +31,8 @@ incentivos.191.232.55.109.nip.io {
 }
 
 notificaciones.191.232.55.109.nip.io {
-	@blocked not remote_ip 134.65.30.226 144.33.2.80 10.0.0.0/8
+	# IP de demo para mostrar Swagger; quitar al terminar.
+	@blocked not remote_ip 134.65.30.226 144.33.2.80 10.0.0.0/8 186.56.194.231 2802:8010:8d09:c600:e4ad:a626:277a:ff38
 	handle @blocked {
 		respond 403
 	}

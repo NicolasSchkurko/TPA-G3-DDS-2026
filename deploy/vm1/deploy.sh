@@ -21,15 +21,26 @@ ssh -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$HOST" 'bash -s' <<'REMOTE
 set -euo pipefail
 cd /home/ubuntu/tpa-app
 
-grep -q '^FRONT_DOMAIN=' .env || \
-  printf 'FRONT_DOMAIN=tpa.134.65.30.226.nip.io\nFRONT_PUBLIC_URL=https://tpa.134.65.30.226.nip.io\n' >> .env
+if grep -q '^FRONT_DOMAIN=' .env; then
+  sed -i 's|^FRONT_DOMAIN=.*|FRONT_DOMAIN=tpa.donatrk.duckdns.org|' .env
+else
+  printf 'FRONT_DOMAIN=tpa.donatrk.duckdns.org\n' >> .env
+fi
+if grep -q '^FRONT_PUBLIC_URL=' .env; then
+  sed -i 's|^FRONT_PUBLIC_URL=.*|FRONT_PUBLIC_URL=https://tpa.donatrk.duckdns.org|' .env
+else
+  printf 'FRONT_PUBLIC_URL=https://tpa.donatrk.duckdns.org\n' >> .env
+fi
 # P4: password del admin de la consola Keycloak (se genera una vez por host).
 grep -q '^KC_ADMIN_PASSWORD=' .env || printf 'KC_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 16)" >> .env
 
 # P4: Keycloak vive en vm1 (issuer/browser -> dominio publico nuevo;
 # llamadas de backend -> keycloak:8080 por la red del compose, sin hairpin).
-sed -i 's|https://auth\.144\.33\.2\.80\.nip\.io|https://auth.134.65.30.226.nip.io|g' front-service/.env
+sed -i -E 's#https://auth\.(144\.33\.2\.80|134\.65\.30\.226)\.nip\.io#https://auth.donatrk.duckdns.org#g' front-service/.env
 sed -i \
+  -e 's|^KEYCLOAK_ISSUER_URI=.*|KEYCLOAK_ISSUER_URI=https://auth.donatrk.duckdns.org/realms/ddsi|' \
+  -e 's|^KEYCLOAK_AUTHORIZATION_URI=.*|KEYCLOAK_AUTHORIZATION_URI=https://auth.donatrk.duckdns.org/realms/ddsi/protocol/openid-connect/auth|' \
+  -e 's|^KEYCLOAK_LOGOUT_URI=.*|KEYCLOAK_LOGOUT_URI=https://auth.donatrk.duckdns.org/realms/ddsi/protocol/openid-connect/logout|' \
   -e 's|^KEYCLOAK_TOKEN_URI=.*|KEYCLOAK_TOKEN_URI=http://keycloak:8080/realms/ddsi/protocol/openid-connect/token|' \
   -e 's|^KEYCLOAK_JWK_SET_URI=.*|KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/ddsi/protocol/openid-connect/certs|' \
   -e 's|^KEYCLOAK_USER_INFO_URI=.*|KEYCLOAK_USER_INFO_URI=http://keycloak:8080/realms/ddsi/protocol/openid-connect/userinfo|' \
@@ -45,8 +56,8 @@ sed -i 's|^IMAGENES_UPLOAD_URL=.*|IMAGENES_UPLOAD_URL=http://uploads:8000/upload
 
 # Grafana (boton "Ver metricas" del panel admin). Sin esto usa localhost:3000.
 grep -q '^APP_METRICAS_URL=' front-service/.env || \
-  printf 'APP_METRICAS_URL=https://grafana.134.65.30.226.nip.io\n' >> front-service/.env
-sed -i 's|^APP_METRICAS_URL=.*|APP_METRICAS_URL=https://grafana.134.65.30.226.nip.io|' front-service/.env
+  printf 'APP_METRICAS_URL=https://grafana.donatrk.duckdns.org\n' >> front-service/.env
+sed -i 's|^APP_METRICAS_URL=.*|APP_METRICAS_URL=https://grafana.donatrk.duckdns.org|' front-service/.env
 
 # Prometheus (infra 1) scrapea /actuator/prometheus por la IP privada de la VCN.
 FRONT_BIND_ADDRESS="$(hostname -I | awk '{print $1}')"
@@ -56,7 +67,7 @@ sed -i "s|^FRONT_BIND_ADDRESS=.*|FRONT_BIND_ADDRESS=${FRONT_BIND_ADDRESS}|" .env
 
 # Logout: Keycloak debe volver a la landing publica, no a localhost.
 FRONT_PUBLIC_URL="$(grep '^FRONT_PUBLIC_URL=' .env | cut -d= -f2- | tr -d '\r')"
-FRONT_PUBLIC_URL="${FRONT_PUBLIC_URL:-https://tpa.134.65.30.226.nip.io}"
+FRONT_PUBLIC_URL="${FRONT_PUBLIC_URL:-https://tpa.donatrk.duckdns.org}"
 grep -q '^KEYCLOAK_POST_LOGOUT_REDIRECT_URI=' front-service/.env || \
   printf 'KEYCLOAK_POST_LOGOUT_REDIRECT_URI=%s/\n' "$FRONT_PUBLIC_URL" >> front-service/.env
 sed -i "s|^KEYCLOAK_POST_LOGOUT_REDIRECT_URI=.*|KEYCLOAK_POST_LOGOUT_REDIRECT_URI=${FRONT_PUBLIC_URL}/|" front-service/.env
@@ -121,7 +132,7 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?falta KC_ADMIN_PASSWORD en .env}
-      KC_HOSTNAME: https://auth.134.65.30.226.nip.io
+      KC_HOSTNAME: https://auth.donatrk.duckdns.org
       KC_PROXY_HEADERS: xforwarded
       KC_HTTP_ENABLED: "true"
       KC_SPI_THEME__LOGIN_THEME: donatrack
@@ -141,7 +152,7 @@ services:
     build: { context: ./deploy/uploads }
     container_name: tpa-uploads
     environment:
-      PUBLIC_BASE: https://img.134.65.30.226.nip.io
+      PUBLIC_BASE: https://img.donatrk.duckdns.org
     volumes:
       - uploads-data:/data
     mem_limit: 64m
@@ -160,6 +171,33 @@ sudo docker compose rm -sf incentivos-service notificaciones-service >/dev/null 
 # Los contenedores viejos quedan detenidos como rollback hasta post-demo.
 sudo docker compose up -d --force-recreate caddy front-service grpc-proxy
 sudo docker compose up -d keycloak uploads autoheal
+
+# Keycloak: agregar los redirect URIs del dominio unificado (idempotente).
+KC_PW="$(grep '^KC_ADMIN_PASSWORD=' .env | cut -d= -f2- | tr -d '\r')"
+if [ -n "$KC_PW" ]; then
+  KCADM="/opt/keycloak/bin/kcadm.sh"
+  for _ in $(seq 1 30); do
+    sudo docker exec tpa-keycloak-vm1 "$KCADM" config credentials \
+      --server http://localhost:8080 --realm master --user admin --password "$KC_PW" >/dev/null 2>&1 && break
+    sleep 2
+  done
+  CLIENT_ID="$(sudo docker exec tpa-keycloak-vm1 "$KCADM" get clients -r ddsi \
+    -q clientId=front-service --fields id --format csv --noquotes 2>/dev/null | tail -1 | tr -d '\r')"
+  if [ -n "$CLIENT_ID" ]; then
+    sudo docker exec tpa-keycloak-vm1 "$KCADM" update "clients/$CLIENT_ID" -r ddsi \
+      -s 'redirectUris=["http://localhost:8080/login/oauth2/code/keycloak","http://localhost:8080/*","https://localhost/login/oauth2/code/keycloak","https://localhost/*","http://127.0.0.1:8080/login/oauth2/code/keycloak","http://127.0.0.1:8080/*","https://front.144.33.2.80.nip.io/login/oauth2/code/keycloak","https://front.144.33.2.80.nip.io/*","https://tpa.134.65.30.226.nip.io/login/oauth2/code/keycloak","https://tpa.134.65.30.226.nip.io/*","https://tpa.donatrk.duckdns.org/login/oauth2/code/keycloak","https://tpa.donatrk.duckdns.org/*"]' \
+      -s 'webOrigins=["http://localhost:8080","https://localhost","http://127.0.0.1:8080","https://front.144.33.2.80.nip.io","https://tpa.134.65.30.226.nip.io","https://tpa.donatrk.duckdns.org"]' \
+      -s 'attributes={"post.logout.redirect.uris":"https://localhost/##http://localhost:8080/##http://127.0.0.1:8080/##https://localhost/*##http://localhost:8080/*##http://127.0.0.1:8080/*##https://front.144.33.2.80.nip.io/##https://front.144.33.2.80.nip.io/*##https://tpa.134.65.30.226.nip.io/##https://tpa.134.65.30.226.nip.io/*##https://tpa.donatrk.duckdns.org/##https://tpa.donatrk.duckdns.org/*"}' >/dev/null
+  fi
+  GRAFANA_ID="$(sudo docker exec tpa-keycloak-vm1 "$KCADM" get clients -r ddsi \
+    -q clientId=grafana --fields id --format csv --noquotes 2>/dev/null | tail -1 | tr -d '\r')"
+  if [ -n "$GRAFANA_ID" ]; then
+    sudo docker exec tpa-keycloak-vm1 "$KCADM" update "clients/$GRAFANA_ID" -r ddsi \
+      -s 'redirectUris=["http://localhost:3000/login/generic_oauth","http://127.0.0.1:3000/login/generic_oauth","https://grafana.134.65.30.226.nip.io/login/generic_oauth","https://grafana.donatrk.duckdns.org/login/generic_oauth"]' \
+      -s 'webOrigins=["http://localhost:3000","http://127.0.0.1:3000","https://grafana.134.65.30.226.nip.io","https://grafana.donatrk.duckdns.org"]' >/dev/null
+  fi
+fi
+
 # Grafana corre como servicio suelto en la red del compose (deploy/vm1/grafana.yml).
 sudo docker compose -f deploy/vm1/grafana.yml up -d
 sudo docker compose ps --format '{{.Name}} {{.Status}}'
