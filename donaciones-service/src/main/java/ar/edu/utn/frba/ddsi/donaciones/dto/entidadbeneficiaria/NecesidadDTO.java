@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.SubcategoriaBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.NecesidadExtraordinaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.NecesidadRecurrente;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.SubcategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.NecesidadExtraordinaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.NecesidadRecurrente;
 import lombok.Getter;
 import lombok.Setter;
 

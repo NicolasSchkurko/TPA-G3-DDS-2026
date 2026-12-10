@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ar.edu.utn.frba.ddsi.donaciones.dto.admin.AdminDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.administrador.Administrador;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeAdministradores;
@@ -14,6 +16,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class AdminService {
+
+    private static final Logger log = LoggerFactory.getLogger(AdminService.class);
 
     private final RepositorioDeAdministradores repositorioAdministradores;
     private final RepositorioDePersonas repositorioPersonas;
@@ -57,9 +61,9 @@ public class AdminService {
         if (nuevoAdmin.getHumano() != null) repositorioPersonas.registrarPersona(nuevoAdmin.getHumano());
         try {
             repositorioAdministradores.guardar(nuevoAdmin);
-            System.out.println("Administrador registrado con éxito con ID: " + nuevoAdmin.getId());
+            log.info("Administrador registrado con ID {}", nuevoAdmin.getId());
         } catch (IllegalArgumentException e) {
-            System.err.println("Error al registrar administrador: " + e.getMessage());
+            log.warn("Error al registrar administrador: {}", e.getMessage());
         }
         return AdminDTO.from(nuevoAdmin);
     }

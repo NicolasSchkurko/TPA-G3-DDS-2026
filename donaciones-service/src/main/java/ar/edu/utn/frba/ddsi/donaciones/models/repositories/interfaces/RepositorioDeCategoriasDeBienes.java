@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.CategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.CategoriaBien;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -7,7 +7,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mensaje.MedioContacto;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mensaje.MedioContacto;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

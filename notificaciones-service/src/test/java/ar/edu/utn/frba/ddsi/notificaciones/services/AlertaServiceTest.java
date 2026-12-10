@@ -8,7 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudNotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.SolicitudNotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.alertas.AlertaWebhookDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.services.configuracion.ConfiguracionService;
 import java.util.List;

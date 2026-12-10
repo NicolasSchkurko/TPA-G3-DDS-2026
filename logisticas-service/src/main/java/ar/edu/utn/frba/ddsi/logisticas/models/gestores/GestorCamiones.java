@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.logisticas.models.gestores;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Camion.Camion;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Chofer.Chofer;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.camion.Camion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.chofer.Chofer;
 import org.springframework.stereotype.Component;
 
 @Component

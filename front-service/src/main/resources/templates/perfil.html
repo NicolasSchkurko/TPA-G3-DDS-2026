@@ -144,6 +144,20 @@
                 <h3>Privacidad</h3>
                 <p class="profile-meta">Tu perfil público no muestra datos de contacto. Solo vos podés ver y editar tu información completa.</p>
             </div>
+
+            <section class="profile-section" th:if="${tipoPerfil == 'DONANTE' or tipoPerfil == 'ENTIDAD'}">
+                <h3>Eliminar cuenta</h3>
+                <p class="profile-meta">Se darán de baja tus perfiles de Donante y Entidad vinculados a esta cuenta, se anonimizarán tus datos personales y se eliminará tu acceso. El historial de donaciones se conserva sin datos identificatorios.</p>
+                <form th:action="@{/perfil/cuenta/eliminar}" method="post"
+                      data-confirm="¿Eliminar tu cuenta? Se darán de baja tus perfiles vinculados, se anonimizarán tus datos personales y se borrará tu acceso. No se puede deshacer."
+                      data-confirm-title="Eliminar cuenta"
+                      data-confirm-ok="Eliminar cuenta"
+                      data-confirm-tone="danger">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-person-x" aria-hidden="true"></i> Eliminar cuenta
+                    </button>
+                </form>
+            </section>
         </aside>
     </div>
 </main>

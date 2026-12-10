@@ -1,12 +1,12 @@
 package ar.edu.utn.frba.ddsi.incentivos.services;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.ActividadDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.MetricaDonacionesDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RegistroMensualDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.ResumenMetricaDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.ActividadDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.MetricaDonacionesDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RegistroMensualDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.ResumenMetricaDTO;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.InexistenteException;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioDonaciones;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioPerfiles;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioDonaciones;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioPerfiles;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;

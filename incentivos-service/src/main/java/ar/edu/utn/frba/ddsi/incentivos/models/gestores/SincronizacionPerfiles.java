@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.gestores;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.CategoriaPerfil.Categoria;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Mision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Perfil.Perfil;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioPerfiles;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoriaperfil.Categoria;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.perfil.Perfil;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioPerfiles;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.List;

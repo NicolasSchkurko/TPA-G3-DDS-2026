@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.donacion;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.BienConEstado;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.CategoriaBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.SubcategoriaBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.UnidadDeMedida;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Estado;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.BienConEstado;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.CategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.SubcategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

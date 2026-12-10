@@ -73,9 +73,11 @@ services:
       context: .
       dockerfile: notificaciones-service/Dockerfile
     env_file:
-      - ./notificaciones-service/.env
+      - ${NOTIFICACIONES_ENV_FILE:-./notificaciones-service/.env}
     ports:
-      - "8083:8083"
+      # Solo loopback: en local se accede por localhost y los contenedores por
+      # la red interna. Evita exponer la API en la LAN.
+      - "127.0.0.1:8083:8083"
     environment:
       SERVER_PORT: 8083
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
@@ -93,7 +95,7 @@ services:
       context: .
       dockerfile: incentivos-service/Dockerfile
     env_file:
-      - ./incentivos-service/.env
+      - ${INCENTIVOS_ENV_FILE:-./incentivos-service/.env}
     ports:
       - "127.0.0.1:8082:8082"
     environment:
@@ -121,9 +123,9 @@ services:
       context: .
       dockerfile: donaciones-service/Dockerfile
     env_file:
-      - ./donaciones-service/.env
+      - ${DONACIONES_ENV_FILE:-./donaciones-service/.env}
     ports:
-      - "8084:8084"
+      - "127.0.0.1:8084:8084"
       - "${DONACIONES_GRPC_BIND_ADDRESS:-127.0.0.1}:${DONACIONES_GRPC_HOST_PORT:-19091}:9091"
     environment:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
@@ -159,9 +161,9 @@ services:
       context: .
       dockerfile: logisticas-service/Dockerfile
     env_file:
-      - ./logisticas-service/.env
+      - ${LOGISTICAS_ENV_FILE:-./logisticas-service/.env}
     ports:
-      - "8086:8086"
+      - "127.0.0.1:8086:8086"
       - "${LOGISTICAS_GRPC_BIND_ADDRESS:-127.0.0.1}:${LOGISTICAS_GRPC_HOST_PORT:-19090}:9090"
     environment:
       IPS_INTERNAS: 127.0.0.1,0:0:0:0:0:0:0:1
@@ -188,7 +190,7 @@ services:
       context: .
       dockerfile: front-service/Dockerfile
     env_file:
-      - ./front-service/.env
+      - ${FRONT_ENV_FILE:-./front-service/.env}
     depends_on:
       - grpc-proxy
     ports:
@@ -343,6 +345,10 @@ services:
       GF_USERS_DEFAULT_THEME: light
       # MySQL de la app para los paneles de totales del dashboard de negocio
       # (Grafana solo ejecuta SELECT; idealmente usar un usuario de lectura).
+      GRAFANA_PROMETHEUS_URL: ${GRAFANA_PROMETHEUS_URL:-http://10.0.0.83:9090}
+      GRAFANA_LOKI_URL: ${GRAFANA_LOKI_URL:-http://10.0.0.83:3100}
+      GRAFANA_TEMPO_URL: ${GRAFANA_TEMPO_URL:-http://10.0.0.83:3200}
+      GRAFANA_ALERTMANAGER_URL: ${GRAFANA_ALERTMANAGER_URL:-http://10.0.0.83:9093}
       MYSQL_HOST: ${MYSQL_HOST:-}
       MYSQL_PORT: ${MYSQL_PORT:-3306}
       MYSQL_USER: ${MYSQL_USER:-}

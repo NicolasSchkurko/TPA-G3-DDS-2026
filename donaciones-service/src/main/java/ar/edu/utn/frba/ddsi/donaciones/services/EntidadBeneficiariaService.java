@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -8,10 +10,10 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.direccion.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donaciones.DonacionResumenDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.NecesidadDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.SubcategoriaBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.SubcategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ciudad;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorCatalogo;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorGeoref;
@@ -28,6 +30,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class EntidadBeneficiariaService {
+
+    private static final Logger log = LoggerFactory.getLogger(EntidadBeneficiariaService.class);
 
     private final RepositorioDePersonas repositorioPersonas;
     private final GestorCatalogo gestorCatalogo;
@@ -81,10 +85,9 @@ public class EntidadBeneficiariaService {
                         "Esa cuenta ya está vinculada a una entidad beneficiaria. Iniciá sesión y agregá el rol desde tu cuenta."); });
             entidad.setKeycloakSub(sub);
         }
-        // El geocoding corre después del commit y en segundo plano: Georef puede tardar hasta
-        // 10 s y el alta (registro de la entidad) no puede quedar colgada esperándolo. Si la
-        // dirección no se puede ubicar, el cron de backfill lo reintenta.
-        gestorGeoref.geocodificarAlta(entidad.getDireccion());
+        // El geocoding corre después del commit y en segundo plano: Georef puede tardar y el alta
+        // no puede quedar colgada. Si la dirección no se ubica, el backfill la reintenta.
+        gestorGeoref.geocodificarAltaEntidad(entidad.getDireccion());
         if (entidad.getPersonaJuridica() != null) repositorioPersonas.registrarPersona(entidad.getPersonaJuridica());
         registrarEntidad(entidad);
         return EntidadBeneficiariaDTO.from(entidad);
@@ -97,10 +100,8 @@ public class EntidadBeneficiariaService {
 
         Ciudad ciudad = resolverCiudad(dto.getDireccion());
         EntidadBeneficiaria entidadActualizada = dto.toDomain(ciudad);
-        gestorGeoref.geocodificarActualizacion(entidadActualizada.getDireccion(), existente.getDireccion());
-        // Si la dirección cambió (y no heredó coordenadas), tiene que existir en el mapa.
-        gestorGeoref.exigirUbicable(entidadActualizada.getDireccion());
-
+        gestorGeoref.geocodificarActualizacionEntidad(
+                entidadActualizada.getDireccion(), existente.getDireccion());
         if (existente.getPersonaJuridica() != null && entidadActualizada.getPersonaJuridica() != null) {
             repositorioPersonas.modificarPersona(existente.getPersonaJuridica().getId(), entidadActualizada.getPersonaJuridica());
         }
@@ -117,7 +118,7 @@ public class EntidadBeneficiariaService {
         entidad.darDeBaja();
         repositorioEntidadesBeneficiarias.actualizar(id, entidad);
         repositorioEntidadesBeneficiarias.flush();
-        System.out.println("Entidad beneficiaria dada de baja con éxito.");
+        log.info("Entidad beneficiaria dada de baja con éxito.");
     }
 
     @Transactional(readOnly = true)
@@ -168,7 +169,7 @@ public class EntidadBeneficiariaService {
         necesidad.setActiva(false);
         repositorioNecesidades.actualizar(idNecesidad, necesidad);
         repositorioNecesidades.flush();
-        System.out.println("Necesidad dada de baja con éxito.");
+        log.info("Necesidad dada de baja con éxito.");
     }
 
     @Transactional(readOnly = true)
@@ -179,9 +180,9 @@ public class EntidadBeneficiariaService {
     private void registrarEntidad(EntidadBeneficiaria nuevaEntidad) {
         try {
             repositorioEntidadesBeneficiarias.guardar(nuevaEntidad);
-            System.out.println("Entidad beneficiaria registrada con éxito con ID: " + nuevaEntidad.getId());
+            log.info("Entidad beneficiaria registrada con ID {}", nuevaEntidad.getId());
         } catch (IllegalArgumentException e) {
-            System.err.println("Error al registrar entidad: " + e.getMessage());
+            log.warn("Error al registrar entidad: {}", e.getMessage());
         }
     }
 
@@ -203,10 +204,10 @@ public class EntidadBeneficiariaService {
     private Necesidad crearNecesidad(Necesidad nuevoNecesidad) {
         try {
             Necesidad persistida = repositorioNecesidades.guardar(nuevoNecesidad);
-            System.out.println("Necesidad registrada con éxito con ID: " + persistida.getId());
+            log.info("Necesidad registrada con ID {}", persistida.getId());
             return persistida;
         } catch (IllegalArgumentException e) {
-            System.err.println("Error al registrar Necesidad: " + e.getMessage());
+            log.warn("Error al registrar necesidad: {}", e.getMessage());
             return nuevoNecesidad;
         }
     }

@@ -1,12 +1,12 @@
 package ar.edu.utn.frba.ddsi.logisticas.scheduler;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Camion.Camion;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.EstadoEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.ItemEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.PlanificadorDeRutas.PlanificadorDeRutas;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.PlanificadorDeRutas.ProveedorRutasExterno.ProveedorRutasExterno;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.EstadoRuta;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.camion.Camion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.EstadoEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.ItemEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.planificadorderutas.PlanificadorDeRutas;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.planificadorderutas.proveedorrutasexterno.ProveedorRutasExterno;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.EstadoRuta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioCamiones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;

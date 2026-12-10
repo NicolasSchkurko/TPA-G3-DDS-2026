@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Formulario.Formulario;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.formulario.Formulario;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

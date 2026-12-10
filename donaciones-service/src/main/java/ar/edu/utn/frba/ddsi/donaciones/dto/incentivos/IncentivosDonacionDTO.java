@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.incentivos;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import lombok.Getter;
 import lombok.Setter;
 

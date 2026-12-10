@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.events;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.actividad.ImpactoDonacion;
 import java.util.UUID;
 
 /** Se publica cuando un donante termina una misión y recibe su insignia. Lo consumen N8nClient y

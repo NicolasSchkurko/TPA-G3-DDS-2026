@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.logisticas.messaging;
 
 import ar.edu.utn.frba.ddsi.logisticas.config.RabbitMQConfig;
 import ar.edu.utn.frba.ddsi.logisticas.dto.evento.EventoLogisticaMensajeDTO;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.EventoLogistica.EventoLogistica;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.eventologistica.EventoLogistica;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

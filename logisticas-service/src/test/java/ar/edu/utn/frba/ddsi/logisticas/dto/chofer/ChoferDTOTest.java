@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.dto.chofer;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Chofer.Chofer;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.chofer.Chofer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

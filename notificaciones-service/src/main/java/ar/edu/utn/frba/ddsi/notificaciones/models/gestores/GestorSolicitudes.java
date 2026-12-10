@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.gestores;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudNotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.SolicitudNotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.exceptions.NotificacionNoReintentableException;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;

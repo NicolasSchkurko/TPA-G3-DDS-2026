@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.ddsi.notificaciones.services;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.NotificacionDTO;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudNotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.NotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.SolicitudNotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.mappers.NotificacionMapper;
 import ar.edu.utn.frba.ddsi.notificaciones.messaging.ProductorNotificaciones;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorSolicitudes;
-import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioNotificaciones;
+import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.springrepositories.RepositorioNotificaciones;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;

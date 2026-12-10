@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.services.configuracion;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Configuracion.Configuracion;
-import ar.edu.utn.frba.ddsi.donaciones.models.repositories.SpringRepositories.RepositorioConfiguracion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.configuracion.Configuracion;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.springrepositories.RepositorioConfiguracion;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;

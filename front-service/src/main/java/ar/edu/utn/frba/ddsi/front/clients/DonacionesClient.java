@@ -546,11 +546,17 @@ public class DonacionesClient {
         }
 
         try {
-               String body = restClient.post()
+            // /api/entidades puede responder el JSON del DTO con Content-Type
+            // application/octet-stream. Leer String.class falla porque el converter
+            // de texto no acepta ese media type; byte[] sí permite procesar ambos.
+            byte[] respuesta = restClient.post()
                     .uri(baseUrl + endpoint)
                     .body(payload)
                     .retrieve()
-                    .body(String.class);
+                    .body(byte[].class);
+            String body = respuesta != null
+                    ? new String(respuesta, java.nio.charset.StandardCharsets.UTF_8)
+                    : null;
             return extraerUuid(body);
         } catch (Exception e) {
             log.error("Error al registrar el perfil en {} (endpoint {}): {}", baseUrl, endpoint, e.getMessage());

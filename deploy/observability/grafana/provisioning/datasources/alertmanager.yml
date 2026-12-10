@@ -7,7 +7,7 @@ datasources:
     uid: alertmanager
     type: alertmanager
     access: proxy
-    url: http://10.0.0.83:9093
+    url: $GRAFANA_ALERTMANAGER_URL
     editable: false
     jsonData:
       implementation: prometheus

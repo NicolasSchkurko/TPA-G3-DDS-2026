@@ -1,11 +1,12 @@
-// El paquete tiene que coincidir EXACTAMENTE con el directorio (entidadBeneficiaria, con B mayúscula),
-// igual que el EntidadBeneficiariaServiceTest de al lado.
-package ar.edu.utn.frba.ddsi.donaciones.entidadBeneficiaria;
+// El paquete debe coincidir exactamente con el directorio (entidadbeneficiaria, todo en
+// minúsculas). En Linux/CI el JVM y Surefire comparan el package con el path, así que no
+// puede quedar una mayúscula en el nombre.
+package ar.edu.utn.frba.ddsi.donaciones.entidadbeneficiaria;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.EntidadBeneficiariaDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.Mail;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.Telefono;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Telefono;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,0 +1,35 @@
+package ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.operaciones;
+
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.Operacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.ProgresoDelDonante;
+import jakarta.persistence.Entity;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+/** "N donaciones que superan X": la donación cuenta solo si el atributo es estrictamente mayor que el mínimo. */
+@Getter
+@Entity
+@NoArgsConstructor
+public class SuperaCantidad extends Operacion {
+
+    /** El umbral que la donación tiene que superar (exclusivo): con {@code 6} cuenta desde 7. */
+    private Integer cantidadEsperada;
+
+    public SuperaCantidad(Integer progresoObjetivo,
+                          Integer cantidadEsperada) {
+        super(progresoObjetivo);
+        this.cantidadEsperada = cantidadEsperada;
+    }
+
+    @Override
+    public boolean calcularProgreso(
+            Object valorAtributo,
+            ProgresoDelDonante donante
+    ) {
+        if (valorAtributo instanceof Integer valorConvertido) {
+            return valorConvertido > cantidadEsperada;
+        }
+
+        return false;
+    }
+}

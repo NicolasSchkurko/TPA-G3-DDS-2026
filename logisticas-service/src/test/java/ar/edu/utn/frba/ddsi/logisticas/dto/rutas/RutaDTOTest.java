@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.ddsi.logisticas.dto.rutas;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Direccion;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Entidad.Entidad;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.ItemEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.UnidadDeMedida;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Parada.Parada;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Direccion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.entidad.Entidad;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.ItemEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.parada.Parada;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

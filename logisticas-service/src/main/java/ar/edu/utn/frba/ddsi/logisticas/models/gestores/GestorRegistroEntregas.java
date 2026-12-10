@@ -2,9 +2,9 @@ package ar.edu.utn.frba.ddsi.logisticas.models.gestores;
 
 import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.BienDTO;
 import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.EntregaDTO;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Entidad.Entidad;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.ItemEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.entidad.Entidad;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.ItemEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -47,6 +47,7 @@ build/
 
 ### Variables de entorno (credenciales locales) ###
 .env
+.env.local
 !.env.example
 
 ### Scripts de desarrollo de esta maquina ###
@@ -94,3 +95,4 @@ scripts/ui-audit/test-results/
 # Compose de infraestructura local
 # overlay de desarrollo local (versionado para que un clon fresco pueda correrlo)
 /docker-compose.proxy.yml
+/docker/keycloak/realm-ddsi.json

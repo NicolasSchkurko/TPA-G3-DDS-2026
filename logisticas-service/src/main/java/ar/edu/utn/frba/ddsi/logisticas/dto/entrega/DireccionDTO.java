@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.logisticas.dto.entrega;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Direccion;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Entidad.Entidad;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Direccion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.entidad.Entidad;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

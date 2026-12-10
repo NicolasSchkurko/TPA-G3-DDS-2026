@@ -2,19 +2,19 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.CategoriaPerfil.Categoria;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.CategoriaPerfil.CategoriaMision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia.Insignia;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mensaje.MedioContacto;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Mision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Operacion.Operacion;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Reglas.Regla;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Reglas.ReglaConstancia;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Perfil.Perfil;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Perfil.ProgresoMision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Ranking.Ranking;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Ranking.RankingMensual;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.actividad.ImpactoDonacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoriaperfil.Categoria;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoriaperfil.CategoriaMision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mensaje.MedioContacto;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.Operacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.reglas.Regla;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.reglas.ReglaConstancia;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.perfil.Perfil;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.perfil.ProgresoMision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.Ranking;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
@@ -72,11 +72,11 @@ class EntidadesSinSettersTest {
         // Se prueban por separado porque son abstractas: getMethods() sobre la clase base
         // no muestra lo que definen las subclases.
         List<Class<?>> operaciones = List.of(
-                ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Operacion.Operaciones
+                ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.operaciones
                         .SuperaCantidad.class,
-                ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Operacion.Operaciones
+                ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.operaciones
                         .CantidadCoincidencias.class,
-                ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Operacion.Operaciones
+                ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.operaciones
                         .ValoresDistintos.class
         );
 

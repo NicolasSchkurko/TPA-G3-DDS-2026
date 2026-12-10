@@ -1,17 +1,17 @@
 package ar.edu.utn.frba.ddsi.incentivos.services;
 
 import ar.edu.utn.frba.ddsi.incentivos.controllers.request.CategoriaFiltroRequest;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Admin.CategoriaDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.admin.CategoriaDTO;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.ConflictoException;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.InexistenteException;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.CategoriaPerfil.Categoria;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.CategoriaPerfil.CategoriaMision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoriaperfil.Categoria;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoriaperfil.CategoriaMision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
 import ar.edu.utn.frba.ddsi.incentivos.models.gestores.SecuenciaCategoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.gestores.SincronizacionPerfiles;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioCategorias;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioMisiones;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioPerfiles;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioCategorias;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioMisiones;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioPerfiles;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;

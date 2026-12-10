@@ -5,7 +5,7 @@ datasources:
     uid: tempo
     type: tempo
     access: proxy
-    url: http://10.0.0.83:3200
+    url: $GRAFANA_TEMPO_URL
     editable: false
     jsonData:
       # Desde una traza, saltar a los logs de ese request en Loki.

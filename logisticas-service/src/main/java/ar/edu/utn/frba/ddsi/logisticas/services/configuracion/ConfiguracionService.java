@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.services.configuracion;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Configuracion.Configuracion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.configuracion.Configuracion;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioConfiguracion;
 import java.time.Instant;
 import java.util.List;

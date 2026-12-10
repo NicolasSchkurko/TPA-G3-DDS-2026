@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.incentivos.clients;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.n8n.PerfilPublicacionDTO;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia.Insignia;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
 import ar.edu.utn.frba.ddsi.incentivos.models.events.MisionCompletada;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioInsignias;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioInsignias;
 import ar.edu.utn.frba.ddsi.incentivos.services.PublicacionesN8nService;
 import ar.edu.utn.frba.ddsi.incentivos.services.PublicacionesN8nService.PublicacionReclamada;
 import java.time.LocalDateTime;

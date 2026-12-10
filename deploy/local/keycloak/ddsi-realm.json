@@ -1,0 +1,82 @@
+{
+  "realm": "ddsi",
+  "enabled": true,
+  "loginTheme": "donatrack",
+  "accountTheme": "donatrack",
+  "internationalizationEnabled": true,
+  "defaultLocale": "es",
+  "supportedLocales": ["es"],
+  "registrationAllowed": true,
+  "verifyEmail": false,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN" },
+      { "name": "DONANTE" },
+      { "name": "ENTIDAD" },
+      { "name": "CHOFER" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "front-service",
+      "name": "DonaTrack Frontend",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "front-service-dev-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:8080/*", "https://localhost/*", "http://127.0.0.1:8080/*", "https://127.0.0.1/*"],
+      "webOrigins": ["http://localhost:8080", "https://localhost", "http://127.0.0.1:8080", "https://127.0.0.1"],
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic", "email"],
+      "protocolMappers": [
+        {
+          "name": "realm roles in ID token",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "front-registration",
+      "name": "DonaTrack Registration API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "front-registration-dev-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "defaultClientScopes": ["roles"]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-front-registration",
+      "enabled": true,
+      "serviceAccountClientId": "front-registration",
+      "clientRoles": {
+        "realm-management": ["query-users", "view-users", "manage-users", "view-realm"]
+      }
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@ddsi.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Local",
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}

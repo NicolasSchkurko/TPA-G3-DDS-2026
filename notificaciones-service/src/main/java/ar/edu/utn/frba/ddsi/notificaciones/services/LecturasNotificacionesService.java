@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.notificaciones.services;
 
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.LecturaNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioLecturasNotificaciones;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.LecturaNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.springrepositories.RepositorioLecturasNotificaciones;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

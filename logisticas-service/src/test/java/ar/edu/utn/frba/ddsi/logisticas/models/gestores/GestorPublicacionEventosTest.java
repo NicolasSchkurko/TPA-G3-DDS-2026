@@ -1,12 +1,12 @@
 package ar.edu.utn.frba.ddsi.logisticas.models.gestores;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Camion.Camion;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.EventoLogistica.EventoLogistica;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.EstadoEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.ItemEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.UnidadDeMedida;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Parada.Parada;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.camion.Camion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.eventologistica.EventoLogistica;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.EstadoEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.ItemEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.parada.Parada;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioEventoLogistica;
 import ar.edu.utn.frba.ddsi.logisticas.messaging.ProductorEventosLogistica;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.services;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudNotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.SolicitudNotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.alertas.AlertaWebhookDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.services.configuracion.ConfiguracionService;
 import java.util.Arrays;

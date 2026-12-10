@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.ddsi.logisticas.models.gestores;
 
 import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.DireccionDTO;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Ciudad;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Direccion;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Pais;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Provincia;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Entidad.Entidad;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Ciudad;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Direccion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Pais;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Provincia;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.entidad.Entidad;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioCiudades;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioDirecciones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioEntidades;

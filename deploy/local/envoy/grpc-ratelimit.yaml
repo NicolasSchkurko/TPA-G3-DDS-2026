@@ -1,0 +1,193 @@
+admin:
+  access_log_path: /dev/null
+  address:
+    socket_address:
+      address: 0.0.0.0
+      port_value: 9901
+
+static_resources:
+  listeners:
+    - name: donaciones_grpc_listener
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 19091
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols: ["h2"]
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /etc/envoy/certs/grpc-proxy.crt
+                    private_key:
+                      filename: /etc/envoy/certs/grpc-proxy.key
+                validation_context:
+                  trusted_ca:
+                    filename: /etc/envoy/certs/ca.crt
+                  match_typed_subject_alt_names:
+                    - san_type: URI
+                      matcher:
+                        exact: spiffe://ddsi.local/front-service
+              require_client_certificate: true
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: donaciones_grpc
+                codec_type: AUTO
+                http2_protocol_options: {}
+                route_config:
+                  name: donaciones_grpc_routes
+                  virtual_hosts:
+                    - name: donaciones_grpc
+                      domains: ["*"]
+                      routes:
+                        - match:
+                            prefix: "/"
+                          route:
+                            cluster: donaciones_grpc
+                            timeout: 10s
+                http_filters:
+                  - name: envoy.filters.http.local_ratelimit
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+                      stat_prefix: donaciones_grpc_rate_limit
+                      token_bucket:
+                        max_tokens: 60
+                        tokens_per_fill: 60
+                        fill_interval: 60s
+                      filter_enabled:
+                        default_value:
+                          numerator: 100
+                          denominator: HUNDRED
+                      filter_enforced:
+                        default_value:
+                          numerator: 100
+                          denominator: HUNDRED
+                      enable_retry_after_header: true
+                      local_rate_limit_per_downstream_connection: false
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+                access_log:
+                  - name: envoy.access_loggers.stdout
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+
+    - name: logisticas_grpc_listener
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 19090
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                alpn_protocols: ["h2"]
+                tls_certificates:
+                  - certificate_chain:
+                      filename: /etc/envoy/certs/grpc-proxy.crt
+                    private_key:
+                      filename: /etc/envoy/certs/grpc-proxy.key
+                validation_context:
+                  trusted_ca:
+                    filename: /etc/envoy/certs/ca.crt
+                  match_typed_subject_alt_names:
+                    - san_type: URI
+                      matcher:
+                        exact: spiffe://ddsi.local/front-service
+              require_client_certificate: true
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: logisticas_grpc
+                codec_type: AUTO
+                http2_protocol_options: {}
+                route_config:
+                  name: logisticas_grpc_routes
+                  virtual_hosts:
+                    - name: logisticas_grpc
+                      domains: ["*"]
+                      routes:
+                        - match:
+                            prefix: "/"
+                          route:
+                            cluster: logisticas_grpc
+                            timeout: 10s
+                http_filters:
+                  - name: envoy.filters.http.local_ratelimit
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+                      stat_prefix: logisticas_grpc_rate_limit
+                      token_bucket:
+                        max_tokens: 60
+                        tokens_per_fill: 60
+                        fill_interval: 60s
+                      filter_enabled:
+                        default_value:
+                          numerator: 100
+                          denominator: HUNDRED
+                      filter_enforced:
+                        default_value:
+                          numerator: 100
+                          denominator: HUNDRED
+                      enable_retry_after_header: true
+                      local_rate_limit_per_downstream_connection: false
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+                access_log:
+                  - name: envoy.access_loggers.stdout
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+
+  # Nombres DNS estables: en nube sus registros privados apuntan a la IP actual
+  # del servidor. Los SAN/SNI de los certificados usan esos mismos nombres.
+  clusters:
+    # Infra 1 (144.33.2.80), por VCN privada. gRPC en `plain` dentro de la VCN:
+    # el mTLS queda en el tramo front <-> Envoy (listener local de vm1).
+    - name: donaciones_grpc
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 2s
+      lb_policy: ROUND_ROBIN
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: donaciones_grpc
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: donaciones-service
+                      port_value: 9091
+
+    - name: logisticas_grpc
+      type: STRICT_DNS
+      dns_lookup_family: V4_ONLY
+      connect_timeout: 2s
+      lb_policy: ROUND_ROBIN
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options: {}
+      load_assignment:
+        cluster_name: logisticas_grpc
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: logisticas-service
+                      port_value: 9090

@@ -36,7 +36,7 @@
             body: `
                 <p>¿Tenés una organización, un comercio o una idea para colaborar?</p>
                 <ul>
-                    <li>Correo: <a href="mailto:donaciones@ddsi.edu.ar">donaciones@ddsi.edu.ar</a></li>
+                    <li>Correo: <a href="mailto:donatrack1@gmail.com">donatrack1@gmail.com</a></li>
                     <li>Dirección: Campus UTN FRBA, Buenos Aires</li>
                 </ul>
                 <p>También podés escribirnos para coordinar una entrega o sumarte como voluntario.</p>

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.models.repositories;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Entidad.Entidad;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.entidad.Entidad;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 

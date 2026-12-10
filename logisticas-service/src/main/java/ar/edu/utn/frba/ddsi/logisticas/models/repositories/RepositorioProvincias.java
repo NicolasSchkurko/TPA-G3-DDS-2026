@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.models.repositories;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Provincia;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Provincia;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 

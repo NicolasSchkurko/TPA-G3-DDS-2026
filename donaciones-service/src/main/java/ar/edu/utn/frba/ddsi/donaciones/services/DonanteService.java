@@ -7,11 +7,11 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.notificaciones.MediosContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.direccion.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.PersonaDonanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.ReporteImportacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ciudad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioMensaje.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioNotificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.FabricaEstrategiasNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.servicionotificaciones.TipoEventoNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.ResultadoLectura;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.csv.LectorCSV;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.csv.MapeoCSV;
@@ -560,9 +560,9 @@ public class DonanteService {
   private void registrarDonante(Donante nuevoDonante) {
     try {
       repositorioDonantes.guardar(nuevoDonante);
-      System.out.println("Donante registrado con éxito con ID: " + nuevoDonante.getId());
+      log.info("Donante registrado con ID {}", nuevoDonante.getId());
     } catch (IllegalArgumentException e) {
-      System.err.println("Error al registrar donante: " + e.getMessage());
+      log.warn("Error al registrar donante: {}", e.getMessage());
     }
   }
 }

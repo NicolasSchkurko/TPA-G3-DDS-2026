@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.DonacionDestacadaDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.DonacionDestacadaDTO;
 import ar.edu.utn.frba.ddsi.incentivos.services.DestacadasService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

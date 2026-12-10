@@ -357,24 +357,42 @@ input:-webkit-autofill:active {
 }
 
 /* ---------- Google y otros proveedores ---------- */
-.kc-login-divider {
+.pf-v5-c-login__main-footer-band {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   margin: 20px 0;
   color: var(--dt-muted);
 }
 
-.kc-login-divider::before,
-.kc-login-divider::after {
+.pf-v5-c-login__main-footer-band::before,
+.pf-v5-c-login__main-footer-band::after {
+  content: "";
+  flex: 1 1 auto;
   border-bottom: 1px solid var(--dt-line);
+}
+
+.pf-v5-c-login__main-footer-band-item {
+  margin: 0;
+  font-size: 13px;
 }
 
 #kc-social-providers ul {
   padding: 0 !important;
   margin: 0;
+  list-style: none;
 }
 
-#kc-social-providers .pf-v5-c-button {
+#kc-social-providers li {
+  width: 100%;
+}
+
+#kc-social-providers .pf-v5-c-login__main-footer-links-item-link {
+  display: flex;
+  align-items: center;
   justify-content: center !important;
   gap: 10px;
+  width: 100%;
   min-height: 48px;
   padding: 0 16px;
   border: 1px solid var(--dt-line-strong);
@@ -386,18 +404,25 @@ input:-webkit-autofill:active {
   text-decoration: none;
 }
 
-/* Sin el margen automático, el logo queda pegado al texto y todo centrado. */
-#kc-social-providers .pf-v5-c-button > span {
-  margin: 0 !important;
+#kc-social-providers .pf-v5-c-login__main-footer-links-item-link svg {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  color: #4285f4;
 }
 
-#kc-social-providers .pf-v5-c-button:hover,
-#kc-social-providers .pf-v5-c-button:focus-visible {
+#kc-social-providers .dt-social-provider-name {
+  color: var(--dt-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#kc-social-providers .pf-v5-c-login__main-footer-links-item-link:hover,
+#kc-social-providers .pf-v5-c-login__main-footer-links-item-link:focus-visible {
   border-color: var(--dt-green);
   background: var(--dt-green-soft);
   color: var(--dt-ink);
 }
-
 /* ---------- Enlaces, avisos y pie ---------- */
 a,
 #kc-registration a,

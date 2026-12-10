@@ -5,16 +5,16 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.incentivos.IncentivosDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.EventoLogisticaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.PayloadEntregaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.PayloadInicioRutaDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioMensaje.DatosMensajes.NotificacionEntregaDatos;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioMensaje.DatosMensajes.NotificacionEntregaFallidaDatos;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioMensaje.DatosMensajes.NotificacionViajeDatos;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Estado;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.MedioDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.MediosDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioMensaje.EstrategiaNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioMensaje.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioNotificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.datosmensajes.NotificacionEntregaDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.datosmensajes.NotificacionEntregaFallidaDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.datosmensajes.NotificacionViajeDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MedioDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MediosDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.EstrategiaNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.FabricaEstrategiasNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.servicionotificaciones.TipoEventoNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.EventoYaProcesadoException;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeEventosProcesados;
@@ -89,7 +89,7 @@ public class GestorEventosLogistica {
         manejarReingresoDeposito(evento);
         break;
       default:
-        System.out.println("Evento de logística desconocido: " + evento.getTipoEvento());
+        log.warn("Evento de logística desconocido: {}", evento.getTipoEvento());
     }
   }
 
@@ -104,7 +104,7 @@ public class GestorEventosLogistica {
 
   private void manejarInicioRuta(EventoLogisticaDTO evento) {
     if (evento.getPayloadJson() == null || evento.getPayloadJson().isEmpty()) {
-      System.err.println("Evento INICIO_RUTA " + evento.getId() + " sin payload, se ignora.");
+      log.warn("Evento INICIO_RUTA {} sin payload, se ignora.", evento.getId());
       return;
     }
 
@@ -112,7 +112,7 @@ public class GestorEventosLogistica {
     try {
       payload = objectMapper.readValue(evento.getPayloadJson(), PayloadInicioRutaDTO.class);
     } catch (Exception e) {
-      System.err.println("Error parseando payload de la ruta " + evento.getId() + ": " + e.getMessage());
+      log.warn("Error parseando payload de la ruta {}: {}", evento.getId(), e.getMessage());
       return;
     }
 
@@ -282,7 +282,7 @@ public class GestorEventosLogistica {
     try {
       return objectMapper.readValue(evento.getPayloadJson(), PayloadEntregaDTO.class);
     } catch (Exception e) {
-      System.err.println("Error parseando datos de entrega del evento " + evento.getId() + ": " + e.getMessage());
+      log.warn("Error parseando datos de entrega del evento {}: {}", evento.getId(), e.getMessage());
       return new PayloadEntregaDTO();
     }
   }

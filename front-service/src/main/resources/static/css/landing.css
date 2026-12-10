@@ -701,6 +701,43 @@ body.entity-search-open {
     color: var(--white);
 }
 
+.landing-entity-marker,
+.fallback-entity-marker {
+    border: 0;
+    background: transparent;
+}
+
+.landing-entity-dot {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--accent);
+    box-shadow: 0 2px 8px rgb(15 18 16 / 22%);
+    transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.landing-entity-dot svg {
+    width: 18px;
+    height: 18px;
+}
+
+.landing-entity-marker:hover .landing-entity-dot {
+    transform: scale(1.12);
+    background: var(--accent);
+    color: var(--white);
+}
+
+.legend-entity-heart {
+    color: var(--accent);
+    font-size: 17px;
+    font-style: normal;
+    line-height: 1;
+}
+
 /* Popups */
 .leaflet-popup-content-wrapper {
     padding: 0;

@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.InsigniaDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.MisionPerfilDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.PerfilDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Persona.AltaPerfilesLoteDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Persona.ImpactoDonacionDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Persona.PerfilDonanteDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Persona.PerfilPublicoDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Persona.ResultadoLotePerfilesDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.InsigniaDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.MisionPerfilDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.PerfilDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.persona.AltaPerfilesLoteDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.persona.ImpactoDonacionDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.persona.PerfilDonanteDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.persona.PerfilPublicoDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.persona.ResultadoLotePerfilesDTO;
 import ar.edu.utn.frba.ddsi.incentivos.services.PerfilService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

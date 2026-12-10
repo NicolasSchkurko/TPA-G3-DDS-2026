@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.personadonante;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.Juridica.Representante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Genero;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Humana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import lombok.Getter;
 import lombok.Setter;
 

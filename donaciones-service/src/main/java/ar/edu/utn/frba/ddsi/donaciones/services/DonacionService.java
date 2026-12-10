@@ -9,22 +9,22 @@ import ar.edu.utn.frba.ddsi.donaciones.messaging.ProductorLogistica;
 import ar.edu.utn.frba.ddsi.donaciones.dto.matchmaking.ResultadoMatchmakingDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.FormularioRequestDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.FormularioResumenDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.AsignadorDonaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.AlgoritmosDeAsignacion.AlgoritmoAsignacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.AlgoritmosDeAsignacion.CompatibilidadSemantica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.AlgoritmosDeAsignacion.SubAtendidos;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.PropuestaAsignacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.ResultadoMatchmaking;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.SubcategoriaBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.UnidadDeMedida;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Estado;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.AsignadorDonaciones;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.algoritmosdeasignacion.AlgoritmoAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.algoritmosdeasignacion.CompatibilidadSemantica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.algoritmosdeasignacion.SubAtendidos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.PropuestaAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.ResultadoMatchmaking;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.SubcategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.outbox.TipoPublicacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Formulario.Formulario;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.NecesidadRecurrente;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.formulario.Formulario;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.NecesidadRecurrente;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.*;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.*;
@@ -487,9 +487,9 @@ public class DonacionService {
   private void crearBien(Bien nuevoBien) {
     try {
       repositorioBienes.guardar(nuevoBien);
-      System.out.println("Bien registrado con éxito con ID: " + nuevoBien.getId());
+      log.info("Bien registrado con ID {}", nuevoBien.getId());
     } catch (IllegalArgumentException e) {
-      System.err.println("Error al registrar bien: " + e.getMessage());
+      log.warn("Error al registrar bien: {}", e.getMessage());
     }
   }
 

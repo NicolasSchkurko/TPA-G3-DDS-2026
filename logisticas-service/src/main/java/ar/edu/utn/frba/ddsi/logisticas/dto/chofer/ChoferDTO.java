@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.dto.chofer;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Chofer.Chofer;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.chofer.Chofer;
 import jakarta.validation.constraints.NotBlank;
 import java.util.UUID;
 import lombok.Getter;

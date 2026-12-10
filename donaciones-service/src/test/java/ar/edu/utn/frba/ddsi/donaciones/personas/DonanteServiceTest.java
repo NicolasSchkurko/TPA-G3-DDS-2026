@@ -2,11 +2,11 @@ package ar.edu.utn.frba.ddsi.donaciones.personas;
 
 import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.PersonaDonanteDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.Mail;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.MediosDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Genero;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Humana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioMensaje.FabricaEstrategiasNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MediosDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.FabricaEstrategiasNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ciudad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Pais;
@@ -22,7 +22,7 @@ import org.mockito.InOrder;
 import java.lang.reflect.Field;
 import java.util.Map;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.ReporteImportacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioNotificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.servicionotificaciones.TipoEventoNotificacion;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.client.RestClientException;

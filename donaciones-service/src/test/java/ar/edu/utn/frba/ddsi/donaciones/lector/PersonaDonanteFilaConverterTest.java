@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.lector;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.Juridica.Juridica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Humana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Juridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.csv.MapeoCSV;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.csv.filaconverter.PersonaDonanteFilaConverter;

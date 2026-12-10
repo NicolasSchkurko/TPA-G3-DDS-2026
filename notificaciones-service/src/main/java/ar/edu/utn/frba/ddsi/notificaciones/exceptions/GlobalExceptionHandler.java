@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.exceptions;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Error.ErrorResponseDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.error.ErrorResponseDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;

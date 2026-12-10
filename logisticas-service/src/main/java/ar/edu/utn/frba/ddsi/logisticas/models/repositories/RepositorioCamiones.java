@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.models.repositories;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Camion.Camion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.camion.Camion;
 import org.springframework.stereotype.Repository;
 
 import org.springframework.data.mongodb.repository.MongoRepository;

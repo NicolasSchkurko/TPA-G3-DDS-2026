@@ -5,9 +5,6 @@ import org.springframework.boot.autoconfigure.amqp.SimpleRabbitListenerContainer
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer;
 
-import org.springframework.amqp.rabbit.listener.ObservableListenerContainer;
-import org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry;
-import org.springframework.beans.factory.SmartInitializingSingleton;
 
 
 import java.util.UUID;
@@ -56,16 +53,6 @@ public class CorrelacionAmqp {
     @Bean
     public RabbitTemplateCustomizer habilitarObservacionDelTemplate() {
         return template -> template.setObservationEnabled(true);
-    }
-
-    /** Habilita spans de consumer en los contenedores de listeners (Spring AMQP 3.1). */
-    @Bean
-    SmartInitializingSingleton habilitarObservacionDeContenedores(RabbitListenerEndpointRegistry registry) {
-        return () -> registry.getListenerContainers().forEach(container -> {
-            if (container instanceof ObservableListenerContainer observable) {
-                observable.setObservationEnabled(true);
-            }
-        });
     }
 
     @Bean(name = "rabbitListenerContainerFactory")

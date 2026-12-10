@@ -40,7 +40,7 @@ Recorrido por las pantallas principales: mapa público de donaciones, panel de a
 
 ## Arquitectura
 
-La aplicación está compuesta por cuatro microservicios de dominio Spring Boot y un servicio web (`front-service`). Los servicios usan MySQL para los datos relacionales y MongoDB para logística. La integración entre servicios es asíncrona por **RabbitMQ**: las donaciones se publican para logística y los eventos de trazabilidad se consumen para notificar. Los flujos que requieren un workflow externo se resuelven con **n8n** por webhooks.
+La aplicación está compuesta por cinco servicios de aplicación Spring Boot (`donaciones-service`, `incentivos-service`, `notificaciones-service`, `logisticas-service` y `front-service`) más el contrato gRPC compartido (`grpc-contract`). Los servicios usan MySQL para los datos relacionales y MongoDB para logística. La integración entre servicios es asíncrona por **RabbitMQ**: las donaciones se publican para logística y los eventos de trazabilidad se consumen para notificar. Los flujos que requieren un workflow externo se resuelven con **n8n** por webhooks.
 
 La demo está publicada en **[tpa.donatrk.duckdns.org](https://tpa.donatrk.duckdns.org/)** y corre sobre infraestructura gestionada por el grupo. Las credenciales **no se versionan**: cada servicio las toma de su propio `.env` (ver `.env.example`). Los hosts, dominios y composes de cada VM están documentados en [`deploy/`](deploy/), que no es necesario para correr el proyecto en local.
 
@@ -64,10 +64,20 @@ notificaciones-service/     # Notificaciones — puerto 8083
 logisticas-service/         # Logística de las donaciones — puerto 8086
 front-service/              # Interfaz web (Spring Boot + Thymeleaf) — puerto 8080
 deploy/                     # Configuración de despliegue y observabilidad (no requerida en local)
-docs/                       # Diagramas de despliegue/observabilidad y demo
-postman/                    # Colecciones para probar los servicios (ciclo completo, smoke, webhooks n8n)
+docs/                       # Diagramas de clases/configuración, logo y demo
+docs/postman/               # Colecciones para probar los servicios (ciclo completo, smoke, webhooks n8n)
+certs/                      # Certificados gRPC de desarrollo (descartables; ver certs/README.md)
 docker-compose.yml          # Servicios Spring; la infraestructura externa se configura por .env
+LICENSE                     # Licencia del proyecto
 ```
+
+Diagramas disponibles en `docs/`: [clases de incentivos](docs/diagrama-clases-incentivos.svg),
+[configuración de donaciones](docs/diagrama-configuracion-donaciones.svg) y
+[configuración de incentivos](docs/diagrama-configuracion-incentivos.svg).
+
+> **Archivos locales descartables:** `certs/grpc-dev/` y los `.env.local` son
+> exclusivos de desarrollo/demo. No se usan en producción y se pueden regenerar
+> o descartar. Ver [`certs/README.md`](certs/README.md).
 
 ## Requisitos previos
 
@@ -214,6 +224,6 @@ servicios con `{job="docker"} | request_id = "<id>"`. Detalle y configuración e
 
 ## Documentación por servicio
 
-Cada microservicio tiene su Swagger en `/api-docs`, y la carpeta `postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios).
+Cada servicio tiene su Swagger en `/api-docs`, y la carpeta `docs/postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios).
 
-El detalle de despliegue, observabilidad y operación está en [`deploy/`](deploy/); los diagramas de arquitectura y la demo, en [`docs/`](docs/).
+El detalle de despliegue, observabilidad y operación está en [`deploy/`](deploy/); los diagramas y la demo, en [`docs/`](docs/).

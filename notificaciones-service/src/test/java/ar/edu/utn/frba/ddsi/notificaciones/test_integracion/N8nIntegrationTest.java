@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.notificaciones.test_integracion;
 
 import ar.edu.utn.frba.ddsi.notificaciones.clients.N8nClient;
 import ar.edu.utn.frba.ddsi.notificaciones.dto.n8n.NotificacionPayload;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Mensaje.Mensaje;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mensaje.Mensaje;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;

@@ -34,6 +34,10 @@ x-healthcheck: &local-healthcheck
   start_period: 60s
 
 services:
+  # En local no corre autoheal: con el arranque lento de Docker Desktop reinicia
+  # los servicios antes de que terminen de levantar. En cloud sigue activo.
+  autoheal:
+    profiles: ["local-disabled"]
 
   # --- Infraestructura local -----------------------------------------------
 

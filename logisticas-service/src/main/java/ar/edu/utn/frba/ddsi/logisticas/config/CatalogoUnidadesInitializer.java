@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.config;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioUnidadesDeMedida;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;

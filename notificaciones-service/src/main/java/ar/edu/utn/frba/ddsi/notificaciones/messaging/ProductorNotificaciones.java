@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.notificaciones.messaging;
 
 import ar.edu.utn.frba.ddsi.notificaciones.config.rabbit.RabbitConfig;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
