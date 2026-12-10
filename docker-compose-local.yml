@@ -76,10 +76,26 @@ services:
     volumes:
       - keycloak-local-data:/opt/keycloak/data
       - ./deploy/local/keycloak:/opt/keycloak/data/import:ro
+      - ./deploy/docker/keycloak/themes/donatrack:/opt/keycloak/themes/donatrack:ro
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000"]
       <<: *local-health
     restart: unless-stopped
+
+  keycloak-google-config:
+    image: quay.io/keycloak/keycloak:26.1
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "/opt/keycloak/configure-google-idp.sh"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+    volumes:
+      - ./deploy/local/keycloak/configure-google-idp.sh:/opt/keycloak/configure-google-idp.sh:ro
+    restart: "no"
 
   n8n:
     image: n8nio/n8n:2.50.7

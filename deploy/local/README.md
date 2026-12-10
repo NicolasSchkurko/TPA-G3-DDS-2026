@@ -17,6 +17,8 @@ Accesos locales:
 
 Keycloak importa el realm `ddsi` al primer inicio. El usuario de demo es `admin@ddsi.local` / `admin`. Los datos persisten en volúmenes con sufijo `-local`. Para detener el stack sin borrar datos: `docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml --profile observability down`.
 
+El tema de acceso muestra el formulario DonaTrack y agrega el botón de Google cuando hay credenciales OAuth configuradas. Para habilitarlo, completar `GOOGLE_OAUTH_CLIENT_ID` y `GOOGLE_OAUTH_CLIENT_SECRET` en el `.env.local` de la raíz y registrar en Google como URI de redirección autorizada `http://localhost:8180/realms/ddsi/broker/google/endpoint`. Luego ejecutar `docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml up -d keycloak-google-config`. Las cuentas nuevas de Google, al no tener roles, llegan a `/cuenta/roles` para completar el perfil de Donante o Entidad.
+
 El cliente de servicio `front-registration` necesita los roles `query-users`, `view-users`, `manage-users` y `view-realm` de `realm-management` para que el front pueda consultar usuarios, consultar roles y crear cuentas en Keycloak. El realm local incluye esos permisos.
 
 n8n queda fijado en `2.50.7`. Desde la versión 1.x, n8n recomienda actualizar primero a 2.x y revisar **Settings → Migration Report** antes de pasar a 3.x. Si ya guardaste workflows o credenciales en el volumen, exportalos o hacé un backup antes de actualizar.

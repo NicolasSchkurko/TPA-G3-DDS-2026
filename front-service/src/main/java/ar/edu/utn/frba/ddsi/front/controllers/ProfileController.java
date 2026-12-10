@@ -521,6 +521,7 @@ public class ProfileController {
         return UriComponentsBuilder.fromUriString(keycloakIssuerUri + "/account/")
                 .queryParam("referrer", keycloakClientId)
                 .queryParam("referrer_uri", keycloakAccountReturnUri)
+                .fragment("/personal-info")
                 .build()
                 .encode()
                 .toUriString();
