@@ -4,8 +4,9 @@ import ar.edu.utn.frba.ddsi.donaciones.grpc.v1.CambiarEstadoDonacionRequest;
 import ar.edu.utn.frba.ddsi.donaciones.grpc.v1.DonacionesServiceGrpc;
 import ar.edu.utn.frba.ddsi.front.services.FrontLiveUpdates;
 import io.grpc.Grpc;
-import io.grpc.TlsChannelCredentials;
+import io.grpc.InsecureChannelCredentials;
 import io.grpc.ManagedChannel;
+import io.grpc.TlsChannelCredentials;
 import jakarta.annotation.PreDestroy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -26,12 +27,16 @@ public class DonacionesGrpcClient {
                                 @Value("${grpc.tls.ca-file}") String caFile,
                                 @Value("${grpc.tls.client-cert-file}") String clientCertFile,
                                 @Value("${grpc.tls.client-key-file}") String clientKeyFile,
+                                @Value("${grpc.tls.enabled:true}") boolean tlsEnabled,
                                 brave.Tracing tracing,
                                 FrontLiveUpdates liveUpdates) throws IOException {
-        var credentials = TlsChannelCredentials.newBuilder()
-                .trustManager(new File(caFile))
-                .keyManager(new File(clientCertFile), new File(clientKeyFile))
-                .build();
+        // En tests/entornos sin certs se usa un canal plano; produccion mantiene mTLS.
+        var credentials = tlsEnabled
+                ? TlsChannelCredentials.newBuilder()
+                        .trustManager(new File(caFile))
+                        .keyManager(new File(clientCertFile), new File(clientKeyFile))
+                        .build()
+                : InsecureChannelCredentials.create();
         this.channel = Grpc.newChannelBuilderForAddress(host, port, credentials)
                 .intercept(brave.grpc.GrpcTracing.create(tracing).newClientInterceptor())
                 .build();

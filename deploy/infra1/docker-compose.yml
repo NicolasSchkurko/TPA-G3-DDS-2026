@@ -99,7 +99,7 @@ services:
       IPS_INTERNAS: 127.0.0.1,10.0.0.0/24,172.20.0.0/16
       SEGURIDAD_OBSERVABILIDAD_IPS: 127.0.0.1,0:0:0:0:0:0:0:1,172.20.0.0/16,10.0.0.0/24
       SERVICIOS_INTERNOS: front-service,prometheus,donaciones-service
-      LOGISTICA_SEGUIMIENTO_URL: https://tpa.134.65.30.226.nip.io/seguimiento/
+      LOGISTICA_SEGUIMIENTO_URL: https://tpa.donatrk.duckdns.org/seguimiento/
     mem_limit: 512m
     restart: unless-stopped
     logging: *default-logging

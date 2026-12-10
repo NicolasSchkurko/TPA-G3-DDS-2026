@@ -13,7 +13,7 @@ DIR="/home/ubuntu/tpa-app"
 # 1) Código (excluyendo config de despliegue y artefactos)
 rsync -az --delete \
   --exclude '.git' --exclude 'target' --exclude 'node_modules' --exclude '.idea' \
-  --exclude '.env' --exclude 'docker-compose.override.yml' \
+  --exclude '.env' --exclude '.env.local' --exclude 'docker-compose.override.yml' \
   --exclude 'certs/grpc-dev' \
   -e "ssh -o BatchMode=yes -o IdentitiesOnly=yes -i $KEY" ./ "$HOST:$DIR/"
 
@@ -198,6 +198,9 @@ sudo docker compose rm -sf incentivos-service notificaciones-service >/dev/null 
 # reemplaza por inodo nuevo; sin recrear, el contenedor sigue viendo el viejo.
 # Donaciones y logistica ya NO corren en vm1: viven en infra 1 (deploy/infra1).
 # Los contenedores viejos quedan detenidos como rollback hasta post-demo.
+# Construir el front antes de recrear: `up` sin `--build` reutiliza la imagen vieja
+# y los cambios de UI/templates nunca llegan al contenedor.
+sudo docker compose build front-service
 sudo docker compose up -d --force-recreate caddy front-service grpc-proxy
 sudo docker compose up -d keycloak uploads autoheal
 

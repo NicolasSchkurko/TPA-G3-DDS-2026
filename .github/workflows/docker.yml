@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
+      # Maven Central devuelve 429 cuando cinco builds descargan en paralelo.
+      max-parallel: 2
       matrix:
         service:
           - donaciones-service

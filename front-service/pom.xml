@@ -127,10 +127,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!-- Los clientes gRPC cargan los certificados desde disco al construir
-                         el contexto. Los tests corren con working dir = front-service, así
-                         que apuntamos a certs/grpc-dev del repo con ruta absoluta. -->
+                    <!-- Los clientes gRPC cargan certificados desde disco al construir el
+                         contexto. Los tests usan un canal plano: en CI no existen los certs
+                         locales de deploy/certs. -->
                     <systemPropertyVariables>
+                        <grpc.tls.enabled>false</grpc.tls.enabled>
                         <GRPC_TLS_CA_FILE>${project.basedir}/../certs/grpc-dev/ca.crt</GRPC_TLS_CA_FILE>
                         <GRPC_TLS_CLIENT_CERT_FILE>${project.basedir}/../certs/grpc-dev/front-client.crt</GRPC_TLS_CLIENT_CERT_FILE>
                         <GRPC_TLS_CLIENT_KEY_FILE>${project.basedir}/../certs/grpc-dev/front-client.key</GRPC_TLS_CLIENT_KEY_FILE>

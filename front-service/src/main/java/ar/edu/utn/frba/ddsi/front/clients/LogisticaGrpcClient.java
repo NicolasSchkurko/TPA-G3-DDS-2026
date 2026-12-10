@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.front.clients;
 import ar.edu.utn.frba.ddsi.logistica.grpc.v1.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.ddsi.logistica.grpc.v1.LogisticaServiceGrpc;
 import io.grpc.Grpc;
+import io.grpc.InsecureChannelCredentials;
 import io.grpc.ManagedChannel;
 import io.grpc.TlsChannelCredentials;
 import jakarta.annotation.PreDestroy;
@@ -24,11 +25,15 @@ public class LogisticaGrpcClient {
                                @Value("${grpc.tls.ca-file}") String caFile,
                                @Value("${grpc.tls.client-cert-file}") String clientCertFile,
                                @Value("${grpc.tls.client-key-file}") String clientKeyFile,
+                               @Value("${grpc.tls.enabled:true}") boolean tlsEnabled,
                                brave.Tracing tracing) throws IOException {
-        var credentials = TlsChannelCredentials.newBuilder()
-                .trustManager(new File(caFile))
-                .keyManager(new File(clientCertFile), new File(clientKeyFile))
-                .build();
+        // En tests/entornos sin certs se usa un canal plano; produccion mantiene mTLS.
+        var credentials = tlsEnabled
+                ? TlsChannelCredentials.newBuilder()
+                        .trustManager(new File(caFile))
+                        .keyManager(new File(clientCertFile), new File(clientKeyFile))
+                        .build()
+                : InsecureChannelCredentials.create();
         this.channel = Grpc.newChannelBuilderForAddress(host, port, credentials)
                 .intercept(brave.grpc.GrpcTracing.create(tracing).newClientInterceptor())
                 .build();

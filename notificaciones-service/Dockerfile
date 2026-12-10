@@ -8,7 +8,7 @@ ARG SERVICE_NAME=notificaciones-service
 
 COPY . .
 
-RUN mvn -B -ntp package -pl ${SERVICE_NAME} -am -DskipTests
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.interval=3000 package -pl ${SERVICE_NAME} -am -DskipTests
 
 
 # ==========================
