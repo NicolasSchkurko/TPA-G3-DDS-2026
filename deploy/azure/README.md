@@ -22,9 +22,11 @@ para los paneles; donaciones usa su MySQL local en infra 1.
 ## Deploy desde cero
 
 ```bash
-# 1) código (sin pisar .env: son config del host)
-rsync -az --exclude '.git' --exclude 'target' --exclude 'node_modules' \
-  --exclude '.idea' --exclude '.env' -e "ssh -i ~/.ssh/oracle_tpa_new" \
+# 1) código (sin pisar .env: son config del host). --delete limpia paquetes
+# viejos tras renombres (p. ej. Mensaje/ -> mensaje/) que rompen la compilación.
+rsync -az --delete --exclude '.git' --exclude 'target' --exclude 'node_modules' \
+  --exclude '.idea' --exclude '.env' --exclude '.env.local' \
+  --exclude 'certs/grpc-dev' -e "ssh -i ~/.ssh/oracle_tpa_new" \
   ./ ubuntu@191.232.55.109:/home/ubuntu/tpa-app/
 
 # 2) compose + config del host (plantillas del repo)
