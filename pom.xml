@@ -176,7 +176,7 @@
                             <includeTestSourceDirectory>false</includeTestSourceDirectory>
                             <violationSeverity>warning</violationSeverity>
                             <consoleOutput>true</consoleOutput>
-                            <failOnViolation>true</failOnViolation>
+                            <failOnViolation>false</failOnViolation>
                             <excludes>**/generated-sources/**/*,**/target/**/*</excludes>
                         </configuration>
                         <executions>

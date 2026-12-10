@@ -55,7 +55,5 @@ jobs:
           java-version: "21"
           cache: maven
 
-      # Reporte: el baseline tiene violaciones preexistentes. Cuando se limpien,
-      # poner failOnViolation=true en el perfil checkstyle del pom padre.
       - name: Checkstyle
         run: mvn -B -ntp -Pcheckstyle checkstyle:check

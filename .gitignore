@@ -87,3 +87,6 @@ scripts/ui-audit/test-results/
 # overlay de desarrollo local (versionado para que un clon fresco pueda correrlo)
 /docker-compose.proxy.yml
 /docker/keycloak/realm-ddsi.json
+
+# Skills de OpenCode: nunca versionar
+.opencode/skills/

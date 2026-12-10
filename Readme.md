@@ -59,6 +59,7 @@ Cada servicio expone su API REST documentada con Swagger en `/api-docs`.
 ```
 pom.xml                     # POM padre: reactor de Maven, versiones y dependencyManagement
 config/                     # Configuración de Checkstyle
+grpc-contract/              # Contratos .proto y stubs gRPC compartidos
 donaciones-service/         # Donaciones, personas y entidades beneficiarias — puerto 8084
 incentivos-service/         # Gamificación: perfiles, misiones, insignias, rankings — puerto 8082
 notificaciones-service/     # Notificaciones — puerto 8083
@@ -97,12 +98,13 @@ prueba en [`docs/sql/`](docs/sql/).
 | Tecnología          | Versión       |
 |---------------------|---------------|
 | Java                | 21            |
-| Spring Boot         | 3.2.5         |
-| Spring Cloud BOM    | 2025.1.1      |
-| Lombok              | 1.18.38       |
+| Spring Boot         | 3.5.16        |
+| Lombok              | 1.18.48       |
+| gRPC                | 1.86.0        |
 | Maven               | 3.9+          |
 
-El BOM de Spring Cloud está declarado en el POM padre para que los módulos puedan incorporar dependencias de Spring Cloud sin especificar versión explícita.
+El POM padre centraliza las versiones del reactor (Boot, gRPC, Springdoc y Brave) y aplica
+parches de seguridad por encima del BOM de Boot (Jackson, Netty y Tomcat embebido).
 
 ## Desarrollo local (Maven)
 
