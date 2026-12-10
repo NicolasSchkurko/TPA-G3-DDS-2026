@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Notificaciones.PerfilNotificacionDTO;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Notificaciones.NotificacionPendiente;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioNotificacionesPendientes;
+import ar.edu.utn.frba.ddsi.incentivos.dto.notificaciones.PerfilNotificacionDTO;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.notificaciones.NotificacionPendiente;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioNotificacionesPendientes;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;

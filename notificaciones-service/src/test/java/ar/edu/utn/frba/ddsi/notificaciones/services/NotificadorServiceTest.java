@@ -1,16 +1,16 @@
 package ar.edu.utn.frba.ddsi.notificaciones.services;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.NotificacionDTO;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudNotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.NotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.SolicitudNotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.exceptions.NotificacionNoReintentableException;
 import ar.edu.utn.frba.ddsi.notificaciones.mappers.NotificacionMapper;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Mensaje.Mensaje;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mensaje.Mensaje;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.messaging.ProductorNotificaciones;
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorEnvio;
 import ar.edu.utn.frba.ddsi.notificaciones.models.gestores.GestorSolicitudes;
-import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioNotificaciones;
+import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.springrepositories.RepositorioNotificaciones;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.bien;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donaciones.BienResumenDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.UnidadDeMedida;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.controllers.request;
 
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
 import io.swagger.v3.oas.annotations.Parameter;
 
 /** Filtros del listado; el estado y el destinatario ausentes no filtran. */

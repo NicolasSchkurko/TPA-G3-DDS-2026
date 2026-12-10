@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.notificaciones.messaging;
 
 import ar.edu.utn.frba.ddsi.notificaciones.config.rabbit.RabbitConfig;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Mensaje.Mensaje;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mensaje.Mensaje;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

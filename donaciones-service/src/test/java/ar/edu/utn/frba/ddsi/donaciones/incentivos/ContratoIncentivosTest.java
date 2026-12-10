@@ -6,17 +6,17 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.incentivos.IDDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.incentivos.IncentivosDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.EventoLogisticaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.PersonaDonanteDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.CategoriaBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.Bien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.SubcategoriaBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Estado;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Formulario.DonacionFacade;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Formulario.Formulario;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.Juridica.Juridica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.SegmentadorDonaciones.SegmentadorDonaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioMensaje.FabricaEstrategiasNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.CategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.SubcategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.formulario.DonacionFacade;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.formulario.Formulario;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Juridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.segmentadordonaciones.SegmentadorDonaciones;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.FabricaEstrategiasNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorAsignaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorEventosLogistica;
@@ -184,7 +184,7 @@ public class ContratoIncentivosTest {
 
         Donante donante = mock(Donante.class);
         when(donante.getId()).thenReturn(UUID.randomUUID());
-        when(donante.getPersona()).thenReturn(mock(ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.Persona.class));
+        when(donante.getPersona()).thenReturn(mock(ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.Persona.class));
         donacion.setDonante(donante);
 
         return donacion;
@@ -344,9 +344,9 @@ public class ContratoIncentivosTest {
         );
 
         UUID idDonante = UUID.randomUUID();
-        ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Humana persona =
-                new ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Humana(
-                        "Juan", "Perez", 30, 12345678, ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Genero.HOMBRE);
+        ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana persona =
+                new ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana(
+                        "Juan", "Perez", 30, 12345678, ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero.HOMBRE);
         Donante donante = new Donante(null, persona);
         donante.setId(idDonante);
 

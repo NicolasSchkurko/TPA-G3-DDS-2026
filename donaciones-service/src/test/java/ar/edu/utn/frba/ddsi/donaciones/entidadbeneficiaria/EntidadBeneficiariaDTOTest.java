@@ -4,12 +4,12 @@
 // distingue mayúsculas y el .class terminaba en el directorio con B mayúscula, pero Surefire
 // deduce el nombre de la clase del directorio y el JVM rechazaba cargarla
 // ("wrong name"), lo que hacía fallar TODO el módulo sin correr un solo test en Linux/CI.
-package ar.edu.utn.frba.ddsi.donaciones.entidadBeneficiaria;
+package ar.edu.utn.frba.ddsi.donaciones.entidadbeneficiaria;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.EntidadBeneficiariaDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.Mail;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Mensaje.MedioDeContacto.Telefono;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Telefono;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

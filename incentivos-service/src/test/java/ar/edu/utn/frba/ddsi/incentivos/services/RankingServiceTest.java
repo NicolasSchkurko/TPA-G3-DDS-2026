@@ -10,21 +10,21 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.PerfilDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingFilaDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingMesDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingResumenDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Persona.PerfilPublicoDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.PerfilDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingFilaDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingMesDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingResumenDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.persona.PerfilPublicoDTO;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.ConflictoException;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.InexistenteException;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.CategoriaPerfil.Categoria;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Perfil.Perfil;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Ranking.Ranking;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Ranking.RankingMensual;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioCategorias;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioDonaciones;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioPerfiles;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioRankings;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoriaperfil.Categoria;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.perfil.Perfil;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.Ranking;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioCategorias;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioDonaciones;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioPerfiles;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioRankings;
 import jakarta.persistence.EntityManager;
 import java.lang.reflect.Method;
 import java.time.YearMonth;
@@ -172,7 +172,7 @@ class RankingServiceTest {
             @DisplayName("'el actual' incluye el período actual y no toma períodos futuros")
             void elActualSeBuscaConFiltro() {
                 var rankingCerrado = mock(
-                        ar.edu.utn.frba.ddsi.incentivos.models.entities.Ranking.RankingMensual.class);
+                        ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual.class);
                 when(repoRankings.findFirstByPeriodoLessThanEqualOrderByPeriodoDesc(any()))
                         .thenReturn(Optional.of(rankingCerrado));
                 when(repoRankings.paginaPosiciones(any(), any()))

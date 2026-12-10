@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.personas;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.Juridica.Juridica;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.Juridica.Representante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.Juridica.TipoJuridico;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Genero;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.humana.Humana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Juridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Representante;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.TipoJuridico;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDePersonas;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

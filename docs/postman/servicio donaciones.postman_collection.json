@@ -38,7 +38,7 @@
       "key": "posicionPropuesta",
       "value": "1",
       "description": "Default 1; el paso 'Ver resultados de matchmaking pendientes' lo recalcula buscando la propuesta real de la entidad del flujo."
-    }
+    },
     {
       "key": "baseUrl",
       "value": "http://localhost:8084",

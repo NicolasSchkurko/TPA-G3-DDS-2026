@@ -121,15 +121,13 @@ public class DonacionController {
 
   @Operation(summary = "Aprobar asignación de donación")
   @PostMapping("/asignar")
-  public ResponseEntity<Void> asignarPropuesta(@RequestBody AsignarPropuestaRequestDTO request) {
-    try {
-      donacionService.asignarPropuesta(
-          request.getDonacionId(),
-          request.getPosicionPropuesta()
-      );
-      return ResponseEntity.ok().build();
-    } catch (IllegalArgumentException | IllegalStateException e) {
-      return ResponseEntity.badRequest().build();
-    }
+  public ResponseEntity<Void> asignarPropuesta(@Valid @RequestBody AsignarPropuestaRequestDTO request) {
+    // Los errores de validacion y de estado los traduce GlobalExceptionHandler
+    // a un ErrorResponseDTO uniforme (400/409), no a un body vacio.
+    donacionService.asignarPropuesta(
+        request.getDonacionId(),
+        request.getPosicionPropuesta()
+    );
+    return ResponseEntity.ok().build();
   }
 }

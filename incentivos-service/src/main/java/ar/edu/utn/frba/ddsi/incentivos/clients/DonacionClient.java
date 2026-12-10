@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.clients;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mensaje.MedioContacto;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mensaje.MedioContacto;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;

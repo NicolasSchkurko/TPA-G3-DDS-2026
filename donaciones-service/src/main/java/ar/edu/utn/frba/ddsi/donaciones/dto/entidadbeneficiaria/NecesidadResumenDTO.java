@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;

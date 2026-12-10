@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.bien;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.*;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.*;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

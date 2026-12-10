@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.NecesidadRecurrente;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.NecesidadRecurrente;
 import java.util.List;
 import java.util.Optional;
 

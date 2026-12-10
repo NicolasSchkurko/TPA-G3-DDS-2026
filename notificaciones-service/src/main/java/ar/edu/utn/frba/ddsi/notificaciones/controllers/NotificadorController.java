@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.ddsi.notificaciones.controllers;
 
 import ar.edu.utn.frba.ddsi.notificaciones.controllers.request.NotificacionFiltroRequest;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.AnonimizarDireccionesRequest;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.LecturasNotificacionRequest;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.NotificacionDTO;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudAceptadaDTO;
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudNotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.AnonimizarDireccionesRequest;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.LecturasNotificacionRequest;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.NotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.SolicitudAceptadaDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.SolicitudNotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.mappers.NotificacionMapper;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.MedioDeEnvio.MedioDeEnvioFactory;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mediodeenvio.MedioDeEnvioFactory;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.services.LecturasNotificacionesService;
 import ar.edu.utn.frba.ddsi.notificaciones.services.NotificadorService;
 import io.swagger.v3.oas.annotations.Operation;

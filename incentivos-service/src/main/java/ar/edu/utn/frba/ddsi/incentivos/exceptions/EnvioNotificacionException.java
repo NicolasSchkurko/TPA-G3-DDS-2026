@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.exceptions;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Notificaciones.PerfilNotificacionDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.notificaciones.PerfilNotificacionDTO;
 import lombok.Getter;
 
 /**

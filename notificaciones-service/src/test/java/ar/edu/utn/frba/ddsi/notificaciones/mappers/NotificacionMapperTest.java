@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.notificaciones.mappers;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.NotificacionDTO;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Mensaje.Mensaje;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.NotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mensaje.Mensaje;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;

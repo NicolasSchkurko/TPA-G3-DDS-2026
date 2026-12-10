@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.matchmaking;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.donaciones.DonacionResumenDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.ResultadoMatchmaking;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.ResultadoMatchmaking;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.List;

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.dto.rutas;
 import ar.edu.utn.frba.ddsi.logisticas.dto.camion.CamionDTO;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

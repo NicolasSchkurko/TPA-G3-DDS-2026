@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.notificaciones.models.gestores;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.SolicitudNotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.SolicitudNotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.exceptions.NotificacionNoReintentableException;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Mensaje.Mensaje;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mensaje.Mensaje;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;

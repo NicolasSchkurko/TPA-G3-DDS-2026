@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.personadonante;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Formulario.Formulario;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.formulario.Formulario;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.logisticas.config;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.PlanificadorDeRutas.ProveedorRutasExterno.ProveedorRutasExternoSimulado;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.PlanificadorDeRutas.ProveedorRutasExterno.ProveedorRutasExterno;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.planificadorderutas.proveedorrutasexterno.ProveedorRutasExternoSimulado;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.planificadorderutas.proveedorrutasexterno.ProveedorRutasExterno;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioCamiones;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;

@@ -1,16 +1,16 @@
 package ar.edu.utn.frba.ddsi.incentivos.services;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingFilaDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingMesDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingResumenDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingFilaDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingMesDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingResumenDTO;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.ConflictoException;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.DatosInvalidosException;
 import ar.edu.utn.frba.ddsi.incentivos.exceptions.InexistenteException;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Ranking.Ranking;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Ranking.RankingMensual;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioPerfiles;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioRankings;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.Ranking;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioPerfiles;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioRankings;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.time.LocalDateTime;

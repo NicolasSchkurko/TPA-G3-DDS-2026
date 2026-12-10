@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.dto.matchmaking;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.EntidadBeneficiariaResumenDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.NecesidadResumenDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.PropuestaAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.PropuestaAsignacion;
 import lombok.Getter;
 import lombok.Setter;
 

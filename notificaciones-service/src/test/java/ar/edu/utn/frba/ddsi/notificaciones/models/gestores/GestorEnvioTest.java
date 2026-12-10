@@ -2,11 +2,11 @@ package ar.edu.utn.frba.ddsi.notificaciones.models.gestores;
 
 import ar.edu.utn.frba.ddsi.notificaciones.dto.n8n.NotificacionPayload;
 import ar.edu.utn.frba.ddsi.notificaciones.gateways.NotificacionGateway;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.MedioDeEnvio.Mail;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.MedioDeEnvio.MedioDeEnvioFactory;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Mensaje.Mensaje;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mediodeenvio.Mail;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mediodeenvio.MedioDeEnvioFactory;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mensaje.Mensaje;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.web.client.ResourceAccessException;

@@ -2,26 +2,26 @@ package ar.edu.utn.frba.ddsi.incentivos.models.entities;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.CategoriaPerfil.Categoria;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.CategoriaPerfil.CategoriaMision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Insignia.Insignia;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mensaje.MedioContacto;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Mision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Operacion.Operacion;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Operacion.Operaciones.CantidadCoincidencias;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Operacion.Operaciones.SuperaCantidad;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Operacion.Operaciones.ValoresDistintos;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Reglas.Regla;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Reglas.ReglaConstancia;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Perfil.Perfil;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Perfil.ProgresoMision;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Ranking.Ranking;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Ranking.RankingMensual;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.actividad.ImpactoDonacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoriaperfil.Categoria;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoriaperfil.CategoriaMision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.insignia.Insignia;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mensaje.MedioContacto;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.Operacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.operaciones.CantidadCoincidencias;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.operaciones.SuperaCantidad;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.operaciones.ValoresDistintos;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.reglas.Regla;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.reglas.ReglaConstancia;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.perfil.Perfil;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.perfil.ProgresoMision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.Ranking;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.ranking.RankingMensual;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import java.lang.reflect.Field;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Reglas.UnidadTiempo;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.reglas.UnidadTiempo;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -110,12 +110,12 @@ class OrphanRemovalTest {
         // El factory construye una Regla por misión, así que no se comparten.
         Mision primera = new Mision("A", null, "d", "i",
                 new Regla(new ReglaConstancia(1, UnidadTiempo.MONTHS),
-                        ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Reglas
+                        ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.reglas
                                 .AtributoImpacto.CANTIDAD_BIENES,
                         new SuperaCantidad(1, 3)));
         Mision segunda = new Mision("B", null, "d", "i",
                 new Regla(new ReglaConstancia(2, UnidadTiempo.MONTHS),
-                        ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Reglas
+                        ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.reglas
                                 .AtributoImpacto.CANTIDAD_BIENES,
                         new CantidadCoincidencias(2, null)));
 
@@ -131,7 +131,7 @@ class OrphanRemovalTest {
         Perfil perfil = new Perfil(UUID.randomUUID(), "Ana");
         Mision mision = new Mision("Diez dones", null, "d", "i",
                 new Regla(null,
-                        ar.edu.utn.frba.ddsi.incentivos.models.entities.Mision.Reglas
+                        ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.reglas
                                 .AtributoImpacto.ESTADO,
                         new SuperaCantidad(1, 10)));
         perfil.iniciarEn(new Categoria("Colaborador", null, 1, List.of(mision)));

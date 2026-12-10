@@ -34,6 +34,15 @@ public class GlobalExceptionHandler {
 
   // Fallos de Bean Validation (@Valid) en el body de la request: sin este handler caían en el
   // catch-all de Exception y se devolvían como 500 en vez de 400.
+  // Errores de estado de negocio (p. ej. aprobar una propuesta vencida): 409 con
+  // cuerpo, en vez del 400 vacío que devolvía cada controller a mano.
+  @ExceptionHandler(IllegalStateException.class)
+  public ResponseEntity<ErrorResponseDTO> manejarIllegalStateException(IllegalStateException ex) {
+    log.warn("409 por IllegalStateException: {}", ex.getMessage(), ex);
+    ErrorResponseDTO error = new ErrorResponseDTO(ex.getMessage(), HttpStatus.CONFLICT.value());
+    return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+  }
+
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<ErrorResponseDTO> manejarMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
     String mensaje = ex.getBindingResult().getFieldErrors().stream()

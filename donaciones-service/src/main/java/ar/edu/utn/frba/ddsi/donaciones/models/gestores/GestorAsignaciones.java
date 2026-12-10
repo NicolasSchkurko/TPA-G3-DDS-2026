@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.gestores;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.EntidadPropia;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.PropuestaAsignacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.AsignadorDonaciones.ResultadoMatchmaking;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Estado;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.Necesidad;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioMensaje.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.ServicioNotificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.EntidadPropia;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.PropuestaAsignacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.ResultadoMatchmaking;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.FabricaEstrategiasNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.servicionotificaciones.TipoEventoNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeResultadosMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeNecesidades;
@@ -157,9 +157,9 @@ public class GestorAsignaciones {
         }
         try {
             repositorioDonaciones.asignarEntidad(donacionId, entidad);
-            System.out.println("Entidad asignada con éxito a la donación: " + donacionId);
+            log.info("Entidad asignada a la donación {}", donacionId);
         } catch (IllegalArgumentException e) {
-            System.err.println("Error al asignar entidad: " + e.getMessage());
+            log.warn("Error al asignar entidad: {}", e.getMessage());
         }
     }
 
@@ -171,9 +171,9 @@ public class GestorAsignaciones {
                     "No se encontró la Necesidad con ID: " + necesidadId));
             necesidad.registrarDonacionAsignada(donacion);
             repositorioDonaciones.guardar(donacion);
-            System.out.println("Donación registrada con éxito en la necesidad: " + necesidadId);
+            log.info("Donación registrada en la necesidad {}", necesidadId);
         } catch (IllegalArgumentException e) {
-            System.err.println("Error al registrar donación en necesidad: " + e.getMessage());
+            log.warn("Error al registrar donación en necesidad: {}", e.getMessage());
         }
     }
 

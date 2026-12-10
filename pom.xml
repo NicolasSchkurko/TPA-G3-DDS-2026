@@ -3,12 +3,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>ar.edu.utn.frba.ddsi</groupId>
-    <artifactId>ddsi-tp-template</artifactId>
+    <artifactId>donatrack-parent</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>ddsi-tp-template</name>
-    <url>https://github.com/dds-utn</url>
+    <name>DonaTrack</name>
+    <url>https://github.com/NicolasSchkurko/TPA-G3-DDS-2026</url>
     <modules>
         <module>grpc-contract</module>
         <module>donaciones-service</module>
@@ -24,7 +24,6 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring.boot.maven.plugin.version>3.2.5</spring.boot.maven.plugin.version>
         <spring.boot.dependencies.version>3.2.5</spring.boot.dependencies.version>
-        <spring.cloud-version>2025.1.1</spring.cloud-version>
         <lombok.version>1.18.38</lombok.version>
     </properties>
 
@@ -38,28 +37,6 @@
                 <type>pom</type>
             </dependency>
 
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-dependencies</artifactId>
-                <version>${spring.cloud-version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.grpc</groupId>
-                <artifactId>spring-grpc-dependencies</artifactId>
-                <version>1.1.1</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.grpc</groupId>
-                <artifactId>spring-grpc-spring-boot-starter</artifactId>
-            </dependency>
-            <dependency>
-                <groupId>io.grpc</groupId>
-                <artifactId>grpc-services</artifactId>
-            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -76,39 +53,9 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-web</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>2.5.0</version>
-        </dependency>
+        <!-- Web, Swagger y observabilidad se declaran por modulo: grpc-contract,
+             por ejemplo, no los necesita. -->
 
-        <!-- Observabilidad: health probes y metricas Prometheus en los cinco modulos. -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-registry-prometheus</artifactId>
-        </dependency>
-
-        <!-- Trazas distribuidas: spans de HTTP/Rabbit/gRPC y export a Zipkin. -->
-        <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-tracing-bridge-brave</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.zipkin.reporter2</groupId>
-            <artifactId>zipkin-reporter-brave</artifactId>
-        </dependency>
 
         <!--
             Spring Security se declara por módulo: solo incentivos lo necesita. Heredarlo
@@ -162,4 +109,47 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Estilo comun a todos los modulos. Se corre con -Pcheckstyle (CI). -->
+        <profile>
+            <id>checkstyle</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-checkstyle-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.puppycrawl.tools</groupId>
+                                <artifactId>checkstyle</artifactId>
+                                <version>14.1.0</version>
+                            </dependency>
+                        </dependencies>
+                        <configuration>
+                            <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle/checkstyle.xml</configLocation>
+                            <includeTestSourceDirectory>false</includeTestSourceDirectory>
+                            <violationSeverity>warning</violationSeverity>
+                            <consoleOutput>true</consoleOutput>
+                            <!-- Baseline: el resto de los modulos tiene violaciones
+                                 preexistentes (donaciones ~77). Se reporta en CI sin
+                                 bloquear; cuando se limpien, pasar a true. -->
+                            <failOnViolation>false</failOnViolation>
+                            <excludes>**/generated-sources/**/*,**/target/**/*</excludes>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>validar-estilo</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.CrearRankingDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingMesDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.RankingResumenDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.CrearRankingDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingMesDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.RankingResumenDTO;
 import ar.edu.utn.frba.ddsi.incentivos.services.RankingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.ddsi.notificaciones.controllers;
 
-import ar.edu.utn.frba.ddsi.notificaciones.dto.Notificaciones.NotificacionDTO;
+import ar.edu.utn.frba.ddsi.notificaciones.dto.notificaciones.NotificacionDTO;
 import ar.edu.utn.frba.ddsi.notificaciones.exceptions.NotificacionNoReintentableException;
 import ar.edu.utn.frba.ddsi.notificaciones.mappers.NotificacionMapper;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.MedioDeEnvio.MedioDeEnvio;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.MedioDeEnvio.MedioDeEnvioFactory;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Mensaje.Mensaje;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.Notificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mediodeenvio.MedioDeEnvio;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mediodeenvio.MedioDeEnvioFactory;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mensaje.Mensaje;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.Notificacion;
 import ar.edu.utn.frba.ddsi.notificaciones.services.NotificadorService;
 import ar.edu.utn.frba.ddsi.notificaciones.services.LecturasNotificacionesService;
 import org.junit.jupiter.api.Test;

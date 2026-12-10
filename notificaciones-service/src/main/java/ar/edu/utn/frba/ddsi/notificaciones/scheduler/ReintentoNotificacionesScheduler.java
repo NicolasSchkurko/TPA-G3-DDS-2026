@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.notificaciones.scheduler;
 
 import ar.edu.utn.frba.ddsi.notificaciones.messaging.ProductorNotificaciones;
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Notificacion.EstadoNotificacion;
-import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.NotificacionReintentable;
-import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.SpringRepositories.RepositorioNotificaciones;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.notificacion.EstadoNotificacion;
+import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.springrepositories.NotificacionReintentable;
+import ar.edu.utn.frba.ddsi.notificaciones.models.repositories.springrepositories.RepositorioNotificaciones;
 import ar.edu.utn.frba.ddsi.notificaciones.services.configuracion.ConfiguracionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

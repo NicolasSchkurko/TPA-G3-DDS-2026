@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.actividad.ImpactoDonacion;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.csvexceptions.ArchivoCsvSinEncabezadosException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.csvexceptions.ConversorNuloException;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.csvexceptions.EncabezadoCsvDuplicadoException;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.Juridica.Juridica;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Juridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.ResultadoLectura;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.csv.LectorCSV;

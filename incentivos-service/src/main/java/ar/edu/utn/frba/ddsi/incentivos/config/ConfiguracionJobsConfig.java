@@ -2,8 +2,8 @@ package ar.edu.utn.frba.ddsi.incentivos.config;
 
 import ar.edu.utn.frba.ddsi.incentivos.clients.N8nClient;
 import ar.edu.utn.frba.ddsi.incentivos.clients.NotificacionClient;
-import ar.edu.utn.frba.ddsi.incentivos.models.ServiciosInternos.scheduler.MisionesScheduler;
-import ar.edu.utn.frba.ddsi.incentivos.models.ServiciosInternos.scheduler.RankingScheduler;
+import ar.edu.utn.frba.ddsi.incentivos.models.serviciosinternos.scheduler.MisionesScheduler;
+import ar.edu.utn.frba.ddsi.incentivos.models.serviciosinternos.scheduler.RankingScheduler;
 import ar.edu.utn.frba.ddsi.incentivos.services.configuracion.ConfiguracionService;
 import java.time.Duration;
 import org.springframework.boot.ApplicationRunner;

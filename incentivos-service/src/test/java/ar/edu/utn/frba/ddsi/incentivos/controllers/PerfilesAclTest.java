@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ar.edu.utn.frba.ddsi.incentivos.config.SecurityConfig;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.PerfilDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.PerfilDTO;
 import ar.edu.utn.frba.ddsi.incentivos.services.PerfilService;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;

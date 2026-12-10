@@ -2,8 +2,8 @@ package ar.edu.utn.frba.ddsi.incentivos.models.repositories;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Perfil.InsigniaObtenida;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.actividad.ImpactoDonacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.perfil.InsigniaObtenida;
 import jakarta.persistence.Index;
 import jakarta.persistence.ManyToOne;
 import java.lang.reflect.Field;
@@ -135,7 +135,7 @@ class RendimientoConsultasTest {
         @Test
         @DisplayName("y la consulta que la usa tiene el EntityGraph que la trae")
         void laPaginacionTraeLaInsignia() throws Exception {
-            var metodo = ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories
+            var metodo = ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories
                     .RepositorioPerfiles.class
                     .getMethod("paginaInsigniasPorIdUsuario", java.util.UUID.class,
                             org.springframework.data.domain.Pageable.class);
@@ -158,7 +158,7 @@ class RendimientoConsultasTest {
         @Test
         @DisplayName("la consulta de la evolución devuelve una fila por mes")
         void laConsultaDevuelveUnaFilaPorMes() throws Exception {
-            var metodo = ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories
+            var metodo = ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories
                     .RepositorioDonaciones.class
                     .getMethod("obtenerEvolucionMensual", java.util.UUID.class);
 
@@ -179,7 +179,7 @@ class RendimientoConsultasTest {
         @Test
         @DisplayName("las entidades vacías no cuentan como organización")
         void lasEntidadesVaciasNoCuentan() throws Exception {
-            var metodo = ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories
+            var metodo = ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories
                     .RepositorioDonaciones.class
                     .getMethod("obtenerEvolucionMensual", java.util.UUID.class);
 
@@ -202,7 +202,7 @@ class RendimientoConsultasTest {
         @DisplayName("no usa JOIN FETCH y tiene countQuery y EntityGraph")
         void constanciaPaginaEnSql() throws Exception {
             var metodo = ar.edu.utn.frba.ddsi.incentivos.models.repositories
-                    .SpringRepositories.RepositorioPerfiles.class
+                    .springrepositories.RepositorioPerfiles.class
                     .getMethod("buscarPerfilesConMisionQueRequiereConstancia",
                             org.springframework.data.domain.Pageable.class);
 
@@ -235,7 +235,7 @@ class RendimientoConsultasTest {
         @DisplayName("findByIdParaDonacion excluye insigniasObtenidas del EntityGraph")
         void findByIdParaDonacionNoTraeInsignias() throws Exception {
             var metodo = ar.edu.utn.frba.ddsi.incentivos.models.repositories
-                    .SpringRepositories.RepositorioPerfiles.class
+                    .springrepositories.RepositorioPerfiles.class
                     .getMethod("findByIdParaDonacion", java.util.UUID.class);
 
             var entityGraph = metodo.getAnnotation(

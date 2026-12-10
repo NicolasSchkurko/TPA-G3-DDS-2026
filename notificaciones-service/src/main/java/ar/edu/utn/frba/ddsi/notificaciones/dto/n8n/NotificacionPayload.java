@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.notificaciones.dto.n8n;
 
-import ar.edu.utn.frba.ddsi.notificaciones.models.entities.Mensaje.Mensaje;
+import ar.edu.utn.frba.ddsi.notificaciones.models.entities.mensaje.Mensaje;
 import lombok.Getter;
 
 

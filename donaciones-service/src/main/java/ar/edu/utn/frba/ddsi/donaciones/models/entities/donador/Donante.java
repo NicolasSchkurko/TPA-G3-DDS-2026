@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.donador;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Formulario.Formulario;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Personas.Persona;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.formulario.Formulario;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.Persona;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

@@ -5,13 +5,13 @@ import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.BienDTO;
 import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.DireccionDTO;
 import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logisticas.exceptions.RecursoNoEncontradoException;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Ciudad;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Direccion;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Direccion.Provincia;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Entidad.Entidad;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.EstadoEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.ItemEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.ItemEntrega.UnidadDeMedida;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Ciudad;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Direccion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Provincia;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.entidad.Entidad;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.EstadoEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.ItemEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCicloEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRegistroEntregas;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
@@ -335,7 +335,7 @@ class EntregaServiceTest {
             ItemEntrega item = new ItemEntrega(ID_DONACION, 3, UnidadDeMedida.KILOGRAMOS, entidad);
             item.setEstado(EstadoEntrega.ENTREGADA);
             item.setFechaCambioEstado(java.time.LocalDateTime.now());
-            item.getEventos().add(new ar.edu.utn.frba.ddsi.logisticas.models.entities.EventoLogistica.EventoLogistica(
+            item.getEventos().add(new ar.edu.utn.frba.ddsi.logisticas.models.entities.eventologistica.EventoLogistica(
                     "ENTREGA_CONFIRMADA", ID_DONACION.toString(), java.time.LocalDateTime.now(), null));
             return item;
         }

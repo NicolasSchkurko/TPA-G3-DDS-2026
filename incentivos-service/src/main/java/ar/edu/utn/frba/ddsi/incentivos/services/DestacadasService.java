@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.ddsi.incentivos.services;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.DonacionDestacadaDTO;
-import ar.edu.utn.frba.ddsi.incentivos.models.entities.Actividad.ImpactoDonacion;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioDonaciones;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.DonacionDestacadaDTO;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.actividad.ImpactoDonacion;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioDonaciones;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas.EstrategiaDestacadas;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.destacadas.FabricaEstrategiasDestacadas;
 import ar.edu.utn.frba.ddsi.incentivos.services.configuracion.ConfiguracionService;

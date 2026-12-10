@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 
 import ar.edu.utn.frba.ddsi.incentivos.dto.n8n.PerfilPublicacionDTO;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.PublicacionPendienteN8n;
-import ar.edu.utn.frba.ddsi.incentivos.models.repositories.SpringRepositories.RepositorioPublicacionesPendientes;
+import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioPublicacionesPendientes;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.LocalDateTime;
 import java.util.List;

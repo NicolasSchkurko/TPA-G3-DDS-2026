@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.dto.evento;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.EventoLogistica.EventoLogistica;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.eventologistica.EventoLogistica;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

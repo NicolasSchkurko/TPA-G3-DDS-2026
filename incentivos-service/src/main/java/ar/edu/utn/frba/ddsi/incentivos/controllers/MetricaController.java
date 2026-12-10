@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.incentivos.controllers;
 
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.ActividadDTO;
-import ar.edu.utn.frba.ddsi.incentivos.dto.Perfil.MetricaDonacionesDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.ActividadDTO;
+import ar.edu.utn.frba.ddsi.incentivos.dto.perfil.MetricaDonacionesDTO;
 import ar.edu.utn.frba.ddsi.incentivos.services.MetricasService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

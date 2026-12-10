@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.logisticas.dto.camion;
 
-import ar.edu.utn.frba.ddsi.logisticas.models.entities.Camion.Camion;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.camion.Camion;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.UUID;

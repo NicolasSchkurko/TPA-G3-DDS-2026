@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.ddsi.donaciones.services;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -8,10 +10,10 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.direccion.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.donaciones.DonacionResumenDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria.NecesidadDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.SubcategoriaBien;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.EntidadBeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Necesidades.Necesidad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.SubcategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ciudad;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorCatalogo;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorGeoref;
@@ -28,6 +30,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class EntidadBeneficiariaService {
+
+    private static final Logger log = LoggerFactory.getLogger(EntidadBeneficiariaService.class);
 
     private final RepositorioDePersonas repositorioPersonas;
     private final GestorCatalogo gestorCatalogo;
@@ -114,7 +118,7 @@ public class EntidadBeneficiariaService {
         entidad.darDeBaja();
         repositorioEntidadesBeneficiarias.actualizar(id, entidad);
         repositorioEntidadesBeneficiarias.flush();
-        System.out.println("Entidad beneficiaria dada de baja con éxito.");
+        log.info("Entidad beneficiaria dada de baja con éxito.");
     }
 
     @Transactional(readOnly = true)
@@ -165,7 +169,7 @@ public class EntidadBeneficiariaService {
         necesidad.setActiva(false);
         repositorioNecesidades.actualizar(idNecesidad, necesidad);
         repositorioNecesidades.flush();
-        System.out.println("Necesidad dada de baja con éxito.");
+        log.info("Necesidad dada de baja con éxito.");
     }
 
     @Transactional(readOnly = true)
@@ -176,9 +180,9 @@ public class EntidadBeneficiariaService {
     private void registrarEntidad(EntidadBeneficiaria nuevaEntidad) {
         try {
             repositorioEntidadesBeneficiarias.guardar(nuevaEntidad);
-            System.out.println("Entidad beneficiaria registrada con éxito con ID: " + nuevaEntidad.getId());
+            log.info("Entidad beneficiaria registrada con ID {}", nuevaEntidad.getId());
         } catch (IllegalArgumentException e) {
-            System.err.println("Error al registrar entidad: " + e.getMessage());
+            log.warn("Error al registrar entidad: {}", e.getMessage());
         }
     }
 
@@ -200,10 +204,10 @@ public class EntidadBeneficiariaService {
     private Necesidad crearNecesidad(Necesidad nuevoNecesidad) {
         try {
             Necesidad persistida = repositorioNecesidades.guardar(nuevoNecesidad);
-            System.out.println("Necesidad registrada con éxito con ID: " + persistida.getId());
+            log.info("Necesidad registrada con ID {}", persistida.getId());
             return persistida;
         } catch (IllegalArgumentException e) {
-            System.err.println("Error al registrar Necesidad: " + e.getMessage());
+            log.warn("Error al registrar necesidad: {}", e.getMessage());
             return nuevoNecesidad;
         }
     }

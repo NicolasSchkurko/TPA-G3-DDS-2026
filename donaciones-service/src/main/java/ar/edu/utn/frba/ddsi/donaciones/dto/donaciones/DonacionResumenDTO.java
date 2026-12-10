@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.Bienes.*;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
