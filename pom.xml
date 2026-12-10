@@ -25,7 +25,7 @@
         <spring.boot.maven.plugin.version>3.5.16</spring.boot.maven.plugin.version>
         <spring.boot.dependencies.version>3.5.16</spring.boot.dependencies.version>
         <lombok.version>1.18.48</lombok.version>
-        <springdoc.version>2.10.1</springdoc.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <brave.version>6.3.1</brave.version>
         <grpc.version>1.86.0</grpc.version>
     </properties>
