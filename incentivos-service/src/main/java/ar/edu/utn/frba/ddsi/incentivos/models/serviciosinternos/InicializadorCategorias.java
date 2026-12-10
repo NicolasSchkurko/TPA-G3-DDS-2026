@@ -3,8 +3,10 @@ package ar.edu.utn.frba.ddsi.incentivos.models.serviciosinternos;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.categoriaperfil.Categoria;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.factory.MisionFactory;
 import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.Mision;
+import ar.edu.utn.frba.ddsi.incentivos.models.entities.mision.operacion.operaciones.CantidadCoincidencias;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioCategorias;
 import ar.edu.utn.frba.ddsi.incentivos.models.repositories.springrepositories.RepositorioMisiones;
+import com.fasterxml.jackson.databind.node.TextNode;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
@@ -35,6 +37,7 @@ public class InicializadorCategorias implements CommandLineRunner {
     public void run(String... args) {
         if (repositorioCategorias.count() != 0) {
             actualizarUrlsDeInsigniasDeEjemplo();
+            actualizarReglaDeDonacionesExitosas();
             return;
         }
 
@@ -87,13 +90,13 @@ public class InicializadorCategorias implements CommandLineRunner {
         Mision misionDonacionesExitosas = misionFactory.crearMision(
             null,
             "Donaciones Exitosas",
-            "Logra 1 donación con estado recibida por una entidad beneficiaria.",
+            "Logra 1 donación entregada a una entidad beneficiaria.",
             "Ayuda recibida",
             "Certifica que la donación llegó efectivamente a la entidad beneficiaria.",
             null,
             null,
             misionFactory.crearAtributoImpacto("ESTADO"),
-            misionFactory.crearOperacion("COINCIDENCIAS", 1, null, "RECIBIDA")
+            misionFactory.crearOperacion("COINCIDENCIAS", 1, null, "ENTREGADA")
         );
 
         // Guardar primero las misiones creadas
@@ -129,6 +132,29 @@ public class InicializadorCategorias implements CommandLineRunner {
                 mision.getInsigniaObjetivo().limpiarUrlImagen();
                 cambio = true;
             }
+        }
+        if (cambio) {
+            repositorioMisiones.saveAll(misiones);
+        }
+    }
+
+    /** Alinea la regla sembrada de "Donaciones Exitosas" con el estado que informa donaciones-service al confirmar
+     * la entrega. Las bases creadas antes de esta corrección quedaron esperando "RECIBIDA". */
+    private void actualizarReglaDeDonacionesExitosas() {
+        List<Mision> misiones = repositorioMisiones.findAll();
+        boolean cambio = false;
+        for (Mision mision : misiones) {
+            if (mision.getIdAdmin() != null
+                    || !"Donaciones Exitosas".equals(mision.getNombreMision())
+                    || mision.getReglaDeProgreso() == null
+                    || !(mision.getReglaDeProgreso().getOperacion()
+                            instanceof CantidadCoincidencias coincidencias)
+                    || coincidencias.getValorEsperado() == null
+                    || !"RECIBIDA".equalsIgnoreCase(coincidencias.getValorEsperado().asText())) {
+                continue;
+            }
+            coincidencias.actualizarValorEsperado(TextNode.valueOf("ENTREGADA"));
+            cambio = true;
         }
         if (cambio) {
             repositorioMisiones.saveAll(misiones);

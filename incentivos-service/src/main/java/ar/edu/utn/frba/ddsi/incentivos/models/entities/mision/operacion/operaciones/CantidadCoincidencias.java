@@ -27,6 +27,11 @@ public class CantidadCoincidencias extends Operacion {
         this.valorEsperado = valorEsperado;
     }
 
+    /** Cambia el valor esperado. Lo usa la migración del catálogo base al corregir una regla sembrada. */
+    public void actualizarValorEsperado(JsonNode nuevoValor) {
+        this.valorEsperado = nuevoValor;
+    }
+
     /** Una donación cuenta si su atributo iguala al esperado, sin mayúsculas ni espacios. no se usa: solo mira
      * la donación actual. */
     @Override
