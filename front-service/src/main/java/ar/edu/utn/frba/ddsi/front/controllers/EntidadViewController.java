@@ -31,7 +31,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 @Controller
@@ -366,18 +365,14 @@ public class EntidadViewController {
     public String marcarLeida(@PathVariable String id,
                               Authentication authentication, HttpServletRequest request,
                               HttpSession session, RedirectAttributes flash) {
-        Set<String> leidas = entidadContext.leidasEnSesion(session);
-        leidas.add(id);
+        entidadContext.marcarLeida(authentication, session, id);
         return "redirect:/entidad/notificaciones";
     }
 
     @PostMapping("/notificaciones/todas-leidas")
     public String marcarTodasLeidas(Authentication authentication, HttpServletRequest request,
                                     HttpSession session, RedirectAttributes flash) {
-        List<NotificacionesDerivadasService.Notificacion> notificaciones =
-                entidadContext.notificaciones(request, authentication, session);
-        Set<String> leidas = entidadContext.leidasEnSesion(session);
-        notificaciones.forEach(n -> leidas.add(n.id()));
+        entidadContext.marcarTodasLeidas(request, authentication, session);
         flash.addFlashAttribute("toastTipo", "success");
         flash.addFlashAttribute("toastMensaje", "Todas las notificaciones quedaron marcadas como leídas.");
         return "redirect:/entidad/notificaciones";

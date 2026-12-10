@@ -247,7 +247,7 @@ public class NotificacionesUsuarioService {
         return null;
     }
 
-    private static String usuarioId(Authentication authentication) {
+    public static String usuarioId(Authentication authentication) {
         if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidcUser
                 && oidcUser.getSubject() != null && !oidcUser.getSubject().isBlank()) {
             return oidcUser.getSubject().trim();

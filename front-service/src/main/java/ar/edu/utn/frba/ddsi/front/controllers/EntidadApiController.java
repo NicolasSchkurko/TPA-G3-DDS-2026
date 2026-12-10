@@ -20,7 +20,6 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** Endpoints BFF para AJAX/polling del portal de entidad. Reutilizan el mismo caché por request que las
  * páginas, así el header y los widgets no duplican llamadas al backend. */
@@ -79,11 +78,12 @@ public class EntidadApiController {
         return Map.of("sinLeer", sinLeer);
     }
 
-    /** Marca una notificación derivada como leída en la sesión del usuario. */
+    /** Marca una notificación como leída: persiste las del sistema y guarda en sesión la actividad. */
     @PostMapping("/notificaciones/{id}/leida")
-    public ResponseEntity<Map<String, Object>> marcarLeida(@PathVariable String id, HttpSession session) {
-        Set<String> leidas = entidadContext.leidasEnSesion(session);
-        leidas.add(id);
+    public ResponseEntity<Map<String, Object>> marcarLeida(@PathVariable String id,
+                                                            Authentication authentication,
+                                                            HttpSession session) {
+        entidadContext.marcarLeida(authentication, session, id);
         return ResponseEntity.ok(Map.of("ok", true));
     }
 }

@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 /** Caché por request de los datos de la entidad actual. Evita llamadas duplicadas al backend cuando el
  * header (contador de avisos) y la página necesitan los mismos datos. */
@@ -160,6 +161,49 @@ public class EntidadContext {
         return leidas;
     }
 
+    /** Marca una notificación como leída. Las del sistema se persisten por usuario (Keycloak sub) para
+     * que el estado sea el mismo en cualquier bandeja o rol; la actividad derivada queda en la sesión. */
+    public void marcarLeida(Authentication authentication, HttpSession session, String id) {
+        if (id == null || id.isBlank()) {
+            return;
+        }
+        if (id.startsWith("svc-")) {
+            notificacionesServicioClient.marcarLeidas(
+                    NotificacionesUsuarioService.usuarioId(authentication),
+                    Set.of(id.substring("svc-".length())));
+            return;
+        }
+        leidasEnSesion(session).add(id);
+    }
+
+    /** Marca leídas todas las notificaciones visibles: persiste las del sistema y guarda en sesión
+     * las de actividad derivada. */
+    public void marcarTodasLeidas(HttpServletRequest request, Authentication authentication, HttpSession session) {
+        List<NotificacionesDerivadasService.Notificacion> notificaciones =
+                notificaciones(request, authentication, session);
+        Set<String> idsServicio = notificaciones.stream()
+                .map(NotificacionesDerivadasService.Notificacion::id)
+                .filter(id -> id.startsWith("svc-"))
+                .map(id -> id.substring("svc-".length()))
+                .collect(Collectors.toSet());
+        if (!idsServicio.isEmpty()) {
+            notificacionesServicioClient.marcarLeidas(
+                    NotificacionesUsuarioService.usuarioId(authentication), idsServicio);
+        }
+        Set<String> leidas = leidasEnSesion(session);
+        notificaciones.stream()
+                .map(NotificacionesDerivadasService.Notificacion::id)
+                .filter(id -> !id.startsWith("svc-"))
+                .forEach(leidas::add);
+        limpiarCache(request);
+    }
+
+    private static void limpiarCache(HttpServletRequest request) {
+        request.removeAttribute("entidad.notifServicio");
+        request.removeAttribute("entidad.actividad");
+        request.removeAttribute("entidad.notificaciones");
+    }
+
     private List<NotificacionesDerivadasService.Notificacion> construirNotificacionesServicio(
             HttpServletRequest request, Authentication authentication, HttpSession session) {
         EntidadBeneficiariaDTO entidad = entidad(request, authentication);
@@ -169,6 +213,8 @@ public class EntidadContext {
         }
 
         Set<String> leidas = leidasEnSesion(session);
+        Set<String> leidasPersistidas =
+                notificacionesServicioClient.listarLeidas(NotificacionesUsuarioService.usuarioId(authentication));
         List<NotificacionServicioDTO> dtos = notificacionesServicioClient.listarPorDestinatario(email, 20);
         List<NotificacionesDerivadasService.Notificacion> resultado = new ArrayList<>();
         for (NotificacionServicioDTO dto : dtos) {
@@ -178,6 +224,7 @@ public class EntidadContext {
             String id = "svc-" + dto.getId();
             String asunto = dto.getAsunto() != null && !dto.getAsunto().isBlank() ? dto.getAsunto() : "Notificación";
             String cuerpo = dto.getCuerpo() != null ? dto.getCuerpo() : "";
+            boolean leida = leidas.contains(id) || leidasPersistidas.contains(dto.getId());
             resultado.add(new NotificacionesDerivadasService.Notificacion(
                     id,
                     "servicio",
@@ -185,7 +232,7 @@ public class EntidadContext {
                     cuerpo,
                     formatoFechaServicio(dto.getFechaCreacion()),
                     null,
-                    leidas.contains(id),
+                    leida,
                     "sistema",
                     metaServicio(dto)));
         }

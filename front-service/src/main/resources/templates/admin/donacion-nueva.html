@@ -21,7 +21,9 @@
         <h1 th:text="'Registrar donación'">Administración</h1>
         <p class="admin-page-lead" th:text="'Elegí el donante que la entregó y cargá los bienes que trajo.'">Gestioná los datos del sistema.</p>
     </div>
-    <a class="btn btn-secondary" th:href="@{/admin/donaciones}" data-back="true" th:text="'Volver a donaciones'">Volver</a>
+    <a class="btn btn-secondary" th:href="@{/admin/donaciones}" data-back="true">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a donaciones
+    </a>
 </header>
 <main class="main-admin" id="contenido" tabindex="-1">
 

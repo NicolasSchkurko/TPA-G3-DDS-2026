@@ -1465,18 +1465,6 @@
     white-space: nowrap;
 }
 
-/* El título abre la donación pública en otra pestaña; conserva el look de la fila. */
-a.nombre-donacion {
-    display: block;
-    text-decoration: none;
-}
-
-a.nombre-donacion:hover,
-a.nombre-donacion:focus-visible {
-    color: var(--accent-dark);
-    text-decoration: underline;
-}
-
 .etiqueta-categoria {
     font-size: 12px;
     font-weight: 600;
