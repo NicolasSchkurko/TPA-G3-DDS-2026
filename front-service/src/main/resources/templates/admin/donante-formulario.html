@@ -309,11 +309,11 @@
     <section class="form-seccion zona-peligro" th:if="${modoPerfil == true}">
         <h2><i class="bi bi-exclamation-octagon"></i> Cuenta</h2>
         <p class="form-ayuda">
-            Si eliminás tu cuenta, se borra tu usuario y tus datos personales se anonimizan.
+            Se dan de baja los perfiles de Donante y Entidad vinculados a esta cuenta, se borra el usuario y se anonimizan los datos personales.
             El historial de donaciones se conserva sin datos que te identifiquen.
         </p>
         <form th:action="@{/perfil/donante/eliminar}" method="post"
-              data-confirm="¿Eliminar tu cuenta? Se cierra tu sesión, se borra tu usuario y tus datos se anonimizan. No se puede deshacer."
+              data-confirm="¿Eliminar tu cuenta? Se cierra tu sesión, se dan de baja tus perfiles vinculados, se borra tu usuario y tus datos se anonimizan. No se puede deshacer."
               data-confirm-title="Eliminar cuenta"
               data-confirm-ok="Eliminar cuenta"
               data-confirm-tone="danger">

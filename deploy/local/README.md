@@ -16,18 +16,19 @@ Accesos locales:
 - Front: <http://localhost:8080> o <https://localhost> (Caddy usa su CA local).
 - Keycloak: <http://localhost:8180> — usuario/clave `admin` / `admin`.
 - n8n: <http://localhost:5678>.
-- Mailpit (buzón de prueba): <http://localhost:8025>.
 - RabbitMQ: <http://localhost:15672> — `tpa` / `tpa-local`.
 - Grafana: <http://localhost:3000> — `admin` / `admin` por defecto; cambiar `GRAFANA_ADMIN_PASSWORD` en `.env`.
 - Prometheus: <http://localhost:9090>.
 
 Keycloak importa el realm `ddsi` al primer inicio. El usuario de demo es `admin@ddsi.local` / `admin`. Los datos persisten en volúmenes con sufijo `-local`. Para detener el stack sin borrar datos: `docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml --profile observability down`.
 
+El tema de acceso muestra el formulario DonaTrack y agrega el botón de Google cuando hay credenciales OAuth configuradas. Para habilitarlo, completar `GOOGLE_OAUTH_CLIENT_ID` y `GOOGLE_OAUTH_CLIENT_SECRET` en el `.env.local` de la raíz y registrar en Google como URI de redirección autorizada `http://localhost:8180/realms/ddsi/broker/google/endpoint`. Luego ejecutar `docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml up -d keycloak-google-config`. Las cuentas nuevas de Google, al no tener roles, llegan a `/cuenta/roles` para completar el perfil de Donante o Entidad.
+
 El cliente de servicio `front-registration` necesita los roles `query-users`, `view-users`, `manage-users` y `view-realm` de `realm-management` para que el front pueda consultar usuarios, consultar roles y crear cuentas en Keycloak. El realm local incluye esos permisos.
 
 n8n queda fijado en `2.50.7`. Desde la versión 1.x, n8n recomienda actualizar primero a 2.x y revisar **Settings → Migration Report** antes de pasar a 3.x. Si ya guardaste workflows o credenciales en el volumen, exportalos o hacé un backup antes de actualizar.
 
-La verificación de correo del front está habilitada. Los mensajes se envían al workflow de Notificaciones en n8n y se capturan en Mailpit, en vez de salir a correo real. En el nodo SMTP del workflow, crea una credencial con host `mailpit`, puerto `1025`, sin usuario/contraseña y sin TLS; asígnala al nodo de envío de correo.
+La verificación de correo del front está habilitada. Los mensajes se envían al workflow de Notificaciones en n8n y salen por Gmail usando la credencial SMTP guardada en el volumen de n8n (`smtp.gmail.com`). Mailpit no forma parte de este overlay.
 
 Al importar workflows protegidos con Header Auth, crea una credencial llamada `Webhook Header Auth (TPA)` con header `X-Webhook-Token` y valor `local-webhook-token-change-me`, y asignala a los nodos Webhook. El mismo token está configurado para ambos servicios que llaman a n8n en sus `.env.local`.
 

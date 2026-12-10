@@ -87,13 +87,7 @@ public class HomeController {
     public String login(@RequestParam(value = "error", required = false) String error,
                         @RequestParam(value = "logout", required = false) String logout,
                         Model model) {
-        if (error != null) {
-            model.addAttribute("error", "Usuario o contraseña inválidos.");
-        }
-        if (logout != null) {
-            model.addAttribute("msg", "Has cerrado sesión correctamente.");
-        }
-        return "login";
+        return "redirect:/oauth2/authorization/keycloak";
     }
 
     @GetMapping("/register")

@@ -1,6 +1,11 @@
 {
   "realm": "ddsi",
   "enabled": true,
+  "loginTheme": "donatrack",
+  "accountTheme": "donatrack",
+  "internationalizationEnabled": true,
+  "defaultLocale": "es",
+  "supportedLocales": ["es"],
   "registrationAllowed": true,
   "verifyEmail": false,
   "roles": {

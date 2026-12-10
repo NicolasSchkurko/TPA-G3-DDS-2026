@@ -1,13 +1,9 @@
 <!doctype html>
-<html lang="${locale}" dir="${localeDir}">
+<html lang="${locale}">
   <head>
-    <#import "theme-resources.ftl" as themeResourceTags>
     <meta charset="utf-8">
-    <#if themeResources?? && themeResources.favicons?has_content>
-      <@themeResourceTags.renderFavicons themeResources.favicons resourceUrl />
-    <#else>
-      <link rel="icon" type="${properties.favIconType!'image/svg+xml'}" href="${resourceUrl}${properties.favIcon!'/favicon.svg'}">
-    </#if>
+    <base href="${resourceUrl}/">
+    <link rel="icon" type="${properties.favIconType!'image/svg+xml'}" href="${resourceUrl}${properties.favIcon!'/favicon.svg'}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light${darkMode?then(' dark', '')}">
     <meta name="description" content="${properties.description!'The Account Console is a web-based interface for managing your account.'}">
@@ -108,9 +104,7 @@
         <link rel="stylesheet" href="${resourceUrl}/${style}">
       </#list>
     </#if>
-    <#if themeResources?? && themeResources.styles?has_content>
-      <@themeResourceTags.renderStyles themeResources.styles resourceUrl />
-    <#elseif properties.styles?has_content>
+    <#if properties.styles?has_content>
       <#list properties.styles?split(' ') as style>
         <link rel="stylesheet" href="${resourceUrl}/${style}">
       </#list>
@@ -118,11 +112,9 @@
     <#if entryScript?has_content>
       <script type="module" src="${resourceUrl}/${entryScript}"></script>
     </#if>
-    <#if themeResources?? && themeResources.scripts?has_content>
-      <@themeResourceTags.renderScripts themeResources.scripts resourceUrl "module" />
-    <#elseif properties.scripts?has_content>
+    <#if properties.scripts?has_content>
       <#list properties.scripts?split(' ') as script>
-        <script src="${resourceUrl}/${script}" type="module"></script>
+        <script type="module" src="${resourceUrl}/${script}"></script>
       </#list>
     </#if>
     <#if entryImports?has_content>
@@ -130,15 +122,16 @@
         <link rel="modulepreload" href="${resourceUrl}/${import}">
       </#list>
     </#if>
-      <link rel="stylesheet" href="${resourceUrl}/css/donatrack.css">
   </head>
-  <body data-page-id="account">
+  <body>
     <div id="app">
       <main class="container">
         <div class="keycloak__loading-container">
-          <svg class="pf-v5-c-spinner pf-m-xl" role="progressbar" aria-valuetext="Loading..." viewBox="0 0 100 100" aria-label="Contents">
-            <circle class="pf-v5-c-spinner__path" cx="50" cy="50" r="45" fill="none"></circle>
-          </svg>
+          <span class="pf-c-spinner pf-m-xl" role="progressbar" aria-valuetext="Loading&hellip;">
+            <span class="pf-c-spinner__clipper"></span>
+            <span class="pf-c-spinner__lead-ball"></span>
+            <span class="pf-c-spinner__tail-ball"></span>
+          </span>
           <div>
             <p id="loading-text">Loading the Account Console</p>
           </div>
@@ -156,7 +149,6 @@
         "resourceUrl": "${resourceUrl}",
         "logo": "${properties.logo!""}",
         "logoUrl": "${properties.logoUrl!""}",
-        "darkMode": ${darkMode?c},
         "baseUrl": "${baseUrl}",
         "locale": "${locale}",
         "referrerName": "${referrerName!""}",
@@ -165,13 +157,12 @@
           "isRegistrationEmailAsUsername": ${realm.registrationEmailAsUsername?c},
           "isEditUserNameAllowed": ${realm.editUsernameAllowed?c},
           "isInternationalizationEnabled": ${realm.isInternationalizationEnabled()?c},
-          "isLinkedAccountsEnabled": ${isLinkedAccountsEnabled?c},
+          "isLinkedAccountsEnabled": ${realm.identityFederationEnabled?c},
           "isMyResourcesEnabled": ${(realm.userManagedAccessAllowed && isAuthorizationEnabled)?c},
           "isViewOrganizationsEnabled": ${isViewOrganizationsEnabled?c},
           "deleteAccountAllowed": ${deleteAccountAllowed?c},
           "updateEmailFeatureEnabled": ${updateEmailFeatureEnabled?c},
           "updateEmailActionEnabled": ${updateEmailActionEnabled?c},
-          "isViewApplicationsEnabled": ${isViewApplicationsEnabled?c},
           "isViewGroupsEnabled": ${isViewGroupsEnabled?c},
           "isOid4VciEnabled": ${isOid4VciEnabled?c}
         },

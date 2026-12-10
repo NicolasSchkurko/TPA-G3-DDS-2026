@@ -11,6 +11,7 @@ import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.FormularioDonanteDTO;
 import ar.edu.utn.frba.ddsi.front.dto.FormularioEntidadDTO;
+import ar.edu.utn.frba.ddsi.front.dto.IdentidadDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PersonaDonanteDTO;
 import ar.edu.utn.frba.ddsi.front.services.IdentidadService;
 import ar.edu.utn.frba.ddsi.front.services.SeguimientoService;
@@ -202,61 +203,102 @@ public class ProfileController {
         }
     }
 
-    /**
-     * Baja de la propia cuenta: minimiza los datos del donante en donaciones-service
-     * (soft delete + anonimización), elimina el usuario de Keycloak y cierra la sesión.
-     */
-    @PostMapping("/perfil/donante/eliminar")
-    public String eliminarCuentaDonante(Authentication authentication,
-                                        HttpServletRequest request,
-                                        HttpServletResponse response,
-                                        RedirectAttributes flash) {
-        PersonaDonanteDTO donante = donanteActual(authentication);
-        if (donante == null) {
+    /** Baja integral de la cuenta propia y de los perfiles DONANTE/ENTIDAD vinculados. */
+    @PostMapping({"/perfil/cuenta/eliminar", "/perfil/donante/eliminar", "/perfil/entidad/eliminar"})
+    public String eliminarCuentaBeneficiario(Authentication authentication,
+                                             HttpServletRequest request,
+                                             HttpServletResponse response,
+                                             RedirectAttributes flash) {
+        if (!(authentication != null && authentication.getPrincipal() instanceof OidcUser oidc)
+                || oidc.getSubject() == null || oidc.getSubject().isBlank()) {
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje", "No pudimos identificar tu cuenta para eliminarla.");
+            return "redirect:/perfil";
+        }
+        String sub = oidc.getSubject();
+        if (hasRole(authentication, "ADMIN") || hasRole(authentication, "CHOFER")) {
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje",
+                    "Esta cuenta también tiene un rol operativo. Contactá a administración para solicitar la baja.");
             return "redirect:/perfil";
         }
 
-        // Las notificaciones se guardan por dirección de contacto: hay que anonimizarlas
-        // ANTES de minimizar el perfil (después los medios ya no existen).
+        IdentidadDTO identidad = donacionesClient.buscarIdentidadPorSub(sub);
+        if (identidad == null && oidc.getEmail() != null) {
+            identidad = donacionesClient.buscarIdentidadPorEmail(oidc.getEmail());
+        }
+        UUID idDonante = identidad != null ? identidad.getDonanteId() : null;
+        UUID idEntidad = identidad != null ? identidad.getEntidadId() : null;
+        if (idDonante == null && hasRole(authentication, "DONANTE")) {
+            idDonante = identidadService.donanteIdActual(authentication).orElse(null);
+        }
+        if (idEntidad == null && hasRole(authentication, "ENTIDAD")) {
+            idEntidad = identidadService.entidadIdActual(authentication).orElse(null);
+        }
+        if (idDonante == null && idEntidad == null) {
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje", "No encontramos un perfil de donante o entidad para dar de baja.");
+            return "redirect:/perfil";
+        }
+
+        PersonaDonanteDTO donante = idDonante != null ? donacionesClient.obtenerDonantePorId(idDonante) : null;
+        EntidadBeneficiariaDTO entidad = idEntidad != null ? donacionesClient.obtenerEntidadPorId(idEntidad) : null;
         List<String> direcciones = new ArrayList<>();
-        if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidc
-                && oidc.getEmail() != null) {
-            direcciones.add(oidc.getEmail());
-        }
-        if (donante.getCorreoElectronico() != null) {
-            direcciones.add(donante.getCorreoElectronico());
-        }
-        if (donante.getMediosDeContacto() != null) {
-            donante.getMediosDeContacto().stream()
-                    .filter(m -> m != null && m.getValor() != null && !m.getValor().isBlank())
-                    .map(m -> m.getValor())
-                    .forEach(direcciones::add);
-        }
-        notificacionesServicioClient.anonimizarDirecciones(direcciones);
-
-        try {
-            donacionesClient.eliminarDonante(donante.getId());
-        } catch (Exception e) {
-            log.error("No se pudo minimizar los datos del donante {}: {}", donante.getId(), e.getMessage());
-            flash.addFlashAttribute("error", "No se pudo eliminar la cuenta. Intentá de nuevo.");
-            return "redirect:/perfil/donante/editar";
-        }
-
-        String sub = null;
-        if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidc) {
-            sub = oidc.getSubject();
-            try {
-                keycloakRegistrationClient.eliminarUsuario(sub);
-            } catch (Exception e) {
-                // Los datos ya quedaron minimizados; no bloqueamos la baja por Keycloak.
-                log.warn("No se pudo eliminar el usuario {} de Keycloak: {}", sub, e.getMessage());
+        if (oidc.getEmail() != null) direcciones.add(oidc.getEmail());
+        if (donante != null) {
+            if (donante.getCorreoElectronico() != null) direcciones.add(donante.getCorreoElectronico());
+            if (donante.getTelefono() != null) direcciones.add(donante.getTelefono());
+            if (donante.getMediosDeContacto() != null) {
+                donante.getMediosDeContacto().stream()
+                        .filter(m -> m != null && m.getValor() != null && !m.getValor().isBlank())
+                        .map(m -> m.getValor())
+                        .forEach(direcciones::add);
             }
         }
-        log.info("Cuenta eliminada sub={} donante={} direccionesAnonimizadas={}",
-                sub, donante.getId(), direcciones.size());
+        if (entidad != null) {
+            if (entidad.correo() != null) direcciones.add(entidad.correo());
+            if (entidad.getTelefono() != null) direcciones.add(entidad.getTelefono());
+        }
+        // Se conserva el historial sin mantener direcciones personales en las notificaciones.
+        notificacionesServicioClient.anonimizarDirecciones(direcciones);
+
+        boolean falloBaja = false;
+        if (idDonante != null) {
+            try {
+                donacionesClient.eliminarDonante(idDonante);
+            } catch (Exception e) {
+                falloBaja = true;
+                log.error("No se pudo minimizar el perfil del donante {}: {}", idDonante, e.getMessage());
+            }
+        }
+        if (idEntidad != null) {
+            try {
+                donacionesClient.eliminarEntidad(idEntidad);
+            } catch (Exception e) {
+                falloBaja = true;
+                log.error("No se pudo dar de baja el perfil de entidad {}: {}", idEntidad, e.getMessage());
+            }
+        }
+        if (falloBaja) {
+            flash.addFlashAttribute("toastTipo", "error");
+            flash.addFlashAttribute("toastMensaje",
+                    "No se pudieron dar de baja todos tus perfiles. Revisá el estado e intentá de nuevo.");
+            return "redirect:/perfil";
+        }
+
+        boolean accesoEliminado = true;
+        try {
+            keycloakRegistrationClient.eliminarUsuario(sub);
+        } catch (Exception e) {
+            accesoEliminado = false;
+            log.warn("Los perfiles se dieron de baja, pero no se pudo eliminar el usuario {} de Keycloak: {}",
+                    sub, e.getMessage());
+        }
+        log.info("Cuenta eliminada sub={} donante={} entidad={} direccionesAnonimizadas={}",
+                sub, idDonante, idEntidad, direcciones.size());
 
         new SecurityContextLogoutHandler().logout(request, response, authentication);
-        return "redirect:/?cuentaEliminada=1";
+        return "redirect:/?cuentaEliminada=1" + (accesoEliminado ? "" : "&accesoPendiente=1");
     }
 
     @GetMapping("/perfil/entidad/editar")
@@ -479,6 +521,7 @@ public class ProfileController {
         return UriComponentsBuilder.fromUriString(keycloakIssuerUri + "/account/")
                 .queryParam("referrer", keycloakClientId)
                 .queryParam("referrer_uri", keycloakAccountReturnUri)
+                .fragment("/personal-info")
                 .build()
                 .encode()
                 .toUriString();
