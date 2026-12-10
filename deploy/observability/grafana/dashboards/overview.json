@@ -80,7 +80,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-        "expr": "sum(up{job=\"spring-services\"})",
+        "expr": "sum(up{application=~\".+-service\"})",
           "instant": true,
           "refId": "A"
         }
@@ -442,8 +442,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-        "expr": "up{job=\"spring-services\"}",
-        "legendFormat": "{{instance}}",
+        "expr": "up{application=~\".+-service\"}",
+        "legendFormat": "{{application}}",
           "refId": "A"
         }
       ],

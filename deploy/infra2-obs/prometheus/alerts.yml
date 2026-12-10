@@ -12,7 +12,7 @@ groups:
       - alert: ServicioCaido
         # 10m: un rebuild o una corrida de tests que reinicia los servicios no debe
         # disparar la alerta (antes eran 2m y llenaba el mail en cada build).
-        expr: up{job="spring-services", application!=""} == 0
+        expr: up{application=~".+-service"} == 0
         for: 10m
         labels:
           severity: critical
@@ -83,14 +83,14 @@ groups:
           description: "Hay conexiones pendientes o timeouts en el pool durante 5 minutos."
 
       - alert: SinMetricas
-        expr: absent(up{job="spring-services", application!=""})
+        expr: absent(up{application=~".+-service"})
         for: 5m
         labels:
           severity: critical
           equipo: infra
         annotations:
-          summary: "Prometheus no ve targets de spring-services"
-          description: "No hay series up para el job spring-services: se perdio el scrape o la configuracion."
+          summary: "Prometheus no ve targets de servicios"
+          description: "No hay series up con application=*-service: se perdio el scrape o la configuracion."
 
   - name: tpa-infra
     rules:
@@ -127,7 +127,7 @@ groups:
   - name: tpa-rabbitmq-cloudamqp
     rules:
       - alert: RabbitBacklogAlto
-        expr: tpa_rabbitmq_queue_messages_ready > 200
+        expr: tpa_rabbitmq_queue_messages_ready{queue!~".+[.]dlq"} > 200
         for: 10m
         labels:
           severity: warning
@@ -137,7 +137,7 @@ groups:
           description: "La cola {{ $labels.queue }} tiene más de 200 mensajes listos hace 10 minutos."
 
       - alert: RabbitSinConsumidores
-        expr: tpa_rabbitmq_queue_consumers == 0 and tpa_rabbitmq_queue_messages_ready > 0
+        expr: tpa_rabbitmq_queue_consumers{queue!~".+[.]dlq"} == 0 and tpa_rabbitmq_queue_messages_ready{queue!~".+[.]dlq"} > 0
         for: 10m
         labels:
           severity: critical

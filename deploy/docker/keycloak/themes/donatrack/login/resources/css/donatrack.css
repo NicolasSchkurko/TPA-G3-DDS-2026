@@ -387,6 +387,9 @@ input:-webkit-autofill:active {
   width: 100%;
 }
 
+/* Keycloak v2 usa .pf-v5-c-button en los proveedores sociales; v3 usa el link class.
+   Se cubren ambos para que el botón no herede el estilo tertiary con el SVG gigante. */
+#kc-social-providers .pf-v5-c-button,
 #kc-social-providers .pf-v5-c-login__main-footer-links-item-link {
   display: flex;
   align-items: center;
@@ -404,11 +407,14 @@ input:-webkit-autofill:active {
   text-decoration: none;
 }
 
-#kc-social-providers .pf-v5-c-login__main-footer-links-item-link svg {
+#kc-social-providers .pf-v5-c-button svg,
+#kc-social-providers .pf-v5-c-login__main-footer-links-item-link svg,
+#kc-social-providers svg.dt-google-icon {
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
-  color: #4285f4;
+  max-width: 20px;
+  max-height: 20px;
 }
 
 #kc-social-providers .dt-social-provider-name {
@@ -417,6 +423,8 @@ input:-webkit-autofill:active {
   font-weight: 600;
 }
 
+#kc-social-providers .pf-v5-c-button:hover,
+#kc-social-providers .pf-v5-c-button:focus-visible,
 #kc-social-providers .pf-v5-c-login__main-footer-links-item-link:hover,
 #kc-social-providers .pf-v5-c-login__main-footer-links-item-link:focus-visible {
   border-color: var(--dt-green);
