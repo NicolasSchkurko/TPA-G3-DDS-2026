@@ -208,7 +208,9 @@ public class CuentaRolesController {
     }
 
     private static java.util.UUID perfilPorRol(IdentidadDTO identidad, String rol) {
-        if (identidad == null || rol == null) return null;
+        if (identidad == null || rol == null) {
+            return null;
+        }
         return switch (rol) {
             case "DONANTE" -> identidad.getDonanteId();
             case "ENTIDAD" -> identidad.getEntidadId();
@@ -217,7 +219,9 @@ public class CuentaRolesController {
     }
 
     private static List<String> rolesDe(Authentication authentication) {
-        if (authentication == null) return List.of();
+        if (authentication == null) {
+            return List.of();
+        }
         return authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .filter(a -> a != null && a.startsWith("ROLE_"))

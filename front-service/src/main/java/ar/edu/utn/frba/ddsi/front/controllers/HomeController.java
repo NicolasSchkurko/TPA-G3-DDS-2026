@@ -108,7 +108,6 @@ public class HomeController {
         datosFormulario.remove("password");
         model.addAttribute("formularioRegistro", datosFormulario);
         try {
-            String role = rolParaTipoRegistro(form.get("tipoRegistro"), authentication);
             String username = form.get("username");
             String password = form.get("password");
             String email = normalizarEmail(form.get("email"));
@@ -122,6 +121,7 @@ public class HomeController {
 
             // 1) Pre-chequeo contra Keycloak: si ya existe la cuenta, no creamos nada y derivamos
             //    a "iniciá sesión y agregá el rol" desde la cuenta existente.
+            String role = rolParaTipoRegistro(form.get("tipoRegistro"), authentication);
             if (keycloakRegistrationClient.existeUsuarioConEmail(email)) {
                 log.info("Registro: el email ya tiene cuenta email={}", email);
                 model.addAttribute("aviso", "Ya existe una cuenta con ese correo. Iniciá sesión y agregá el rol "
@@ -192,7 +192,9 @@ public class HomeController {
                         // El perfil pudo quedar creado aunque la respuesta se haya perdido
                         // (por ejemplo, timeout mientras el backend geocodificaba la dirección).
                         java.util.UUID recuperado = perfilExistentePorEmail(email, role);
-                        if (recuperado == null) throw altaError;
+                        if (recuperado == null) {
+                            throw altaError;
+                        }
                         log.warn("El alta del perfil devolvió error pero el perfil ya existe ({}); se continúa",
                                 altaError.getMessage());
                         perfilId = recuperado;
@@ -278,7 +280,9 @@ public class HomeController {
                     && notificacionesServicioClient != null) {
                 boolean bienvenida = notificacionesServicioClient.enviarEmail(email,
                         "Nuevo Registro en DonaTrack", "Gracias por registrarte en DonaTrack.");
-                if (!bienvenida) log.warn("No se pudo enviar la bienvenida a {}", email);
+                if (!bienvenida) {
+                    log.warn("No se pudo enviar la bienvenida a {}", email);
+                }
             }
             if (verificacionActiva) {
                 boolean enviado = verificacionEmailService.enviar(userId, email);
@@ -308,7 +312,9 @@ public class HomeController {
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     private static String normalizarEmail(String email) {
-        if (email == null) return null;
+        if (email == null) {
+            return null;
+        }
         String normalizado = email.trim().toLowerCase();
         return EMAIL_PATTERN.matcher(normalizado).matches() ? normalizado : null;
     }
@@ -324,7 +330,9 @@ public class HomeController {
     }
 
     private static String rolParaTipoRegistro(String tipoRegistro, Authentication authentication) {
-        if (tipoRegistro == null) throw new IllegalArgumentException("Seleccioná un tipo de registro válido.");
+        if (tipoRegistro == null) {
+            throw new IllegalArgumentException("Seleccioná un tipo de registro válido.");
+        }
         return switch (tipoRegistro) {
             case "DONANTE" -> "DONANTE";
             case "ENTIDAD" -> "ENTIDAD";
@@ -365,14 +373,18 @@ public class HomeController {
     }
 
     private static String blankToNull(String value) {
-        if (value == null) return null;
+        if (value == null) {
+            return null;
+        }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
     }
 
     /** Perfil de dominio ya vinculado al email para el rol indicado, o null si no existe. */
     private static java.util.UUID perfilPorRol(IdentidadDTO identidad, String rol) {
-        if (identidad == null || rol == null) return null;
+        if (identidad == null || rol == null) {
+            return null;
+        }
         return switch (rol) {
             case "DONANTE" -> identidad.getDonanteId();
             case "ENTIDAD" -> identidad.getEntidadId();
@@ -400,7 +412,9 @@ public class HomeController {
     }
 
     private void eliminarCuentaSiCorresponde(String userId) {
-        if (userId == null) return;
+        if (userId == null) {
+            return;
+        }
         try {
             keycloakRegistrationClient.eliminarUsuario(userId);
         } catch (Exception e) {
@@ -447,9 +461,10 @@ public class HomeController {
         List<DonacionDestacadaDTO> destacadas = incentivosClient != null
                 ? incentivosClient.obtenerDonacionesDestacadas()
                 : Collections.emptyList();
-        List<EntidadBeneficiariaDTO> entidades = donacionesClient.obtenerEntidades();
         List<DonacionDTO> donaciones = donacionesClient.obtenerTodasLasDonaciones();
-        if (donaciones == null) donaciones = Collections.emptyList();
+        if (donaciones == null) {
+            donaciones = Collections.emptyList();
+        }
         Map<UUID, DonacionDTO> donacionesPorId = donaciones.stream()
                 .filter(donacion -> donacion.getId() != null)
                 .collect(Collectors.toMap(DonacionDTO::getId, donacion -> donacion, (a, b) -> a));
@@ -457,6 +472,7 @@ public class HomeController {
         model.addAttribute("esDonante", esDonante);
         model.addAttribute("destacadas", destacadas);
         model.addAttribute("galeriaEntregas", galeriaEntregas);
+        List<EntidadBeneficiariaDTO> entidades = donacionesClient.obtenerEntidades();
         model.addAttribute("destacadasMapa",
                 enriquecerDestacadasConUbicacion(destacadas, entidades, donacionesPorId));
         model.addAttribute("entregadasMapa",

@@ -20,7 +20,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
@@ -61,7 +65,9 @@ public class EntidadViewController {
     @GetMapping
     public String dashboard(Authentication authentication, HttpServletRequest request, Model model) {
         DatosPortal datos = prepararPortal(authentication, request, model);
-        if (datos == null) return "entidad/vincular-perfil";
+        if (datos == null) {
+            return "entidad/vincular-perfil";
+        }
 
         SeguimientoDTO seguimiento = datos.seguimiento();
         model.addAttribute("seguimientoJson", toJson(mapDataSeguimiento(datos.entidad(), seguimiento)));
@@ -87,7 +93,9 @@ public class EntidadViewController {
     @GetMapping("/necesidades")
     public String necesidades(Authentication authentication, HttpServletRequest request, Model model) {
         DatosPortal datos = prepararPortal(authentication, request, model);
-        if (datos == null) return "entidad/vincular-perfil";
+        if (datos == null) {
+            return "entidad/vincular-perfil";
+        }
         model.addAttribute("necesidades", datos.necesidades());
         model.addAttribute("catalogoJson", toJson(catalogoNecesidades()));
         return "entidad/necesidades";
@@ -166,7 +174,9 @@ public class EntidadViewController {
     @GetMapping("/donaciones")
     public String donaciones(Authentication authentication, HttpServletRequest request, Model model) {
         DatosPortal datos = prepararPortal(authentication, request, model);
-        if (datos == null) return "entidad/vincular-perfil";
+        if (datos == null) {
+            return "entidad/vincular-perfil";
+        }
         model.addAttribute("donaciones", datos.donaciones());
         model.addAttribute("entregas", datos.entregas());
         return "entidad/donaciones";
@@ -177,7 +187,9 @@ public class EntidadViewController {
                                   Authentication authentication, HttpServletRequest request, Model model,
                                   RedirectAttributes flash) {
         DatosPortal datos = prepararPortal(authentication, request, model);
-        if (datos == null) return "entidad/vincular-perfil";
+        if (datos == null) {
+            return "entidad/vincular-perfil";
+        }
 
         DonacionDTO donacion = datos.donaciones().stream()
                 .filter(d -> id.equals(d.getId()))
@@ -211,7 +223,9 @@ public class EntidadViewController {
                                      Authentication authentication, HttpServletRequest request,
                                      RedirectAttributes flash) {
         DatosPortal datos = prepararPortal(authentication, request, null);
-        if (datos == null) return "redirect:/entidad/vincular";
+        if (datos == null) {
+            return "redirect:/entidad/vincular";
+        }
 
         DonacionDTO donacion = datos.donaciones().stream()
                 .filter(d -> id.equals(d.getId())).findFirst().orElse(null);
@@ -262,7 +276,9 @@ public class EntidadViewController {
                                    Authentication authentication, HttpServletRequest request,
                                    RedirectAttributes flash) {
         DatosPortal datos = prepararPortal(authentication, request, null);
-        if (datos == null) return "redirect:/entidad/vincular";
+        if (datos == null) {
+            return "redirect:/entidad/vincular";
+        }
 
         DonacionDTO donacion = datos.donaciones().stream()
                 .filter(d -> id.equals(d.getId())).findFirst().orElse(null);
@@ -304,7 +320,9 @@ public class EntidadViewController {
     @GetMapping("/seguimiento")
     public String seguimiento(Authentication authentication, HttpServletRequest request, Model model) {
         DatosPortal datos = prepararPortal(authentication, request, model);
-        if (datos == null) return "entidad/vincular-perfil";
+        if (datos == null) {
+            return "entidad/vincular-perfil";
+        }
         model.addAttribute("seguimientoJson", toJson(mapDataSeguimiento(datos.entidad(), datos.seguimiento())));
         model.addAttribute("camiones", datos.seguimiento().getCamiones());
         model.addAttribute("entregasActivas", datos.seguimiento().getEntregas());
@@ -319,7 +337,9 @@ public class EntidadViewController {
                                  Authentication authentication, HttpServletRequest request,
                                  HttpSession session, Model model) {
         DatosPortal datos = prepararPortal(authentication, request, model);
-        if (datos == null) return "entidad/vincular-perfil";
+        if (datos == null) {
+            return "entidad/vincular-perfil";
+        }
         List<NotificacionesDerivadasService.Notificacion> sistema =
                 entidadContext.notificacionesServicio(request, authentication, session);
         List<NotificacionesDerivadasService.Notificacion> actividad =
@@ -458,7 +478,9 @@ public class EntidadViewController {
 
     /** Datos mínimos de las donaciones para la preview del mapa del portal de entidad. */
     private List<Map<String, Object>> donacionesVista(List<DonacionDTO> donaciones) {
-        if (donaciones == null) return List.of();
+        if (donaciones == null) {
+            return List.of();
+        }
         return donaciones.stream().map(donacion -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("id", donacion.getId());
@@ -542,7 +564,9 @@ public class EntidadViewController {
     private static Integer parseInteger(String value, String message) {
         try {
             int parsed = Integer.parseInt(value != null ? value.trim() : "");
-            if (parsed <= 0) throw new IllegalArgumentException(message);
+            if (parsed <= 0) {
+                throw new IllegalArgumentException(message);
+            }
             return parsed;
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(message);
@@ -550,7 +574,9 @@ public class EntidadViewController {
     }
 
     private static String unidadDeMedida(String value) {
-        if (value == null || value.isBlank()) return "UNIDADES";
+        if (value == null || value.isBlank()) {
+            return "UNIDADES";
+        }
         return switch (value.trim().toUpperCase()) {
             case "KILOGRAMOS", "KILOS", "KG" -> "KILOGRAMOS";
             case "LITROS", "LT" -> "LITROS";
@@ -559,7 +585,9 @@ public class EntidadViewController {
     }
 
     private static Integer parsePlazo(String value) {
-        if (value == null || value.isBlank()) return null;
+        if (value == null || value.isBlank()) {
+            return null;
+        }
         try {
             int parsed = Integer.parseInt(value.trim());
             return parsed > 0 ? parsed : null;

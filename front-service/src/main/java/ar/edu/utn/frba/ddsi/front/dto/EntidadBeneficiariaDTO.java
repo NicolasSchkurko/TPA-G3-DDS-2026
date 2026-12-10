@@ -30,7 +30,9 @@ public class EntidadBeneficiariaDTO {
     private List<NecesidadDTO> necesidades = new ArrayList<>();
 
     public List<NecesidadDTO> necesidadesActivas() {
-        if (necesidades == null) return List.of();
+        if (necesidades == null) {
+            return List.of();
+        }
         return necesidades.stream()
                 .filter(n -> (n.getActiva() == null || n.getActiva()) && n.progreso() < 100)
                 .toList();
@@ -43,7 +45,9 @@ public class EntidadBeneficiariaDTO {
 
     /** Email canónico, cayendo al alias por si la entidad viene de un alta vieja. */
     public String correo() {
-        if (email != null && !email.isBlank()) return email;
+        if (email != null && !email.isBlank()) {
+            return email;
+        }
         return correoElectronico != null && !correoElectronico.isBlank() ? correoElectronico : null;
     }
 }

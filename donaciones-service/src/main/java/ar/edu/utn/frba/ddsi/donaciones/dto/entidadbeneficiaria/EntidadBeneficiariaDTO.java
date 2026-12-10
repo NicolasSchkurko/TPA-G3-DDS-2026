@@ -99,7 +99,9 @@ public class EntidadBeneficiariaDTO {
     }
 
     public static EntidadBeneficiariaDTO from(EntidadBeneficiaria entidad) {
-        if (entidad == null) return null;
+        if (entidad == null) {
+            return null;
+        }
         EntidadBeneficiariaDTO dto = new EntidadBeneficiariaDTO();
 
         if (entidad.getPersonaJuridica() != null) {

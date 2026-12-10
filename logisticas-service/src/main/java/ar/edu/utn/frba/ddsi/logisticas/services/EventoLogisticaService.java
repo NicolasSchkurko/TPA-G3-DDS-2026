@@ -15,7 +15,7 @@ public class EventoLogisticaService {
 
   private final RepositorioEventoLogistica repoEventos;
 
-  public EventoLogisticaService(RepositorioEventoLogistica repoEventos){
+  public EventoLogisticaService(RepositorioEventoLogistica repoEventos) {
     this.repoEventos = repoEventos;
   }
 

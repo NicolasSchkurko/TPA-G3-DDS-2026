@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Mensaje {
     @Id
-    private UUID id_mensaje =UUID.randomUUID();
+    private UUID id_mensaje = UUID.randomUUID();
     @Getter
     @Column(name = "asunto", nullable = false)
     private String asunto;

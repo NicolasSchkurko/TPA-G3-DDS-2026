@@ -50,12 +50,12 @@ public class LogisticaGrpcServer {
                     public void actualizarEstadoEntrega(ActualizarEstadoEntregaRequest request,
                             StreamObserver<ActualizarEstadoEntregaResponse> observer) {
                         try {
-                            UUID id = UUID.fromString(request.getIdDonacion());
                             ActualizacionEntregaDTO actualizacion = new ActualizacionEntregaDTO();
                             actualizacion.setEstado(request.getEstado());
                             actualizacion.setFotoUrl(request.getFotoUrl().isBlank() ? null : request.getFotoUrl());
                             actualizacion.setJustificacion(request.getJustificacion().isBlank()
                                     ? null : request.getJustificacion());
+                            UUID id = UUID.fromString(request.getIdDonacion());
                             entregaService.actualizarEstado(id, actualizacion);
                             observer.onNext(ActualizarEstadoEntregaResponse.newBuilder()
                                     .setMensaje("Estado de la entrega actualizado correctamente a: " + request.getEstado())

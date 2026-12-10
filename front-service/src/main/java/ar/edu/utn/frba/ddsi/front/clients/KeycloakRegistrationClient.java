@@ -80,27 +80,31 @@ public class KeycloakRegistrationClient {
     private String crearUsuarioInterno(String username, String password, String email, String role,
                                        String firstName, String lastName,
                                        boolean passwordTemporal, boolean emailVerificado) {
-        String token = obtenerToken();
-        String nombre = firstName != null && !firstName.isBlank() ? firstName.trim() : username;
-        String apellido = lastName != null && !lastName.isBlank() ? lastName.trim() : nombre;
         Map<String, Object> nuevoUsuario = new LinkedHashMap<>();
         nuevoUsuario.put("username", username);
         nuevoUsuario.put("enabled", true);
-        if (email != null && !email.isBlank()) nuevoUsuario.put("email", email.trim().toLowerCase());
+        if (email != null && !email.isBlank()) {
+            nuevoUsuario.put("email", email.trim().toLowerCase());
+        }
         nuevoUsuario.put("emailVerified", emailVerificado);
+        String nombre = firstName != null && !firstName.isBlank() ? firstName.trim() : username;
         nuevoUsuario.put("firstName", nombre);
+        String apellido = lastName != null && !lastName.isBlank() ? lastName.trim() : nombre;
         nuevoUsuario.put("lastName", apellido);
         nuevoUsuario.put("credentials", List.of(Map.of(
                 "type", "password",
                 "value", password,
                 "temporary", passwordTemporal)));
+        String token = obtenerToken();
         // Keycloak devuelve el identificador en el header Location al responder 201.
         URI location = restClient.post().uri(adminBaseUri + "/realms/{realm}/users", realm)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(nuevoUsuario)
                 .retrieve().toBodilessEntity().getHeaders().getLocation();
-        if (location == null) throw new IllegalStateException("Keycloak no devolvió el identificador de la cuenta creada.");
+        if (location == null) {
+            throw new IllegalStateException("Keycloak no devolvió el identificador de la cuenta creada.");
+        }
         String userId = location.getPath().substring(location.getPath().lastIndexOf('/') + 1);
         try {
             asignarRoles(userId, List.of(role));
@@ -130,10 +134,14 @@ public class KeycloakRegistrationClient {
 
     /** Asigna roles de realm al usuario. Los roles que no existen se omiten con un aviso. */
     public void asignarRoles(String userId, java.util.Collection<String> roles) {
-        if (userId == null || roles == null || roles.isEmpty()) return;
+        if (userId == null || roles == null || roles.isEmpty()) {
+            return;
+        }
         String token = obtenerToken();
         for (String role : roles) {
-            if (role == null || role.isBlank()) continue;
+            if (role == null || role.isBlank()) {
+                continue;
+            }
             // Keycloak es case-sensitive: los roles de la app son MAYÚSCULAS, pero los
             // estándar (default-roles-ddsi, offline_access...) van en minúsculas.
             String normalizado = role.trim();
@@ -162,7 +170,9 @@ public class KeycloakRegistrationClient {
             List<Map<String, Object>> usuarios = usuariosConEmail(email);
             for (Map<String, Object> usuario : usuarios) {
                 Object id = usuario.get("id");
-                if (id == null) continue;
+                if (id == null) {
+                    continue;
+                }
                 roles.addAll(rolesDeUsuario(id.toString()));
             }
         } catch (RuntimeException e) {
@@ -173,7 +183,9 @@ public class KeycloakRegistrationClient {
 
     /** Roles de realm asignados a un usuario de Keycloak. */
     public java.util.Set<String> rolesDeUsuario(String userId) {
-        if (userId == null || userId.isBlank()) return java.util.Set.of();
+        if (userId == null || userId.isBlank()) {
+            return java.util.Set.of();
+        }
         String token = obtenerToken();
         java.util.Set<String> roles = new java.util.LinkedHashSet<>();
         try {
@@ -182,7 +194,9 @@ public class KeycloakRegistrationClient {
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {});
-            if (mappings == null) return roles;
+            if (mappings == null) {
+                return roles;
+            }
             for (Map<String, Object> mapping : mappings) {
                 Object name = mapping.get("name");
                 if (name != null) {
@@ -224,7 +238,9 @@ public class KeycloakRegistrationClient {
 
     /** Representación cruda de la cuenta (email, emailVerified, etc.); null si no existe. */
     public java.util.Map<String, Object> obtenerUsuario(String userId) {
-        if (userId == null || userId.isBlank()) return null;
+        if (userId == null || userId.isBlank()) {
+            return null;
+        }
         try {
             String token = obtenerToken();
             return restClient.get()
@@ -249,7 +265,9 @@ public class KeycloakRegistrationClient {
     }
 
     private List<Map<String, Object>> usuariosConEmail(String email) {
-        if (email == null || email.isBlank()) return List.of();
+        if (email == null || email.isBlank()) {
+            return List.of();
+        }
         String token = obtenerToken();
         try {
             List<Map<String, Object>> usuarios = restClient.get()
@@ -265,7 +283,9 @@ public class KeycloakRegistrationClient {
     }
 
     private List<Map<String, Object>> usuariosConUsername(String username) {
-        if (username == null || username.isBlank()) return List.of();
+        if (username == null || username.isBlank()) {
+            return List.of();
+        }
         String token = obtenerToken();
         try {
             List<Map<String, Object>> usuarios = restClient.get()
@@ -287,8 +307,9 @@ public class KeycloakRegistrationClient {
         form.add("client_secret", clientSecret);
         Map<?, ?> response = restClient.post().uri(tokenUri).contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(form).retrieve().body(Map.class);
-        if (response == null || response.get("access_token") == null)
+        if (response == null || response.get("access_token") == null) {
             throw new IllegalStateException("Keycloak no devolvió un token para registrar la cuenta.");
+        }
         return response.get("access_token").toString();
     }
 }

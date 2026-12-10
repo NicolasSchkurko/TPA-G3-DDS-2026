@@ -6,7 +6,7 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <title>Notificaciones — DonaTrack</title>
     <meta name="description" content="Avisos del sistema enviados a tu correo, teléfono o WhatsApp.">
-    <link rel="stylesheet" th:href="@{/css/entidad.css(v=16)}">
+    <link rel="stylesheet" th:href="@{/css/entidad.css(v=17)}">
 </head>
 <body class="app">
 
@@ -53,7 +53,11 @@
                  th:classappend="${n.leida() ? ' is-read' : ' is-unread'}">
             <span class="notif-dot" aria-hidden="true"></span>
             <div>
-                <h3 th:text="${n.titulo()}">Aviso</h3>
+                <h3>
+                    <a class="notif-item-link"
+                       th:href="@{/notificaciones/{id}(id=${n.id()}, filtro=${filtro})}"
+                       th:text="${n.titulo()}">Aviso</a>
+                </h3>
                 <p th:text="${n.detalle()}">Detalle</p>
                 <div class="notif-meta" th:if="${n.meta() != null}">
                     <span class="notif-meta-chip" th:text="${n.meta()}">Correo · ENVIADA</span>

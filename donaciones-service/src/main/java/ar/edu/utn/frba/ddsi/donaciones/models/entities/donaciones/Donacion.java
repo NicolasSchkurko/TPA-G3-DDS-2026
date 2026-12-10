@@ -88,7 +88,7 @@ public class Donacion {
 
     public Donacion(
         Donante donante, EntidadBeneficiaria entidad, String descripcion,
-        List<Bien> bienes, Estado estado, SubcategoriaBien subcategoria, LocalDate fechaEntrega){
+        List<Bien> bienes, Estado estado, SubcategoriaBien subcategoria, LocalDate fechaEntrega) {
         this.donante = donante;
         this.entidad = entidad;
         this.descripcion = descripcion;
@@ -99,7 +99,7 @@ public class Donacion {
         registrarAuditoriaEstado(estado, "Creación inicial");
     }
 
-    public Integer sumaCantidadBienes(){
+    public Integer sumaCantidadBienes() {
         return bienes.stream().mapToInt(Bien::getPeso).sum();
     }
 

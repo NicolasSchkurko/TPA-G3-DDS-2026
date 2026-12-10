@@ -46,7 +46,9 @@ public class EntidadContext {
 
     public UUID entidadId(HttpServletRequest request, Authentication authentication) {
         Object cached = request.getAttribute("entidad.id");
-        if (cached instanceof UUID id) return id;
+        if (cached instanceof UUID id) {
+            return id;
+        }
         UUID id = identidadService.entidadIdActual(authentication).orElse(null);
         request.setAttribute("entidad.id", id);
         return id;
@@ -55,7 +57,9 @@ public class EntidadContext {
     /** Entidad actual; null si no hay vínculo o el backend no responde. */
     public EntidadBeneficiariaDTO entidad(HttpServletRequest request, Authentication authentication) {
         Object cached = request.getAttribute("entidad.dto");
-        if (cached != null) return (EntidadBeneficiariaDTO) cached;
+        if (cached != null) {
+            return (EntidadBeneficiariaDTO) cached;
+        }
         UUID id = entidadId(request, authentication);
         EntidadBeneficiariaDTO entidad = id != null ? donacionesClient.obtenerEntidadPorId(id) : null;
         if (entidad != null) {
@@ -67,7 +71,9 @@ public class EntidadContext {
 
     public List<DonacionDTO> donaciones(HttpServletRequest request, Authentication authentication) {
         Object cached = request.getAttribute("entidad.donaciones");
-        if (cached != null) return castList(cached);
+        if (cached != null) {
+            return castList(cached);
+        }
         UUID id = entidadId(request, authentication);
         List<DonacionDTO> donaciones = id != null ? donacionesClient.obtenerDonacionesDeEntidad(id) : List.of();
         request.setAttribute("entidad.donaciones", donaciones);
@@ -76,7 +82,9 @@ public class EntidadContext {
 
     public Map<UUID, LogisticaDTOs.Bien> entregasPorDonacion(HttpServletRequest request) {
         Object cached = request.getAttribute("entidad.entregas");
-        if (cached != null) return castMap(cached);
+        if (cached != null) {
+            return castMap(cached);
+        }
         Map<UUID, LogisticaDTOs.Bien> entregas = seguimientoService.entregasPorDonacion();
         request.setAttribute("entidad.entregas", entregas);
         return entregas;
@@ -84,7 +92,9 @@ public class EntidadContext {
 
     public SeguimientoDTO seguimiento(HttpServletRequest request, Authentication authentication) {
         Object cached = request.getAttribute("entidad.seguimiento");
-        if (cached != null) return (SeguimientoDTO) cached;
+        if (cached != null) {
+            return (SeguimientoDTO) cached;
+        }
         UUID id = entidadId(request, authentication);
         SeguimientoDTO seguimiento = new SeguimientoDTO();
         seguimiento.setGeneradoEn(java.time.OffsetDateTime.now().toString());
@@ -100,7 +110,9 @@ public class EntidadContext {
                                                                                     Authentication authentication,
                                                                                     HttpSession session) {
         Object cached = request.getAttribute("entidad.notifServicio");
-        if (cached != null) return castNotificaciones(cached);
+        if (cached != null) {
+            return castNotificaciones(cached);
+        }
         List<NotificacionesDerivadasService.Notificacion> resultado = construirNotificacionesServicio(request, authentication, session);
         request.setAttribute("entidad.notifServicio", resultado);
         return resultado;
@@ -111,7 +123,9 @@ public class EntidadContext {
                                                                        Authentication authentication,
                                                                        HttpSession session) {
         Object cached = request.getAttribute("entidad.actividad");
-        if (cached != null) return castNotificaciones(cached);
+        if (cached != null) {
+            return castNotificaciones(cached);
+        }
         List<NotificacionesDerivadasService.Notificacion> resultado =
                 NotificacionesDerivadasService.derivar(donaciones(request, authentication),
                         entregasPorDonacion(request), leidasEnSesion(session));
@@ -124,7 +138,9 @@ public class EntidadContext {
                                                                             Authentication authentication,
                                                                             HttpSession session) {
         Object cached = request.getAttribute("entidad.notificaciones");
-        if (cached != null) return castNotificaciones(cached);
+        if (cached != null) {
+            return castNotificaciones(cached);
+        }
         List<NotificacionesDerivadasService.Notificacion> notificaciones = new ArrayList<>();
         notificaciones.addAll(notificacionesServicio(request, authentication, session));
         notificaciones.addAll(actividad(request, authentication, session));
@@ -148,13 +164,17 @@ public class EntidadContext {
             HttpServletRequest request, Authentication authentication, HttpSession session) {
         EntidadBeneficiariaDTO entidad = entidad(request, authentication);
         String email = entidad != null ? normalizarEmail(entidad.getEmail()) : null;
-        if (email == null) return List.of();
+        if (email == null) {
+            return List.of();
+        }
 
         Set<String> leidas = leidasEnSesion(session);
         List<NotificacionServicioDTO> dtos = notificacionesServicioClient.listarPorDestinatario(email, 20);
         List<NotificacionesDerivadasService.Notificacion> resultado = new ArrayList<>();
         for (NotificacionServicioDTO dto : dtos) {
-            if (dto.getId() == null) continue;
+            if (dto.getId() == null) {
+                continue;
+            }
             String id = "svc-" + dto.getId();
             String asunto = dto.getAsunto() != null && !dto.getAsunto().isBlank() ? dto.getAsunto() : "Notificación";
             String cuerpo = dto.getCuerpo() != null ? dto.getCuerpo() : "";
@@ -173,13 +193,17 @@ public class EntidadContext {
     }
 
     private static String normalizarEmail(String email) {
-        if (email == null) return null;
+        if (email == null) {
+            return null;
+        }
         String normalizado = email.trim().toLowerCase();
         return normalizado.isEmpty() ? null : normalizado;
     }
 
     private static String formatoFechaServicio(String isoDateTime) {
-        if (isoDateTime == null || isoDateTime.isBlank()) return null;
+        if (isoDateTime == null || isoDateTime.isBlank()) {
+            return null;
+        }
         try {
             return LocalDateTime.parse(isoDateTime).format(FECHA_SERVICIO);
         } catch (Exception e) {

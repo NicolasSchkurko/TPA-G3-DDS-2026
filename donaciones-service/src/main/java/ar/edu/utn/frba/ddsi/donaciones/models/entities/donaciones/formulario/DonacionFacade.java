@@ -15,11 +15,11 @@ import java.util.List;
 public class DonacionFacade {
     private SegmentadorDonaciones segmentador;
 
-    public DonacionFacade(SegmentadorDonaciones segmentador){
+    public DonacionFacade(SegmentadorDonaciones segmentador) {
         this.segmentador = segmentador;
     }
 
-    public List<Donacion> crearDonaciones(Formulario formulario){
+    public List<Donacion> crearDonaciones(Formulario formulario) {
         // La fecha de realización del formulario es la fechaEntrega de cada donación: sin ella el reporte a
         // incentivos sale nulo.
         List<Donacion> donaciones = segmentador.segmentar(

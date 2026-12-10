@@ -10,7 +10,11 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.time.OffsetDateTime;
@@ -53,7 +57,9 @@ public class EntidadApiController {
     /** Donaciones actuales de la entidad para refrescar etiquetas de estado del dashboard. */
     @GetMapping("/donaciones")
     public List<DonacionDTO> donaciones(Authentication authentication, HttpServletRequest request) {
-        if (entidadContext.entidad(request, authentication) == null) return List.of();
+        if (entidadContext.entidad(request, authentication) == null) {
+            return List.of();
+        }
         return entidadContext.donaciones(request, authentication);
     }
 

@@ -19,7 +19,7 @@ public class EventoLogisticaDTO {
                               String tipoEvento,
                               String referenciaId,
                               String justificacion,
-                              String payloadJson){
+                              String payloadJson) {
         this.id = id;
         this.tipoEvento = tipoEvento;
         this.referenciaId = referenciaId;

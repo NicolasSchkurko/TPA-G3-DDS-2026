@@ -38,14 +38,14 @@ public class Chofer {
     @Field(name = "fecha_baja")
     private LocalDateTime fechaBaja;
 
-    public Chofer(UUID idChofer, String nombre){
+    public Chofer(UUID idChofer, String nombre) {
         this.idChofer = idChofer;
         this.nombre = nombre;
         this.disponible = true;
         this.activo = true;
     }
 
-    public Chofer(UUID idChofer, String nombre, boolean disponible){
+    public Chofer(UUID idChofer, String nombre, boolean disponible) {
         this.idChofer = idChofer;
         this.nombre = nombre;
         this.disponible = disponible;
@@ -62,11 +62,11 @@ public class Chofer {
         this.fechaBaja = LocalDateTime.now();
     }
 
-    public void ocupado(){
+    public void ocupado() {
         this.disponible = false;
     }
 
-    public void disponible(){
+    public void disponible() {
         if (isActivo()) {
             this.disponible = true;
         }

@@ -37,7 +37,9 @@ public class SeguimientoTokenService {
     }
 
     public String generar(UUID idRuta) {
-        if (idRuta == null) return null;
+        if (idRuta == null) {
+            return null;
+        }
         try {
             byte[] iv = new byte[IV_LENGTH];
             random.nextBytes(iv);
@@ -54,10 +56,14 @@ public class SeguimientoTokenService {
     }
 
     public Optional<UUID> resolver(String token) {
-        if (token == null || token.isBlank()) return Optional.empty();
+        if (token == null || token.isBlank()) {
+            return Optional.empty();
+        }
         try {
             byte[] datos = Base64.getUrlDecoder().decode(token);
-            if (datos.length <= IV_LENGTH) return Optional.empty();
+            if (datos.length <= IV_LENGTH) {
+                return Optional.empty();
+            }
             byte[] iv = Arrays.copyOfRange(datos, 0, IV_LENGTH);
             byte[] cifrado = Arrays.copyOfRange(datos, IV_LENGTH, datos.length);
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");

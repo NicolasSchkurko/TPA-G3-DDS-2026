@@ -80,7 +80,9 @@ public class SecurityConfig {
             String sub = null;
             OidcIdToken idToken = null;
             for (GrantedAuthority authority : source) {
-                if (!(authority instanceof OidcUserAuthority oidcAuthority)) continue;
+                if (!(authority instanceof OidcUserAuthority oidcAuthority)) {
+                    continue;
+                }
                 if (idToken == null) {
                     idToken = oidcAuthority.getIdToken();
                 }
@@ -109,7 +111,9 @@ public class SecurityConfig {
                     IdentidadDTO identidad = donacionesClient.buscarIdentidadPorSub(sub);
                     if (identidad != null && identidad.getRoles() != null) {
                         for (String role : identidad.getRoles()) {
-                            if (role == null || role.isBlank()) continue;
+                            if (role == null || role.isBlank()) {
+                                continue;
+                            }
                             authorities.add(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
                         }
                     } else if (email != null) {
@@ -118,7 +122,9 @@ public class SecurityConfig {
                                 && politicaDeReclamo.puedeReclamar(porEmail.isVinculada(),
                                         politicaDeReclamo.emailVerificado(idToken))) {
                             for (String role : porEmail.getRoles()) {
-                                if (role == null || role.isBlank()) continue;
+                                if (role == null || role.isBlank()) {
+                                    continue;
+                                }
                                 authorities.add(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
                             }
                         }

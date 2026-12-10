@@ -1101,6 +1101,7 @@
 .notif-list { display: flex; flex-direction: column; gap: var(--gap-2); max-width: none; width: 100%; }
 
 .notif-item {
+    position: relative;
     display: grid;
     grid-template-columns: 12px minmax(0, 1fr) auto;
     gap: var(--gap-3);
@@ -1109,6 +1110,37 @@
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: var(--radius);
+}
+
+/* Toda la tarjeta abre el detalle; las acciones quedan por encima del overlay. */
+.notif-item-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.notif-item-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
+
+.notif-item:hover {
+    border-color: var(--accent);
+}
+
+.notif-item-link:focus-visible {
+    outline: none;
+}
+
+.notif-item-link:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.notif-item:hover .notif-item-link {
+    text-decoration: underline;
 }
 
 .notif-item > div:not(.notif-actions) {
@@ -1140,7 +1172,15 @@
 }
 .notif-item time { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--muted-2); }
 .notif-dot { margin-top: 7px; }
-.notif-actions { display: flex; gap: var(--gap-2); flex-wrap: wrap; justify-content: flex-end; align-self: start; }
+.notif-actions {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: var(--gap-2);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-self: start;
+}
 
 .notif-sections {
     display: flex;

@@ -13,11 +13,21 @@ public class GestorCamiones {
         // Null significa "no vino en el request": se conserva el chofer asignado. Desvincular
         // es una operación explícita (resetearCamion/eliminarChofer), no un efecto de mandar
         // solo la disponibilidad o la capacidad.
-        if (nuevoChofer != null) camionExistente.setChofer(nuevoChofer);
-        if (capacidadVolumen != null) camionExistente.setCapacidadVolumen(capacidadVolumen);
-        if (altura != null) camionExistente.setAltura(altura);
-        if (capacidadCarga != null) camionExistente.setCapacidadCarga(capacidadCarga);
-        if (disponible != null) camionExistente.setDisponible(disponible);
+        if (nuevoChofer != null) {
+            camionExistente.setChofer(nuevoChofer);
+        }
+        if (capacidadVolumen != null) {
+            camionExistente.setCapacidadVolumen(capacidadVolumen);
+        }
+        if (altura != null) {
+            camionExistente.setAltura(altura);
+        }
+        if (capacidadCarga != null) {
+            camionExistente.setCapacidadCarga(capacidadCarga);
+        }
+        if (disponible != null) {
+            camionExistente.setDisponible(disponible);
+        }
 
         return camionExistente;
     }

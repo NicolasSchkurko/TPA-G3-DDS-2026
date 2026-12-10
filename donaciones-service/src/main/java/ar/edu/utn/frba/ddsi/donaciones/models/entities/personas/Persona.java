@@ -55,7 +55,7 @@ public abstract class Persona {
         }
     }
 
-    public String getNombreDeUsuario(){
+    public String getNombreDeUsuario() {
       return "";
     };
 }

@@ -32,7 +32,7 @@ public class DireccionDTO {
                         String departamento,
                         String ciudad,
                         String provincia,
-                        String pais){
+                        String pais) {
         this(idEntidad, calleUno, calleDos, altura, piso, departamento,
                 ciudad, provincia, pais, null, null);
     }
@@ -47,7 +47,7 @@ public class DireccionDTO {
                         String provincia,
                         String pais,
                         Double latitud,
-                        Double longitud){
+                        Double longitud) {
         this.idEntidad = idEntidad;
         this.calleUno = calleUno;
         this.calleDos = calleDos;
@@ -62,7 +62,9 @@ public class DireccionDTO {
     }
 
     public DireccionDTO aplicar(Entidad entidad) {
-        if (entidad == null || entidad.getDireccionDestino() == null) return null;
+        if (entidad == null || entidad.getDireccionDestino() == null) {
+            return null;
+        }
 
         this.idEntidad = entidad.getIdEntidadBeneficiaria();
         Direccion direccion = entidad.getDireccionDestino();

@@ -25,7 +25,7 @@ public class SubcategoriaBien {
     @JoinColumn(name = "categoria_id")
     private CategoriaBien categoria;
 
-    public SubcategoriaBien(String nombre, CategoriaBien categoria){
+    public SubcategoriaBien(String nombre, CategoriaBien categoria) {
         this.nombre = nombre;
         this.categoria = categoria;
     }

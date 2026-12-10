@@ -82,9 +82,15 @@ public class GlobalViewAdvice {
     /** true si la verificación está prendida y la persona logueada todavía no verificó su correo. */
     @ModelAttribute("emailSinVerificar")
     public boolean emailSinVerificar(Authentication authentication, HttpSession session) {
-        if (!politicaDeReclamo.isVerificacionHabilitada()) return false;
-        if (Boolean.TRUE.equals(session.getAttribute("emailVerificadoEnSesion"))) return false;
-        if (authentication == null || !(authentication.getPrincipal() instanceof OidcUser usuario)) return false;
+        if (!politicaDeReclamo.isVerificacionHabilitada()) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(session.getAttribute("emailVerificadoEnSesion"))) {
+            return false;
+        }
+        if (authentication == null || !(authentication.getPrincipal() instanceof OidcUser usuario)) {
+            return false;
+        }
         return !Boolean.TRUE.equals(usuario.getEmailVerified());
     }
 
@@ -114,7 +120,9 @@ public class GlobalViewAdvice {
     }
 
     private static boolean usarBandejaEntidad(HttpSession session, Authentication authentication, HttpServletRequest request) {
-        if (!rolesDe(authentication).contains("ENTIDAD")) return false;
+        if (!rolesDe(authentication).contains("ENTIDAD")) {
+            return false;
+        }
         String uri = request.getRequestURI() != null ? request.getRequestURI() : "";
         String rol = rolActivoStatico(session, authentication);
         return uri.startsWith("/entidad") || "ENTIDAD".equals(rol);
@@ -129,7 +137,9 @@ public class GlobalViewAdvice {
     }
 
     private static List<String> rolesDe(Authentication authentication) {
-        if (authentication == null) return List.of();
+        if (authentication == null) {
+            return List.of();
+        }
         Set<String> roles = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .filter(a -> a != null && a.startsWith("ROLE_"))

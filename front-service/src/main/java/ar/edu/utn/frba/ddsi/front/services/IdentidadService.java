@@ -143,7 +143,9 @@ public class IdentidadService {
     }
 
     private static UUID idDe(IdentidadDTO identidad, String rol) {
-        if (identidad == null || rol == null) return null;
+        if (identidad == null || rol == null) {
+            return null;
+        }
         return switch (rol.toUpperCase()) {
             case "ENTIDAD" -> identidad.getEntidadId();
             case "DONANTE" -> identidad.getDonanteId();

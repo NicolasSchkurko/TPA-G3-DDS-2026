@@ -47,8 +47,12 @@ public class ChoferDashboardDTO {
     }
 
     public String getPatente() {
-        if (camion != null && camion.getPatente() != null) return camion.getPatente();
-        if (rutaActiva != null) return rutaActiva.patente();
+        if (camion != null && camion.getPatente() != null) {
+            return camion.getPatente();
+        }
+        if (rutaActiva != null) {
+            return rutaActiva.patente();
+        }
         return "Sin asignar";
     }
 

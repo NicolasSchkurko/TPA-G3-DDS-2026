@@ -565,7 +565,9 @@ public class DonacionesClient {
     }
 
     private static UUID extraerUuid(String body) {
-        if (body == null || body.isBlank()) return null;
+        if (body == null || body.isBlank()) {
+            return null;
+        }
         try {
             var node = new com.fasterxml.jackson.databind.ObjectMapper().readTree(body);
             if (node.hasNonNull("id")) {

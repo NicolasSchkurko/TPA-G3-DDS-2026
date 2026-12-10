@@ -3,6 +3,11 @@
 Son **descartables** y solo sirven para el entorno local y la demo de vm1. No
 usar en producción. Si se filtraron, se regeneran: no hay que preservarlos.
 
+Estos archivos **no se versionan**. Después de clonar el repo, ejecutá
+`./certs/generate-grpc-dev-certs.sh` antes del primer `docker compose up`.
+En vm1 viven en `/home/ubuntu/tpa-app/certs/grpc-dev` y el rsync de
+`deploy.sh` los excluye para no borrarlos.
+
 ## Qué usa cada archivo
 
 | Archivo | Uso |
@@ -28,7 +33,7 @@ contenedores que montan los archivos (los bind mounts conservan el inodo viejo):
 
 ```bash
 # Local
-docker compose -f docker-compose.yml -f docker-compose-local.yml up -d --force-recreate \
+docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml up -d --force-recreate \
   grpc-proxy front-service donaciones-service logisticas-service
 
 # vm1 (después de copiar certs/grpc-dev)

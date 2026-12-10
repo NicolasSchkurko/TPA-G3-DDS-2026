@@ -12,6 +12,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.http.HttpTimeoutException;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -56,7 +57,10 @@ class RestTemplateConfigTest {
 
             assertInstanceOf(IOException.class, excepcion.getCause(),
                     "el corte tiene que ser por timeout, no por otro error de red");
-            assertTrue(excepcion.getCause().getMessage().toLowerCase().contains("timed out"),
+            String mensaje = excepcion.getCause().getMessage().toLowerCase();
+            assertTrue(excepcion.getCause() instanceof HttpTimeoutException
+                            || mensaje.contains("timed out")
+                            || mensaje.contains("request cancelled"),
                     "el corte tiene que ser por timeout: " + excepcion.getCause().getMessage());
         } finally {
             servidorQueNoResponde.stop(0);

@@ -49,11 +49,11 @@ public class Direccion {
     @Field(name = "longitud")
     private Double longitud;
 
-    public Direccion(String calle1, String calle2, Integer altura, Integer piso, String departamento, String nombreCiudad, String nombreProvincia, String nombrePais){
+    public Direccion(String calle1, String calle2, Integer altura, Integer piso, String departamento, String nombreCiudad, String nombreProvincia, String nombrePais) {
         this(calle1, calle2, altura, piso, departamento, nombreCiudad, nombreProvincia, nombrePais, null, null);
     }
 
-    public Direccion(String calle1, String calle2, Integer altura, Integer piso, String departamento, String nombreCiudad, String nombreProvincia, String nombrePais, Double latitud, Double longitud){
+    public Direccion(String calle1, String calle2, Integer altura, Integer piso, String departamento, String nombreCiudad, String nombreProvincia, String nombrePais, Double latitud, Double longitud) {
         this.idDireccion = UUID.randomUUID();
         this.calle1 = calle1;
         this.calle2 = calle2;

@@ -37,8 +37,12 @@ public abstract class MedioDeContacto {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof MedioDeContacto that)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof MedioDeContacto that)) {
+            return false;
+        }
         String thisTipo = getTipo();
         String thatTipo = that.getTipo();
         String thisValor = getValor();

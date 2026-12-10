@@ -125,12 +125,16 @@ public class NotificadorService {
     /** Anonimiza la dirección de contacto de las notificaciones de un usuario dado de baja. Devuelve la cantidad
      * de filas actualizadas. No borra registros. */
     public int anonimizarDirecciones(Collection<String> direcciones) {
-        if (direcciones == null) return 0;
+        if (direcciones == null) {
+            return 0;
+        }
         Set<String> normalizadas = direcciones.stream()
                 .filter(d -> d != null && !d.isBlank())
                 .map(d -> d.trim().toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
-        if (normalizadas.isEmpty()) return 0;
+        if (normalizadas.isEmpty()) {
+            return 0;
+        }
         int actualizadas = repositorioNotificaciones.anonimizarPorDirecciones(normalizadas, "eliminado");
         log.info("Notificaciones anonimizadas para {} dirección(es): {} fila(s)", normalizadas.size(), actualizadas);
         return actualizadas;

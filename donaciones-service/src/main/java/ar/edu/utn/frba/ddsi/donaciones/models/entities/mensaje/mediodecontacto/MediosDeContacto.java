@@ -50,7 +50,9 @@ public class MediosDeContacto {
     }
 
     public void eliminarMedioDeContacto(MedioDeContacto medioDeContacto) {
-        if (medioDeContacto == null) return;
+        if (medioDeContacto == null) {
+            return;
+        }
         // Si se borra el predeterminado, hay que promover otro ANTES de sacarlo de la lista: listaMediosDeContacto
         // tiene orphanRemoval=true, así que Hibernate borra la fila en el flush, y medioDeContactoPredeterminado
         // (que no es dueño de la relación) quedaba apuntando a un id inexistente.

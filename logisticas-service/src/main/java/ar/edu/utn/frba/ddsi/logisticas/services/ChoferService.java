@@ -54,7 +54,7 @@ public class ChoferService {
     gestorChoferes.darDeBaja(id);
   }
 
-  public String cambiarDisponibilidad(UUID id, Map<String, Boolean> body){
+  public String cambiarDisponibilidad(UUID id, Map<String, Boolean> body) {
     if (body == null || !body.containsKey("disponible") || body.get("disponible") == null) {
       throw new IllegalArgumentException("El campo 'disponible' es obligatorio.");
     }

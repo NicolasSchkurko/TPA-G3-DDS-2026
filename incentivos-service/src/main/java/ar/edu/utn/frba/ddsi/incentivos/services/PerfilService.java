@@ -585,9 +585,13 @@ public class PerfilService {
      * Idempotente: si el donante no existe o está inactivo, no falla. */
     @Transactional
     public void actualizarPerfilPorModificacionDeDonante(UUID idUsuario, PerfilDonanteDTO dto) {
-        if (idUsuario == null || dto == null) return;
+        if (idUsuario == null || dto == null) {
+            return;
+        }
         Optional<Perfil> opt = repositorioPerfiles.findById(idUsuario);
-        if (opt.isEmpty() || !opt.get().isActivo()) return;
+        if (opt.isEmpty() || !opt.get().isActivo()) {
+            return;
+        }
 
         Perfil perfil = opt.get();
         if (dto.getNombreUsuario() != null && !dto.getNombreUsuario().isBlank()) {

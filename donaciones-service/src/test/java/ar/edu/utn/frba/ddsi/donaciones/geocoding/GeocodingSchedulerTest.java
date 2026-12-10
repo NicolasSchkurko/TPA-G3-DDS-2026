@@ -52,6 +52,24 @@ class GeocodingSchedulerTest {
     }
 
     @Test
+    @DisplayName("Las entidades usan el respaldo de Nominatim antes que el resto")
+    void entidadesUsanRespaldo() {
+        Direccion entidad = direccion("Diego Pombo 4456");
+        when(gestor.buscarPendientesDeEntidades(any(), anyInt(), anyInt()))
+                .thenReturn(List.of(entidad))
+                .thenReturn(List.of());
+        when(gestor.completarCoordenadasConRespaldo(List.of(entidad))).thenReturn(true);
+        when(gestor.buscarPendientes(any(), anyInt(), anyInt())).thenReturn(List.of());
+
+        scheduler(100).geocodificarPendientes();
+
+        verify(gestor).completarCoordenadasConRespaldo(List.of(entidad));
+        verify(gestor).guardarResultados(List.of(entidad), true);
+        verify(gestor, times(2)).buscarPendientesDeEntidades(any(), anyInt(), anyInt());
+        verify(gestor).buscarPendientes(any(), anyInt(), anyInt());
+    }
+
+    @Test
     @DisplayName("Si Georef cae, guarda lo resuelto y corta: no sigue con el resto de los pendientes")
     void cortaSiGeorefFalla() {
         Direccion una = direccion("Av. Medrano");
@@ -88,7 +106,8 @@ class GeocodingSchedulerTest {
         apagado.geocodificarPendientes();
 
         verify(gestor, never()).buscarPendientes(any(), anyInt(), anyInt());
-        verify(gestor, never()).completarCoordenadas(anyList());
+        verify(gestor, never()).buscarPendientesDeEntidades(any(), anyInt(), anyInt());
+        verify(gestor, never()).completarCoordenadasConRespaldo(anyList());
     }
 
     @Test
@@ -99,6 +118,7 @@ class GeocodingSchedulerTest {
         scheduler(100).geocodificarPendientes();
 
         verify(gestor, never()).buscarPendientes(any(), anyInt(), anyInt());
+        verify(gestor, never()).buscarPendientesDeEntidades(any(), anyInt(), anyInt());
     }
 
     @Test

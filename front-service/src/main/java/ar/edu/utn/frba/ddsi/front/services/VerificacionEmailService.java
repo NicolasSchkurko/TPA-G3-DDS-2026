@@ -31,7 +31,9 @@ public class VerificacionEmailService {
 
     /** Envía el mail de verificación. Devuelve true si notificaciones aceptó el pedido. */
     public boolean enviar(String userId, String email) {
-        if (userId == null || email == null) return false;
+        if (userId == null || email == null) {
+            return false;
+        }
         String link = linkDeVerificacion(userId);
         String asunto = "DonaTrack · Verificá tu correo electrónico";
         String cuerpo = """

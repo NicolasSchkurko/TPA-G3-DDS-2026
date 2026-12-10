@@ -77,13 +77,19 @@ public class VerificacionController {
         try {
             String email = cuenta != null && cuenta.get("email") != null
                     ? cuenta.get("email").toString() : null;
-            if (email == null || email.isBlank()) return;
+            if (email == null || email.isBlank()) {
+                return;
+            }
             boolean esDonante = keycloakRegistrationClient.rolesDeUsuario(userId).stream()
                     .anyMatch(rol -> "DONANTE".equalsIgnoreCase(rol));
-            if (!esDonante) return;
+            if (!esDonante) {
+                return;
+            }
             boolean enviada = notificacionesServicioClient.enviarEmail(email,
                     "Nuevo Registro en DonaTrack", "Gracias por registrarte en DonaTrack.");
-            if (!enviada) log.warn("No se pudo enviar la bienvenida a {}", email);
+            if (!enviada) {
+                log.warn("No se pudo enviar la bienvenida a {}", email);
+            }
         } catch (Exception e) {
             log.warn("No se pudo enviar la bienvenida para {}: {}", userId, e.getMessage());
         }

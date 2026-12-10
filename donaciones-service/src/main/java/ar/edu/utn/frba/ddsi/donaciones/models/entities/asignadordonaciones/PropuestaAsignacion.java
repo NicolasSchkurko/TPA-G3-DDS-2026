@@ -53,8 +53,12 @@ public class PropuestaAsignacion {
   // La identidad sigue dada estrictamente por la combinación de Entidad y Necesidad
   @Override
   public boolean equals(Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
+    if (this == o) {
+        return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+        return false;
+    }
     PropuestaAsignacion that = (PropuestaAsignacion) o;
     return entidad.equals(that.entidad) && necesidad.equals(that.necesidad);
   }

@@ -69,6 +69,28 @@ public class GeocodingScheduler {
         int restantes = maxPorCorrida;
         int procesadas = 0;
 
+        // 1) Entidades primero: son domicilios públicos y pueden usar el respaldo de Nominatim.
+        while (restantes > 0) {
+            int tamano = Math.min(TAMANO_LOTE, restantes);
+            List<Direccion> lote = gestorGeoref.buscarPendientesDeEntidades(limite, intentosMaximos, tamano);
+
+            if (lote.isEmpty()) {
+                break;
+            }
+
+            boolean georefOk = gestorGeoref.completarCoordenadasConRespaldo(lote);
+            gestorGeoref.guardarResultados(lote, georefOk);
+            procesadas += lote.size();
+            restantes -= lote.size();
+
+            if (!georefOk) {
+                log.warn("Cron de geocoding interrumpido por fallo de Georef tras {} direcciones",
+                        procesadas);
+                return;
+            }
+        }
+
+        // 2) Resto (donantes): solo Georef, nunca se envían domicilios personales a Nominatim.
         while (restantes > 0) {
             int tamano = Math.min(TAMANO_LOTE, restantes);
             List<Direccion> lote = gestorGeoref.buscarPendientes(limite, intentosMaximos, tamano);
@@ -82,14 +104,13 @@ public class GeocodingScheduler {
             boolean georefOk = gestorGeoref.completarCoordenadas(lote);
             gestorGeoref.guardarResultados(lote, georefOk);
             procesadas += lote.size();
+            restantes -= lote.size();
 
             if (!georefOk) {
                 log.warn("Cron de geocoding interrumpido por fallo de Georef tras {} direcciones",
                         procesadas);
                 return;
             }
-
-            restantes -= lote.size();
         }
 
         if (procesadas > 0) {

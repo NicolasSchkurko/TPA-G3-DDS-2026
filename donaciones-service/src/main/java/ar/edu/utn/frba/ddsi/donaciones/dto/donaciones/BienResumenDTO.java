@@ -1,6 +1,11 @@
 package ar.edu.utn.frba.ddsi.donaciones.dto.donaciones;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.*;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.Bien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.BienConEstado;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.BienPerecedero;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.CategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.SubcategoriaBien;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.UnidadDeMedida;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -65,15 +70,21 @@ public class BienResumenDTO {
   }
 
   public static BienResumenDTO from(Bien bien) {
-    if (bien == null) return null;
+    if (bien == null) {
+        return null;
+    }
     BienResumenDTO dto = new BienResumenDTO();
     dto.setDescripcion(bien.getDescripcion());
     if (bien.getSubcategoria() != null) {
       dto.setSubcategoria(bien.getSubcategoria().getNombre());
-      if (bien.getSubcategoria().getCategoria() != null) dto.setCategoria(bien.getSubcategoria().getCategoria().getNombre());
+      if (bien.getSubcategoria().getCategoria() != null) {
+          dto.setCategoria(bien.getSubcategoria().getCategoria().getNombre());
+      }
     }
     dto.setCantidad(bien.getPeso());
-    if (bien.getUnidadUtilizada() != null) dto.setUnidadDeMedida(bien.getUnidadUtilizada().name());
+    if (bien.getUnidadUtilizada() != null) {
+        dto.setUnidadDeMedida(bien.getUnidadUtilizada().name());
+    }
 
     if (bien instanceof BienConEstado bce) {
       dto.setTipoBien("CON_ESTADO");

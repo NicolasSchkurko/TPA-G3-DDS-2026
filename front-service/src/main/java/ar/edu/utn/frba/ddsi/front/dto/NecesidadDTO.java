@@ -28,8 +28,12 @@ public class NecesidadDTO {
 
     /** Bienes recibidos/asignados que cuentan para el progreso de la necesidad. */
     public int bienesRecibidos() {
-        if (cantidadRecibida != null) return cantidadRecibida;
-        if (donaciones == null) return 0;
+        if (cantidadRecibida != null) {
+            return cantidadRecibida;
+        }
+        if (donaciones == null) {
+            return 0;
+        }
         return donaciones.stream()
                 .filter(d -> d != null && d.getCantidadTotalBienes() != null)
                 .filter(d -> estadoCuenta(d.getEstado()))
@@ -38,12 +42,16 @@ public class NecesidadDTO {
     }
 
     public int progreso() {
-        if (cantidadObjetivo == null || cantidadObjetivo <= 0) return 0;
+        if (cantidadObjetivo == null || cantidadObjetivo <= 0) {
+            return 0;
+        }
         return (int) Math.min(100, Math.round(bienesRecibidos() * 100.0 / cantidadObjetivo));
     }
 
     private static boolean estadoCuenta(String estado) {
-        if (estado == null) return false;
+        if (estado == null) {
+            return false;
+        }
         return switch (estado.toUpperCase()) {
             case "ASIGNADO", "EN_TRASLADO", "ENTREGADO" -> true;
             default -> false;

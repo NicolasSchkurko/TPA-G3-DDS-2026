@@ -103,7 +103,9 @@ public class DonacionDTO {
 
     /** Clase de chip de Bootstrap-like usada por las cards del portal de entidad. */
     public String claseChip() {
-        if (estado == null || estado.isBlank()) return "chip-info";
+        if (estado == null || estado.isBlank()) {
+            return "chip-info";
+        }
         return switch (estado.toUpperCase()) {
             case "ENTREGADO" -> "chip-success";
             case "EN_TRASLADO" -> "chip-warning";

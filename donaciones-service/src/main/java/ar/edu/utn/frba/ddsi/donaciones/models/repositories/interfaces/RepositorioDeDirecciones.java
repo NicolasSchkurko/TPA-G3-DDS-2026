@@ -29,6 +29,23 @@ public interface RepositorioDeDirecciones extends JpaRepository<Direccion, UUID>
             @Param("intentosMaximos") int intentosMaximos,
             Pageable pageable);
 
+    /** Direcciones de entidades beneficiarias pendientes. Son domicilios públicos: los únicos que
+     * pueden enviarse al respaldo de Nominatim. */
+    @Query("""
+            select d from Direccion d
+            where (d.latitud is null or d.longitud is null)
+              and d.calleUno is not null
+              and d.calleUno <> ''
+              and d.intentosGeocoding < :intentosMaximos
+              and (d.ultimoIntentoGeocoding is null or d.ultimoIntentoGeocoding < :limite)
+              and exists (select e.id from EntidadBeneficiaria e where e.direccion = d)
+            order by d.id
+            """)
+    List<Direccion> buscarPendientesGeocodingDeEntidades(
+            @Param("limite") LocalDateTime limite,
+            @Param("intentosMaximos") int intentosMaximos,
+            Pageable pageable);
+
     /** Relee las direcciones con lock de escritura antes de aplicar resultados de Georef. Evita pisar
      * coordenadas que otra instancia haya guardado mientras esta esperaba la respuesta HTTP. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

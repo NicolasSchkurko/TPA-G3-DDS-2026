@@ -1,7 +1,7 @@
 # ==========================
 # Etapa 1: Build de Maven
 # ==========================
-FROM maven:3.9.6-eclipse-temurin-21 AS builder
+FROM maven:3.9.11-eclipse-temurin-21 AS builder
 WORKDIR /app
 
 ARG SERVICE_NAME=front-service
@@ -14,7 +14,7 @@ RUN mvn -B -ntp package -pl ${SERVICE_NAME} -am -DskipTests
 # ==========================
 # Etapa 2: Imagen final (solo el JAR)
 # ==========================
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21.0.13.1_2-jre-noble
 
 LABEL maintainer="DDSI Project"
 LABEL description="Front Service - Spring Boot Thymeleaf Web Service"
@@ -27,6 +27,7 @@ COPY --from=builder /app/${SERVICE_NAME}/target/${SERVICE_NAME}-*.jar app.jar
 
 # curl para el healthcheck de Docker contra /actuator/health/readiness.
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 

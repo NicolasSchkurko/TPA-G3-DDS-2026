@@ -37,14 +37,28 @@ public class RolController {
     }
 
     private static String sanitizarNext(String next) {
-        if (next == null) return null;
+        if (next == null) {
+            return null;
+        }
         String valor = next.trim();
-        if (valor.isEmpty()) return null;
-        if (!valor.startsWith("/")) return null;
-        if (valor.startsWith("//")) return null;
-        if (valor.contains("//")) return null;
-        if (valor.contains("\\")) return null;
-        if (valor.contains(":")) return null;
+        if (valor.isEmpty()) {
+            return null;
+        }
+        if (!valor.startsWith("/")) {
+            return null;
+        }
+        if (valor.startsWith("//")) {
+            return null;
+        }
+        if (valor.contains("//")) {
+            return null;
+        }
+        if (valor.contains("\\")) {
+            return null;
+        }
+        if (valor.contains(":")) {
+            return null;
+        }
         return valor;
     }
 
@@ -56,7 +70,9 @@ public class RolController {
     }
 
     private static boolean tieneRol(Authentication authentication, String rol) {
-        if (authentication == null) return false;
+        if (authentication == null) {
+            return false;
+        }
         Set<String> roles = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());

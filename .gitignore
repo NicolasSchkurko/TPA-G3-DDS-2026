@@ -79,18 +79,9 @@ scripts/ui-audit/node_modules/
 scripts/ui-audit/playwright-report/
 scripts/ui-audit/test-results/
 
-# Certificados de desarrollo usados por Docker Compose. Se versionan los certificados
-# y claves de servicio/proxy; la clave privada de la CA y los temporales no.
-/certs/grpc-dev/*
-!/certs/grpc-dev/ca.crt
-!/certs/grpc-dev/donaciones-server.crt
-!/certs/grpc-dev/donaciones-server.key
-!/certs/grpc-dev/front-client.crt
-!/certs/grpc-dev/front-client.key
-!/certs/grpc-dev/logisticas-server.crt
-!/certs/grpc-dev/logisticas-server.key
-!/certs/grpc-dev/grpc-proxy.crt
-!/certs/grpc-dev/grpc-proxy.key
+# Certificados gRPC de desarrollo: se generan localmente y no se versionan.
+# Después de clonar: ./certs/generate-grpc-dev-certs.sh
+/certs/grpc-dev/
 
 # Compose de infraestructura local
 # overlay de desarrollo local (versionado para que un clon fresco pueda correrlo)

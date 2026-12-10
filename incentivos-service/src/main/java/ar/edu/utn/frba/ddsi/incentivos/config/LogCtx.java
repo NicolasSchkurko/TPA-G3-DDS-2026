@@ -20,8 +20,12 @@ public final class LogCtx implements AutoCloseable {
         for (int i = 0; i + 1 < pares.length; i += 2) {
             Object clave = pares[i];
             Object valor = pares[i + 1];
-            if (clave == null || valor == null) continue;
-            if (!sb.isEmpty()) sb.append(' ');
+            if (clave == null || valor == null) {
+                continue;
+            }
+            if (!sb.isEmpty()) {
+                sb.append(' ');
+            }
             sb.append(clave).append('=').append(valor);
         }
         MDC.put(CLAVE, sb.toString());

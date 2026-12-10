@@ -57,7 +57,7 @@ public class GestorCatalogoUbicaciones {
 
         Optional<Entidad> yaExistente = repoEntidades.findById(idEntidad);
         if (yaExistente.isPresent()) {
-            return yaExistente.get();
+            return refrescarCoordenadas(yaExistente.get(), dto);
         }
 
         Direccion direccion = resolverDireccion(dto);
@@ -71,6 +71,21 @@ public class GestorCatalogoUbicaciones {
                             "La entidad " + idEntidad + " no se pudo resolver tras una carrera",
                             carrera));
         }
+    }
+
+    /** Completa coordenadas que llegaron después del alta (por ejemplo, tras un backfill de geocoding)
+     * para que las próximas rutas no hereden una dirección sin ubicar. */
+    private Entidad refrescarCoordenadas(Entidad entidad, DireccionDTO dto) {
+        Direccion direccion = entidad.getDireccionDestino();
+        if (direccion == null || dto.getLatitud() == null || dto.getLongitud() == null
+                || (direccion.getLatitud() != null && direccion.getLongitud() != null)) {
+            return entidad;
+        }
+
+        direccion.setLatitud(dto.getLatitud());
+        direccion.setLongitud(dto.getLongitud());
+        repoDirecciones.save(direccion);
+        return repoEntidades.save(entidad);
     }
 
     private Direccion resolverDireccion(DireccionDTO dto) {

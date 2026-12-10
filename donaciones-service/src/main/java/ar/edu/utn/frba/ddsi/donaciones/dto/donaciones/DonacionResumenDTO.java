@@ -26,7 +26,9 @@ public class DonacionResumenDTO {
   private List<String> imagenes = new ArrayList<>();
 
   public static DonacionResumenDTO from(Donacion donacion) {
-    if (donacion == null) return null;
+    if (donacion == null) {
+        return null;
+    }
     DonacionResumenDTO dto = new DonacionResumenDTO();
     dto.setId(donacion.getId());
     dto.setIdEntidad(donacion.getEntidad() != null ? donacion.getEntidad().getId() : null);

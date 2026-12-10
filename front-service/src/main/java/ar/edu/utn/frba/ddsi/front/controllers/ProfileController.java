@@ -165,16 +165,24 @@ public class ProfileController {
     @GetMapping("/perfil/editar")
     public String editar(Authentication authentication, HttpSession session) {
         PerfilActual actual = resolverPerfil(authentication, session);
-        if (actual.donante() != null) return "redirect:/perfil/donante/editar";
-        if (actual.entidad() != null) return "redirect:/perfil/entidad/editar";
-        if (actual.chofer() != null) return "redirect:/perfil/chofer/editar";
+        if (actual.donante() != null) {
+            return "redirect:/perfil/donante/editar";
+        }
+        if (actual.entidad() != null) {
+            return "redirect:/perfil/entidad/editar";
+        }
+        if (actual.chofer() != null) {
+            return "redirect:/perfil/chofer/editar";
+        }
         return "redirect:/perfil";
     }
 
     @GetMapping("/perfil/donante/editar")
     public String editarDonante(Authentication authentication, Model model) {
         PersonaDonanteDTO donante = donanteActual(authentication);
-        if (donante == null) return "redirect:/perfil";
+        if (donante == null) {
+            return "redirect:/perfil";
+        }
         prepararFormularioDonante(donante, model);
         return "admin/donante-formulario";
     }
@@ -184,7 +192,9 @@ public class ProfileController {
                                  Authentication authentication, Model model,
                                  RedirectAttributes flash) {
         PersonaDonanteDTO donante = donanteActual(authentication);
-        if (donante == null) return "redirect:/perfil";
+        if (donante == null) {
+            return "redirect:/perfil";
+        }
         // El tipo de persona no se puede cambiar desde "editar mi perfil".
         formulario.setTipoPersona(donante.getTipoPersona());
         try {
@@ -244,10 +254,16 @@ public class ProfileController {
         PersonaDonanteDTO donante = idDonante != null ? donacionesClient.obtenerDonantePorId(idDonante) : null;
         EntidadBeneficiariaDTO entidad = idEntidad != null ? donacionesClient.obtenerEntidadPorId(idEntidad) : null;
         List<String> direcciones = new ArrayList<>();
-        if (oidc.getEmail() != null) direcciones.add(oidc.getEmail());
+        if (oidc.getEmail() != null) {
+            direcciones.add(oidc.getEmail());
+        }
         if (donante != null) {
-            if (donante.getCorreoElectronico() != null) direcciones.add(donante.getCorreoElectronico());
-            if (donante.getTelefono() != null) direcciones.add(donante.getTelefono());
+            if (donante.getCorreoElectronico() != null) {
+                direcciones.add(donante.getCorreoElectronico());
+            }
+            if (donante.getTelefono() != null) {
+                direcciones.add(donante.getTelefono());
+            }
             if (donante.getMediosDeContacto() != null) {
                 donante.getMediosDeContacto().stream()
                         .filter(m -> m != null && m.getValor() != null && !m.getValor().isBlank())
@@ -256,8 +272,12 @@ public class ProfileController {
             }
         }
         if (entidad != null) {
-            if (entidad.correo() != null) direcciones.add(entidad.correo());
-            if (entidad.getTelefono() != null) direcciones.add(entidad.getTelefono());
+            if (entidad.correo() != null) {
+                direcciones.add(entidad.correo());
+            }
+            if (entidad.getTelefono() != null) {
+                direcciones.add(entidad.getTelefono());
+            }
         }
         // Se conserva el historial sin mantener direcciones personales en las notificaciones.
         notificacionesServicioClient.anonimizarDirecciones(direcciones);
@@ -304,7 +324,9 @@ public class ProfileController {
     @GetMapping("/perfil/entidad/editar")
     public String editarEntidad(Authentication authentication, Model model) {
         EntidadBeneficiariaDTO entidad = entidadActual(authentication);
-        if (entidad == null) return "redirect:/perfil";
+        if (entidad == null) {
+            return "redirect:/perfil";
+        }
         prepararFormularioEntidad(entidad, model);
         return "admin/entidad-formulario";
     }
@@ -314,7 +336,9 @@ public class ProfileController {
                                  Authentication authentication, Model model,
                                  RedirectAttributes flash) {
         EntidadBeneficiariaDTO entidad = entidadActual(authentication);
-        if (entidad == null) return "redirect:/perfil";
+        if (entidad == null) {
+            return "redirect:/perfil";
+        }
         try {
             donacionesClient.actualizarEntidad(entidad.getId(), formulario.aPayload());
             flash.addFlashAttribute("toastTipo", "success");
@@ -332,7 +356,9 @@ public class ProfileController {
     @GetMapping("/perfil/chofer/editar")
     public String editarChofer(Authentication authentication, Model model) {
         ChoferDTO chofer = choferActual(authentication);
-        if (chofer == null) return "redirect:/perfil";
+        if (chofer == null) {
+            return "redirect:/perfil";
+        }
         model.addAttribute("chofer", chofer);
         return "perfil-chofer-editar";
     }
@@ -343,7 +369,9 @@ public class ProfileController {
                                 Model model,
                                 RedirectAttributes flash) {
         ChoferDTO chofer = choferActual(authentication);
-        if (chofer == null) return "redirect:/perfil";
+        if (chofer == null) {
+            return "redirect:/perfil";
+        }
         if (nombre == null || nombre.isBlank()) {
             model.addAttribute("chofer", chofer);
             model.addAttribute("error", "El nombre del chofer no puede quedar vacío.");
@@ -402,9 +430,13 @@ public class ProfileController {
 
     private EntidadBeneficiariaDTO entidadActual(Authentication authentication) {
         UUID id = identidadService.entidadIdActual(authentication).orElse(null);
-        if (id == null) return null;
+        if (id == null) {
+            return null;
+        }
         EntidadBeneficiariaDTO entidad = donacionesClient.obtenerEntidadPorId(id);
-        if (entidad != null) entidad.setNecesidades(donacionesClient.obtenerNecesidadesDeEntidad(id));
+        if (entidad != null) {
+            entidad.setNecesidades(donacionesClient.obtenerNecesidadesDeEntidad(id));
+        }
         return entidad;
     }
 
@@ -424,30 +456,40 @@ public class ProfileController {
     }
 
     private PerfilActual resolverParaRol(Authentication authentication, String rol) {
-        if (rol == null) return null;
+        if (rol == null) {
+            return null;
+        }
         return switch (rol) {
             case "DONANTE" -> {
-                if (!hasRole(authentication, "DONANTE")) yield null;
+                if (!hasRole(authentication, "DONANTE")) {
+                    yield null;
+                }
                 PersonaDonanteDTO donante = donanteActual(authentication);
                 yield donante == null ? null
                         : new PerfilActual("DONANTE", donante, null, null, null,
                                 "/perfil/donante/" + donante.getId(), true);
             }
             case "ENTIDAD" -> {
-                if (!hasRole(authentication, "ENTIDAD")) yield null;
+                if (!hasRole(authentication, "ENTIDAD")) {
+                    yield null;
+                }
                 EntidadBeneficiariaDTO entidad = entidadActual(authentication);
                 yield entidad == null ? null
                         : new PerfilActual("ENTIDAD", null, entidad, null, null,
                                 "/perfil/entidad/" + entidad.getId(), true);
             }
             case "CHOFER" -> {
-                if (!hasRole(authentication, "CHOFER")) yield null;
+                if (!hasRole(authentication, "CHOFER")) {
+                    yield null;
+                }
                 ChoferDTO chofer = choferActual(authentication);
                 yield chofer == null ? null
                         : new PerfilActual("CHOFER", null, null, chofer, null, null, true);
             }
             case "ADMIN" -> {
-                if (!hasRole(authentication, "ADMIN")) yield null;
+                if (!hasRole(authentication, "ADMIN")) {
+                    yield null;
+                }
                 UUID idAdmin = identidadService.adminIdActual(authentication).orElse(null);
                 AdminDTO admin = idAdmin == null ? null : donacionesClient.obtenerAdminPorId(idAdmin);
                 yield new PerfilActual("ADMIN", null, null, null, admin, null, false);
@@ -458,7 +500,9 @@ public class ProfileController {
 
     private ChoferDTO choferActual(Authentication authentication) {
         String email = emailDe(authentication);
-        if (email == null) return null;
+        if (email == null) {
+            return null;
+        }
         return logisticasClient.obtenerChoferes().stream()
                 .filter(ChoferDTO::estaActivo)
                 .filter(chofer -> chofer.getEmail() != null && chofer.getEmail().equalsIgnoreCase(email))
@@ -509,7 +553,9 @@ public class ProfileController {
     private static List<Map<String, Object>> primerasPosiciones(Map<String, Object> ranking, int limite) {
         Object pagina = ranking.get("ranking");
         Object contenido = pagina instanceof Map<?, ?> page ? page.get("content") : pagina;
-        if (!(contenido instanceof List<?> lista)) return List.of();
+        if (!(contenido instanceof List<?> lista)) {
+            return List.of();
+        }
         return lista.stream()
                 .filter(Map.class::isInstance)
                 .map(posicion -> (Map<String, Object>) posicion)
@@ -536,7 +582,9 @@ public class ProfileController {
     }
 
     private static String nombreAdmin(AdminDTO admin) {
-        if (admin == null) return "Administración";
+        if (admin == null) {
+            return "Administración";
+        }
         if (admin.getNombreAMostrar() != null && !admin.getNombreAMostrar().isBlank()) {
             return admin.getNombreAMostrar();
         }
@@ -552,7 +600,9 @@ public class ProfileController {
     private static String nombreDonante(Authentication authentication) {
         if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidcUser) {
             String fullName = oidcUser.getFullName();
-            if (fullName != null && !fullName.isBlank()) return fullName;
+            if (fullName != null && !fullName.isBlank()) {
+                return fullName;
+            }
         }
         return authentication == null ? "Mi perfil" : authentication.getName();
     }
@@ -560,7 +610,9 @@ public class ProfileController {
     private static String nombreVisible(Authentication authentication) {
         if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidcUser) {
             String fullName = oidcUser.getFullName();
-            if (fullName != null && !fullName.isBlank()) return fullName;
+            if (fullName != null && !fullName.isBlank()) {
+                return fullName;
+            }
         }
         return authentication == null ? "" : authentication.getName();
     }
@@ -574,7 +626,9 @@ public class ProfileController {
     }
 
     private static boolean hasRole(Authentication authentication, String role) {
-        if (authentication == null) return false;
+        if (authentication == null) {
+            return false;
+        }
         String esperado = "ROLE_" + role;
         return authentication.getAuthorities().stream()
                 .anyMatch(authority -> esperado.equalsIgnoreCase(authority.getAuthority()));
@@ -590,7 +644,9 @@ public class ProfileController {
     }
 
     private static List<String> rolesDe(Authentication authentication) {
-        if (authentication == null) return List.of();
+        if (authentication == null) {
+            return List.of();
+        }
         java.util.Set<String> roles = authentication.getAuthorities().stream()
                 .map(authority -> authority.getAuthority())
                 .filter(authority -> authority != null && authority.startsWith("ROLE_"))

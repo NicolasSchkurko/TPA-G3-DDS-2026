@@ -36,7 +36,9 @@ public class DonacionDTO {
 
   public Donacion toDomain() {
     Donacion donacion = new Donacion();
-    if (this.id != null) donacion.setId(this.id);
+    if (this.id != null) {
+        donacion.setId(this.id);
+    }
     donacion.setDescripcion(this.descripcion);
     if (this.bienes != null) {
       donacion.setBienes(this.bienes.stream().map(BienResumenDTO::toDomain).collect(Collectors.toList()));
@@ -45,7 +47,9 @@ public class DonacionDTO {
   }
 
   public static DonacionDTO from(Donacion donacion) {
-    if (donacion == null) return null;
+    if (donacion == null) {
+        return null;
+    }
     DonacionResumenDTO resumen = DonacionResumenDTO.from(donacion);
     DonacionDTO dto = new DonacionDTO();
     dto.setId(resumen.getId());

@@ -58,7 +58,9 @@ public class AdminService {
         }
         // La Humana vive en su propio repositorio (RepositorioDePersonas), igual que Juridica
         // para EntidadBeneficiaria: se registra explícitamente antes de guardar el Administrador.
-        if (nuevoAdmin.getHumano() != null) repositorioPersonas.registrarPersona(nuevoAdmin.getHumano());
+        if (nuevoAdmin.getHumano() != null) {
+            repositorioPersonas.registrarPersona(nuevoAdmin.getHumano());
+        }
         try {
             repositorioAdministradores.guardar(nuevoAdmin);
             log.info("Administrador registrado con ID {}", nuevoAdmin.getId());

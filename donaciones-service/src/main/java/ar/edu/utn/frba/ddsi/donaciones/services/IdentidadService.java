@@ -152,9 +152,15 @@ public class IdentidadService {
 
     private static void completarRoles(IdentidadDTO dto) {
         List<String> roles = new java.util.ArrayList<>();
-        if (dto.getEntidadId() != null) roles.add("ENTIDAD");
-        if (dto.getDonanteId() != null) roles.add("DONANTE");
-        if (dto.getAdminId() != null) roles.add("ADMIN");
+        if (dto.getEntidadId() != null) {
+            roles.add("ENTIDAD");
+        }
+        if (dto.getDonanteId() != null) {
+            roles.add("DONANTE");
+        }
+        if (dto.getAdminId() != null) {
+            roles.add("ADMIN");
+        }
         dto.setRoles(roles);
     }
 

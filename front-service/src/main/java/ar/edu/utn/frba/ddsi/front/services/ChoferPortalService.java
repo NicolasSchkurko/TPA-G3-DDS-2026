@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.ddsi.front.services;
 
+import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.front.clients.LogisticasClient;
 import ar.edu.utn.frba.ddsi.front.dto.CamionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.ChoferDTO;
 import ar.edu.utn.frba.ddsi.front.dto.ChoferDashboardDTO;
+import ar.edu.utn.frba.ddsi.front.dto.DireccionDTO;
+import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PageResponse;
 import ar.edu.utn.frba.ddsi.front.dto.logistica.LogisticaDTOs;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -32,15 +35,18 @@ public class ChoferPortalService {
     private static final int HISTORIAL_PAGE_SIZE = 8;
 
     private final LogisticasClient logisticasClient;
+    private final DonacionesClient donacionesClient;
     private final ObjectMapper objectMapper;
     private final SeguimientoTokenService tokenService;
     private final FileStorageService fileStorageService;
 
     public ChoferPortalService(LogisticasClient logisticasClient,
+                               DonacionesClient donacionesClient,
                                ObjectMapper objectMapper,
                                SeguimientoTokenService tokenService,
                                FileStorageService fileStorageService) {
         this.logisticasClient = logisticasClient;
+        this.donacionesClient = donacionesClient;
         this.objectMapper = objectMapper;
         this.tokenService = tokenService;
         this.fileStorageService = fileStorageService;
@@ -183,7 +189,9 @@ public class ChoferPortalService {
         List<String> claves = clavesDe(authentication);
         for (ChoferDTO chofer : choferes) {
             String nombre = normalizar(chofer.getNombre());
-            if (nombre.isBlank()) continue;
+            if (nombre.isBlank()) {
+                continue;
+            }
             for (String clave : claves) {
                 if (nombre.equals(clave) || nombre.contains(clave) || clave.contains(nombre)) {
                     return Optional.of(chofer);
@@ -228,6 +236,7 @@ public class ChoferPortalService {
             ChoferDashboardDTO.ParadaVista vista = new ChoferDashboardDTO.ParadaVista();
             vista.setNumero(i + 1);
             vista.setDireccion(parada.getDireccion());
+            completarCoordenadas(vista.getDireccion());
 
             List<ChoferDashboardDTO.BienVista> bienes = bienesDe(parada);
             int entregadas = (int) bienes.stream().filter(ChoferDashboardDTO.BienVista::isEntregada).count();
@@ -250,6 +259,22 @@ public class ChoferPortalService {
         dashboard.setParadas(paradas);
         dashboard.setEntregasTotales(totalEntregas);
         dashboard.setEntregasPendientes(pendientes);
+    }
+
+    /** La ruta guarda una copia de la dirección. Si se creó antes del geocoding, completa las
+     * coordenadas canónicas que donaciones ya persistió; el front no geocodifica direcciones. */
+    private void completarCoordenadas(LogisticaDTOs.DireccionLogistica direccion) {
+        if (direccion == null || direccion.getIdEntidad() == null
+                || (direccion.getLatitud() != null && direccion.getLongitud() != null)) {
+            return;
+        }
+
+        EntidadBeneficiariaDTO entidad = donacionesClient.obtenerEntidadPorId(direccion.getIdEntidad());
+        DireccionDTO canonica = entidad != null ? entidad.getDireccion() : null;
+        if (canonica != null && canonica.tieneCoordenadas()) {
+            direccion.setLatitud(canonica.getLatitud());
+            direccion.setLongitud(canonica.getLongitud());
+        }
     }
 
     private void construirDeposito(ChoferDashboardDTO dashboard, LogisticaDTOs.Ruta ruta) {
@@ -355,7 +380,9 @@ public class ChoferPortalService {
 
     /** La entrega pertenece a la primera parada con paquetes sin entregar. */
     private static boolean esParadaActual(LogisticaDTOs.Ruta ruta, UUID idDonacion) {
-        if (ruta.getParadas() == null) return false;
+        if (ruta.getParadas() == null) {
+            return false;
+        }
         for (LogisticaDTOs.Parada parada : ruta.getParadas()) {
             if (parada.getItems() == null || parada.getItems().getBienes() == null) {
                 continue;
@@ -372,7 +399,9 @@ public class ChoferPortalService {
     }
 
     private static boolean rutaContiene(LogisticaDTOs.Ruta ruta, UUID idDonacion) {
-        if (ruta.getParadas() == null) return false;
+        if (ruta.getParadas() == null) {
+            return false;
+        }
         return ruta.getParadas().stream()
                 .filter(parada -> parada.getItems() != null)
                 .filter(parada -> parada.getItems().getIdsDonaciones() != null)
@@ -381,10 +410,14 @@ public class ChoferPortalService {
     }
 
     private static boolean recepcionConfirmada(LogisticaDTOs.Ruta ruta, UUID idDonacion) {
-        if (ruta.getParadas() == null) return false;
+        if (ruta.getParadas() == null) {
+            return false;
+        }
         for (LogisticaDTOs.Parada parada : ruta.getParadas()) {
             if (parada.getItems() == null || parada.getItems().getBienes() == null
-                    || parada.getItems().getIdsDonaciones() == null) continue;
+                    || parada.getItems().getIdsDonaciones() == null) {
+                continue;
+            }
             List<UUID> ids = parada.getItems().getIdsDonaciones();
             List<LogisticaDTOs.Bien> bienes = parada.getItems().getBienes();
             for (int i = 0; i < Math.min(ids.size(), bienes.size()); i++) {
@@ -397,7 +430,9 @@ public class ChoferPortalService {
     }
 
     private static String etiquetaEstado(String estado) {
-        if (estado == null) return "Pendiente";
+        if (estado == null) {
+            return "Pendiente";
+        }
         return switch (estado.toUpperCase(Locale.ROOT)) {
             case "PENDIENTE" -> "Pendiente";
             case "EN_CAMINO" -> "En camino";
@@ -411,7 +446,9 @@ public class ChoferPortalService {
     private static String nombreVisible(Authentication authentication) {
         if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidcUser) {
             String nombre = oidcUser.getFullName();
-            if (nombre != null && !nombre.isBlank()) return nombre;
+            if (nombre != null && !nombre.isBlank()) {
+                return nombre;
+            }
         }
         return authentication != null ? authentication.getName() : "";
     }
@@ -436,7 +473,9 @@ public class ChoferPortalService {
     }
 
     private static void agregar(Set<String> claves, String valor) {
-        if (valor == null) return;
+        if (valor == null) {
+            return;
+        }
         String normalizado = normalizar(valor);
         if (!normalizado.isBlank()) {
             claves.add(normalizado);
@@ -444,12 +483,16 @@ public class ChoferPortalService {
     }
 
     private static String unir(String a, String b) {
-        if (a == null && b == null) return null;
+        if (a == null && b == null) {
+            return null;
+        }
         return ((a != null ? a : "") + " " + (b != null ? b : "")).trim();
     }
 
     private static String normalizar(String valor) {
-        if (valor == null) return "";
+        if (valor == null) {
+            return "";
+        }
         String sinAcentos = Normalizer.normalize(valor, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");
         return sinAcentos.toLowerCase(Locale.ROOT)

@@ -15,7 +15,9 @@ public class EntidadBeneficiariaResumenDTO {
   private Boolean activa;
 
   public static EntidadBeneficiariaResumenDTO from(EntidadBeneficiaria entidad) {
-    if (entidad == null) return null;
+    if (entidad == null) {
+        return null;
+    }
     EntidadBeneficiariaResumenDTO dto = new EntidadBeneficiariaResumenDTO();
     dto.setId(entidad.getId());
     dto.setActiva(entidad.isActiva());

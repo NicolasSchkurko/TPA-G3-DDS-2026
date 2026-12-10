@@ -11,13 +11,13 @@ import java.util.UUID;
 public class GestorMatchmaking {
     private RepositorioDeResultadosMatchmaking repositorioDeResultadosMatchmaking;
 
-    public GestorMatchmaking(RepositorioDeResultadosMatchmaking repositorioDeResultadosMatchmaking){
-        this.repositorioDeResultadosMatchmaking=repositorioDeResultadosMatchmaking;
+    public GestorMatchmaking(RepositorioDeResultadosMatchmaking repositorioDeResultadosMatchmaking) {
+        this.repositorioDeResultadosMatchmaking = repositorioDeResultadosMatchmaking;
     }
 
     /** Devuelve la propuesta que el operador eligio por su posicion, tal como la devolvio GET
      * /donaciones/pendientes. */
-    public PropuestaAsignacion obtenerPropuestaSeleccionadaParaDonacion(UUID donacionId, Integer posicion){
+    public PropuestaAsignacion obtenerPropuestaSeleccionadaParaDonacion(UUID donacionId, Integer posicion) {
         ResultadoMatchmaking resultado = repositorioDeResultadosMatchmaking
                 .findByDonacionId(donacionId)
                 .orElseThrow(() -> new IllegalArgumentException(

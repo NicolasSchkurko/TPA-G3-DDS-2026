@@ -81,7 +81,9 @@ public class PersonaDonanteDTO {
   }
 
   public static PersonaDonanteDTO from(Donante entidad) {
-    if (entidad == null) return null;
+    if (entidad == null) {
+        return null;
+    }
 
     PersonaDonanteDTO dto = new PersonaDonanteDTO();
     dto.setId(entidad.getId());
@@ -146,7 +148,9 @@ public class PersonaDonanteDTO {
 
   private List<MedioDeContacto> mapearMedios() {
     List<MedioDeContacto> medios = new ArrayList<>();
-    if (this.mediosDeContacto == null) return medios;
+    if (this.mediosDeContacto == null) {
+        return medios;
+    }
 
     for (MediosContactoDTO dto : this.mediosDeContacto) {
       MedioDeContacto medio = dto.toDomain();
@@ -158,7 +162,9 @@ public class PersonaDonanteDTO {
   }
 
   private MedioDeContacto resolverMedioPredeterminado(List<MedioDeContacto> medios) {
-    if (medios.isEmpty()) return null;
+    if (medios.isEmpty()) {
+        return null;
+    }
 
     if (this.medioPredeterminado == null) {
       return medios.get(0);

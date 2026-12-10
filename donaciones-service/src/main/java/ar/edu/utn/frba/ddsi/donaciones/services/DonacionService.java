@@ -26,8 +26,17 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.NecesidadRecurrente;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.gestores.*;
-import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.*;
+import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorAsignaciones;
+import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorCatalogo;
+import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorFormulario;
+import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorMatchmaking;
+import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorOutbox;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeBienes;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonantes;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeEntidadesBeneficiarias;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeFormularios;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeResultadosMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.services.configuracion.ConfiguracionService;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -151,7 +160,9 @@ public class DonacionService {
   @Transactional(rollbackFor = Exception.class)
   public List<DonacionDTO> procesarFormulario(FormularioRequestDTO request) {
     Donante donante = repositorioDonantes.buscarPorId(request.getIdDonante()).orElse(null);
-    if (donante == null) throw new IllegalArgumentException("No se encontró persona con ese ID");
+    if (donante == null) {
+        throw new IllegalArgumentException("No se encontró persona con ese ID");
+    }
 
     List<Bien> bienesNormal = request.getBienes() != null ? resolverBienes(request.getBienes()) : List.of();
     bienesNormal.forEach(this::crearBien);
@@ -493,7 +504,7 @@ public class DonacionService {
     }
   }
 
-  private void eliminarResultadoMatchmaking(UUID donacionId){
+  private void eliminarResultadoMatchmaking(UUID donacionId) {
     repositorioDeResultadosMatchmaking.eliminarResultadosPorDonacionId(donacionId);
   }
 }

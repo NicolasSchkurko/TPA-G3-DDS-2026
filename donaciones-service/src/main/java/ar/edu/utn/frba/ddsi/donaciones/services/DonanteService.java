@@ -504,7 +504,9 @@ public class DonanteService {
   @Transactional(readOnly = true)
   public List<MediosContactoDTO> obtenerMediosContacto(UUID id) {
     Donante donante = repositorioDonantes.buscarPorId(id).orElse(null);
-    if (donante == null) throw new IllegalArgumentException("No se encontró persona con ID: " + id);
+    if (donante == null) {
+        throw new IllegalArgumentException("No se encontró persona con ID: " + id);
+    }
     if (donante.getPersona().getMediosDeContacto() != null && donante.getPersona().getMediosDeContacto().getListaMediosDeContacto() != null) {
       return donante.getPersona().getMediosDeContacto().getListaMediosDeContacto().stream().map(MediosContactoDTO::from).collect(Collectors.toList());
     }
@@ -514,7 +516,9 @@ public class DonanteService {
   @Transactional(rollbackFor = Exception.class)
   public PersonaDonanteDTO agregarMedioContacto(UUID id, MediosContactoDTO dto) {
     Donante donante = repositorioDonantes.buscarPorId(id).orElse(null);
-    if (donante == null) throw new IllegalArgumentException("No se encontró persona con ID: " + id);
+    if (donante == null) {
+        throw new IllegalArgumentException("No se encontró persona con ID: " + id);
+    }
     repositorioPersonas.agregarMedioDeContactoAPersona(donante.getPersona().getId(), dto.toDomain());
     return PersonaDonanteDTO.from(donante);
   }
@@ -522,20 +526,22 @@ public class DonanteService {
   @Transactional(rollbackFor = Exception.class)
   public PersonaDonanteDTO eliminarMedioContacto(UUID id, MediosContactoDTO dto) {
     Donante donante = repositorioDonantes.buscarPorId(id).orElse(null);
-    if (donante == null) throw new IllegalArgumentException("No se encontró persona con ID: " + id);
+    if (donante == null) {
+        throw new IllegalArgumentException("No se encontró persona con ID: " + id);
+    }
     repositorioPersonas.eliminarMedioDeContactoAPersona(donante.getPersona().getId(), dto.toDomain());
     return PersonaDonanteDTO.from(donante);
   }
 
   @Transactional(rollbackFor = Exception.class)
-  public void revisarActividades(){
+  public void revisarActividades() {
     revisarActividades(20);
   }
 
   /** Revisa los donantes inactivos y les avisa. Los días sin donar se configuran desde el admin (default
    * histórico: 20). */
   @Transactional(rollbackFor = Exception.class)
-  public void revisarActividades(int diasInactividad){
+  public void revisarActividades(int diasInactividad) {
     LocalDate hoy = LocalDate.now();
     List<Donante> inactivos = repositorioDonantes.buscarInactivosParaNotificar(
         hoy.minusDays(diasInactividad), PageRequest.of(0, TAMANO_LOTE_INACTIVIDAD));
@@ -553,7 +559,9 @@ public class DonanteService {
   // construir el domain object, para evitar que Direccion apunte a una Ciudad nunca persistida
   // (eso rompía merge() con EntityNotFoundException, ver RepositorioDeCiudades / EntidadBeneficiariaService).
   private Ciudad resolverCiudad(DireccionDTO direccionDTO) {
-    if (direccionDTO == null) return null;
+    if (direccionDTO == null) {
+        return null;
+    }
     return gestorCatalogo.obtenerOCrearCiudad(direccionDTO.getPais(), direccionDTO.getProvincia(), direccionDTO.getCiudad());
   }
 

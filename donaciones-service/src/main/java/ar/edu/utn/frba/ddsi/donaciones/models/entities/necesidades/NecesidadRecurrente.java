@@ -14,7 +14,7 @@ import java.time.LocalDate;
 public class NecesidadRecurrente extends Necesidad {
     private Integer plazoEnDias;
 
-    public NecesidadRecurrente(SubcategoriaBien subcategoria, String descripcion, Integer cantidadObjetivo, Integer plazoEnDias){
+    public NecesidadRecurrente(SubcategoriaBien subcategoria, String descripcion, Integer cantidadObjetivo, Integer plazoEnDias) {
         super(subcategoria, descripcion, cantidadObjetivo);
         this.plazoEnDias = plazoEnDias;
     }

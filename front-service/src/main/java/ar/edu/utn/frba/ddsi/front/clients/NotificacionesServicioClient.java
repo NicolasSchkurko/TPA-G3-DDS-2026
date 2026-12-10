@@ -36,7 +36,9 @@ public class NotificacionesServicioClient {
 
     /** Notificaciones más recientes de un destinatario (email o teléfono). Nunca lanza excepción. */
     public List<NotificacionServicioDTO> listarPorDestinatario(String destinatario, int size) {
-        if (destinatario == null || destinatario.isBlank()) return Collections.emptyList();
+        if (destinatario == null || destinatario.isBlank()) {
+            return Collections.emptyList();
+        }
         int limite = Math.min(Math.max(size, 1), 50);
         try {
             PageResponse<NotificacionServicioDTO> pagina = restClient.get()
@@ -70,7 +72,9 @@ public class NotificacionesServicioClient {
     }
 
     public void marcarLeidas(String usuarioId, Set<String> notificacionIds) {
-        if (notificacionIds.isEmpty()) return;
+        if (notificacionIds.isEmpty()) {
+            return;
+        }
         Map<String, Object> solicitud = new LinkedHashMap<>();
         solicitud.put("usuarioId", usuarioId);
         solicitud.put("notificacionIds", notificacionIds);
@@ -85,13 +89,17 @@ public class NotificacionesServicioClient {
     /** Baja de usuario: reemplaza la dirección de contacto de sus notificaciones por un valor anonimizado (no
      * borra filas). Nunca lanza: la baja no debe depender de este servicio. */
     public void anonimizarDirecciones(Collection<String> direcciones) {
-        if (direcciones == null) return;
+        if (direcciones == null) {
+            return;
+        }
         List<String> limpias = direcciones.stream()
                 .filter(d -> d != null && !d.isBlank())
                 .map(String::trim)
                 .distinct()
                 .toList();
-        if (limpias.isEmpty()) return;
+        if (limpias.isEmpty()) {
+            return;
+        }
         try {
             restClient.post()
                     .uri(baseUrl + "/notificaciones/anonimizar")
@@ -106,7 +114,9 @@ public class NotificacionesServicioClient {
     }
 
     public boolean enviarEmail(String destinatario, String asunto, String cuerpo) {
-        if (destinatario == null || destinatario.isBlank()) return false;
+        if (destinatario == null || destinatario.isBlank()) {
+            return false;
+        }
         Map<String, String> solicitud = new LinkedHashMap<>();
         solicitud.put("medioDeContacto", "email");
         solicitud.put("direccionDeContacto", destinatario.trim().toLowerCase());

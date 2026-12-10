@@ -35,7 +35,7 @@ services:
       MYSQL_HOST_DONACIONES: 10.0.0.83
       MYSQL_PORT: "3306"
       MYSQL_USER: ddsi_app
-      MYSQL_PASSWORD: c767822238d87b0aedf1225b1eb554b4
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?falta MYSQL_PASSWORD en .env}
       MYSQL_DATABASE_DONACIONES: donaciones_db
       MYSQL_DATABASE_INCENTIVOS: incentivos_db
     volumes:

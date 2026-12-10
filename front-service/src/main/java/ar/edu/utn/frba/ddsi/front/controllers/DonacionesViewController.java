@@ -48,18 +48,6 @@ public class DonacionesViewController {
                 .filter(d -> qNorm == null || contieneTexto(d, qNorm))
                 .collect(Collectors.toList());
 
-        List<String> estadosDisponibles = todas.stream()
-                .map(DonacionDTO::getEstado)
-                .filter(s -> s != null && !s.isBlank())
-                .distinct()
-                .collect(Collectors.toList());
-
-        List<String> categoriasDisponibles = todas.stream()
-                .map(DonacionDTO::getCategoriaBienName)
-                .filter(s -> s != null && !s.isBlank())
-                .distinct()
-                .collect(Collectors.toList());
-
         Map<String, String> filtros = new LinkedHashMap<>();
         filtros.put("q", q == null ? "" : q);
         filtros.put("estado", estado == null ? "" : estado);
@@ -78,6 +66,18 @@ public class DonacionesViewController {
 
         model.addAttribute("donaciones", pagina);
         model.addAttribute("donacionesFiltradas", pagina);
+        List<String> estadosDisponibles = todas.stream()
+                .map(DonacionDTO::getEstado)
+                .filter(s -> s != null && !s.isBlank())
+                .distinct()
+                .collect(Collectors.toList());
+
+        List<String> categoriasDisponibles = todas.stream()
+                .map(DonacionDTO::getCategoriaBienName)
+                .filter(s -> s != null && !s.isBlank())
+                .distinct()
+                .collect(Collectors.toList());
+
         model.addAttribute("estadosDisponibles", estadosDisponibles);
         model.addAttribute("categoriasDisponibles", categoriasDisponibles);
         model.addAttribute("filtros", filtros);

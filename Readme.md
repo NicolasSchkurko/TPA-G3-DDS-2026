@@ -58,22 +58,29 @@ Cada servicio expone su API REST documentada con Swagger en `/api-docs`.
 
 ```
 pom.xml                     # POM padre: reactor de Maven, versiones y dependencyManagement
+config/                     # Configuración de Checkstyle
 donaciones-service/         # Donaciones, personas y entidades beneficiarias — puerto 8084
 incentivos-service/         # Gamificación: perfiles, misiones, insignias, rankings — puerto 8082
 notificaciones-service/     # Notificaciones — puerto 8083
 logisticas-service/         # Logística de las donaciones — puerto 8086
 front-service/              # Interfaz web (Spring Boot + Thymeleaf) — puerto 8080
 deploy/                     # Configuración de despliegue y observabilidad (no requerida en local)
-docs/                       # Diagramas de clases/configuración, logo y demo
+deploy/local/               # Overlay local: variables, Keycloak y Prometheus
+docs/                       # Logo, demo y documentación
+docs/diagramas/             # Diagramas reales: DER por servicio, casos de uso, despliegue y front
 docs/postman/               # Colecciones para probar los servicios (ciclo completo, smoke, webhooks n8n)
+docs/sql/                   # Scripts SQL/JS de estructura y datos de prueba
 certs/                      # Certificados gRPC de desarrollo (descartables; ver certs/README.md)
 docker-compose.yml          # Servicios Spring; la infraestructura externa se configura por .env
+docker-compose-local.yml    # Overlay local completo (MySQL, RabbitMQ, Mongo, Keycloak, n8n)
 LICENSE                     # Licencia del proyecto
 ```
 
-Diagramas disponibles en `docs/`: [clases de incentivos](docs/diagrama-clases-incentivos.svg),
-[configuración de donaciones](docs/diagrama-configuracion-donaciones.svg) y
-[configuración de incentivos](docs/diagrama-configuracion-incentivos.svg).
+Los diagramas están en [`docs/diagramas/`](docs/diagramas/): DER por servicio
+(`Donaciones`, `Logistica`, `Incentivos`, `Notificaciones`), casos de uso,
+despliegue, clases y flujos/wireframes del front. Las colecciones Postman están
+en [`docs/postman/`](docs/postman/) y los scripts SQL de estructura y datos de
+prueba en [`docs/sql/`](docs/sql/).
 
 > **Archivos locales descartables:** `certs/grpc-dev/` y los `.env.local` son
 > exclusivos de desarrollo/demo. No se usan en producción y se pueden regenerar
@@ -158,28 +165,30 @@ down -v` salvo que se quiera borrar también esos datos.
 
 ### Desarrollo 100% local
 
-Para correr el TP sin depender de la infraestructura de la demo, el overlay
-`docker-compose.local.yml` levanta MySQL, RabbitMQ (con consistent-hash), MongoDB en replica set,
-Keycloak con el realm `ddsi` y n8n, y pisa las URLs de los `.env` para que los servicios apunten a
-esos contenedores.
+El overlay `docker-compose-local.yml` levanta MySQL, RabbitMQ, MongoDB, Keycloak, n8n,
+Caddy, el proxy gRPC y el stack de observabilidad. Las URLs y credenciales se toman del
+`.env.local` de la raíz y de los `.env.local` por módulo (no versionados).
 
-1. Copiá cada `.env.example` a `.env` en los módulos (una sola vez).
+1. Tené a mano los `.env.local` (raíz y módulos). Si faltan, copiá los `.env.example`
+   y ajustá las URLs/puertos al compose local.
 2. Levantá el stack:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
+docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml \
+  --profile observability up --build -d
 ```
 
 | Servicio | URL local |
 |---|---|
 | Front | http://localhost:8080 |
-| Keycloak | http://localhost:8180 (admin `admin-local-only`) |
+| Keycloak | http://localhost:8180 (usuario de app `admin@ddsi.local` / `admin`) |
 | RabbitMQ | http://localhost:15672 (`tpa` / `tpa-local`) |
 | n8n | http://localhost:5678 |
+| MySQL (IDE) | 127.0.0.1:3307 (credenciales en `.env.local`) |
 
-Usuarios del realm: `admin/admin123`, `donante/donante123`, `chofer/chofer123`,
-`entidad/entidad123`. n8n arranca **sin workflows**: hay que crear/importar los webhooks
-`incentivos` y `notificaciones`; sin eso los mails no salen, pero el resto del TP funciona.
+n8n arranca **sin workflows**: hay que crear/importar los webhooks `incentivos` y
+`notificaciones`; sin eso los mails no salen, pero el resto del TP funciona. El detalle
+del stack local está en [`deploy/local/README.md`](deploy/local/README.md).
 
 `logisticas-service` también escucha gRPC en el puerto interno `9090` para las llamadas de `front-service`; Compose no publica ese puerto hacia el host. El navegador sigue usando HTTP contra `front-service`.
 
@@ -224,6 +233,6 @@ servicios con `{job="docker"} | request_id = "<id>"`. Detalle y configuración e
 
 ## Documentación por servicio
 
-Cada servicio tiene su Swagger en `/api-docs`, y la carpeta `docs/postman/` trae colecciones para probar los flujos (entre ellas, un ciclo completo entre servicios).
+Cada servicio tiene su Swagger en `/api-docs`. Las colecciones para probar los flujos están en [`docs/postman/`](docs/postman/) y los scripts SQL de estructura y datos de prueba en [`docs/sql/`](docs/sql/).
 
-El detalle de despliegue, observabilidad y operación está en [`deploy/`](deploy/); los diagramas y la demo, en [`docs/`](docs/).
+El detalle de despliegue, observabilidad y operación está en [`deploy/`](deploy/); los diagramas están en [`docs/diagramas/`](docs/diagramas/) y la demo en [`docs/`](docs/).

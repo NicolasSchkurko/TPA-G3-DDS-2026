@@ -71,7 +71,7 @@ public class CamionService {
   public CamionDTO update(String patente, CamionDTO dto) {
     Chofer nuevoChofer = dto.getIdChofer() != null ? repoChoferes.findById(dto.getIdChofer())
             .filter(Chofer::isActivo)
-            .orElseThrow(() -> new RecursoNoEncontradoException("Chofer no encontrado")): null;
+            .orElseThrow(() -> new RecursoNoEncontradoException("Chofer no encontrado")) : null;
     Camion camionExistente = repoCamiones.findById(patente)
             .orElseThrow(() -> new RecursoNoEncontradoException("Camión no encontrado"));
 
@@ -117,7 +117,7 @@ public class CamionService {
     repoCamiones.deleteById(patente);
   }
 
-  public String cambiarDisponibilidad(String patente, Map<String, Boolean> body){
+  public String cambiarDisponibilidad(String patente, Map<String, Boolean> body) {
     if (body == null || !body.containsKey("disponible") || body.get("disponible") == null) {
       throw new IllegalArgumentException("El campo 'disponible' es obligatorio.");
     }

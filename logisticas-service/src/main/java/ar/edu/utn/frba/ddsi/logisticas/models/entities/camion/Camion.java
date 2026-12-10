@@ -46,7 +46,7 @@ public class Camion {
     @Field(name = "ciudad_destino_actual")
     private String ciudadDestinoActual;
 
-    public Camion(Chofer chofer, String patente, Double capacidadVolumen, Double altura, Double capacidadCarga, Boolean disponible){
+    public Camion(Chofer chofer, String patente, Double capacidadVolumen, Double altura, Double capacidadCarga, Boolean disponible) {
         this.chofer = chofer;
         this.patente = patente;
         this.capacidadVolumen = capacidadVolumen;
@@ -58,7 +58,7 @@ public class Camion {
         this.ciudadDestinoActual = null;
     }
 
-    public Camion(String patente, Double capacidadVolumen, Double altura, Double capacidadCarga, Boolean disponible){
+    public Camion(String patente, Double capacidadVolumen, Double altura, Double capacidadCarga, Boolean disponible) {
         this.chofer = null;
         this.patente = patente;
         this.capacidadVolumen = capacidadVolumen;

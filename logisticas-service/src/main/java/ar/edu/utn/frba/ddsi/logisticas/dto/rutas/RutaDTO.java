@@ -26,7 +26,7 @@ public class RutaDTO {
                    LocalDate fechaProgramada,
                    String estado,
                    String urlSeguimiento,
-                   List<ParadaDTO> paradas){
+                   List<ParadaDTO> paradas) {
         this.idRuta = idRuta;
         this.camionAsignado = camionAsignado;
         this.fechaProgramada = fechaProgramada;

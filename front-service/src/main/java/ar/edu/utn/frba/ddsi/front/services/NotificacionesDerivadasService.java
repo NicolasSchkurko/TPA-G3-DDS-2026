@@ -35,10 +35,14 @@ public final class NotificacionesDerivadasService {
                                              Map<UUID, LogisticaDTOs.Bien> entregas,
                                              Set<String> leidas) {
         List<Notificacion> resultado = new ArrayList<>();
-        if (donaciones == null) donaciones = List.of();
+        if (donaciones == null) {
+            donaciones = List.of();
+        }
 
         for (DonacionDTO donacion : donaciones) {
-            if (donacion.getId() == null) continue;
+            if (donacion.getId() == null) {
+                continue;
+            }
             String donacionId = donacion.getId().toString();
             String descripcion = donacion.getDescripcion() != null ? donacion.getDescripcion() : "Donación";
             String estado = donacion.getEstado() != null ? donacion.getEstado() : "";
@@ -52,7 +56,9 @@ public final class NotificacionesDerivadasService {
             }
 
             LogisticaDTOs.Bien entrega = entregas.get(donacion.getId());
-            if (entrega == null || entrega.getEstado() == null) continue;
+            if (entrega == null || entrega.getEstado() == null) {
+                continue;
+            }
 
             switch (entrega.getEstado().toUpperCase()) {
                 case "EN_CAMINO" -> resultado.add(new Notificacion("camino-" + donacionId, "en_camino",
@@ -85,12 +91,16 @@ public final class NotificacionesDerivadasService {
 
     /** Cuántas notificaciones no fueron marcadas como leídas. */
     public static long sinLeer(List<Notificacion> notificaciones) {
-        if (notificaciones == null) return 0;
+        if (notificaciones == null) {
+            return 0;
+        }
         return notificaciones.stream().filter(n -> !n.leida()).count();
     }
 
     private static boolean esAsignada(String estado) {
-        if (estado == null) return false;
+        if (estado == null) {
+            return false;
+        }
         return switch (estado.toUpperCase()) {
             case "ASIGNADO", "EN_TRASLADO", "ENTREGADO" -> true;
             default -> false;

@@ -17,7 +17,7 @@ public class CamionesDTO {
     public CamionesDTO() {
     }
 
-    public CamionesDTO(List<CamionDTO> camiones){
+    public CamionesDTO(List<CamionDTO> camiones) {
         this.camiones = camiones;
     }
 }

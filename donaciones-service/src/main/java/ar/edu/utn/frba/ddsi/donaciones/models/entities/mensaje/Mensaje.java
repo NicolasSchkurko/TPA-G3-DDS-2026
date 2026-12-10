@@ -18,7 +18,7 @@ public class Mensaje {
         this.tipoDeMensaje = tipoDeMensaje;
     }
 
-    public String getTexto(){
+    public String getTexto() {
         return "Asunto: " + asunto + "\n" +
                "Cuerpo: " + cuerpo + "\n";
     }

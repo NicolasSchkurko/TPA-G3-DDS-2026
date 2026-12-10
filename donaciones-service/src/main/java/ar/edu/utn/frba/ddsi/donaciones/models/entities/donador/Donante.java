@@ -81,7 +81,7 @@ public class Donante {
         }
     }
 
-    public void agregarFormulario(Formulario formulario){
+    public void agregarFormulario(Formulario formulario) {
         this.formularios.add(formulario);
     }
 }

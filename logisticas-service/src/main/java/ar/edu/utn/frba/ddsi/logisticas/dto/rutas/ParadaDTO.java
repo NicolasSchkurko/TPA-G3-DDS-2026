@@ -13,7 +13,7 @@ public class ParadaDTO {
     private DireccionDTO direccion;
     private BienesDTO items;
 
-    public ParadaDTO(DireccionDTO direccion, BienesDTO items){
+    public ParadaDTO(DireccionDTO direccion, BienesDTO items) {
         this.direccion = direccion;
         this.items = items;
     }

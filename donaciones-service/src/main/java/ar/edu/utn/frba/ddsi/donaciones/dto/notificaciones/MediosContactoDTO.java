@@ -41,7 +41,9 @@ public class MediosContactoDTO {
     }
 
     public static MediosContactoDTO from(MedioDeContacto medio) {
-        if (medio == null) return null;
+        if (medio == null) {
+            return null;
+        }
         return new MediosContactoDTO(medio.getTipo(), medio.getValor());
     }
 }

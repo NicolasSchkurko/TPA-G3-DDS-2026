@@ -32,7 +32,9 @@ public class AdminDTO {
     public Administrador toDomain() {
         Genero gen = (this.genero != null) ? Genero.valueOf(this.genero.toUpperCase()) : Genero.OTRO;
         MedioDeContacto contacto = (this.medioDeContacto != null) ? this.medioDeContacto.toDomain() : null;
-        if (contacto == null) throw new IllegalArgumentException("El administrador debe tener un medio de contacto asignado.");
+        if (contacto == null) {
+            throw new IllegalArgumentException("El administrador debe tener un medio de contacto asignado.");
+        }
         if (this.email != null && !this.email.isBlank() && !this.email.contains("@")) {
             throw new IllegalArgumentException("Ingresá un correo electrónico válido");
         }
@@ -50,7 +52,9 @@ public class AdminDTO {
     }
 
     public static AdminDTO from(Administrador admin) {
-        if (admin == null) return null;
+        if (admin == null) {
+            return null;
+        }
         AdminDTO dto = new AdminDTO();
         dto.setId(String.valueOf(admin.getId()));
         dto.setNombreAMostrar(admin.getNombreAMostrar());

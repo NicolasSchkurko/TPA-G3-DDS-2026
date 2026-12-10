@@ -58,14 +58,18 @@ public class NecesidadDTO {
     }
 
     public static NecesidadDTO from(Necesidad necesidad) {
-        if (necesidad == null) return null;
+        if (necesidad == null) {
+            return null;
+        }
         NecesidadDTO dto = new NecesidadDTO();
         dto.setDescripcion(necesidad.getDescripcion());
         dto.setCantidadObjetivo(necesidad.getCantidadObjetivo());
         dto.setUnidadDeMedida(necesidad.getUnidadDeMedida());
         if (necesidad.getSubcategoria() != null) {
             dto.setNombreSubcategoria(necesidad.getSubcategoria().getNombre());
-            if (necesidad.getSubcategoria().getCategoria() != null) dto.setNombreCategoria(necesidad.getSubcategoria().getCategoria().getNombre());
+            if (necesidad.getSubcategoria().getCategoria() != null) {
+                dto.setNombreCategoria(necesidad.getSubcategoria().getCategoria().getNombre());
+            }
         }
         dto.setId(necesidad.getId());
         dto.setActiva(necesidad.isActiva());

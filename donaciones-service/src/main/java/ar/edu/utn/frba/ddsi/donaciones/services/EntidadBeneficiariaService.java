@@ -88,7 +88,9 @@ public class EntidadBeneficiariaService {
         // El geocoding corre después del commit y en segundo plano: Georef puede tardar y el alta
         // no puede quedar colgada. Si la dirección no se ubica, el backfill la reintenta.
         gestorGeoref.geocodificarAltaEntidad(entidad.getDireccion());
-        if (entidad.getPersonaJuridica() != null) repositorioPersonas.registrarPersona(entidad.getPersonaJuridica());
+        if (entidad.getPersonaJuridica() != null) {
+            repositorioPersonas.registrarPersona(entidad.getPersonaJuridica());
+        }
         registrarEntidad(entidad);
         return EntidadBeneficiariaDTO.from(entidad);
     }
@@ -124,7 +126,9 @@ public class EntidadBeneficiariaService {
     @Transactional(readOnly = true)
     public List<NecesidadDTO> obtenerNecesidades(UUID idEntidad) {
         EntidadBeneficiaria entidad = repositorioEntidadesBeneficiarias.buscarPorId(idEntidad).orElse(null);
-        if (entidad == null) throw new IllegalArgumentException("No se encontró la entidad con ID: " + idEntidad);
+        if (entidad == null) {
+            throw new IllegalArgumentException("No se encontró la entidad con ID: " + idEntidad);
+        }
         return entidad.getNecesidades().stream()
                 .filter(Necesidad::isActiva)
                 .map(NecesidadDTO::from)
@@ -145,7 +149,9 @@ public class EntidadBeneficiariaService {
         // idEntidad antes viajaba sin usarse: PUT /entidades/A/necesidades/idDeB modificaba la
         // necesidad de B igual. Ahora se valida que la necesidad pertenezca a esa entidad.
         EntidadBeneficiaria entidad = repositorioEntidadesBeneficiarias.buscarPorId(idEntidad).orElse(null);
-        if (entidad == null) throw new IllegalArgumentException("No se encontró la entidad con ID: " + idEntidad);
+        if (entidad == null) {
+            throw new IllegalArgumentException("No se encontró la entidad con ID: " + idEntidad);
+        }
         if (entidad.buscarNecesidadPorId(idNecesidad).isEmpty()) {
             throw new IllegalArgumentException("La necesidad " + idNecesidad + " no pertenece a la entidad " + idEntidad);
         }
@@ -197,7 +203,9 @@ public class EntidadBeneficiariaService {
     // construir el domain object, para evitar que Direccion apunte a una Ciudad nunca persistida
     // (eso rompía merge() con EntityNotFoundException, ver RepositorioDeCiudades).
     private Ciudad resolverCiudad(DireccionDTO direccionDTO) {
-        if (direccionDTO == null) return null;
+        if (direccionDTO == null) {
+            return null;
+        }
         return gestorCatalogo.obtenerOCrearCiudad(direccionDTO.getPais(), direccionDTO.getProvincia(), direccionDTO.getCiudad());
     }
 

@@ -23,7 +23,7 @@
         <dependency>
             <groupId>io.grpc</groupId>
             <artifactId>grpc-netty-shaded</artifactId>
-            <version>1.68.1</version>
+            <version>${grpc.version}</version>
         </dependency>
         <!-- Spring Boot Web (MVC) -->
         <dependency>
@@ -88,7 +88,7 @@
             <dependency>
             <groupId>io.zipkin.brave</groupId>
             <artifactId>brave-instrumentation-grpc</artifactId>
-            <version>5.16.0</version>
+            <version>${brave.version}</version>
         </dependency>
 
         <!-- Observabilidad: health, metricas Prometheus y trazas. -->
@@ -113,7 +113,7 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>2.5.0</version>
+            <version>${springdoc.version}</version>
         </dependency>
 </dependencies>
 

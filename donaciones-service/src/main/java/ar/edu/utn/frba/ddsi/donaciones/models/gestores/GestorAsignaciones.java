@@ -129,7 +129,9 @@ public class GestorAsignaciones {
 
     private void procesarAccionesPostCambioEstado(Donacion donacion, Estado estado, String nuevoEstado) {
         boolean esAsignado = "ASIGNADO".equalsIgnoreCase(nuevoEstado) || estado == Estado.ASIGNADO;
-        if (!esAsignado) return;
+        if (!esAsignado) {
+            return;
+        }
 
         if (donacion.getEntidad() == null) {
             throw new IllegalArgumentException(

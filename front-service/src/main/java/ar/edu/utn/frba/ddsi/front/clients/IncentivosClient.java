@@ -253,7 +253,9 @@ public class IncentivosClient {
 
     /** Fallback para una versión anterior del historial que no exponía participantes. */
     private long contarParticipantes(UUID idRanking) {
-        if (idRanking == null) return 0L;
+        if (idRanking == null) {
+            return 0L;
+        }
         try {
             IncentivosAdminDTOs.RankingDetalle detalle = restClient.get()
                     .uri(baseUrl + "/api/rankings/{id}/top?limite=1", idRanking)
@@ -274,7 +276,9 @@ public class IncentivosClient {
                     .uri(baseUrl + "/api/rankings/{id}/top?limite=100", idRanking)
                     .retrieve()
                     .body(IncentivosAdminDTOs.RankingDetalle.class);
-            if (detalle == null) return null;
+            if (detalle == null) {
+                return null;
+            }
 
             IncentivosAdminDTOs.RankingMes mes = new IncentivosAdminDTOs.RankingMes();
             mes.setIdRanking(detalle.getIdRanking());

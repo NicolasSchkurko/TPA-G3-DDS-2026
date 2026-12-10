@@ -40,7 +40,9 @@ public class VerificacionEmailTokenService {
     }
 
     public String generar(String userId) {
-        if (userId == null || userId.isBlank()) return null;
+        if (userId == null || userId.isBlank()) {
+            return null;
+        }
         long vencimiento = Instant.now().plus(VIGENCIA).toEpochMilli();
         String contenido = userId + SEPARADOR + vencimiento;
         try {
@@ -59,10 +61,14 @@ public class VerificacionEmailTokenService {
     }
 
     public Optional<String> resolver(String token) {
-        if (token == null || token.isBlank()) return Optional.empty();
+        if (token == null || token.isBlank()) {
+            return Optional.empty();
+        }
         try {
             byte[] datos = Base64.getUrlDecoder().decode(token);
-            if (datos.length <= IV_LENGTH) return Optional.empty();
+            if (datos.length <= IV_LENGTH) {
+                return Optional.empty();
+            }
             byte[] iv = Arrays.copyOfRange(datos, 0, IV_LENGTH);
             byte[] cifrado = Arrays.copyOfRange(datos, IV_LENGTH, datos.length);
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -70,10 +76,14 @@ public class VerificacionEmailTokenService {
             String contenido = new String(cipher.doFinal(cifrado), StandardCharsets.UTF_8);
 
             String[] partes = contenido.split("\\|");
-            if (partes.length != 2 || partes[0].isBlank()) return Optional.empty();
+            if (partes.length != 2 || partes[0].isBlank()) {
+                return Optional.empty();
+            }
 
             Instant vencimiento = Instant.ofEpochMilli(Long.parseLong(partes[1]));
-            if (vencimiento.isBefore(Instant.now())) return Optional.empty();
+            if (vencimiento.isBefore(Instant.now())) {
+                return Optional.empty();
+            }
 
             return Optional.of(partes[0]);
         } catch (Exception e) {

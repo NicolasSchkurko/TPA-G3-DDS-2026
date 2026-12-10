@@ -4,7 +4,7 @@
 //
 // Ejecucion:
 //   mongosh "mongodb://localhost:27017/logistica" < docs/sql/logistica-estructura.js
-//   docker compose -f docker-compose.local.yml exec -T mongodb \
+//   docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml exec -T mongodb \
 //       mongosh --quiet logistica < docs/sql/logistica-estructura.js
 //
 // ADVERTENCIA: elimina la base `logistica`. Pensado para entornos de prueba.

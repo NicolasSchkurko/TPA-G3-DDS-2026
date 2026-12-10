@@ -13,7 +13,7 @@ public class BienesDTO {
     private List<UUID> idsDonaciones;
     private List<BienDTO> bienes;
 
-    public BienesDTO(List<UUID> idsDonaciones, List<BienDTO> bienes){
+    public BienesDTO(List<UUID> idsDonaciones, List<BienDTO> bienes) {
         this.idsDonaciones = idsDonaciones;
         this.bienes = bienes;
     }

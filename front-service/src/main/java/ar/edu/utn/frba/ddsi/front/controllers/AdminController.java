@@ -19,7 +19,8 @@ import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.FormularioDonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.FormularioDonanteDTO;
 import ar.edu.utn.frba.ddsi.front.dto.FormularioEntidadDTO;
-import ar.edu.utn.frba.ddsi.front.dto.logistica.LogisticaDTOs;import ar.edu.utn.frba.ddsi.front.dto.MediosContactoDTO;
+import ar.edu.utn.frba.ddsi.front.dto.logistica.LogisticaDTOs;
+import ar.edu.utn.frba.ddsi.front.dto.MediosContactoDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PersonaDonanteDTO;
 import ar.edu.utn.frba.ddsi.front.dto.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.front.dto.ResultadoMatchmakingDTO;
@@ -459,10 +460,14 @@ public class AdminController {
         model.addAttribute("entregasNoRecibidas", entregasNoRecibidas);
 
         List<LogisticaDTOs.Ruta> rutas = logisticasClient.obtenerRutas();
-        if (rutas == null) rutas = List.of();
+        if (rutas == null) {
+            rutas = List.of();
+        }
         // Genera token opaco por ruta para el link público de seguimiento.
         for (LogisticaDTOs.Ruta r : rutas) {
-            if (r.getIdRuta() == null) continue;
+            if (r.getIdRuta() == null) {
+                continue;
+            }
             try {
                 r.setTokenSeguimiento(seguimientoTokenService.generar(r.getIdRuta()));
             } catch (Exception e) {
@@ -538,7 +543,9 @@ public class AdminController {
     }
 
     private void completarSegunTipo(PersonaDonanteDTO donante, MediosContactoDTO medio) {
-        if (medio == null || medio.getTipo() == null || medio.getValor() == null) return;
+        if (medio == null || medio.getTipo() == null || medio.getValor() == null) {
+            return;
+        }
         if ("EMAIL".equalsIgnoreCase(medio.getTipo()) && donante.getCorreoElectronico() == null) {
             donante.setCorreoElectronico(medio.getValor());
         } else if (("TELEFONO".equalsIgnoreCase(medio.getTipo()) || "WHATSAPP".equalsIgnoreCase(medio.getTipo()))

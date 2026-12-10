@@ -39,7 +39,7 @@ public abstract class Bien {
     @Enumerated(EnumType.STRING)
     UnidadDeMedida unidadUtilizada;
 
-    public Bien(String descripcion, SubcategoriaBien subcategoria, String urlFoto, Integer cantidad, UnidadDeMedida unidadUtilizada){
+    public Bien(String descripcion, SubcategoriaBien subcategoria, String urlFoto, Integer cantidad, UnidadDeMedida unidadUtilizada) {
         this.descripcion = descripcion;
         this.subcategoria = subcategoria;
         this.urlFoto = urlFoto;

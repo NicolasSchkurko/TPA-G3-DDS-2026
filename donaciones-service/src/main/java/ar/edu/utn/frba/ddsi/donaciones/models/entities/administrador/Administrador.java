@@ -46,9 +46,9 @@ public class Administrador {
         // Constructor requerido por JPA/Hibernate.
     }
 
-    public Administrador (Humana humano,MedioDeContacto medioDeContacto,String nombreAMostrar){
-        this.humano=humano;
-        this.medioDeContacto=medioDeContacto;
+    public Administrador (Humana humano, MedioDeContacto medioDeContacto, String nombreAMostrar) {
+        this.humano = humano;
+        this.medioDeContacto = medioDeContacto;
         this.nombreAMostrar = nombreAMostrar;
     }
     public MedioDeContacto getContacto() {

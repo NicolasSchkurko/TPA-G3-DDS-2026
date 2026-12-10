@@ -34,7 +34,9 @@ public class SeguimientoDTO {
 
         /** Etiqueta legible del estado logístico del ítem (no el enum crudo). */
         public String etiquetaEstado() {
-            if (estado == null || estado.isBlank()) return "Sin estado";
+            if (estado == null || estado.isBlank()) {
+                return "Sin estado";
+            }
             return switch (estado.toUpperCase()) {
                 case "PENDIENTE" -> "Pendiente";
                 case "EN_CAMINO" -> "En camino";
@@ -48,7 +50,9 @@ public class SeguimientoDTO {
 
         /** Clase del chip según el estado: verde cuando ya está confirmada/entregada. */
         public String claseChip() {
-            if (estado == null || estado.isBlank()) return "chip-info";
+            if (estado == null || estado.isBlank()) {
+                return "chip-info";
+            }
             return switch (estado.toUpperCase()) {
                 case "EN_CAMINO" -> "chip-warning";
                 case "RECIBIDA", "ENTREGADA" -> "chip-success";
@@ -79,7 +83,9 @@ public class SeguimientoDTO {
 
         /** Etiqueta legible del estado de la ruta (EN_CURSO -> "En curso"). */
         public String etiquetaEstadoRuta() {
-            if (estadoRuta == null || estadoRuta.isBlank()) return "Sin estado";
+            if (estadoRuta == null || estadoRuta.isBlank()) {
+                return "Sin estado";
+            }
             return switch (estadoRuta.toUpperCase()) {
                 case "PROGRAMADA" -> "Programada";
                 case "EN_CURSO" -> "En curso";

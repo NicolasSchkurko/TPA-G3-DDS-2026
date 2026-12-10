@@ -23,7 +23,7 @@ public class BienDTO {
     private DireccionDTO entidadDestino;
     private List<EventoLogisticaDTO> eventos;
 
-    public BienDTO(Integer cantidad, String unidadDeMedida, String estado, LocalDateTime fechaCambioEstado, String fotoComprobante, DireccionDTO entidadDestino, List<EventoLogisticaDTO> eventos){
+    public BienDTO(Integer cantidad, String unidadDeMedida, String estado, LocalDateTime fechaCambioEstado, String fotoComprobante, DireccionDTO entidadDestino, List<EventoLogisticaDTO> eventos) {
         this.cantidad = cantidad;
         this.unidadDeMedida = unidadDeMedida;
         this.estado = estado;

@@ -14,12 +14,19 @@ DIR="/home/ubuntu/tpa-app"
 rsync -az --delete \
   --exclude '.git' --exclude 'target' --exclude 'node_modules' --exclude '.idea' \
   --exclude '.env' --exclude 'docker-compose.override.yml' \
+  --exclude 'certs/grpc-dev' \
   -e "ssh -o BatchMode=yes -o IdentitiesOnly=yes -i $KEY" ./ "$HOST:$DIR/"
 
 # 2) Config idempotente del host (VCN sin hairpin a IP pública propia)
 ssh -o BatchMode=yes -o IdentitiesOnly=yes -i "$KEY" "$HOST" 'bash -s' <<'REMOTE'
 set -euo pipefail
 cd /home/ubuntu/tpa-app
+
+# Los certs gRPC no se versionan y el rsync los excluye para no borrarlos.
+if [ ! -f certs/grpc-dev/ca.crt ]; then
+  echo "Faltan los certs gRPC en vm1 (certs/grpc-dev). Copialos o regenerálos antes de desplegar." >&2
+  exit 1
+fi
 
 if grep -q '^FRONT_DOMAIN=' .env; then
   sed -i 's|^FRONT_DOMAIN=.*|FRONT_DOMAIN=tpa.donatrk.duckdns.org|' .env
@@ -34,9 +41,16 @@ fi
 # P4: password del admin de la consola Keycloak (se genera una vez por host).
 grep -q '^KC_ADMIN_PASSWORD=' .env || printf 'KC_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 16)" >> .env
 
+FRONT_PUBLIC_URL="$(grep '^FRONT_PUBLIC_URL=' .env | cut -d= -f2- | tr -d '\r')"
+FRONT_PUBLIC_URL="${FRONT_PUBLIC_URL:-https://tpa.donatrk.duckdns.org}"
+
 # P4: Keycloak vive en vm1 (issuer/browser -> dominio publico nuevo;
 # llamadas de backend -> keycloak:8080 por la red del compose, sin hairpin).
 sed -i -E 's#https://auth\.(144\.33\.2\.80|134\.65\.30\.226)\.nip\.io#https://auth.donatrk.duckdns.org#g' front-service/.env
+# "Back to DonaTrack" de la consola Keycloak: al perfil, no al mapa del donante.
+grep -q '^KEYCLOAK_ACCOUNT_RETURN_URI=' front-service/.env || \
+  printf 'KEYCLOAK_ACCOUNT_RETURN_URI=%s/perfil\n' "$FRONT_PUBLIC_URL" >> front-service/.env
+sed -i "s|^KEYCLOAK_ACCOUNT_RETURN_URI=.*|KEYCLOAK_ACCOUNT_RETURN_URI=${FRONT_PUBLIC_URL}/perfil|" front-service/.env
 sed -i \
   -e 's|^KEYCLOAK_ISSUER_URI=.*|KEYCLOAK_ISSUER_URI=https://auth.donatrk.duckdns.org/realms/ddsi|' \
   -e 's|^KEYCLOAK_AUTHORIZATION_URI=.*|KEYCLOAK_AUTHORIZATION_URI=https://auth.donatrk.duckdns.org/realms/ddsi/protocol/openid-connect/auth|' \
@@ -59,6 +73,17 @@ grep -q '^APP_METRICAS_URL=' front-service/.env || \
   printf 'APP_METRICAS_URL=https://grafana.donatrk.duckdns.org\n' >> front-service/.env
 sed -i 's|^APP_METRICAS_URL=.*|APP_METRICAS_URL=https://grafana.donatrk.duckdns.org|' front-service/.env
 
+# Grafana usa la misma credencial ddsi_app que donaciones. La persistimos en
+# .env (no versionado) para no hardcodearla en grafana.yml.
+MYSQL_PW="$(grep '^DB_PASSWORD=' donaciones-service/.env | cut -d= -f2- | tr -d '\r')"
+if [ -n "$MYSQL_PW" ]; then
+  if grep -q '^MYSQL_PASSWORD=' .env; then
+    sed -i "s|^MYSQL_PASSWORD=.*|MYSQL_PASSWORD=${MYSQL_PW}|" .env
+  else
+    printf 'MYSQL_PASSWORD=%s\n' "$MYSQL_PW" >> .env
+  fi
+fi
+
 # Prometheus (infra 1) scrapea /actuator/prometheus por la IP privada de la VCN.
 FRONT_BIND_ADDRESS="$(hostname -I | awk '{print $1}')"
 grep -q '^FRONT_BIND_ADDRESS=' .env || \
@@ -66,11 +91,15 @@ grep -q '^FRONT_BIND_ADDRESS=' .env || \
 sed -i "s|^FRONT_BIND_ADDRESS=.*|FRONT_BIND_ADDRESS=${FRONT_BIND_ADDRESS}|" .env
 
 # Logout: Keycloak debe volver a la landing publica, no a localhost.
-FRONT_PUBLIC_URL="$(grep '^FRONT_PUBLIC_URL=' .env | cut -d= -f2- | tr -d '\r')"
-FRONT_PUBLIC_URL="${FRONT_PUBLIC_URL:-https://tpa.donatrk.duckdns.org}"
 grep -q '^KEYCLOAK_POST_LOGOUT_REDIRECT_URI=' front-service/.env || \
   printf 'KEYCLOAK_POST_LOGOUT_REDIRECT_URI=%s/\n' "$FRONT_PUBLIC_URL" >> front-service/.env
 sed -i "s|^KEYCLOAK_POST_LOGOUT_REDIRECT_URI=.*|KEYCLOAK_POST_LOGOUT_REDIRECT_URI=${FRONT_PUBLIC_URL}/|" front-service/.env
+
+# Geocoding: Georef no encuentra algunas direcciones (por ejemplo, en General San
+# Martin); Nominatim queda como respaldo para que las rutas tengan coordenadas.
+grep -q '^GEOCODING_NOMINATIM_ENABLED=' donaciones-service/.env || \
+  printf 'GEOCODING_NOMINATIM_ENABLED=true\n' >> donaciones-service/.env
+sed -i 's|^GEOCODING_NOMINATIM_ENABLED=.*|GEOCODING_NOMINATIM_ENABLED=true|' donaciones-service/.env
 
 sed -i 's|jdbc:mysql://[0-9.]*:3306|jdbc:mysql://191.232.55.109:3306|' \
   donaciones-service/.env incentivos-service/.env notificaciones-service/.env
@@ -143,7 +172,7 @@ services:
       KC_SPI_THEME__CACHE_TEMPLATES: "false"
       KC_SPI_THEME__STATIC_MAX_AGE: "-1"
     volumes:
-      - ./deploy/infra2-keycloak/themes:/opt/keycloak/themes:ro
+      - ./deploy/docker/keycloak/themes:/opt/keycloak/themes:ro
       - ./deploy/infra2-keycloak/realm-ddsi.json:/opt/keycloak/data/import/realm-ddsi.json:ro
       - keycloak-data:/opt/keycloak/data
     mem_limit: 1g
@@ -199,6 +228,6 @@ if [ -n "$KC_PW" ]; then
 fi
 
 # Grafana corre como servicio suelto en la red del compose (deploy/vm1/grafana.yml).
-sudo docker compose -f deploy/vm1/grafana.yml up -d
+sudo docker compose --env-file .env -f deploy/vm1/grafana.yml up -d
 sudo docker compose ps --format '{{.Name}} {{.Status}}'
 REMOTE

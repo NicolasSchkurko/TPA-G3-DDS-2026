@@ -2,13 +2,16 @@ package ar.edu.utn.frba.ddsi.front.controllers;
 
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.front.clients.LogisticasClient;
-import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.ChoferDTO;
+import ar.edu.utn.frba.ddsi.front.dto.DireccionDTO;
+import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
+import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.services.ChoferPortalService;
 import ar.edu.utn.frba.ddsi.front.services.IdentidadService;
 import ar.edu.utn.frba.ddsi.front.services.SeguimientoTokenService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -63,6 +66,7 @@ public class SeguimientoController {
             return "redirect:/sin-acceso";
         }
 
+        ruta = completarCoordenadas(ruta);
         String estado = texto(ruta, "estado");
         List<Map<String, Object>> paradas = paradasVista(ruta, estado);
         model.addAttribute("patente", texto(ruta.path("camionAsignado"), "patente"));
@@ -75,6 +79,34 @@ public class SeguimientoController {
         model.addAttribute("totalEntregadas", paradas.stream().mapToInt(p -> (int) p.getOrDefault("entregadas", 0)).sum());
         model.addAttribute("totalPaquetes", paradas.stream().mapToInt(p -> (int) p.getOrDefault("total", 0)).sum());
         return "seguimiento/ruta";
+    }
+
+    /** La ruta puede traer una copia vieja sin coordenadas; donaciones es la fuente canónica.
+     * El front no geocodifica: solo lee lo que ya persistió el backfill. */
+    private JsonNode completarCoordenadas(JsonNode ruta) {
+        JsonNode paradas = ruta.path("paradas");
+        if (!paradas.isArray()) {
+            return ruta;
+        }
+
+        for (JsonNode parada : paradas) {
+            JsonNode direccion = parada.path("direccion");
+            if (!(direccion instanceof ObjectNode mutable) || tieneCoordenadas(direccion)) {
+                continue;
+            }
+            UUID idEntidad = uuid(direccion, "idEntidad");
+            if (idEntidad == null) {
+                continue;
+            }
+
+            EntidadBeneficiariaDTO entidad = donacionesClient.obtenerEntidadPorId(idEntidad);
+            DireccionDTO canonica = entidad != null ? entidad.getDireccion() : null;
+            if (canonica != null && canonica.tieneCoordenadas()) {
+                mutable.put("latitud", canonica.getLatitud());
+                mutable.put("longitud", canonica.getLongitud());
+            }
+        }
+        return ruta;
     }
 
     private boolean puedeVer(JsonNode ruta, Authentication authentication) {
@@ -128,7 +160,9 @@ public class SeguimientoController {
 
     private static boolean rutaContieneEntidad(JsonNode ruta, UUID idEntidad) {
         JsonNode paradas = ruta.path("paradas");
-        if (!paradas.isArray()) return false;
+        if (!paradas.isArray()) {
+            return false;
+        }
         for (JsonNode parada : paradas) {
             if (idEntidad.equals(uuid(parada.path("direccion"), "idEntidad"))) {
                 return true;
@@ -138,14 +172,22 @@ public class SeguimientoController {
     }
 
     private static boolean rutaContieneDonaciones(JsonNode ruta, Set<UUID> idsDonaciones) {
-        if (idsDonaciones.isEmpty()) return false;
+        if (idsDonaciones.isEmpty()) {
+            return false;
+        }
         JsonNode paradas = ruta.path("paradas");
-        if (!paradas.isArray()) return false;
+        if (!paradas.isArray()) {
+            return false;
+        }
         for (JsonNode parada : paradas) {
             JsonNode ids = parada.path("items").path("idsDonaciones");
-            if (!ids.isArray()) continue;
+            if (!ids.isArray()) {
+                continue;
+            }
             for (JsonNode id : ids) {
-                if (!id.isTextual()) continue;
+                if (!id.isTextual()) {
+                    continue;
+                }
                 try {
                     if (idsDonaciones.contains(UUID.fromString(id.asText()))) {
                         return true;
@@ -159,9 +201,6 @@ public class SeguimientoController {
     }
 
     private List<Map<String, Object>> paradasVista(JsonNode ruta, String estado) {
-        List<Map<String, Object>> resultado = new ArrayList<>();
-        boolean enCurso = "EN_CURSO".equalsIgnoreCase(estado);
-
         JsonNode deposito = ruta.path("deposito");
         Map<String, Object> inicio = new LinkedHashMap<>();
         inicio.put("numero", 0);
@@ -172,6 +211,7 @@ public class SeguimientoController {
         inicio.put("entregadas", 0);
         inicio.put("total", 0);
         inicio.put("actual", false);
+        List<Map<String, Object>> resultado = new ArrayList<>();
         resultado.add(inicio);
 
         JsonNode paradas = ruta.path("paradas");
@@ -179,7 +219,6 @@ public class SeguimientoController {
             int numero = 1;
             boolean actualAsignada = false;
             for (JsonNode parada : paradas) {
-                JsonNode direccion = parada.path("direccion");
                 int total = 0;
                 int entregadas = 0;
                 JsonNode bienes = parada.path("items").path("bienes");
@@ -192,12 +231,16 @@ public class SeguimientoController {
                     }
                 }
                 boolean completa = entregadas == total;
+                boolean enCurso = "EN_CURSO".equalsIgnoreCase(estado);
                 boolean actual = enCurso && !completa && !actualAsignada;
-                if (actual) actualAsignada = true;
+                if (actual) {
+                    actualAsignada = true;
+                }
 
                 Map<String, Object> vista = new LinkedHashMap<>();
                 vista.put("numero", numero);
                 vista.put("deposito", false);
+                JsonNode direccion = parada.path("direccion");
                 vista.put("direccion", etiquetaDireccion(direccion));
                 vista.put("estado", actual ? "actual" : (completa ? "completa" : "pendiente"));
                 vista.put("estadoEtiqueta", actual ? "Actual" : (completa ? "Completada" : "Pendiente"));
@@ -246,7 +289,9 @@ public class SeguimientoController {
                 }
                 boolean completa = entregadas == total;
                 boolean actual = enCurso && !completa && !actualAsignada;
-                if (actual) actualAsignada = true;
+                if (actual) {
+                    actualAsignada = true;
+                }
 
                 Map<String, Object> propiedades = new LinkedHashMap<>();
                 propiedades.put("parada", numero);
@@ -342,7 +387,9 @@ public class SeguimientoController {
 
     private static UUID uuid(JsonNode nodo, String campo) {
         String valor = texto(nodo, campo);
-        if (valor.isBlank()) return null;
+        if (valor.isBlank()) {
+            return null;
+        }
         try {
             return UUID.fromString(valor);
         } catch (IllegalArgumentException e) {
@@ -354,13 +401,17 @@ public class SeguimientoController {
         String calle = texto(direccion, "calleUno");
         String altura = direccion.path("altura").isNumber() ? String.valueOf(direccion.path("altura").asInt()) : "";
         String base = (calle + " " + altura).trim();
-        if (!base.isBlank()) return base;
+        if (!base.isBlank()) {
+            return base;
+        }
         String ciudad = texto(direccion, "ciudad");
         return ciudad.isBlank() ? "Dirección no informada" : ciudad;
     }
 
     private static String texto(JsonNode nodo, String campo) {
-        if (nodo == null) return "";
+        if (nodo == null) {
+            return "";
+        }
         JsonNode valor = nodo.path(campo);
         return valor.isMissingNode() || valor.isNull() ? "" : valor.asText("");
     }
@@ -371,14 +422,18 @@ public class SeguimientoController {
     }
 
     private static boolean tieneRol(Authentication authentication, String rol) {
-        if (authentication == null) return false;
+        if (authentication == null) {
+            return false;
+        }
         String esperado = "ROLE_" + rol;
         return authentication.getAuthorities().stream()
                 .anyMatch(a -> esperado.equalsIgnoreCase(a.getAuthority()));
     }
 
     private static String etiquetaEstado(String estado) {
-        if (estado == null || estado.isBlank()) return "Sin estado";
+        if (estado == null || estado.isBlank()) {
+            return "Sin estado";
+        }
         return switch (estado.toUpperCase()) {
             case "PROGRAMADA" -> "Programada";
             case "EN_CURSO" -> "En curso";

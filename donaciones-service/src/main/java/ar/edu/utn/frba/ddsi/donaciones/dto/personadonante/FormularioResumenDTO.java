@@ -16,7 +16,9 @@ public class FormularioResumenDTO {
   private LocalDate fechaRealizacion;
 
   public static FormularioResumenDTO from(Formulario formulario) {
-    if (formulario == null) return null;
+    if (formulario == null) {
+        return null;
+    }
     FormularioResumenDTO dto = new FormularioResumenDTO();
     dto.setId(formulario.getId());
     dto.setDonanteId(formulario.getDonante() != null ? formulario.getDonante().getId() : null);

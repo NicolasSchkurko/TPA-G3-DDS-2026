@@ -23,7 +23,9 @@ public Representante toDomain() {
 }
 
   public static RepresentanteDTO from(Representante rep) {
-    if (rep == null) return null;
+    if (rep == null) {
+        return null;
+    }
     RepresentanteDTO dto = new RepresentanteDTO();
     dto.setActivo(rep.isActivo());
     if (rep.getHumana() != null) {

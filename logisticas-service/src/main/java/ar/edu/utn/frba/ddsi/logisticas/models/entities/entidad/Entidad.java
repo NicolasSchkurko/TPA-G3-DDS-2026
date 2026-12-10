@@ -27,15 +27,19 @@ public class Entidad {
 
   private Direccion direccionDestino;
 
-  public Entidad(UUID idEntidadBeneficiaria, Direccion direccionDestino){
+  public Entidad(UUID idEntidadBeneficiaria, Direccion direccionDestino) {
     this.idEntidadBeneficiaria = idEntidadBeneficiaria;
     this.direccionDestino = direccionDestino;
   }
 
   @Override
   public boolean equals(Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
+    if (this == o) {
+        return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+        return false;
+    }
     Entidad entidad = (Entidad) o;
     return idEntidadBeneficiaria != null && Objects.equals(idEntidadBeneficiaria, entidad.idEntidadBeneficiaria);
   }

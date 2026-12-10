@@ -14,7 +14,7 @@ Hay dos despliegues:
 ## Levantarlo en local
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.local.yml \
+docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml \
   --profile observability up -d --build
 ```
 

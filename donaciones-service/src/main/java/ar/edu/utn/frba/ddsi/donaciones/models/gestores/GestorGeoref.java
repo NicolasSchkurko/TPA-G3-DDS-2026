@@ -100,6 +100,15 @@ public class GestorGeoref {
                 limite, intentosMaximos, PageRequest.of(0, tamano));
     }
 
+    /** Direcciones de entidades pendientes: son las únicas que pueden ir al respaldo de Nominatim. */
+    public List<Direccion> buscarPendientesDeEntidades(LocalDateTime limite, int intentosMaximos, int tamano) {
+        if (!habilitado || repositorioDirecciones == null || tamano <= 0) {
+            return List.of();
+        }
+        return repositorioDirecciones.buscarPendientesGeocodingDeEntidades(
+                limite, intentosMaximos, PageRequest.of(0, tamano));
+    }
+
     /**
      * Consulta Georef en el momento y rechaza la dirección si no aparece en el mapa.
      *
@@ -182,6 +191,11 @@ public class GestorGeoref {
      */
     public boolean completarCoordenadas(List<Direccion> direcciones) {
         return completarCoordenadas(direcciones, false);
+    }
+
+    /** Backfill con el respaldo de Nominatim cuando Georef no encuentra la dirección. */
+    public boolean completarCoordenadasConRespaldo(List<Direccion> direcciones) {
+        return completarCoordenadas(direcciones, true);
     }
 
     private boolean completarCoordenadas(List<Direccion> direcciones, boolean usarNominatim) {

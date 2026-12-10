@@ -16,7 +16,9 @@ public class PropuestaAsignacionDTO {
     private double score;
 
     public static PropuestaAsignacionDTO from(PropuestaAsignacion propuesta) {
-        if (propuesta == null) return null;
+        if (propuesta == null) {
+            return null;
+        }
         PropuestaAsignacionDTO dto = new PropuestaAsignacionDTO();
         dto.setEntidad(EntidadBeneficiariaResumenDTO.from(propuesta.getEntidad()));
         dto.setNecesidad(NecesidadResumenDTO.from(propuesta.getNecesidad()));

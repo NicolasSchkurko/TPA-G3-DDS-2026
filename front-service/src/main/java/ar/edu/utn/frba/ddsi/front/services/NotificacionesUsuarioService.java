@@ -78,7 +78,9 @@ public class NotificacionesUsuarioService {
 
     /** Marca un aviso puntual como leído de forma persistente. */
     public void marcarLeida(HttpServletRequest request, Authentication authentication, String id) {
-        if (id == null || id.isBlank()) return;
+        if (id == null || id.isBlank()) {
+            return;
+        }
         String idNormalizado = id.trim();
         boolean perteneceAlUsuario = notificaciones(request, authentication).stream()
                 .anyMatch(notificacion -> notificacion.id().equals(idNormalizado));
@@ -92,7 +94,9 @@ public class NotificacionesUsuarioService {
 
     private List<NotificacionesDerivadasService.Notificacion> construir(Authentication authentication) {
         Set<String> destinatarios = destinatarios(authentication);
-        if (destinatarios.isEmpty()) return List.of();
+        if (destinatarios.isEmpty()) {
+            return List.of();
+        }
 
         Set<String> leidas = notificacionesServicioClient.listarLeidas(usuarioId(authentication)).stream()
                 .map(id -> "svc-" + id)
@@ -100,7 +104,9 @@ public class NotificacionesUsuarioService {
         Map<String, NotificacionServicioDTO> unicas = new LinkedHashMap<>();
         for (String destinatario : destinatarios) {
             for (NotificacionServicioDTO dto : notificacionesServicioClient.listarPorDestinatario(destinatario, 20)) {
-                if (dto == null || dto.getId() == null) continue;
+                if (dto == null || dto.getId() == null) {
+                    continue;
+                }
                 unicas.putIfAbsent(dto.getId(), dto);
             }
         }
@@ -149,7 +155,9 @@ public class NotificacionesUsuarioService {
             for (PersonaDonanteDTO donante : donacionesClient.buscarDonantesPorCorreo(correo)) {
                 if (donante.getMediosDeContacto() != null) {
                     for (MediosContactoDTO contacto : donante.getMediosDeContacto()) {
-                        if (contacto != null) agregar(resultado, contacto.getValor());
+                        if (contacto != null) {
+                            agregar(resultado, contacto.getValor());
+                        }
                     }
                 }
                 agregar(resultado, donante.getTelefono());
@@ -165,7 +173,9 @@ public class NotificacionesUsuarioService {
 
         identidadService.adminIdActual(authentication).ifPresent(idAdmin -> {
             AdminDTO admin = donacionesClient.obtenerAdminPorId(idAdmin);
-            if (admin == null) return;
+            if (admin == null) {
+                return;
+            }
             agregar(resultado, admin.getEmail());
             if (admin.getMedioDeContacto() != null) {
                 agregar(resultado, admin.getMedioDeContacto().getValor());
@@ -176,9 +186,13 @@ public class NotificacionesUsuarioService {
     }
 
     private static void agregar(Set<String> destinatarios, String valor) {
-        if (valor == null) return;
+        if (valor == null) {
+            return;
+        }
         String normalizado = valor.trim().toLowerCase(Locale.ROOT);
-        if (normalizado.isBlank()) return;
+        if (normalizado.isBlank()) {
+            return;
+        }
         destinatarios.add(normalizado);
         if (!normalizado.contains("@")) {
             String digitos = normalizado.replaceAll("[^0-9]", "");
@@ -213,7 +227,9 @@ public class NotificacionesUsuarioService {
     }
 
     private static LocalDateTime parseFecha(String iso) {
-        if (iso == null || iso.isBlank()) return null;
+        if (iso == null || iso.isBlank()) {
+            return null;
+        }
         try {
             return LocalDateTime.parse(iso);
         } catch (DateTimeParseException e) {

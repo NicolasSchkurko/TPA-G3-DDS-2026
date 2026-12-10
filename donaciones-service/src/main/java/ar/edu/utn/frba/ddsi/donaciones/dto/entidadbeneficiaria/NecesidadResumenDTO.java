@@ -16,7 +16,9 @@ public class NecesidadResumenDTO {
   private Boolean activa;
 
   public static NecesidadResumenDTO from(Necesidad necesidad) {
-    if (necesidad == null) return null;
+    if (necesidad == null) {
+        return null;
+    }
     NecesidadResumenDTO dto = new NecesidadResumenDTO();
     dto.setId(necesidad.getId());
     dto.setDescripcion(necesidad.getDescripcion());

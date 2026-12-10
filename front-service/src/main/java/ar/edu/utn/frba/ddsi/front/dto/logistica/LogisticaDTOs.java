@@ -69,7 +69,9 @@ public final class LogisticaDTOs {
         }
 
         public boolean estadoActivo() {
-            if (estado == null) return false;
+            if (estado == null) {
+                return false;
+            }
             return switch (estado.toUpperCase()) {
                 case "PENDIENTE", "EN_CAMINO", "RECIBIDA" -> true;
                 default -> false;
@@ -77,7 +79,9 @@ public final class LogisticaDTOs {
         }
 
         public String etiquetaEstado() {
-            if (estado == null || estado.isBlank()) return "Sin estado";
+            if (estado == null || estado.isBlank()) {
+                return "Sin estado";
+            }
             return switch (estado.toUpperCase()) {
                 case "PENDIENTE" -> "Pendiente";
                 case "EN_CAMINO" -> "En camino";
@@ -91,7 +95,9 @@ public final class LogisticaDTOs {
 
         /** Clase de chip correspondiente al estado logístico del bien. */
         public String claseChip() {
-            if (estado == null || estado.isBlank()) return "chip-info";
+            if (estado == null || estado.isBlank()) {
+                return "chip-info";
+            }
             return switch (estado.toUpperCase()) {
                 case "EN_CAMINO" -> "chip-warning";
                 case "RECIBIDA", "ENTREGADA" -> "chip-success";
@@ -145,7 +151,9 @@ public final class LogisticaDTOs {
         }
 
         public boolean contieneEntidad(UUID idEntidad) {
-            if (idEntidad == null || paradas == null) return false;
+            if (idEntidad == null || paradas == null) {
+                return false;
+            }
             return paradas.stream().anyMatch(p -> idEntidad.equals(p.idEntidadDestino()));
         }
 
@@ -154,7 +162,9 @@ public final class LogisticaDTOs {
         }
 
         public String estadoEtiqueta() {
-            if (estado == null) return "Sin estado";
+            if (estado == null) {
+                return "Sin estado";
+            }
             return switch (estado.toUpperCase()) {
                 case "PROGRAMADA" -> "Programada";
                 case "EN_CURSO" -> "En curso";

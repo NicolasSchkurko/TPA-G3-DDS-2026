@@ -8,7 +8,7 @@
 --
 -- Ejecucion:
 --   mysql -uroot -p < docs/sql/donaciones-estructura.sql
---   docker compose -f docker-compose.local.yml exec -T mysql \
+--   docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml exec -T mysql \
 --       mysql -uroot -proot < docs/sql/donaciones-estructura.sql
 --
 -- Convenciones:

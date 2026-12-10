@@ -25,7 +25,9 @@ public record DonacionDestacadaMapaDTO(
 
     /** Clase de estado para el chip y el marcador del landing. */
     public String estadoMapa() {
-        if (estado == null || estado.isBlank()) return "pending";
+        if (estado == null || estado.isBlank()) {
+            return "pending";
+        }
         return switch (estado.toUpperCase()) {
             case "ENTREGADO" -> "delivered";
             case "EN_TRASLADO" -> "transit";

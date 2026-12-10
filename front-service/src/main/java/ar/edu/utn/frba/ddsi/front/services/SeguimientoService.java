@@ -101,7 +101,9 @@ public class SeguimientoService {
             List<LogisticaDTOs.Parada> paradas = ruta.getParadas() != null ? ruta.getParadas() : List.of();
             List<UUID> donacionesDeRuta = new ArrayList<>();
             for (LogisticaDTOs.Parada parada : paradas) {
-                if (parada.getItems() == null || parada.getItems().getIdsDonaciones() == null) continue;
+                if (parada.getItems() == null || parada.getItems().getIdsDonaciones() == null) {
+                    continue;
+                }
                 for (UUID id : parada.getItems().getIdsDonaciones()) {
                     if (activas.contains(id) && !estaEntregada(parada, id)) {
                         donacionesDeRuta.add(id);
@@ -109,7 +111,9 @@ public class SeguimientoService {
                     }
                 }
             }
-            if (donacionesDeRuta.isEmpty()) continue;
+            if (donacionesDeRuta.isEmpty()) {
+                continue;
+            }
             camiones.add(camionDeRuta(ruta, donacionesDeRuta, indexarDonaciones(donaciones)));
         }
 
@@ -160,7 +164,9 @@ public class SeguimientoService {
         List<LogisticaDTOs.Bien> lista = bienes.getBienes();
         for (int i = 0; i < lista.size(); i++) {
             UUID id = i < ids.size() ? ids.get(i) : null;
-            if (id != null) resultado.put(id, lista.get(i));
+            if (id != null) {
+                resultado.put(id, lista.get(i));
+            }
         }
         return resultado;
     }
@@ -175,7 +181,9 @@ public class SeguimientoService {
         List<LogisticaDTOs.Bien> lista = bienes.getBienes();
         for (int i = 0; i < lista.size(); i++) {
             LogisticaDTOs.Bien bien = lista.get(i);
-            if (!idEntidad.equals(bien.idEntidadDestino()) || !bien.estadoActivo()) continue;
+            if (!idEntidad.equals(bien.idEntidadDestino()) || !bien.estadoActivo()) {
+                continue;
+            }
             String zona = zonaDe(bien.getEntidadDestino());
             SeguimientoDTO.EntregaActiva activa = new SeguimientoDTO.EntregaActiva();
             activa.setIdDonacion(i < ids.size() ? ids.get(i) : null);
@@ -198,7 +206,9 @@ public class SeguimientoService {
                                                            Map<UUID, DonacionDTO> donacionesPorId) {
         List<SeguimientoDTO.CamionEnRuta> camiones = new ArrayList<>();
         for (LogisticaDTOs.Ruta ruta : rutas) {
-            if (!ruta.contieneEntidad(idEntidad)) continue;
+            if (!ruta.contieneEntidad(idEntidad)) {
+                continue;
+            }
             List<UUID> donacionesDeEstaEntidad = new ArrayList<>();
             for (LogisticaDTOs.Parada parada : ruta.getParadas() != null ? ruta.getParadas() : List.<LogisticaDTOs.Parada>of()) {
                 if (idEntidad.equals(parada.idEntidadDestino()) && parada.getItems() != null
@@ -297,10 +307,14 @@ public class SeguimientoService {
         List<LogisticaDTOs.Parada> paradas = ruta.getParadas() != null ? ruta.getParadas() : List.of();
         for (int i = 0; i < paradas.size(); i++) {
             LogisticaDTOs.Bienes items = paradas.get(i).getItems();
-            if (items == null || items.getBienes() == null || items.getBienes().isEmpty()) continue;
+            if (items == null || items.getBienes() == null || items.getBienes().isEmpty()) {
+                continue;
+            }
             boolean pendiente = items.getBienes().stream()
                     .anyMatch(bien -> !"ENTREGADA".equalsIgnoreCase(bien.getEstado()));
-            if (pendiente) return i + 1;
+            if (pendiente) {
+                return i + 1;
+            }
         }
         return 0;
     }
@@ -328,7 +342,9 @@ public class SeguimientoService {
         LocalDateTime max = null;
         if (ruta != null && ruta.getParadas() != null) {
             for (LogisticaDTOs.Parada parada : ruta.getParadas()) {
-                if (parada.getItems() == null || parada.getItems().getBienes() == null) continue;
+                if (parada.getItems() == null || parada.getItems().getBienes() == null) {
+                    continue;
+                }
                 for (LogisticaDTOs.Bien bien : parada.getItems().getBienes()) {
                     LocalDateTime fecha = bien.getFechaCambioEstado();
                     if (fecha != null && (max == null || fecha.isAfter(max))) {
@@ -377,19 +393,27 @@ public class SeguimientoService {
     }
 
     private static String zonaDe(LogisticaDTOs.DireccionLogistica direccion) {
-        if (direccion == null) return "CABA";
+        if (direccion == null) {
+            return "CABA";
+        }
         String ciudad = direccion.getCiudad();
         return ciudad != null && !ciudad.isBlank() ? ciudad : "CABA";
     }
 
     /** Coordenadas del centro de una zona (barrio) conocidas; si no, centro de CABA. */
     public static double[] centroDe(String zona) {
-        if (zona == null) return DEFAULT_ZONE;
+        if (zona == null) {
+            return DEFAULT_ZONE;
+        }
         String key = zona.toLowerCase();
         double[] found = ZONAS_CABA.get(key);
-        if (found != null) return found;
+        if (found != null) {
+            return found;
+        }
         for (Map.Entry<String, double[]> entry : ZONAS_CABA.entrySet()) {
-            if (key.contains(entry.getKey())) return entry.getValue();
+            if (key.contains(entry.getKey())) {
+                return entry.getValue();
+            }
         }
         return DEFAULT_ZONE;
     }

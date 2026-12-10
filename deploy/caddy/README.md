@@ -6,7 +6,7 @@ En local, los valores por defecto publican `https://localhost` y reenvían a
 `front-service:8080`; el front también queda directo en `http://localhost:8080`:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
+docker compose --env-file .env.local -f docker-compose.yml -f docker-compose-local.yml up --build -d
 ```
 
 Para una VM, configurar en el `.env` raiz `FRONT_DOMAIN=<dominio-publico>`, `FRONT_PUBLIC_URL=https://<dominio-publico>` y `FRONT_UPSTREAM=<dns-privado-del-front>:8080`. El DNS publico debe apuntar al Caddy y los puertos 80/443 deben llegar a este contenedor; Caddy obtendra y renovara el certificado publico automaticamente. En local, Caddy usa su CA para `localhost`. Keycloak debe permitir el callback `https://<FRONT_DOMAIN>/login/oauth2/code/keycloak`; las URLs publicas del Front deben usar ese mismo origen. `FRONT_PUBLIC_URL` es la que usan los links y el post-logout de Keycloak: por defecto `http://localhost:8080` para probar directo, y `https://localhost` si se prueba por el Caddy local.

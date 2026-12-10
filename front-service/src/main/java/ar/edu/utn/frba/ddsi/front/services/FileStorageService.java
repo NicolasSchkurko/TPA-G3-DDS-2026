@@ -156,7 +156,9 @@ public class FileStorageService {
         if (nombreOriginal != null && nombreOriginal.contains(".")) {
             String extension = nombreOriginal.substring(nombreOriginal.lastIndexOf('.') + 1)
                     .toLowerCase(Locale.ROOT);
-            if (!extension.isBlank()) return extension;
+            if (!extension.isBlank()) {
+                return extension;
+            }
         }
         return switch (contentType.toLowerCase(Locale.ROOT)) {
             case "image/png" -> "png";

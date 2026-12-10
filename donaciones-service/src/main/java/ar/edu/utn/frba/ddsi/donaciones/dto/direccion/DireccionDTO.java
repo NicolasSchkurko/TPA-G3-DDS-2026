@@ -56,7 +56,9 @@ public class DireccionDTO {
     }
 
     public static DireccionDTO from(Direccion dir) {
-        if (dir == null) return null;
+        if (dir == null) {
+            return null;
+        }
         DireccionDTO dto = new DireccionDTO();
         dto.setCalleUno(dir.getCalleUno());
         dto.setCalleDos(dir.getCalleDos());

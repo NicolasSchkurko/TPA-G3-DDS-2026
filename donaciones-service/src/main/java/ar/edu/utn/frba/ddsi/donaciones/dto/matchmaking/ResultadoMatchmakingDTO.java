@@ -15,7 +15,9 @@ public class ResultadoMatchmakingDTO {
     private boolean huboCoincidenciaTotal;
 
     public static ResultadoMatchmakingDTO from(ResultadoMatchmaking resultado) {
-        if (resultado == null) return null;
+        if (resultado == null) {
+            return null;
+        }
         ResultadoMatchmakingDTO dto = new ResultadoMatchmakingDTO();
         dto.setDonacion(DonacionResumenDTO.from(resultado.getDonacion()));
         if (resultado.getPropuestasOrdenadas() != null) {

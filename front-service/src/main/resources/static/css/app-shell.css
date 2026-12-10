@@ -478,10 +478,6 @@ body.app > main {
         display: none;
     }
 
-    .icon-btn-bell {
-        display: none;
-    }
-
     .header-actions {
         gap: var(--gap-1);
     }

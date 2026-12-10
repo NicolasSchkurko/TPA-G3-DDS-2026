@@ -9,7 +9,7 @@ import lombok.Setter;
 public class EventoLogisticaResponseDTO {
     private List<EventoLogisticaDTO> eventos;
 
-    public EventoLogisticaResponseDTO(List<EventoLogisticaDTO> eventos){
+    public EventoLogisticaResponseDTO(List<EventoLogisticaDTO> eventos) {
         this.eventos = eventos;
     }
 }

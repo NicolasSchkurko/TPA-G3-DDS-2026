@@ -204,7 +204,7 @@ services:
       RATE_LIMIT_ENABLED: "false"
       FRONT_BASE_URL: ${FRONT_PUBLIC_URL:-http://localhost:8080}
       KEYCLOAK_POST_LOGOUT_REDIRECT_URI: ${FRONT_PUBLIC_URL:-http://localhost:8080}/
-      KEYCLOAK_ACCOUNT_RETURN_URI: ${FRONT_PUBLIC_URL:-http://localhost:8080}/donante/mapa
+      KEYCLOAK_ACCOUNT_RETURN_URI: ${FRONT_PUBLIC_URL:-http://localhost:8080}/perfil
       DONACIONES_URL: http://donaciones-service:8084
       INCENTIVOS_URL: http://incentivos-service:8082
       NOTIFICACIONES_URL: http://notificaciones-service:8083/api
