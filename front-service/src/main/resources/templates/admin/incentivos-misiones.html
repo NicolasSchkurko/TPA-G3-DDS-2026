@@ -254,7 +254,7 @@
                 <div class="form-row">
                     <div class="field">
                         <label for="f-atributo">Atributo medido <span class="req">*</span></label>
-                        <select id="f-atributo" name="regla.atributo" required onchange="toggleRegla()">
+                        <select id="f-atributo" name="regla.atributo" required onchange="cambiarAtributoRegla()">
                             <option value="">Elegí un atributo</option>
                             <option value="ESTADO">Estado</option>
                             <option value="CATEGORIA">Categoría</option>
@@ -293,12 +293,31 @@
                     </div>
 
                     <div class="field" id="fieldValor" hidden>
-                        <label for="f-valor" id="valorLabel">Valor esperado <span class="req">*</span></label>
-                        <input id="f-valor" name="regla.operacion.valorEsperado" maxlength="100"
-                               placeholder="Ej.: arroz">
+                        <label for="f-valor-control" id="valorLabel">Valor esperado <span class="req">*</span></label>
+                        <input id="f-valor" name="regla.operacion.valorEsperado" type="hidden">
+                        <div id="valorControlHost"></div>
                         <span class="hint" id="valorHint">La donación cuenta cuando el atributo coincide con este valor.</span>
                     </div>
                 </div>
+
+                <template id="opcionesCategorias">
+                    <option value="">Elegí una categoría</option>
+                    <option th:if="${#lists.isEmpty(misionCategorias)}" value="" disabled>No hay categorías disponibles</option>
+                    <option th:each="categoria : ${misionCategorias}"
+                            th:value="${categoria}" th:text="${categoria}"></option>
+                </template>
+                <template id="opcionesSubcategorias">
+                    <option value="">Elegí una subcategoría</option>
+                    <option th:if="${#lists.isEmpty(misionSubcategorias)}" value="" disabled>No hay subcategorías disponibles</option>
+                    <option th:each="subcategoria : ${misionSubcategorias}"
+                            th:value="${subcategoria}" th:text="${subcategoria}"></option>
+                </template>
+                <template id="opcionesEntidades">
+                    <option value="">Elegí una entidad</option>
+                    <option th:if="${#lists.isEmpty(misionEntidades)}" value="" disabled>No hay entidades beneficiarias disponibles</option>
+                    <option th:each="entidad : ${misionEntidades}"
+                            th:value="${entidad}" th:text="${entidad}"></option>
+                </template>
 
                 <div class="check-field">
                     <label>
@@ -541,6 +560,92 @@
         showModal('misionModal');
     }
 
+    function cambiarAtributoRegla() {
+        document.getElementById('f-valor').value = '';
+        toggleRegla();
+    }
+
+    function crearControlValor(atributo, valorInicial, esCoincidencias) {
+        const host = document.getElementById('valorControlHost');
+        const valor = document.getElementById('f-valor');
+        const label = document.getElementById('valorLabel');
+        const hint = document.getElementById('valorHint');
+        let control;
+        let valorNormalizado = valorInicial || '';
+
+        host.replaceChildren();
+
+        if (atributo === 'ESTADO') {
+            label.textContent = 'Estado considerado';
+            hint.textContent = 'Incentivos solo recibe donaciones cuando ya están entregadas.';
+            valor.value = 'ENTREGADA';
+            control = document.createElement('input');
+            control.type = 'text';
+            control.value = 'Entregada';
+            control.readOnly = true;
+            control.setAttribute('aria-readonly', 'true');
+        } else {
+            label.innerHTML = 'Valor esperado <span class="req">*</span>';
+            if (atributo === 'CATEGORIA' || atributo === 'SUBCATEGORIA' || atributo === 'ENTIDAD') {
+                const templateId = atributo === 'CATEGORIA' ? 'opcionesCategorias'
+                    : atributo === 'SUBCATEGORIA' ? 'opcionesSubcategorias' : 'opcionesEntidades';
+                const noun = atributo === 'CATEGORIA' ? 'categoría'
+                    : atributo === 'SUBCATEGORIA' ? 'subcategoría' : 'entidad beneficiaria';
+                control = document.createElement('select');
+                control.append(document.getElementById(templateId).content.cloneNode(true));
+                control.required = true;
+                hint.textContent = `Elegí una ${noun} existente; la donación contará si coincide con esa opción.`;
+                if (valorNormalizado && !Array.from(control.options).some(option => option.value === valorNormalizado)) {
+                    const anterior = document.createElement('option');
+                    anterior.value = valorNormalizado;
+                    anterior.textContent = `${valorNormalizado} (ya no disponible)`;
+                    control.add(anterior);
+                }
+                control.value = valorNormalizado;
+            } else if (atributo === 'FECHA') {
+                control = document.createElement('input');
+                control.type = 'date';
+                control.value = valorNormalizado ? valorNormalizado.slice(0, 10) : '';
+                hint.textContent = 'Elegí la fecha de entrega exacta de las donaciones que contarán.';
+            } else if (atributo === 'CANTIDAD_BIENES') {
+                control = document.createElement('input');
+                control.type = 'number';
+                control.min = '1';
+                control.step = '1';
+                control.value = valorNormalizado;
+                hint.textContent = 'La donación cuenta si su cantidad de bienes coincide con este número.';
+            } else {
+                control = document.createElement('input');
+                control.type = 'text';
+                control.maxLength = 100;
+                control.value = valorNormalizado;
+                control.placeholder = 'Escribí el valor exacto';
+                hint.textContent = 'La donación cuenta cuando el atributo coincide con este valor.';
+            }
+
+            control.addEventListener('input', () => {
+                valor.value = atributo === 'FECHA' && control.value
+                    ? `${control.value}T00:00`
+                    : control.value;
+            });
+            control.addEventListener('change', () => {
+                valor.value = atributo === 'FECHA' && control.value
+                    ? `${control.value}T00:00`
+                    : control.value;
+            });
+            valor.value = atributo === 'FECHA' && control.value
+                ? `${control.value}T00:00`
+                : control.value;
+        }
+
+        control.id = 'f-valor-control';
+        control.disabled = !esCoincidencias;
+        control.required = esCoincidencias && atributo !== 'ESTADO';
+        control.classList.add('form-control');
+        host.append(control);
+        return control;
+    }
+
     function toggleRegla() {
         const atributo = document.getElementById('f-atributo').value;
         const esEstado = atributo === 'ESTADO';
@@ -556,21 +661,11 @@
 
         if (esEstado) {
             operacion.value = 'COINCIDENCIAS';
-            valor.value = 'ENTREGADA';
-            valor.readOnly = true;
             document.getElementById('fieldOperacion').hidden = true;
-            document.getElementById('valorLabel').textContent = 'Estado considerado';
-            document.getElementById('valorHint').textContent =
-                'Incentivos solo recibe donaciones cuando ya están entregadas.';
             document.getElementById('progresoHint').textContent =
                 'Cuántas donaciones entregadas debe registrar el donante.';
         } else {
-            if (valor.readOnly) valor.value = '';
-            valor.readOnly = false;
             document.getElementById('fieldOperacion').hidden = false;
-            document.getElementById('valorLabel').innerHTML = 'Valor esperado <span class="req">*</span>';
-            document.getElementById('valorHint').textContent =
-                'La donación cuenta cuando el atributo coincide con este valor.';
             if (atributo && !esNumerico && operacion.value === 'SUPERA_CANTIDAD') {
                 operacion.value = 'VALORES_DISTINTOS';
             }
@@ -587,7 +682,7 @@
         cantidad.disabled = esCoincidencias;
         valor.disabled = !esCoincidencias;
         cantidad.required = !esCoincidencias;
-        valor.required = esCoincidencias;
+        crearControlValor(atributo, valor.value, esCoincidencias);
 
         if (operacion.value === 'SUPERA_CANTIDAD') {
             document.getElementById('cantidadLabel').innerHTML = 'Umbral de cantidad <span class="req">*</span>';

@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.ddsi.front.controllers;
 
 import ar.edu.utn.frba.ddsi.front.clients.IncentivosClient;
+import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
+import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.incentivos.IncentivosAdminDTOs;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -30,9 +33,12 @@ public class IncentivosAdminController {
     private static final Logger log = LoggerFactory.getLogger(IncentivosAdminController.class);
 
     private final IncentivosClient incentivosClient;
+    private final DonacionesClient donacionesClient;
 
-    public IncentivosAdminController(IncentivosClient incentivosClient) {
+    public IncentivosAdminController(IncentivosClient incentivosClient,
+                                     DonacionesClient donacionesClient) {
         this.incentivosClient = incentivosClient;
+        this.donacionesClient = donacionesClient;
     }
 
     @GetMapping("/admin/incentivos")
@@ -40,6 +46,24 @@ public class IncentivosAdminController {
         agregarDatosDelAdmin(usuario, model);
         model.addAttribute("misiones", incentivosClient.obtenerMisiones());
         model.addAttribute("categorias", incentivosClient.obtenerCategorias());
+        Map<String, List<String>> catalogoBienes = donacionesClient.obtenerCatalogoCategorias();
+        model.addAttribute("misionCategorias", catalogoBienes.keySet().stream()
+                .filter(Objects::nonNull)
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList());
+        model.addAttribute("misionSubcategorias", catalogoBienes.values().stream()
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .filter(Objects::nonNull)
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList());
+        model.addAttribute("misionEntidades", donacionesClient.obtenerEntidades().stream()
+                .map(EntidadBeneficiariaDTO::getRazonSocial)
+                .filter(nombre -> nombre != null && !nombre.isBlank())
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList());
         return "admin/incentivos-misiones";
     }
 
