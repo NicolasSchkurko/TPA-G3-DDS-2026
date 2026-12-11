@@ -254,7 +254,7 @@
                 <div class="form-row">
                     <div class="field">
                         <label for="f-atributo">Atributo medido <span class="req">*</span></label>
-                        <select id="f-atributo" name="regla.atributo" required>
+                        <select id="f-atributo" name="regla.atributo" required onchange="toggleRegla()">
                             <option value="">Elegí un atributo</option>
                             <option value="ESTADO">Estado</option>
                             <option value="CATEGORIA">Categoría</option>
@@ -264,10 +264,10 @@
                             <option value="FECHA">Fecha</option>
                         </select>
                     </div>
-                    <div class="field">
+                    <div class="field" id="fieldOperacion">
                         <label for="f-tipo-op">Operación <span class="req">*</span></label>
                         <select id="f-tipo-op" name="regla.operacion.tipoOperacion" required
-                                onchange="toggleOperacion()">
+                                onchange="toggleRegla()">
                             <option value="SUPERA_CANTIDAD">Supera una cantidad</option>
                             <option value="VALORES_DISTINTOS">Valores distintos</option>
                             <option value="COINCIDENCIAS">Coincidencias</option>
@@ -275,26 +275,28 @@
                     </div>
                 </div>
 
+                <p class="hint" id="reglaAyuda" aria-live="polite"></p>
+
                 <div class="form-row">
                     <div class="field">
                         <label for="f-progreso">Progreso objetivo <span class="req">*</span></label>
                         <input id="f-progreso" name="regla.operacion.progresoObjetivo"
                                type="number" min="1" required placeholder="Ej.: 5">
-                        <span class="hint">Cuántas veces se cumple para completar la misión.</span>
+                        <span class="hint" id="progresoHint">Cantidad de donaciones que deben cumplir la regla.</span>
                     </div>
 
                     <div class="field" id="fieldCantidad">
-                        <label for="f-cantidad">Cantidad esperada <span class="req">*</span></label>
+                        <label for="f-cantidad" id="cantidadLabel">Cantidad esperada <span class="req">*</span></label>
                         <input id="f-cantidad" name="regla.operacion.cantidad" type="number" min="1"
                                placeholder="Ej.: 10">
-                        <span class="hint">Requerida en "Supera una cantidad" y "Valores distintos".</span>
+                        <span class="hint" id="cantidadHint"></span>
                     </div>
 
                     <div class="field" id="fieldValor" hidden>
-                        <label for="f-valor">Valor esperado <span class="req">*</span></label>
+                        <label for="f-valor" id="valorLabel">Valor esperado <span class="req">*</span></label>
                         <input id="f-valor" name="regla.operacion.valorEsperado" maxlength="100"
                                placeholder="Ej.: arroz">
-                        <span class="hint">Requerida en "Coincidencias".</span>
+                        <span class="hint" id="valorHint">La donación cuenta cuando el atributo coincide con este valor.</span>
                     </div>
                 </div>
 
@@ -535,22 +537,75 @@
             toggleConstancia();
         }
 
-        toggleOperacion();
+        toggleRegla();
         showModal('misionModal');
     }
 
-    function toggleOperacion() {
-        const esCoincidencias = document.getElementById('f-tipo-op').value === 'COINCIDENCIAS';
+    function toggleRegla() {
+        const atributo = document.getElementById('f-atributo').value;
+        const esEstado = atributo === 'ESTADO';
+        const esNumerico = atributo === 'CANTIDAD_BIENES';
+        const operacion = document.getElementById('f-tipo-op');
+        const valor = document.getElementById('f-valor');
 
+        Array.from(operacion.options).forEach(option => {
+            if (!option.value) return;
+            option.hidden = Boolean(atributo) && !esNumerico && option.value === 'SUPERA_CANTIDAD';
+            option.disabled = option.hidden;
+        });
+
+        if (esEstado) {
+            operacion.value = 'COINCIDENCIAS';
+            valor.value = 'ENTREGADA';
+            valor.readOnly = true;
+            document.getElementById('fieldOperacion').hidden = true;
+            document.getElementById('valorLabel').textContent = 'Estado considerado';
+            document.getElementById('valorHint').textContent =
+                'Incentivos solo recibe donaciones cuando ya están entregadas.';
+            document.getElementById('progresoHint').textContent =
+                'Cuántas donaciones entregadas debe registrar el donante.';
+        } else {
+            if (valor.readOnly) valor.value = '';
+            valor.readOnly = false;
+            document.getElementById('fieldOperacion').hidden = false;
+            document.getElementById('valorLabel').innerHTML = 'Valor esperado <span class="req">*</span>';
+            document.getElementById('valorHint').textContent =
+                'La donación cuenta cuando el atributo coincide con este valor.';
+            if (atributo && !esNumerico && operacion.value === 'SUPERA_CANTIDAD') {
+                operacion.value = 'VALORES_DISTINTOS';
+            }
+            document.getElementById('progresoHint').textContent =
+                operacion.value === 'VALORES_DISTINTOS'
+                    ? 'Donaciones que deben aportar al progreso de la misión.'
+                    : 'Donaciones que deben cumplir la regla para completar la misión.';
+        }
+
+        const esCoincidencias = operacion.value === 'COINCIDENCIAS';
+        const cantidad = document.getElementById('f-cantidad');
         document.getElementById('fieldCantidad').hidden = esCoincidencias;
         document.getElementById('fieldValor').hidden = !esCoincidencias;
-
-        const cantidad = document.getElementById('f-cantidad');
-        const valor = document.getElementById('f-valor');
         cantidad.disabled = esCoincidencias;
         valor.disabled = !esCoincidencias;
         cantidad.required = !esCoincidencias;
         valor.required = esCoincidencias;
+
+        if (operacion.value === 'SUPERA_CANTIDAD') {
+            document.getElementById('cantidadLabel').innerHTML = 'Umbral de cantidad <span class="req">*</span>';
+            document.getElementById('cantidadHint').textContent =
+                'Cuenta donaciones cuya cantidad de bienes supere este valor.';
+        } else {
+            document.getElementById('cantidadLabel').innerHTML = 'Valores distintos requeridos <span class="req">*</span>';
+            document.getElementById('cantidadHint').textContent =
+                'Cuántos valores diferentes del atributo debe registrar el donante.';
+        }
+
+        document.getElementById('reglaAyuda').textContent = esEstado
+            ? 'Para Estado, la regla cuenta donaciones entregadas, que son las que recibe el servicio de incentivos.'
+            : esNumerico
+                ? 'La cantidad de bienes admite un umbral, un valor exacto o contar valores diferentes.'
+                : atributo
+                    ? 'Este atributo admite coincidencias con un valor o contar valores diferentes.'
+                    : 'Elegí un atributo para ver las operaciones que tienen sentido para ese dato.';
     }
 
     function toggleConstancia() {
@@ -629,7 +684,7 @@
     }
 
     /* Estado inicial del formulario de misión. */
-    toggleOperacion();
+    toggleRegla();
     toggleConstancia();
 </script>
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
