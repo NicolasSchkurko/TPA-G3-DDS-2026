@@ -110,6 +110,9 @@ services:
       N8N_HOST: localhost
       N8N_SECURE_COOKIE: "false"
       N8N_METRICS: "true"
+      # JSON en stdout: Alloy extrae "level" y el dashboard deja de mostrarlo
+      # como SIN NIVEL.
+      N8N_LOG_FORMAT: json
       GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
       TZ: America/Argentina/Buenos_Aires
     ports:

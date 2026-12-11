@@ -61,6 +61,15 @@
             <groupId>com.opencsv</groupId>
             <artifactId>opencsv</artifactId>
             <version>5.9</version>
+            <!-- Trae commons-logging transitivo (via commons-beanutils); Spring
+                 ya aporta spring-jcl con la misma API y avisa por stderr si
+                 conviven. Excluirlo saca ese warning sin nivel de los logs. -->
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>

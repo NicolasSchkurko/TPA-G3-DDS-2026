@@ -46,6 +46,12 @@ Alloy recolecta stdout de Docker en las tres VMs y agrega los labels `host`, `co
 INFO  [donaciones-service] [<request_id>] [ctx] [trace/span] mensaje clave=valor ...
 ```
 
+El label `nivel` se normaliza a `ERROR|WARN|INFO|DEBUG|TRACE`. Alloy reconoce los formatos de
+Spring Boot, Keycloak/Quarkus, Caddy y n8n (JSON), RabbitMQ, Envoy y MySQL (corchetes), MongoDB
+y los servicios logfmt (Grafana, Prometheus, Tempo, Alertmanager, node-exporter). Las líneas sin
+formato reconocido (banner de arranque de Spring, watchdog-sink, autoheal) quedan sin la label y
+Grafana las agrupa como `SIN NIVEL`. n8n debe correr con `N8N_LOG_FORMAT=json`.
+
 El segmento `ctx` lleva los tags de negocio (`donacion=… entidad=… accion=…`) que setean los
 servicios con `LogCtx` en las operaciones clave. Ejemplos en Grafana (Explore → Loki):
 

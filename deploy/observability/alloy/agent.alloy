@@ -44,37 +44,81 @@ loki.source.docker "containers" {
 loki.process "parse" {
   forward_to = [loki.write.default.receiver]
 
-  // Docker entrega el stack trace de a una línea: se pega a la línea anterior,
-  // que es la que empieza con el timestamp ISO de la aplicación.
+  // RabbitMQ y otros emiten secuencias ANSI: sin esto la línea no empieza con
+  // el timestamp y el ancla del nivel no matchea.
+  stage.decolorize {}
+
+  // Docker entrega el stack trace de a una línea: se pega al bloque anterior.
+  // Spring usa ISO con "T"; Keycloak, RabbitMQ y MySQL, fecha y hora con
+  // espacio. Caddy, logfmt y n8n JSON no matchean y pasan sin demora.
   stage.multiline {
-    firstline     = "^\\d{4}-\\d{2}-\\d{2}T"
+    firstline     = "^(?:\\d{4}-\\d{2}-\\d{2}[T ])"
     max_wait_time = "3s"
   }
 
-  // Timestamp de la aplicación, no el de ingesta.
+  // Spring Boot: "<timestamp>  INFO [app] ...".
   stage.regex {
-    expression = "^(?P<timestamp>\\S+)"
-  }
-  stage.timestamp {
-    source            = "timestamp"
-    format            = "RFC3339Nano"
-    action_on_failure = "fudge"
+    expression = "^\\S+\\s+(?P<nivel_spring>ERROR|WARN|INFO|DEBUG|TRACE)\\b"
   }
 
-  // Nivel del log: Spring Boot lo imprime como token propio, en mayúsculas.
+  // Keycloak / Quarkus: "<fecha> <hora> INFO ...".
   stage.regex {
-    expression = "^\\S+\\s+(?P<nivel>ERROR|WARN|INFO|DEBUG|TRACE)\\b"
+    expression = "^\\S+\\s+\\S+\\s+(?P<nivel_keycloak>ERROR|WARN|INFO|DEBUG|TRACE)\\b"
   }
+
+  // Caddy, n8n (N8N_LOG_FORMAT=json) y cualquier JSON con "level".
+  stage.regex {
+    expression = "(?i)\"level\"\\s*:\\s*\"(?P<nivel_json>trace|debug|info|warn|warning|error|fatal|critical)\""
+  }
+
+  // Grafana, Prometheus, Tempo, Alertmanager y node-exporter (logfmt).
+  stage.regex {
+    expression = "(?i)\\blevel=(?P<nivel_logfmt>trace|debug|info|warn|warning|error|fatal|critical)\\b"
+  }
+
+  // RabbitMQ, Envoy y MySQL: [info], [notice], [warning], [Note], [System].
+  stage.regex {
+    expression = "(?i)\\[(?P<nivel_bracket>trace|debug|info|notice|warn|warning|error|fatal|critical|note|system)\\]"
+  }
+
+  // n8n en texto (si no se activa JSON): "<timestamp> | info | mensaje".
+  stage.regex {
+    expression = "^\\S+\\s+\\|\\s+(?P<nivel_pipe>verbose|debug|info|warn|warning|error|fatal)\\b"
+  }
+
+  // MongoDB: {"s":"I"}.
+  stage.regex {
+    expression = "\"s\"\\s*:\\s*\"(?P<nivel_mongo>[IWEFD])\""
+  }
+
+  // Primer nivel encontrado; si no hay ninguno, la clave queda vacía.
+  stage.template {
+    source   = "nivel"
+    template = "{{ if .nivel_spring }}{{ .nivel_spring }}{{ else if .nivel_keycloak }}{{ .nivel_keycloak }}{{ else if .nivel_json }}{{ .nivel_json }}{{ else if .nivel_logfmt }}{{ .nivel_logfmt }}{{ else if .nivel_bracket }}{{ .nivel_bracket }}{{ else if .nivel_pipe }}{{ .nivel_pipe }}{{ else if .nivel_mongo }}{{ .nivel_mongo }}{{ end }}"
+  }
+
+  // Vocabulario del dashboard: ERROR|WARN|INFO|DEBUG|TRACE.
+  stage.template {
+    source   = "nivel"
+    template = "{{ $v := ToUpper .Value }}{{ if eq $v \"NOTE\" }}INFO{{ else if eq $v \"SYSTEM\" }}INFO{{ else if eq $v \"NOTICE\" }}INFO{{ else if eq $v \"WARNING\" }}WARN{{ else if eq $v \"FATAL\" }}ERROR{{ else if eq $v \"CRITICAL\" }}ERROR{{ else if eq $v \"VERBOSE\" }}DEBUG{{ else if eq $v \"I\" }}INFO{{ else if eq $v \"W\" }}WARN{{ else if eq $v \"E\" }}ERROR{{ else if eq $v \"F\" }}ERROR{{ else if eq $v \"D\" }}DEBUG{{ else }}{{ $v }}{{ end }}"
+  }
+
+  // Si no hubo nivel, la label no se agrega.
   stage.labels {
-    values = { nivel = "nivel" }
+    values = { nivel = "" }
   }
 
-  // requestId: segundo bracket del patrón [servicio] [requestId].
-  stage.regex {
-    expression = "\\[[^\\]]*\\]\\s+\\[(?P<request_id>[^\\]]+)\\]"
-  }
-  stage.structured_metadata {
-    values = { request_id = "request_id" }
+  // requestId: segundo bracket del patrón [servicio] [requestId]. Solo Spring:
+  // en MySQL ese patrón capturaría [MY-010116] como si fuera un requestId.
+  stage.match {
+    selector = "{servicio=~\"(donaciones|incentivos|logisticas|notificaciones|front)-service\"}"
+
+    stage.regex {
+      expression = "\\[[^\\]]*\\]\\s+\\[(?P<request_id>[^\\]]+)\\]"
+    }
+    stage.structured_metadata {
+      values = { request_id = "request_id" }
+    }
   }
 }
 

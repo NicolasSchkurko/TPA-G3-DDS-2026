@@ -557,7 +557,7 @@
         "type": "loki",
         "uid": "loki"
       },
-      "description": "Volumen de logs por nivel. Un escalón en ERROR es la señal para abrir el panel de abajo y leer qué pasó. 'SIN NIVEL' son los contenedores que no imprimen el formato de Spring (mysql, rabbitmq, el propio Loki): se agrupan con ese nombre para que no aparezcan como una serie sin etiqueta en la leyenda.",
+      "description": "Volumen de logs por nivel. Un escalón en ERROR es la señal para abrir el panel de abajo y leer qué pasó. Alloy extrae el nivel de Spring Boot, Keycloak, MySQL, RabbitMQ, Caddy, Envoy, MongoDB, n8n y los servicios logfmt (Grafana, Prometheus, Tempo, Alertmanager); 'SIN NIVEL' queda solo para líneas sin formato reconocido (banner de arranque de Spring, watchdog-sink, autoheal).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1482,7 +1482,7 @@
             "$__all"
           ]
         },
-        "description": "El allValue es .* y no .+ a proposito: en Loki un regex que acepta vacio tambien matchea los streams sin la label, asi que con 'All' entran tambien los contenedores que no son Spring (mysql, rabbitmq).",
+        "description": "El allValue es .* y no .+ a proposito: en Loki un regex que acepta vacio tambien matchea los streams sin la label (banner de Spring, watchdog-sink, autoheal) cuando el nivel es 'All'.",
         "includeAll": true,
         "label": "Nivel",
         "multi": true,
