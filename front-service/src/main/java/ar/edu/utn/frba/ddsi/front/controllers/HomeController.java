@@ -118,6 +118,9 @@ public class HomeController {
             if (email == null) {
                 throw new IllegalArgumentException("Ingresá un correo electrónico válido (por ejemplo, nombre@dominio.com).");
             }
+            if (!"true".equalsIgnoreCase(form.get("aceptaTerminos"))) {
+                throw new IllegalArgumentException("Tenés que aceptar los términos y condiciones para crear tu cuenta.");
+            }
 
             // 1) Pre-chequeo contra Keycloak: si ya existe la cuenta, no creamos nada y derivamos
             //    a "iniciá sesión y agregá el rol" desde la cuenta existente.

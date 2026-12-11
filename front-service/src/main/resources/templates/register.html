@@ -90,6 +90,16 @@
 
                     <th:block th:replace="~{fragments/registro-campos :: entidad(true)}"></th:block>
 
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" value="true" id="aceptaTerminos"
+                               name="aceptaTerminos" required
+                               th:checked="${formularioRegistro != null and formularioRegistro['aceptaTerminos'] == 'true'}">
+                        <label class="form-check-label" for="aceptaTerminos">
+                            Acepto los <a th:href="@{/terminos}" target="_blank" rel="noopener">términos y condiciones</a>
+                            y la <a th:href="@{/terminos} + '#privacidad-h'" target="_blank" rel="noopener">política de privacidad</a>.
+                        </label>
+                    </div>
+
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
                         <i class="bi bi-person-check me-1"></i> Registrarme
                     </button>

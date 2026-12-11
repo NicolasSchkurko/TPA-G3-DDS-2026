@@ -70,7 +70,10 @@ class FrontApplicationTest {
     @Test
     void registerPageRenders() throws Exception {
         mockMvc.perform(get("/register"))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"aceptaTerminos\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Acepto los")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/terminos\"")));
     }
 
     @Test

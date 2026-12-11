@@ -38,6 +38,7 @@ class HomeControllerRegistrationTest {
                 "tipoPersona", "HUMANA",
                 "nombre", "Ana",
                 "apellido", "Ejemplo",
+                "aceptaTerminos", "true",
                 "valorContacto", ""
         );
 
@@ -62,12 +63,33 @@ class HomeControllerRegistrationTest {
                 "username", "nueva-entidad",
                 "password", "password-segura",
                 "tipoRegistro", "ENTIDAD",
+                "aceptaTerminos", "true",
                 "razonSocial", "Entidad Ejemplo"
         );
 
         assertEquals("register", controller.register(form, model));
 
         assertEquals("Ingresá un correo electrónico válido (por ejemplo, nombre@dominio.com).",
+                model.getAttribute("error"));
+        assertFalse(keycloakClient.created);
+    }
+
+    @Test
+    void requiresAcceptingTermsBeforeCreatingTheAccount() {
+        KeycloakRegistrationClientStub keycloakClient = new KeycloakRegistrationClientStub();
+        HomeController controller = new HomeController(new DonacionesClientStub(), keycloakClient);
+        ExtendedModelMap model = new ExtendedModelMap();
+        Map<String, String> form = Map.of(
+                "username", "nueva-entidad",
+                "password", "password-segura",
+                "tipoRegistro", "ENTIDAD",
+                "email", "entidad@example.com",
+                "razonSocial", "Entidad Ejemplo"
+        );
+
+        assertEquals("register", controller.register(form, model));
+
+        assertEquals("Tenés que aceptar los términos y condiciones para crear tu cuenta.",
                 model.getAttribute("error"));
         assertFalse(keycloakClient.created);
     }
@@ -83,6 +105,7 @@ class HomeControllerRegistrationTest {
                 "password", "password-segura",
                 "tipoRegistro", "ENTIDAD",
                 "email", "entidad@example.com",
+                "aceptaTerminos", "true",
                 "razonSocial", "Entidad Ejemplo"
         );
 
@@ -106,6 +129,7 @@ class HomeControllerRegistrationTest {
                 "password", "password-segura",
                 "tipoRegistro", "ENTIDAD",
                 "email", "entidad@example.com",
+                "aceptaTerminos", "true",
                 "razonSocial", "Entidad Ejemplo"
         );
 
@@ -133,7 +157,8 @@ class HomeControllerRegistrationTest {
                 "tipoContacto", "EMAIL",
                 "valorContacto", "donante@example.com",
                 "nombre", "Ana",
-                "apellido", "Ejemplo"
+                "apellido", "Ejemplo",
+                "aceptaTerminos", "true"
         );
 
         assertEquals("register", controller.register(form, model));
@@ -162,7 +187,8 @@ class HomeControllerRegistrationTest {
                 "tipoContacto", "EMAIL",
                 "valorContacto", "ana@example.com",
                 "nombre", "Ana",
-                "apellido", "Ejemplo"
+                "apellido", "Ejemplo",
+                "aceptaTerminos", "true"
         );
 
         assertEquals("register", controller.register(form, model));
@@ -236,6 +262,7 @@ class HomeControllerRegistrationTest {
                 "password", "password-segura",
                 "tipoRegistro", "ENTIDAD",
                 "email", email,
+                "aceptaTerminos", "true",
                 "razonSocial", "Entidad Ejemplo"
         );
     }
