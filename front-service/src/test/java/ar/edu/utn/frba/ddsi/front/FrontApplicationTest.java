@@ -42,6 +42,7 @@ import java.util.UUID;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -148,6 +149,22 @@ class FrontApplicationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Términos y condiciones")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Política de privacidad")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/css/terminos.css")));
+    }
+
+    @Test
+    void choferTermsPageRendersForChofers() throws Exception {
+        mockMvc.perform(get("/chofer/terminos").session(sessionWithRole("ROLE_CHOFER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"aceptaTerminos\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Acepto los")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/terminos\"")));
+    }
+
+    @Test
+    void choferPortalRedirectsToTermsUntilAccepted() throws Exception {
+        mockMvc.perform(get("/chofer").session(sessionWithRole("ROLE_CHOFER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/chofer/terminos"));
     }
 
     @Test

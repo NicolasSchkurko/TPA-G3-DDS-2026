@@ -23,6 +23,9 @@ import org.springframework.core.ParameterizedTypeReference;
 public class KeycloakRegistrationClient {
     private static final Logger log = LoggerFactory.getLogger(KeycloakRegistrationClient.class);
 
+    /** Rol de realm que marca que la cuenta aceptó los términos y condiciones. */
+    public static final String ROL_TERMINOS_ACEPTADOS = "TERMINOS_ACEPTADOS";
+
     private final RestClient restClient;
     private final String tokenUri;
     private final String adminBaseUri;
@@ -160,6 +163,37 @@ public class KeycloakRegistrationClient {
                 log.warn("No se pudo asignar el rol {} al usuario {}: {}", normalizado, userId, e.getMessage());
             }
         }
+    }
+
+    /** Registra que el chofer aceptó los términos asignándole el rol de consentimiento. A diferencia de
+     * {@link #asignarRoles(String, java.util.Collection)}, propaga el error: la aceptación no puede quedar
+     * silenciosamente sin guardar. */
+    public void marcarTerminosAceptados(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("El identificador de la cuenta es obligatorio.");
+        }
+        String token = obtenerToken();
+        Map<?, ?> rol;
+        try {
+            rol = restClient.get()
+                    .uri(adminBaseUri + "/realms/{realm}/roles/{role}", realm, ROL_TERMINOS_ACEPTADOS)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException(
+                    "No se pudo leer el rol " + ROL_TERMINOS_ACEPTADOS + " de Keycloak.", e);
+        }
+        if (rol == null) {
+            throw new IllegalStateException(
+                    "El rol " + ROL_TERMINOS_ACEPTADOS + " no existe en Keycloak.");
+        }
+        restClient.post()
+                .uri(adminBaseUri + "/realms/{realm}/users/{userId}/role-mappings/realm", realm, userId.trim())
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(List.of(rol))
+                .retrieve().toBodilessEntity();
     }
 
     /** Roles de realm asignados a los usuarios de Keycloak que comparten el email. */

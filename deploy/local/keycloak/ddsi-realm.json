@@ -13,7 +13,8 @@
       { "name": "ADMIN" },
       { "name": "DONANTE" },
       { "name": "ENTIDAD" },
-      { "name": "CHOFER" }
+      { "name": "CHOFER" },
+      { "name": "TERMINOS_ACEPTADOS", "description": "Aceptó los términos y condiciones" }
     ]
   },
   "clients": [

@@ -655,3 +655,51 @@
         width: 100%;
     }
 }
+
+/* ---------- Aceptación de términos en el primer ingreso ---------- */
+.terminos-chofer .panel-body {
+    display: grid;
+    gap: var(--gap-4);
+}
+
+.terminos-chofer .panel-body > p {
+    margin: 0;
+    color: var(--ink-2);
+    line-height: 1.6;
+}
+
+.terminos-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap-2);
+    padding: var(--gap-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    cursor: pointer;
+}
+
+.terminos-check input {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+}
+
+.terminos-check span {
+    color: var(--ink-2);
+    line-height: 1.5;
+}
+
+.terminos-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--gap-2);
+    margin-top: var(--gap-3);
+}
+
+.terminos-chofer .banner {
+    margin: 0;
+}

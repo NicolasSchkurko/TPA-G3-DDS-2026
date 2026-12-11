@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.front.clients;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.http.client.MockClientHttpRequest;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -11,10 +12,12 @@ import java.net.URI;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withCreatedEntity;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class KeycloakRegistrationClientTest {
@@ -105,6 +108,50 @@ class KeycloakRegistrationClientTest {
                 .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
 
         client.marcarEmailVerificado("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1");
+
+        server.verify();
+    }
+
+    @Test
+    void marcarTerminosAceptadosAsignaElRolDeConsentimiento() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        KeycloakRegistrationClient client = new KeycloakRegistrationClient(builder,
+                "http://keycloak/token", "http://keycloak/admin", "realm", "front-registration", "secreto", true);
+
+        server.expect(requestTo("http://keycloak/token"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess("{\"access_token\":\"token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/roles/TERMINOS_ACEPTADOS"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("{\"id\":\"role-id\",\"name\":\"TERMINOS_ACEPTADOS\"}",
+                        MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1/role-mappings/realm"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(content().json("[{\"id\":\"role-id\",\"name\":\"TERMINOS_ACEPTADOS\"}]"))
+                .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+
+        client.marcarTerminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1");
+
+        server.verify();
+    }
+
+    @Test
+    void marcarTerminosAceptadosFallaSiElRolNoExisteEnKeycloak() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        KeycloakRegistrationClient client = new KeycloakRegistrationClient(builder,
+                "http://keycloak/token", "http://keycloak/admin", "realm", "front-registration", "secreto", true);
+
+        server.expect(requestTo("http://keycloak/token"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess("{\"access_token\":\"token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/roles/TERMINOS_ACEPTADOS"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        assertThrows(IllegalStateException.class,
+                () -> client.marcarTerminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"));
 
         server.verify();
     }

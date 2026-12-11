@@ -25,6 +25,10 @@
       {
         "name": "ENTIDAD",
         "description": "Entidad beneficiaria"
+      },
+      {
+        "name": "TERMINOS_ACEPTADOS",
+        "description": "Aceptó los términos y condiciones"
       }
     ]
   },

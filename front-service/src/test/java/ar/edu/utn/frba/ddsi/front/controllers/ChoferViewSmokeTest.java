@@ -156,13 +156,15 @@ class ChoferViewSmokeTest {
             @Override public OidcIdToken getIdToken() { return null; }
             @Override public Map<String, Object> getAttributes() { return getClaims(); }
             @Override public List<SimpleGrantedAuthority> getAuthorities() {
-                return List.of(new SimpleGrantedAuthority("ROLE_CHOFER"));
+                return List.of(new SimpleGrantedAuthority("ROLE_CHOFER"),
+                        new SimpleGrantedAuthority("ROLE_TERMINOS_ACEPTADOS"));
             }
             @Override public String getName() { return "chofer@ddsi.local"; }
         };
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new UsernamePasswordAuthenticationToken(
-                user, "password", List.of(new SimpleGrantedAuthority("ROLE_CHOFER"))));
+                user, "password", List.of(new SimpleGrantedAuthority("ROLE_CHOFER"),
+                        new SimpleGrantedAuthority("ROLE_TERMINOS_ACEPTADOS"))));
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
         return session;

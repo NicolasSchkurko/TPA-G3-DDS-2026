@@ -42,6 +42,12 @@ SACC=$($KC get clients -r ddsi -q clientId=front-registration --fields id --form
 SUSER=$($KC get clients/$SACC/service-account-user -r ddsi --fields id --format json | grep -oE '[a-f0-9]{8}-[a-f0-9-]{27,}' | head -1)
 $KC add-roles -r ddsi --uid "$SUSER" --cclientid realm-management --rolename manage-users --rolename view-realm >/dev/null 2>&1 || true
 
+# 4c) Rol de consentimiento que asigna el front cuando el chofer acepta los términos
+#     (idempotente: si ya existe, no hace nada).
+$KC get roles/TERMINOS_ACEPTADOS -r ddsi >/dev/null 2>&1 || \
+  $KC create roles -r ddsi -s name=TERMINOS_ACEPTADOS \
+    -s 'description=Aceptó los términos y condiciones' >/dev/null
+
 # 5) Temas explícitos (sin esto el SPA de cuentas ignora logoUrl del theme)
 $KC update realms/ddsi -s loginTheme=donatrack -s accountTheme=donatrack \
   -s adminTheme=donatrack -s emailTheme=donatrack >/dev/null
