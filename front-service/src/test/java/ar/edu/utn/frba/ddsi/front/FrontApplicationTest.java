@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.front;
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesGrpcClient;
 import ar.edu.utn.frba.ddsi.front.clients.IncentivosClient;
+import ar.edu.utn.frba.ddsi.front.clients.KeycloakRegistrationClient;
 import ar.edu.utn.frba.ddsi.front.config.ProfileRedirectHandler;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDestacadaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
@@ -63,6 +64,9 @@ class FrontApplicationTest {
 
     @MockBean
     private DonacionesGrpcClient donacionesGrpcClient;
+
+    @MockBean
+    private KeycloakRegistrationClient keycloakRegistrationClient;
 
     @Test
     void contextLoads() {
@@ -371,7 +375,7 @@ class FrontApplicationTest {
         OidcUser user = new OidcUser() {
             @Override
             public Map<String, Object> getClaims() {
-                return Map.of("email", "donante@example.com");
+                return Map.of("sub", "sub-prueba", "email", "donante@example.com");
             }
 
             @Override

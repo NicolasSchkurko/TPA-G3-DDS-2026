@@ -151,22 +151,23 @@ class ChoferViewSmokeTest {
 
     private static MockHttpSession sessionChofer() {
         OidcUser user = new OidcUser() {
-            @Override public Map<String, Object> getClaims() { return Map.of("email", "chofer@ddsi.local"); }
+            @Override public Map<String, Object> getClaims() {
+                return Map.of("sub", "sub-chofer", "email", "chofer@ddsi.local");
+            }
             @Override public OidcUserInfo getUserInfo() { return null; }
             @Override public OidcIdToken getIdToken() { return null; }
             @Override public Map<String, Object> getAttributes() { return getClaims(); }
             @Override public List<SimpleGrantedAuthority> getAuthorities() {
-                return List.of(new SimpleGrantedAuthority("ROLE_CHOFER"),
-                        new SimpleGrantedAuthority("ROLE_TERMINOS_ACEPTADOS"));
+                return List.of(new SimpleGrantedAuthority("ROLE_CHOFER"));
             }
             @Override public String getName() { return "chofer@ddsi.local"; }
         };
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new UsernamePasswordAuthenticationToken(
-                user, "password", List.of(new SimpleGrantedAuthority("ROLE_CHOFER"),
-                        new SimpleGrantedAuthority("ROLE_TERMINOS_ACEPTADOS"))));
+                user, "password", List.of(new SimpleGrantedAuthority("ROLE_CHOFER"))));
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        session.setAttribute(ar.edu.utn.frba.ddsi.front.config.ChoferTerminosInterceptor.ATRIBUTO_SESION, true);
         return session;
     }
 }

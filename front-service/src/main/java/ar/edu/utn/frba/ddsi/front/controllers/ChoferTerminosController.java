@@ -23,7 +23,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ChoferTerminosController {
 
     private static final Logger log = LoggerFactory.getLogger(ChoferTerminosController.class);
-    private static final String AUTORIDAD = "ROLE_" + KeycloakRegistrationClient.ROL_TERMINOS_ACEPTADOS;
     private static final String ERROR_ACEPTACION =
             "Tenés que aceptar los términos y condiciones para usar el portal de choferes.";
 
@@ -35,8 +34,12 @@ public class ChoferTerminosController {
 
     @GetMapping
     public String formulario(Authentication authentication, HttpSession session) {
-        if (tieneAceptacion(authentication)
-                || Boolean.TRUE.equals(session.getAttribute(ChoferTerminosInterceptor.ATRIBUTO_SESION))) {
+        if (Boolean.TRUE.equals(session.getAttribute(ChoferTerminosInterceptor.ATRIBUTO_SESION))) {
+            return "redirect:/chofer";
+        }
+        String userId = subDe(authentication);
+        if (userId != null && keycloakRegistrationClient.terminosAceptados(userId)) {
+            session.setAttribute(ChoferTerminosInterceptor.ATRIBUTO_SESION, true);
             return "redirect:/chofer";
         }
         return "chofer/terminos";
@@ -71,11 +74,6 @@ public class ChoferTerminosController {
         redirect.addFlashAttribute("toastTipo", "success");
         redirect.addFlashAttribute("toastMensaje", "Aceptaste los términos y condiciones.");
         return "redirect:/chofer";
-    }
-
-    private static boolean tieneAceptacion(Authentication authentication) {
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(a -> a != null && AUTORIDAD.equals(a.getAuthority()));
     }
 
     private static String subDe(Authentication authentication) {

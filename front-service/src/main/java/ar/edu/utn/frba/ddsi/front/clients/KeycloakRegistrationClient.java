@@ -10,6 +10,9 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 import java.net.URI;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,8 +26,12 @@ import org.springframework.core.ParameterizedTypeReference;
 public class KeycloakRegistrationClient {
     private static final Logger log = LoggerFactory.getLogger(KeycloakRegistrationClient.class);
 
-    /** Rol de realm que marca que la cuenta aceptó los términos y condiciones. */
-    public static final String ROL_TERMINOS_ACEPTADOS = "TERMINOS_ACEPTADOS";
+    /** Atributo de la cuenta que guarda la versión de términos aceptada. */
+    public static final String ATRIBUTO_TERMINOS_ACEPTADOS = "terminosAceptados";
+    /** Atributo de la cuenta que guarda el instante ISO-8601 de la aceptación. */
+    public static final String ATRIBUTO_TERMINOS_ACEPTADOS_EN = "terminosAceptadosEn";
+    /** Versión vigente de los términos. Al subirla, los choferes vuelven a aceptar. */
+    public static final String VERSION_TERMINOS_ACTUAL = "v1";
 
     private final RestClient restClient;
     private final String tokenUri;
@@ -165,35 +172,113 @@ public class KeycloakRegistrationClient {
         }
     }
 
-    /** Registra que el chofer aceptó los términos asignándole el rol de consentimiento. A diferencia de
+    /** true si la cuenta tiene registrada la versión vigente de los términos. Ante cualquier error de Keycloak
+     * devuelve false: el chofer ve la pantalla de aceptación y el POST vuelve a intentar el registro. */
+    public boolean terminosAceptados(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return false;
+        }
+        try {
+            String token = obtenerToken();
+            Map<String, Object> usuario = leerUsuario(userId.trim(), token);
+            return VERSION_TERMINOS_ACTUAL.equals(valorAtributo(usuario, ATRIBUTO_TERMINOS_ACEPTADOS));
+        } catch (RuntimeException e) {
+            log.warn("No se pudo verificar la aceptación de términos del usuario {}: {}", userId, e.getMessage());
+            return false;
+        }
+    }
+
+    /** Registra la aceptación de la versión vigente en los atributos de la cuenta. A diferencia de
      * {@link #asignarRoles(String, java.util.Collection)}, propaga el error: la aceptación no puede quedar
      * silenciosamente sin guardar. */
     public void marcarTerminosAceptados(String userId) {
         if (userId == null || userId.isBlank()) {
             throw new IllegalArgumentException("El identificador de la cuenta es obligatorio.");
         }
+        String id = userId.trim();
         String token = obtenerToken();
-        Map<?, ?> rol;
-        try {
-            rol = restClient.get()
-                    .uri(adminBaseUri + "/realms/{realm}/roles/{role}", realm, ROL_TERMINOS_ACEPTADOS)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-                    .retrieve()
-                    .body(Map.class);
-        } catch (RuntimeException e) {
-            throw new IllegalStateException(
-                    "No se pudo leer el rol " + ROL_TERMINOS_ACEPTADOS + " de Keycloak.", e);
+        Map<String, Object> usuario = leerUsuario(id, token);
+        if (usuario == null) {
+            throw new IllegalStateException("No se encontró la cuenta de Keycloak para registrar la aceptación.");
         }
-        if (rol == null) {
-            throw new IllegalStateException(
-                    "El rol " + ROL_TERMINOS_ACEPTADOS + " no existe en Keycloak.");
-        }
-        restClient.post()
-                .uri(adminBaseUri + "/realms/{realm}/users/{userId}/role-mappings/realm", realm, userId.trim())
+
+        Map<String, List<String>> atributos = atributosDe(usuario);
+        atributos.put(ATRIBUTO_TERMINOS_ACEPTADOS, List.of(VERSION_TERMINOS_ACTUAL));
+        atributos.put(ATRIBUTO_TERMINOS_ACEPTADOS_EN,
+                List.of(OffsetDateTime.now(ZoneOffset.UTC).toString()));
+
+        // La Admin API reemplaza el perfil completo cuando se envían attributes: se conservan
+        // username, email, nombres y el resto de los atributos existentes.
+        Map<String, Object> actualizacion = new LinkedHashMap<>();
+        copiarSiPresente(usuario, "username", actualizacion);
+        copiarSiPresente(usuario, "email", actualizacion);
+        copiarSiPresente(usuario, "firstName", actualizacion);
+        copiarSiPresente(usuario, "lastName", actualizacion);
+        actualizacion.put("emailVerified", Boolean.TRUE.equals(usuario.get("emailVerified")));
+        actualizacion.put("attributes", atributos);
+
+        restClient.put()
+                .uri(adminBaseUri + "/realms/{realm}/users/{userId}", realm, id)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(List.of(rol))
+                .body(actualizacion)
                 .retrieve().toBodilessEntity();
+
+        Map<String, Object> verificado = leerUsuario(id, token);
+        if (!VERSION_TERMINOS_ACTUAL.equals(valorAtributo(verificado, ATRIBUTO_TERMINOS_ACEPTADOS))) {
+            throw new IllegalStateException(
+                    "Keycloak no guardó la aceptación de términos. Verificá que el atributo "
+                            + ATRIBUTO_TERMINOS_ACEPTADOS + " esté declarado en el perfil de usuario del realm.");
+        }
+    }
+
+    private Map<String, Object> leerUsuario(String userId, String token) {
+        return restClient.get()
+                .uri(adminBaseUri + "/realms/{realm}/users/{userId}", realm, userId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
+    private static Map<String, List<String>> atributosDe(Map<String, Object> usuario) {
+        Map<String, List<String>> resultado = new LinkedHashMap<>();
+        if (usuario != null && usuario.get("attributes") instanceof Map<?, ?> atributos) {
+            for (Map.Entry<?, ?> entrada : atributos.entrySet()) {
+                if (entrada.getKey() == null) {
+                    continue;
+                }
+                List<String> valores = new java.util.ArrayList<>();
+                if (entrada.getValue() instanceof Collection<?> coleccion) {
+                    for (Object valor : coleccion) {
+                        if (valor != null) {
+                            valores.add(valor.toString());
+                        }
+                    }
+                } else if (entrada.getValue() != null) {
+                    valores.add(entrada.getValue().toString());
+                }
+                resultado.put(entrada.getKey().toString(), valores);
+            }
+        }
+        return resultado;
+    }
+
+    private static String valorAtributo(Map<String, Object> usuario, String nombre) {
+        if (usuario == null || !(usuario.get("attributes") instanceof Map<?, ?> atributos)) {
+            return null;
+        }
+        Object valor = atributos.get(nombre);
+        if (valor instanceof Collection<?> coleccion) {
+            return coleccion.isEmpty() ? null : String.valueOf(coleccion.iterator().next());
+        }
+        return valor != null ? valor.toString() : null;
+    }
+
+    private static void copiarSiPresente(Map<String, Object> origen, String clave, Map<String, Object> destino) {
+        Object valor = origen.get(clave);
+        if (valor != null) {
+            destino.put(clave, valor);
+        }
     }
 
     /** Roles de realm asignados a los usuarios de Keycloak que comparten el email. */

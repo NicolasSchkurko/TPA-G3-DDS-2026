@@ -26,6 +26,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 class ChoferTerminosControllerTest {
 
@@ -34,15 +35,20 @@ class ChoferTerminosControllerTest {
 
     @Test
     void muestraElFormularioSiTodaviaNoAcepto() {
+        when(keycloak.terminosAceptados("sub-chofer")).thenReturn(false);
+
         assertEquals("chofer/terminos", controller.formulario(autenticacion(), new MockHttpSession()));
-        verifyNoInteractions(keycloak);
+        verify(keycloak).terminosAceptados("sub-chofer");
     }
 
     @Test
     void redirigeAlPortalSiYaAcepto() {
-        assertEquals("redirect:/chofer",
-                controller.formulario(autenticacion("ROLE_TERMINOS_ACEPTADOS"), new MockHttpSession()));
-        verifyNoInteractions(keycloak);
+        when(keycloak.terminosAceptados("sub-chofer")).thenReturn(true);
+        MockHttpSession session = new MockHttpSession();
+
+        assertEquals("redirect:/chofer", controller.formulario(autenticacion(), session));
+        assertEquals(Boolean.TRUE,
+                session.getAttribute(ChoferTerminosInterceptor.ATRIBUTO_SESION));
     }
 
     @Test
