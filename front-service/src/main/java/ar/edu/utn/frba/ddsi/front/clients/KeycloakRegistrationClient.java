@@ -18,6 +18,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,11 @@ import org.springframework.core.ParameterizedTypeReference;
 @Component
 public class KeycloakRegistrationClient {
     private static final Logger log = LoggerFactory.getLogger(KeycloakRegistrationClient.class);
+
+    /** Atributos de la primera versión (solo chofer). Ya no están declarados en el user profile: si se reenvían
+     * en el PUT, Keycloak puede rechazar el perfil por atributos no gestionados. */
+    private static final Set<String> ATRIBUTOS_TERMINOS_LEGACY =
+            Set.of("terminosAceptados", "terminosAceptadosEn");
 
     private final RestClient restClient;
     private final String tokenUri;
@@ -221,6 +227,8 @@ public class KeycloakRegistrationClient {
         }
 
         Map<String, List<String>> atributos = atributosDe(usuario);
+        // Al no enviarlos, el PUT los borra del usuario y deja el perfil limpio para el esquema por rol.
+        ATRIBUTOS_TERMINOS_LEGACY.forEach(atributos::remove);
         String ahora = OffsetDateTime.now(ZoneOffset.UTC).toString();
         Map<String, String> esperados = new LinkedHashMap<>();
         for (RolTerminos rol : roles) {

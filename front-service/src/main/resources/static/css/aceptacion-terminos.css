@@ -66,9 +66,37 @@
     line-height: 1.6;
 }
 
+/* La tarjeta se define acá y no depende de chofer.css: la cabecera global solo
+   carga tokens.css, app-shell.css y components.css. */
+.terminos-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.terminos-card .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-3);
+    padding: var(--gap-4) var(--gap-5);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.terminos-card .panel-head h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+
 .terminos-card .panel-body {
     display: grid;
     gap: var(--gap-4);
+    padding: var(--gap-4) var(--gap-5);
 }
 
 .terminos-card .panel-body > p {
@@ -111,6 +139,16 @@
     cursor: pointer;
 }
 
+.terminos-check:hover {
+    border-color: var(--line-strong);
+    background: #fbfcfb;
+}
+
+.terminos-check:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 .terminos-check input {
     flex: 0 0 auto;
     width: 18px;
@@ -134,4 +172,26 @@
 
 .terminos-card .banner {
     margin: 0;
+}
+
+@media (max-width: 640px) {
+    .terminos-page {
+        padding: var(--gap-4) var(--gap-3) var(--gap-6);
+    }
+
+    .terminos-card .panel-head {
+        padding: var(--gap-3) var(--gap-4);
+    }
+
+    .terminos-card .panel-body {
+        padding: var(--gap-4);
+    }
+
+    .terminos-actions {
+        flex-direction: column-reverse;
+    }
+
+    .terminos-actions .btn {
+        width: 100%;
+    }
 }

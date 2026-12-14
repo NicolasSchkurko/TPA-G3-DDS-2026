@@ -158,6 +158,39 @@ class KeycloakRegistrationClientTest {
     }
 
     @Test
+    void marcarTerminosAceptadosDescartaLosAtributosViejosDelChofer() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        KeycloakRegistrationClient client = new KeycloakRegistrationClient(builder,
+                "http://keycloak/token", "http://keycloak/admin", "realm", "front-registration", "secreto", true);
+
+        server.expect(requestTo("http://keycloak/token"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess("{\"access_token\":\"token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("""
+                        {"username":"chofer","attributes":{"locale":["es"],
+                         "terminosAceptados":["v1"],"terminosAceptadosEn":["2026-12-11T12:00:00Z"]}}
+                        """, MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
+                .andExpect(method(HttpMethod.PUT))
+                .andExpect(jsonPath("$.attributes.locale[0]").value("es"))
+                .andExpect(jsonPath("$.attributes.terminosAceptados").doesNotExist())
+                .andExpect(jsonPath("$.attributes.terminosAceptadosEn").doesNotExist())
+                .andExpect(jsonPath("$.attributes.terminosAceptadosChofer[0]").value("v1"))
+                .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("{\"attributes\":{\"terminosAceptadosChofer\":[\"v1\"]}}",
+                        MediaType.APPLICATION_JSON));
+
+        client.marcarTerminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1", RolTerminos.CHOFER);
+
+        server.verify();
+    }
+
+    @Test
     void marcarTerminosAceptadosDeVariosRolesGuardaUnAtributoPorRol() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();

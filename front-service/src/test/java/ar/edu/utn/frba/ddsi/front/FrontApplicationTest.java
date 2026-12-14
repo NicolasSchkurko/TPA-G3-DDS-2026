@@ -162,6 +162,10 @@ class FrontApplicationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"aceptaTerminos\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Acepto los")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/terminos\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "href=\"/css/aceptacion-terminos.css?v=2\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "class=\"panel terminos-card\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Chofer")));
     }
 
