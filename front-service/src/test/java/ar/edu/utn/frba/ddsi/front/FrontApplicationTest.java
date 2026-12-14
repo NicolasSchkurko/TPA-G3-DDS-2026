@@ -156,19 +156,20 @@ class FrontApplicationTest {
     }
 
     @Test
-    void choferTermsPageRendersForChofers() throws Exception {
-        mockMvc.perform(get("/chofer/terminos").session(sessionWithRole("ROLE_CHOFER")))
+    void termsAcceptancePageRendersForChofers() throws Exception {
+        mockMvc.perform(get("/aceptar-terminos").session(sessionWithRoleSinTerminos("ROLE_CHOFER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"aceptaTerminos\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Acepto los")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/terminos\"")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/terminos\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Chofer")));
     }
 
     @Test
     void choferPortalRedirectsToTermsUntilAccepted() throws Exception {
-        mockMvc.perform(get("/chofer").session(sessionWithRole("ROLE_CHOFER")))
+        mockMvc.perform(get("/chofer").session(sessionWithRoleSinTerminos("ROLE_CHOFER")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/chofer/terminos"));
+                .andExpect(redirectedUrl("/aceptar-terminos"));
     }
 
     @Test
@@ -372,6 +373,14 @@ class FrontApplicationTest {
     }
 
     private static MockHttpSession sessionWithRole(String role) {
+        MockHttpSession session = sessionWithRoleSinTerminos(role);
+        ar.edu.utn.frba.ddsi.front.terminos.RolTerminos.desdeRol(
+                        role.startsWith("ROLE_") ? role.substring("ROLE_".length()) : role)
+                .ifPresent(rol -> ar.edu.utn.frba.ddsi.front.terminos.TerminosSesion.marcar(session, rol));
+        return session;
+    }
+
+    private static MockHttpSession sessionWithRoleSinTerminos(String role) {
         OidcUser user = new OidcUser() {
             @Override
             public Map<String, Object> getClaims() {

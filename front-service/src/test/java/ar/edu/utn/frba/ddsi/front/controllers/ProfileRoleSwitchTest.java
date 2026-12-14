@@ -192,6 +192,9 @@ class ProfileRoleSwitchTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
         session.setAttribute("rolActivo", rolActivo);
+        ar.edu.utn.frba.ddsi.front.terminos.TerminosSesion.marcar(session,
+                java.util.List.of(ar.edu.utn.frba.ddsi.front.terminos.RolTerminos.DONANTE,
+                        ar.edu.utn.frba.ddsi.front.terminos.RolTerminos.CHOFER));
         return session;
     }
 }

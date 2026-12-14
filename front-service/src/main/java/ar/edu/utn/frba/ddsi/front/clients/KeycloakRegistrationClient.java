@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.front.clients;
 
+import ar.edu.utn.frba.ddsi.front.terminos.RolTerminos;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -13,6 +14,7 @@ import java.net.URI;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,13 +27,6 @@ import org.springframework.core.ParameterizedTypeReference;
 @Component
 public class KeycloakRegistrationClient {
     private static final Logger log = LoggerFactory.getLogger(KeycloakRegistrationClient.class);
-
-    /** Atributo de la cuenta que guarda la versión de términos aceptada. */
-    public static final String ATRIBUTO_TERMINOS_ACEPTADOS = "terminosAceptados";
-    /** Atributo de la cuenta que guarda el instante ISO-8601 de la aceptación. */
-    public static final String ATRIBUTO_TERMINOS_ACEPTADOS_EN = "terminosAceptadosEn";
-    /** Versión vigente de los términos. Al subirla, los choferes vuelven a aceptar. */
-    public static final String VERSION_TERMINOS_ACTUAL = "v1";
 
     private final RestClient restClient;
     private final String tokenUri;
@@ -172,28 +167,51 @@ public class KeycloakRegistrationClient {
         }
     }
 
-    /** true si la cuenta tiene registrada la versión vigente de los términos. Ante cualquier error de Keycloak
-     * devuelve false: el chofer ve la pantalla de aceptación y el POST vuelve a intentar el registro. */
-    public boolean terminosAceptados(String userId) {
+    /** Versiones de términos aceptadas por la cuenta, por rol. Ante cualquier error de Keycloak devuelve un mapa
+     * vacío: el usuario ve la pantalla de aceptación y el POST vuelve a intentar el registro. */
+    public Map<RolTerminos, String> terminosAceptadosPorRol(String userId) {
         if (userId == null || userId.isBlank()) {
-            return false;
+            return Map.of();
         }
         try {
             String token = obtenerToken();
             Map<String, Object> usuario = leerUsuario(userId.trim(), token);
-            return VERSION_TERMINOS_ACTUAL.equals(valorAtributo(usuario, ATRIBUTO_TERMINOS_ACEPTADOS));
+            Map<RolTerminos, String> resultado = new EnumMap<>(RolTerminos.class);
+            for (RolTerminos rol : RolTerminos.values()) {
+                String version = valorAtributo(usuario, rol.getAtributoAceptado());
+                if (version != null && !version.isBlank()) {
+                    resultado.put(rol, version);
+                }
+            }
+            return resultado;
         } catch (RuntimeException e) {
             log.warn("No se pudo verificar la aceptación de términos del usuario {}: {}", userId, e.getMessage());
-            return false;
+            return Map.of();
         }
     }
 
-    /** Registra la aceptación de la versión vigente en los atributos de la cuenta. A diferencia de
+    /** true si la cuenta tiene aceptada la versión vigente de ese rol. */
+    public boolean terminosAceptados(String userId, RolTerminos rol) {
+        return rol != null && rol.getVersionActual().equals(terminosAceptadosPorRol(userId).get(rol));
+    }
+
+    /** Registra la aceptación de un rol. */
+    public void marcarTerminosAceptados(String userId, RolTerminos rol) {
+        if (rol == null) {
+            throw new IllegalArgumentException("El rol de los términos es obligatorio.");
+        }
+        marcarTerminosAceptados(userId, List.of(rol));
+    }
+
+    /** Registra la aceptación de la versión vigente de cada rol en los atributos de la cuenta. A diferencia de
      * {@link #asignarRoles(String, java.util.Collection)}, propaga el error: la aceptación no puede quedar
      * silenciosamente sin guardar. */
-    public void marcarTerminosAceptados(String userId) {
+    public void marcarTerminosAceptados(String userId, Collection<RolTerminos> roles) {
         if (userId == null || userId.isBlank()) {
             throw new IllegalArgumentException("El identificador de la cuenta es obligatorio.");
+        }
+        if (roles == null || roles.isEmpty()) {
+            throw new IllegalArgumentException("Hay que indicar al menos un rol para registrar la aceptación.");
         }
         String id = userId.trim();
         String token = obtenerToken();
@@ -203,9 +221,19 @@ public class KeycloakRegistrationClient {
         }
 
         Map<String, List<String>> atributos = atributosDe(usuario);
-        atributos.put(ATRIBUTO_TERMINOS_ACEPTADOS, List.of(VERSION_TERMINOS_ACTUAL));
-        atributos.put(ATRIBUTO_TERMINOS_ACEPTADOS_EN,
-                List.of(OffsetDateTime.now(ZoneOffset.UTC).toString()));
+        String ahora = OffsetDateTime.now(ZoneOffset.UTC).toString();
+        Map<String, String> esperados = new LinkedHashMap<>();
+        for (RolTerminos rol : roles) {
+            if (rol == null) {
+                continue;
+            }
+            atributos.put(rol.getAtributoAceptado(), List.of(rol.getVersionActual()));
+            atributos.put(rol.getAtributoFecha(), List.of(ahora));
+            esperados.put(rol.getAtributoAceptado(), rol.getVersionActual());
+        }
+        if (esperados.isEmpty()) {
+            throw new IllegalArgumentException("Hay que indicar al menos un rol para registrar la aceptación.");
+        }
 
         // La Admin API reemplaza el perfil completo cuando se envían attributes: se conservan
         // username, email, nombres y el resto de los atributos existentes.
@@ -225,10 +253,12 @@ public class KeycloakRegistrationClient {
                 .retrieve().toBodilessEntity();
 
         Map<String, Object> verificado = leerUsuario(id, token);
-        if (!VERSION_TERMINOS_ACTUAL.equals(valorAtributo(verificado, ATRIBUTO_TERMINOS_ACEPTADOS))) {
-            throw new IllegalStateException(
-                    "Keycloak no guardó la aceptación de términos. Verificá que el atributo "
-                            + ATRIBUTO_TERMINOS_ACEPTADOS + " esté declarado en el perfil de usuario del realm.");
+        for (Map.Entry<String, String> esperado : esperados.entrySet()) {
+            if (!esperado.getValue().equals(valorAtributo(verificado, esperado.getKey()))) {
+                throw new IllegalStateException(
+                        "Keycloak no guardó la aceptación de términos. Verificá que el atributo "
+                                + esperado.getKey() + " esté declarado en el perfil de usuario del realm.");
+            }
         }
     }
 

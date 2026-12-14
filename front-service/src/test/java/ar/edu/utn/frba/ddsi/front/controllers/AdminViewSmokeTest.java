@@ -325,6 +325,8 @@ class AdminViewSmokeTest {
                 user, "password", List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        ar.edu.utn.frba.ddsi.front.terminos.TerminosSesion.marcar(
+                session, ar.edu.utn.frba.ddsi.front.terminos.RolTerminos.ADMIN);
         return session;
     }
 }

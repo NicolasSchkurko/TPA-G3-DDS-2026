@@ -98,8 +98,8 @@
       }
     },
     {
-      "name": "terminosAceptados",
-      "displayName": "Términos aceptados",
+      "name": "terminosAceptadosDonante",
+      "displayName": "Términos aceptados (donante)",
       "multivalued": false,
       "permissions": {
         "view": [
@@ -116,8 +116,116 @@
       }
     },
     {
-      "name": "terminosAceptadosEn",
-      "displayName": "Fecha de aceptación de términos",
+      "name": "terminosAceptadosEnDonante",
+      "displayName": "Fecha de aceptación de términos (donante)",
+      "multivalued": false,
+      "permissions": {
+        "view": [
+          "admin"
+        ],
+        "edit": [
+          "admin"
+        ]
+      },
+      "validations": {
+        "length": {
+          "max": 40
+        }
+      }
+    },
+    {
+      "name": "terminosAceptadosEntidad",
+      "displayName": "Términos aceptados (entidad)",
+      "multivalued": false,
+      "permissions": {
+        "view": [
+          "admin"
+        ],
+        "edit": [
+          "admin"
+        ]
+      },
+      "validations": {
+        "length": {
+          "max": 16
+        }
+      }
+    },
+    {
+      "name": "terminosAceptadosEnEntidad",
+      "displayName": "Fecha de aceptación de términos (entidad)",
+      "multivalued": false,
+      "permissions": {
+        "view": [
+          "admin"
+        ],
+        "edit": [
+          "admin"
+        ]
+      },
+      "validations": {
+        "length": {
+          "max": 40
+        }
+      }
+    },
+    {
+      "name": "terminosAceptadosChofer",
+      "displayName": "Términos aceptados (chofer)",
+      "multivalued": false,
+      "permissions": {
+        "view": [
+          "admin"
+        ],
+        "edit": [
+          "admin"
+        ]
+      },
+      "validations": {
+        "length": {
+          "max": 16
+        }
+      }
+    },
+    {
+      "name": "terminosAceptadosEnChofer",
+      "displayName": "Fecha de aceptación de términos (chofer)",
+      "multivalued": false,
+      "permissions": {
+        "view": [
+          "admin"
+        ],
+        "edit": [
+          "admin"
+        ]
+      },
+      "validations": {
+        "length": {
+          "max": 40
+        }
+      }
+    },
+    {
+      "name": "terminosAceptadosAdmin",
+      "displayName": "Términos aceptados (administrador)",
+      "multivalued": false,
+      "permissions": {
+        "view": [
+          "admin"
+        ],
+        "edit": [
+          "admin"
+        ]
+      },
+      "validations": {
+        "length": {
+          "max": 16
+        }
+      }
+    },
+    {
+      "name": "terminosAceptadosEnAdmin",
+      "displayName": "Fecha de aceptación de términos (administrador)",
       "multivalued": false,
       "permissions": {
         "view": [

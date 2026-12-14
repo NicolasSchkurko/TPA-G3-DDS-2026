@@ -167,7 +167,8 @@ class ChoferViewSmokeTest {
                 user, "password", List.of(new SimpleGrantedAuthority("ROLE_CHOFER"))));
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
-        session.setAttribute(ar.edu.utn.frba.ddsi.front.config.ChoferTerminosInterceptor.ATRIBUTO_SESION, true);
+        ar.edu.utn.frba.ddsi.front.terminos.TerminosSesion.marcar(
+                session, ar.edu.utn.frba.ddsi.front.terminos.RolTerminos.CHOFER);
         return session;
     }
 }

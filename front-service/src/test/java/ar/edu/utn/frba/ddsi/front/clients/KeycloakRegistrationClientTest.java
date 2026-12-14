@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.front.clients;
 
+import ar.edu.utn.frba.ddsi.front.terminos.RolTerminos;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -116,7 +117,7 @@ class KeycloakRegistrationClientTest {
     }
 
     @Test
-    void marcarTerminosAceptadosGuardaLaVersionYLaFechaConservandoElPerfil() {
+    void marcarTerminosAceptadosGuardaLaVersionYLaFechaDelRolConservandoElPerfil() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         KeycloakRegistrationClient client = new KeycloakRegistrationClient(builder,
@@ -140,17 +141,51 @@ class KeycloakRegistrationClientTest {
                 .andExpect(jsonPath("$.lastName").value("DDSI"))
                 .andExpect(jsonPath("$.emailVerified").value(true))
                 .andExpect(jsonPath("$.attributes.locale[0]").value("es"))
-                .andExpect(jsonPath("$.attributes.terminosAceptados[0]")
-                        .value(KeycloakRegistrationClient.VERSION_TERMINOS_ACTUAL))
-                .andExpect(jsonPath("$.attributes.terminosAceptadosEn[0]").exists())
+                .andExpect(jsonPath("$.attributes.terminosAceptadosChofer[0]")
+                        .value(RolTerminos.CHOFER.getVersionActual()))
+                .andExpect(jsonPath("$.attributes.terminosAceptadosEnChofer[0]").exists())
                 .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
         server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("""
-                        {"attributes":{"terminosAceptados":["v1"],"terminosAceptadosEn":["2026-12-11T12:00:00Z"]}}
+                        {"attributes":{"terminosAceptadosChofer":["v1"],
+                         "terminosAceptadosEnChofer":["2026-12-11T12:00:00Z"]}}
                         """, MediaType.APPLICATION_JSON));
 
-        client.marcarTerminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1");
+        client.marcarTerminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1", RolTerminos.CHOFER);
+
+        server.verify();
+    }
+
+    @Test
+    void marcarTerminosAceptadosDeVariosRolesGuardaUnAtributoPorRol() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        KeycloakRegistrationClient client = new KeycloakRegistrationClient(builder,
+                "http://keycloak/token", "http://keycloak/admin", "realm", "front-registration", "secreto", true);
+
+        server.expect(requestTo("http://keycloak/token"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess("{\"access_token\":\"token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("{\"username\":\"multi\",\"attributes\":{}}",
+                        MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
+                .andExpect(method(HttpMethod.PUT))
+                .andExpect(jsonPath("$.attributes.terminosAceptadosDonante[0]").value("v1"))
+                .andExpect(jsonPath("$.attributes.terminosAceptadosChofer[0]").value("v1"))
+                .andExpect(jsonPath("$.attributes.terminosAceptadosEntidad").doesNotExist())
+                .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("""
+                        {"attributes":{"terminosAceptadosDonante":["v1"],
+                         "terminosAceptadosChofer":["v1"]}}
+                        """, MediaType.APPLICATION_JSON));
+
+        client.marcarTerminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1",
+                java.util.List.of(RolTerminos.DONANTE, RolTerminos.CHOFER));
 
         server.verify();
     }
@@ -177,7 +212,8 @@ class KeycloakRegistrationClientTest {
                 .andRespond(withSuccess("{\"attributes\":{}}", MediaType.APPLICATION_JSON));
 
         assertThrows(IllegalStateException.class,
-                () -> client.marcarTerminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"));
+                () -> client.marcarTerminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1",
+                        RolTerminos.CHOFER));
 
         server.verify();
     }
@@ -194,10 +230,10 @@ class KeycloakRegistrationClientTest {
                 .andRespond(withSuccess("{\"access_token\":\"token\"}", MediaType.APPLICATION_JSON));
         server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
                 .andExpect(method(HttpMethod.GET))
-                .andRespond(withSuccess("{\"attributes\":{\"terminosAceptados\":[\"v1\"]}}",
+                .andRespond(withSuccess("{\"attributes\":{\"terminosAceptadosChofer\":[\"v1\"]}}",
                         MediaType.APPLICATION_JSON));
 
-        assertTrue(client.terminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"));
+        assertTrue(client.terminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1", RolTerminos.CHOFER));
 
         server.verify();
     }
@@ -214,10 +250,34 @@ class KeycloakRegistrationClientTest {
                 .andRespond(withSuccess("{\"access_token\":\"token\"}", MediaType.APPLICATION_JSON));
         server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
                 .andExpect(method(HttpMethod.GET))
-                .andRespond(withSuccess("{\"attributes\":{\"terminosAceptados\":[\"v0\"]}}",
+                .andRespond(withSuccess("{\"attributes\":{\"terminosAceptadosChofer\":[\"v0\"]}}",
                         MediaType.APPLICATION_JSON));
 
-        assertFalse(client.terminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"));
+        assertFalse(client.terminosAceptados("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1", RolTerminos.CHOFER));
+
+        server.verify();
+    }
+
+    @Test
+    void laAceptacionDeUnRolNoCubreAOtroRol() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        KeycloakRegistrationClient client = new KeycloakRegistrationClient(builder,
+                "http://keycloak/token", "http://keycloak/admin", "realm", "front-registration", "secreto", true);
+
+        server.expect(requestTo("http://keycloak/token"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess("{\"access_token\":\"token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak/admin/realms/realm/users/07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("{\"attributes\":{\"terminosAceptadosChofer\":[\"v1\"]}}",
+                        MediaType.APPLICATION_JSON));
+
+        Map<RolTerminos, String> aceptadas =
+                client.terminosAceptadosPorRol("07fe57d2-7b6a-4a61-a86f-cf2f69a6e8d1");
+
+        assertEquals("v1", aceptadas.get(RolTerminos.CHOFER));
+        assertFalse(aceptadas.containsKey(RolTerminos.DONANTE));
 
         server.verify();
     }
