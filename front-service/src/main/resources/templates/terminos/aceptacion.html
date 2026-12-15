@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <title>Aceptar términos — DonaTrack</title>
+    <meta name="description" content="Aceptación de términos y condiciones para usar DonaTrack.">
+    <link rel="stylesheet" th:href="@{/css/aceptacion-terminos.css(v=2)}">
+</head>
+<body class="app">
+
+<div th:replace="~{fragments/app-shell :: appHeader}"></div>
+
+<main class="terminos-page" id="contenido" tabindex="-1">
+
+    <nav class="crumbs" aria-label="Migas de pan">
+        <a th:href="@{/}">Inicio</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Términos y condiciones</span>
+    </nav>
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Términos y condiciones</p>
+            <h1>Aceptá los términos para continuar</h1>
+            <p class="lead">
+                Antes de usar DonaTrack necesitamos que aceptes las condiciones de uso y la política de
+                privacidad de tu rol. Lo vas a hacer una sola vez, salvo que actualicemos las condiciones.
+            </p>
+        </div>
+    </header>
+
+    <section class="panel terminos-card" aria-labelledby="aceptacionTitulo">
+        <div class="panel-head">
+            <h2 id="aceptacionTitulo">Condiciones de uso</h2>
+        </div>
+        <div class="panel-body">
+
+            <div th:if="${error}" class="banner banner-error" role="alert" th:text="${error}">
+                Tenés que aceptar los términos y condiciones.
+            </div>
+
+            <p th:if="${rolesPendientes != null and !rolesPendientes.empty}" class="terminos-roles-texto">
+                Vas a aceptar los términos y condiciones para:
+            </p>
+            <ul th:if="${rolesPendientes != null and !rolesPendientes.empty}" class="terminos-roles">
+                <li th:each="rol : ${rolesPendientes}" th:text="${rol}">Donante</li>
+            </ul>
+
+            <p>
+                Al aceptar, confirmás que leíste y aceptás los
+                <a th:href="@{/terminos}" target="_blank" rel="noopener">términos y condiciones</a>
+                y la
+                <a th:href="@{/terminos} + '#privacidad-h'" target="_blank" rel="noopener">política de privacidad</a>
+                de DonaTrack.
+            </p>
+
+            <form method="post" th:action="@{/aceptar-terminos}">
+                <label class="terminos-check" for="aceptaTerminos">
+                    <input type="checkbox" id="aceptaTerminos" name="aceptaTerminos" value="true" required>
+                    <span>
+                        Acepto los <strong>términos y condiciones</strong> y la
+                        <strong>política de privacidad</strong>.
+                    </span>
+                </label>
+
+                <div class="terminos-actions">
+                    <a class="btn btn-secondary" th:href="@{/}">Volver al inicio</a>
+                    <button class="btn btn-primary" type="submit">Aceptar y continuar</button>
+                </div>
+            </form>
+
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>

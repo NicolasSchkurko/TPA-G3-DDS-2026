@@ -38,6 +38,7 @@ class HomeControllerRegistrationTest {
                 "tipoPersona", "HUMANA",
                 "nombre", "Ana",
                 "apellido", "Ejemplo",
+                "aceptaTerminos", "true",
                 "valorContacto", ""
         );
 
@@ -62,12 +63,33 @@ class HomeControllerRegistrationTest {
                 "username", "nueva-entidad",
                 "password", "password-segura",
                 "tipoRegistro", "ENTIDAD",
+                "aceptaTerminos", "true",
                 "razonSocial", "Entidad Ejemplo"
         );
 
         assertEquals("register", controller.register(form, model));
 
         assertEquals("Ingresá un correo electrónico válido (por ejemplo, nombre@dominio.com).",
+                model.getAttribute("error"));
+        assertFalse(keycloakClient.created);
+    }
+
+    @Test
+    void requiresAcceptingTermsBeforeCreatingTheAccount() {
+        KeycloakRegistrationClientStub keycloakClient = new KeycloakRegistrationClientStub();
+        HomeController controller = new HomeController(new DonacionesClientStub(), keycloakClient);
+        ExtendedModelMap model = new ExtendedModelMap();
+        Map<String, String> form = Map.of(
+                "username", "nueva-entidad",
+                "password", "password-segura",
+                "tipoRegistro", "ENTIDAD",
+                "email", "entidad@example.com",
+                "razonSocial", "Entidad Ejemplo"
+        );
+
+        assertEquals("register", controller.register(form, model));
+
+        assertEquals("Tenés que aceptar los términos y condiciones para crear tu cuenta.",
                 model.getAttribute("error"));
         assertFalse(keycloakClient.created);
     }
@@ -83,6 +105,7 @@ class HomeControllerRegistrationTest {
                 "password", "password-segura",
                 "tipoRegistro", "ENTIDAD",
                 "email", "entidad@example.com",
+                "aceptaTerminos", "true",
                 "razonSocial", "Entidad Ejemplo"
         );
 
@@ -91,6 +114,7 @@ class HomeControllerRegistrationTest {
         assertEquals("entidad@example.com", keycloakClient.email);
         assertEquals("ENTIDAD", donacionesClient.tipoRegistro);
         assertEquals("entidad@example.com", donacionesClient.datos.get("email"));
+        assertEquals(java.util.List.of("ENTIDAD"), keycloakClient.terminosAceptados);
         assertEquals("Tu cuenta quedó creada. Ya podés ingresar con tu usuario y contraseña.",
                 model.getAttribute("msg"));
     }
@@ -106,6 +130,7 @@ class HomeControllerRegistrationTest {
                 "password", "password-segura",
                 "tipoRegistro", "ENTIDAD",
                 "email", "entidad@example.com",
+                "aceptaTerminos", "true",
                 "razonSocial", "Entidad Ejemplo"
         );
 
@@ -133,7 +158,8 @@ class HomeControllerRegistrationTest {
                 "tipoContacto", "EMAIL",
                 "valorContacto", "donante@example.com",
                 "nombre", "Ana",
-                "apellido", "Ejemplo"
+                "apellido", "Ejemplo",
+                "aceptaTerminos", "true"
         );
 
         assertEquals("register", controller.register(form, model));
@@ -162,7 +188,8 @@ class HomeControllerRegistrationTest {
                 "tipoContacto", "EMAIL",
                 "valorContacto", "ana@example.com",
                 "nombre", "Ana",
-                "apellido", "Ejemplo"
+                "apellido", "Ejemplo",
+                "aceptaTerminos", "true"
         );
 
         assertEquals("register", controller.register(form, model));
@@ -236,6 +263,7 @@ class HomeControllerRegistrationTest {
                 "password", "password-segura",
                 "tipoRegistro", "ENTIDAD",
                 "email", email,
+                "aceptaTerminos", "true",
                 "razonSocial", "Entidad Ejemplo"
         );
     }
@@ -300,6 +328,7 @@ class HomeControllerRegistrationTest {
         private boolean deleted;
         private boolean created;
         private String email;
+        private final java.util.List<String> terminosAceptados = new java.util.ArrayList<>();
 
         private KeycloakRegistrationClientStub() {
             super(RestClient.builder(), "http://localhost/token", "http://localhost/admin",
@@ -337,6 +366,12 @@ class HomeControllerRegistrationTest {
         @Override
         public void eliminarUsuario(String userId) {
             deleted = true;
+        }
+
+        @Override
+        public void marcarTerminosAceptados(String userId,
+                                            ar.edu.utn.frba.ddsi.front.terminos.RolTerminos rol) {
+            terminosAceptados.add(rol.name());
         }
     }
 }

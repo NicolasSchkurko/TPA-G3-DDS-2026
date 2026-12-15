@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.front.clients;
 
+import ar.edu.utn.frba.ddsi.front.terminos.RolTerminos;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -10,9 +11,14 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 import java.net.URI;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Collection;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +28,11 @@ import org.springframework.core.ParameterizedTypeReference;
 @Component
 public class KeycloakRegistrationClient {
     private static final Logger log = LoggerFactory.getLogger(KeycloakRegistrationClient.class);
+
+    /** Atributos de la primera versión (solo chofer). Ya no están declarados en el user profile: si se reenvían
+     * en el PUT, Keycloak puede rechazar el perfil por atributos no gestionados. */
+    private static final Set<String> ATRIBUTOS_TERMINOS_LEGACY =
+            Set.of("terminosAceptados", "terminosAceptadosEn");
 
     private final RestClient restClient;
     private final String tokenUri;
@@ -159,6 +170,152 @@ public class KeycloakRegistrationClient {
             } catch (RuntimeException e) {
                 log.warn("No se pudo asignar el rol {} al usuario {}: {}", normalizado, userId, e.getMessage());
             }
+        }
+    }
+
+    /** Versiones de términos aceptadas por la cuenta, por rol. Ante cualquier error de Keycloak devuelve un mapa
+     * vacío: el usuario ve la pantalla de aceptación y el POST vuelve a intentar el registro. */
+    public Map<RolTerminos, String> terminosAceptadosPorRol(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return Map.of();
+        }
+        try {
+            String token = obtenerToken();
+            Map<String, Object> usuario = leerUsuario(userId.trim(), token);
+            Map<RolTerminos, String> resultado = new EnumMap<>(RolTerminos.class);
+            for (RolTerminos rol : RolTerminos.values()) {
+                String version = valorAtributo(usuario, rol.getAtributoAceptado());
+                if (version != null && !version.isBlank()) {
+                    resultado.put(rol, version);
+                }
+            }
+            return resultado;
+        } catch (RuntimeException e) {
+            log.warn("No se pudo verificar la aceptación de términos del usuario {}: {}", userId, e.getMessage());
+            return Map.of();
+        }
+    }
+
+    /** true si la cuenta tiene aceptada la versión vigente de ese rol. */
+    public boolean terminosAceptados(String userId, RolTerminos rol) {
+        return rol != null && rol.getVersionActual().equals(terminosAceptadosPorRol(userId).get(rol));
+    }
+
+    /** Registra la aceptación de un rol. */
+    public void marcarTerminosAceptados(String userId, RolTerminos rol) {
+        if (rol == null) {
+            throw new IllegalArgumentException("El rol de los términos es obligatorio.");
+        }
+        marcarTerminosAceptados(userId, List.of(rol));
+    }
+
+    /** Registra la aceptación de la versión vigente de cada rol en los atributos de la cuenta. A diferencia de
+     * {@link #asignarRoles(String, java.util.Collection)}, propaga el error: la aceptación no puede quedar
+     * silenciosamente sin guardar. */
+    public void marcarTerminosAceptados(String userId, Collection<RolTerminos> roles) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("El identificador de la cuenta es obligatorio.");
+        }
+        if (roles == null || roles.isEmpty()) {
+            throw new IllegalArgumentException("Hay que indicar al menos un rol para registrar la aceptación.");
+        }
+        String id = userId.trim();
+        String token = obtenerToken();
+        Map<String, Object> usuario = leerUsuario(id, token);
+        if (usuario == null) {
+            throw new IllegalStateException("No se encontró la cuenta de Keycloak para registrar la aceptación.");
+        }
+
+        Map<String, List<String>> atributos = atributosDe(usuario);
+        // Al no enviarlos, el PUT los borra del usuario y deja el perfil limpio para el esquema por rol.
+        ATRIBUTOS_TERMINOS_LEGACY.forEach(atributos::remove);
+        String ahora = OffsetDateTime.now(ZoneOffset.UTC).toString();
+        Map<String, String> esperados = new LinkedHashMap<>();
+        for (RolTerminos rol : roles) {
+            if (rol == null) {
+                continue;
+            }
+            atributos.put(rol.getAtributoAceptado(), List.of(rol.getVersionActual()));
+            atributos.put(rol.getAtributoFecha(), List.of(ahora));
+            esperados.put(rol.getAtributoAceptado(), rol.getVersionActual());
+        }
+        if (esperados.isEmpty()) {
+            throw new IllegalArgumentException("Hay que indicar al menos un rol para registrar la aceptación.");
+        }
+
+        // La Admin API reemplaza el perfil completo cuando se envían attributes: se conservan
+        // username, email, nombres y el resto de los atributos existentes.
+        Map<String, Object> actualizacion = new LinkedHashMap<>();
+        copiarSiPresente(usuario, "username", actualizacion);
+        copiarSiPresente(usuario, "email", actualizacion);
+        copiarSiPresente(usuario, "firstName", actualizacion);
+        copiarSiPresente(usuario, "lastName", actualizacion);
+        actualizacion.put("emailVerified", Boolean.TRUE.equals(usuario.get("emailVerified")));
+        actualizacion.put("attributes", atributos);
+
+        restClient.put()
+                .uri(adminBaseUri + "/realms/{realm}/users/{userId}", realm, id)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(actualizacion)
+                .retrieve().toBodilessEntity();
+
+        Map<String, Object> verificado = leerUsuario(id, token);
+        for (Map.Entry<String, String> esperado : esperados.entrySet()) {
+            if (!esperado.getValue().equals(valorAtributo(verificado, esperado.getKey()))) {
+                throw new IllegalStateException(
+                        "Keycloak no guardó la aceptación de términos. Verificá que el atributo "
+                                + esperado.getKey() + " esté declarado en el perfil de usuario del realm.");
+            }
+        }
+    }
+
+    private Map<String, Object> leerUsuario(String userId, String token) {
+        return restClient.get()
+                .uri(adminBaseUri + "/realms/{realm}/users/{userId}", realm, userId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
+    private static Map<String, List<String>> atributosDe(Map<String, Object> usuario) {
+        Map<String, List<String>> resultado = new LinkedHashMap<>();
+        if (usuario != null && usuario.get("attributes") instanceof Map<?, ?> atributos) {
+            for (Map.Entry<?, ?> entrada : atributos.entrySet()) {
+                if (entrada.getKey() == null) {
+                    continue;
+                }
+                List<String> valores = new java.util.ArrayList<>();
+                if (entrada.getValue() instanceof Collection<?> coleccion) {
+                    for (Object valor : coleccion) {
+                        if (valor != null) {
+                            valores.add(valor.toString());
+                        }
+                    }
+                } else if (entrada.getValue() != null) {
+                    valores.add(entrada.getValue().toString());
+                }
+                resultado.put(entrada.getKey().toString(), valores);
+            }
+        }
+        return resultado;
+    }
+
+    private static String valorAtributo(Map<String, Object> usuario, String nombre) {
+        if (usuario == null || !(usuario.get("attributes") instanceof Map<?, ?> atributos)) {
+            return null;
+        }
+        Object valor = atributos.get(nombre);
+        if (valor instanceof Collection<?> coleccion) {
+            return coleccion.isEmpty() ? null : String.valueOf(coleccion.iterator().next());
+        }
+        return valor != null ? valor.toString() : null;
+    }
+
+    private static void copiarSiPresente(Map<String, Object> origen, String clave, Map<String, Object> destino) {
+        Object valor = origen.get(clave);
+        if (valor != null) {
+            destino.put(clave, valor);
         }
     }
 

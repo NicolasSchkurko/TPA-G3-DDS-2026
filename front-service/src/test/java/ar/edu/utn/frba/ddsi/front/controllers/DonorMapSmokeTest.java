@@ -153,6 +153,8 @@ class DonorMapSmokeTest {
                 user, "password", List.of(new SimpleGrantedAuthority("ROLE_DONANTE"))));
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        ar.edu.utn.frba.ddsi.front.terminos.TerminosSesion.marcar(
+                session, ar.edu.utn.frba.ddsi.front.terminos.RolTerminos.DONANTE);
         return session;
     }
 }

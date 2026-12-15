@@ -1,0 +1,197 @@
+/* DonaTrack · Aceptación de términos por rol. */
+
+.terminos-page {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--gap-5) var(--gap-4) var(--gap-7);
+    flex: 1;
+}
+
+.crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-2);
+    margin-bottom: var(--gap-3);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1;
+}
+
+.crumbs > * {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+}
+
+.crumbs a {
+    padding: 0 var(--gap-1);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.crumbs a:hover,
+.crumbs a:focus-visible {
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+}
+
+.page-header {
+    margin-bottom: var(--gap-5);
+}
+
+.eyebrow {
+    margin: 0 0 var(--gap-1);
+    color: var(--accent-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: clamp(26px, 2.6vw, 34px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+}
+
+.lead {
+    margin: var(--gap-2) 0 0;
+    max-width: 66ch;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.6;
+}
+
+/* La tarjeta se define acá y no depende de chofer.css: la cabecera global solo
+   carga tokens.css, app-shell.css y components.css. */
+.terminos-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.terminos-card .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-3);
+    padding: var(--gap-4) var(--gap-5);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.terminos-card .panel-head h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+
+.terminos-card .panel-body {
+    display: grid;
+    gap: var(--gap-4);
+    padding: var(--gap-4) var(--gap-5);
+}
+
+.terminos-card .panel-body > p {
+    margin: 0;
+    color: var(--ink-2);
+    line-height: 1.6;
+}
+
+.terminos-roles-texto {
+    margin-bottom: calc(var(--gap-2) * -1) !important;
+}
+
+.terminos-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.terminos-roles li {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.terminos-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap-2);
+    padding: var(--gap-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    cursor: pointer;
+}
+
+.terminos-check:hover {
+    border-color: var(--line-strong);
+    background: #fbfcfb;
+}
+
+.terminos-check:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.terminos-check input {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+}
+
+.terminos-check span {
+    color: var(--ink-2);
+    line-height: 1.5;
+}
+
+.terminos-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--gap-2);
+    margin-top: var(--gap-3);
+}
+
+.terminos-card .banner {
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    .terminos-page {
+        padding: var(--gap-4) var(--gap-3) var(--gap-6);
+    }
+
+    .terminos-card .panel-head {
+        padding: var(--gap-3) var(--gap-4);
+    }
+
+    .terminos-card .panel-body {
+        padding: var(--gap-4);
+    }
+
+    .terminos-actions {
+        flex-direction: column-reverse;
+    }
+
+    .terminos-actions .btn {
+        width: 100%;
+    }
+}

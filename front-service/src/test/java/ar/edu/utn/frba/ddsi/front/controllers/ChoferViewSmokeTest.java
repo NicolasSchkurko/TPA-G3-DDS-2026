@@ -151,7 +151,9 @@ class ChoferViewSmokeTest {
 
     private static MockHttpSession sessionChofer() {
         OidcUser user = new OidcUser() {
-            @Override public Map<String, Object> getClaims() { return Map.of("email", "chofer@ddsi.local"); }
+            @Override public Map<String, Object> getClaims() {
+                return Map.of("sub", "sub-chofer", "email", "chofer@ddsi.local");
+            }
             @Override public OidcUserInfo getUserInfo() { return null; }
             @Override public OidcIdToken getIdToken() { return null; }
             @Override public Map<String, Object> getAttributes() { return getClaims(); }
@@ -165,6 +167,8 @@ class ChoferViewSmokeTest {
                 user, "password", List.of(new SimpleGrantedAuthority("ROLE_CHOFER"))));
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        ar.edu.utn.frba.ddsi.front.terminos.TerminosSesion.marcar(
+                session, ar.edu.utn.frba.ddsi.front.terminos.RolTerminos.CHOFER);
         return session;
     }
 }

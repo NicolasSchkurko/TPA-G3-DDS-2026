@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.front;
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesGrpcClient;
 import ar.edu.utn.frba.ddsi.front.clients.IncentivosClient;
+import ar.edu.utn.frba.ddsi.front.clients.KeycloakRegistrationClient;
 import ar.edu.utn.frba.ddsi.front.config.ProfileRedirectHandler;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDestacadaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
@@ -42,6 +43,7 @@ import java.util.UUID;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -63,6 +65,9 @@ class FrontApplicationTest {
     @MockBean
     private DonacionesGrpcClient donacionesGrpcClient;
 
+    @MockBean
+    private KeycloakRegistrationClient keycloakRegistrationClient;
+
     @Test
     void contextLoads() {
     }
@@ -70,7 +75,10 @@ class FrontApplicationTest {
     @Test
     void registerPageRenders() throws Exception {
         mockMvc.perform(get("/register"))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"aceptaTerminos\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Acepto los")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/terminos\"")));
     }
 
     @Test
@@ -145,6 +153,27 @@ class FrontApplicationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Términos y condiciones")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Política de privacidad")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/css/terminos.css")));
+    }
+
+    @Test
+    void termsAcceptancePageRendersForChofers() throws Exception {
+        mockMvc.perform(get("/aceptar-terminos").session(sessionWithRoleSinTerminos("ROLE_CHOFER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"aceptaTerminos\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Acepto los")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/terminos\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "href=\"/css/aceptacion-terminos.css?v=2\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "class=\"panel terminos-card\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Chofer")));
+    }
+
+    @Test
+    void choferPortalRedirectsToTermsUntilAccepted() throws Exception {
+        mockMvc.perform(get("/chofer").session(sessionWithRoleSinTerminos("ROLE_CHOFER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/aceptar-terminos"));
     }
 
     @Test
@@ -348,10 +377,18 @@ class FrontApplicationTest {
     }
 
     private static MockHttpSession sessionWithRole(String role) {
+        MockHttpSession session = sessionWithRoleSinTerminos(role);
+        ar.edu.utn.frba.ddsi.front.terminos.RolTerminos.desdeRol(
+                        role.startsWith("ROLE_") ? role.substring("ROLE_".length()) : role)
+                .ifPresent(rol -> ar.edu.utn.frba.ddsi.front.terminos.TerminosSesion.marcar(session, rol));
+        return session;
+    }
+
+    private static MockHttpSession sessionWithRoleSinTerminos(String role) {
         OidcUser user = new OidcUser() {
             @Override
             public Map<String, Object> getClaims() {
-                return Map.of("email", "donante@example.com");
+                return Map.of("sub", "sub-prueba", "email", "donante@example.com");
             }
 
             @Override

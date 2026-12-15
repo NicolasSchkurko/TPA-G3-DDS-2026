@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.IdentidadDTO;
 import ar.edu.utn.frba.ddsi.front.services.VerificacionEmailService;
+import ar.edu.utn.frba.ddsi.front.terminos.RolTerminos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -117,6 +118,9 @@ public class HomeController {
             username = username.trim();
             if (email == null) {
                 throw new IllegalArgumentException("Ingresá un correo electrónico válido (por ejemplo, nombre@dominio.com).");
+            }
+            if (!"true".equalsIgnoreCase(form.get("aceptaTerminos"))) {
+                throw new IllegalArgumentException("Tenés que aceptar los términos y condiciones para crear tu cuenta.");
             }
 
             // 1) Pre-chequeo contra Keycloak: si ya existe la cuenta, no creamos nada y derivamos
@@ -270,6 +274,7 @@ public class HomeController {
                 // El alta ya quedó hecha: una falla al sincronizar roles no debe tumbar el registro.
                 log.warn("No se pudieron sincronizar los roles de {} con el email {}: {}", username, email, roleError.getMessage());
             }
+            registrarAceptacionInicial(userId, role);
             log.info("Cuenta registrada usuario={} rol={} email={}", username, role, email);
             boolean verificacionActiva = politicaDeReclamo.isVerificacionHabilitada()
                     && verificacionEmailService != null;
@@ -307,6 +312,22 @@ public class HomeController {
             model.addAttribute("error", "No se pudo crear la cuenta. Intentá nuevamente más tarde.");
         }
         return "register";
+    }
+
+    /** El checkbox del registro ya es una aceptación: se guarda la versión del rol para no volver a pedirla en
+     * el primer ingreso. Si falla, la pantalla de aceptación la vuelve a pedir; no se corta el alta. */
+    private void registrarAceptacionInicial(String userId, String role) {
+        if (userId == null || userId.isBlank()) {
+            return;
+        }
+        RolTerminos.desdeRol(role).ifPresent(rol -> {
+            try {
+                keycloakRegistrationClient.marcarTerminosAceptados(userId, rol);
+            } catch (RuntimeException e) {
+                log.warn("No se pudo registrar la aceptación de términos de {} para {}; se pedirá en el "
+                        + "primer ingreso: {}", userId, rol, e.getMessage());
+            }
+        });
     }
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
