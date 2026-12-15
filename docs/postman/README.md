@@ -40,3 +40,9 @@ Opciones:
 Los flujos demo ya incluyen los pasos `EN_CAMINO` → `RECIBIDA` → `ENTREGADA`,
 el body dinámico del callback de rutas y la creación de admin idempotente
 (acepta 400/409 si ya existe).
+
+Las altas directas a `POST /api/donaciones/formulario` de las colecciones demo
+mandan `"origen": "ADMIN"` para que la donación nazca en `EN_DEPOSITO` y el
+matchmaking la tome. Sin `origen` (o con cualquier valor distinto de `ADMIN`)
+la donación nace en `PENDIENTE_INGRESO` y requiere que un admin confirme el
+ingreso.

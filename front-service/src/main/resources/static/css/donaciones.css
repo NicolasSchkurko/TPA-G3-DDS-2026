@@ -24,6 +24,7 @@
 .donacion-card .badge-estado { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; }
 
 .estado-entregado { background: #eef5f0; color: var(--status-delivered); }
+.estado-pendiente-ingreso { background: #e7f5ff; color: #1971c2; }
 .estado-en-deposito { background: var(--map-bg); color: var(--ink-2); }
 .estado-pendiente-asignacion { background: #fef3c7; color: var(--status-urgent); }
 .estado-asignado { background: #dbeafe; color: var(--status-info); }

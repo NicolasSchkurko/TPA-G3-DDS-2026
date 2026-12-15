@@ -106,6 +106,8 @@ public class GestorAsignaciones {
         }
 
         switch (nuevoEstado.trim().toUpperCase()) {
+            case "PENDIENTE_INGRESO":
+                return Estado.PENDIENTE_INGRESO;
             case "EN_DEPOSITO":
                 return Estado.EN_DEPOSITO;
             case "PENDIENTE_ASIGNACION":

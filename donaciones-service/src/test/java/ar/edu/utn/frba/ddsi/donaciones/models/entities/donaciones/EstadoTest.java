@@ -28,4 +28,10 @@ class EstadoTest {
                     "falta el estado " + requerido + " en el enum");
         }
     }
+
+    @Test
+    @DisplayName("incluye PENDIENTE_INGRESO para donaciones web aún no ingresadas")
+    void enumContienePendienteIngreso() {
+        assertTrue(Arrays.stream(Estado.values()).anyMatch(estado -> estado.name().equals("PENDIENTE_INGRESO")));
+    }
 }

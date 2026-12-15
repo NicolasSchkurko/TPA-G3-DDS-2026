@@ -49,6 +49,7 @@ class RealizarDonacionControllerTest {
         RealizarDonacionController controller = new RealizarDonacionController(client);
         FormularioDonacionDTO formulario = new FormularioDonacionDTO();
         formulario.setIdDonante(UUID.randomUUID());
+        formulario.setOrigen(FormularioDonacionDTO.ORIGEN_ADMIN);
         BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(formulario, "formulario");
 
         String view = controller.crearDonacion(formulario, bindingResult,
@@ -56,6 +57,7 @@ class RealizarDonacionControllerTest {
 
         assertEquals("redirect:/donacion-exitosa", view);
         assertEquals(profileId, formulario.getIdDonante());
+        assertEquals(FormularioDonacionDTO.ORIGEN_DONANTE, formulario.getOrigen());
         assertEquals(formulario, client.formularioEnviado);
     }
 

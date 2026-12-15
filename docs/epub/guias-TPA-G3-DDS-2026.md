@@ -378,7 +378,7 @@ La publicación se registra con `TransactionSynchronization.afterCommit`. Si la 
 
 **Ruta:** `PROGRAMADA → EN_CURSO → FINALIZADA`. No hay vuelta atrás. Una ruta `PROGRAMADA` sin chofer no se persiste; una ruta `EN_CURSO` no se puede terminar si queda una recepción pendiente de cierre.
 
-**No confundir:** el estado de la **donación** (`EN_DEPOSITO`, `PENDIENTE_ASIGNACION`, `ASIGNADO`, `LISTA_PARA_ENTREGAR`, `EN_TRASLADO`, `ENTREGADO`, `ENTREGA_FALLIDA`) lo lleva `donaciones-service`. Logística solo maneja el estado del **ítem de entrega** y de la **ruta**.
+**No confundir:** el estado de la **donación** (`PENDIENTE_INGRESO`, `EN_DEPOSITO`, `PENDIENTE_ASIGNACION`, `ASIGNADO`, `LISTA_PARA_ENTREGAR`, `EN_TRASLADO`, `ENTREGADO`, `ENTREGA_FALLIDA`, `VENCIDO`) lo lleva `donaciones-service`. Logística solo maneja el estado del **ítem de entrega** y de la **ruta**.
 
 ---
 
@@ -555,7 +555,8 @@ Los `.mmd` se pueden importar en Lucidchart con **Diagram as code** o pegar en [
 
 - Recibir formularios de donación y segmentarlos por subcategoría, unidad de medida y fecha de vencimiento.
 - Ejecutar matchmaking para emparejar donaciones con entidades beneficiarias usando algoritmos de compatibilidad semántica y sub-atendidos.
-- Gestionar el estado de la donación a través de su máquina de estados (`EN_DEPOSITO → PENDIENTE_ASIGNACION → ASIGNADO → LISTA_PARA_ENTREGAR → EN_TRASLADO → ENTREGADO/ENTREGA_FALLIDA/VENCIDO`).
+- Gestionar el estado de la donación a través de su máquina de estados (`PENDIENTE_INGRESO → EN_DEPOSITO → PENDIENTE_ASIGNACION → ASIGNADO → LISTA_PARA_ENTREGAR → EN_TRASLADO → ENTREGADO/ENTREGA_FALLIDA/VENCIDO`).
+- Distinguir el origen del alta: una donación creada por un donante desde la web nace en `PENDIENTE_INGRESO` y pasa a `EN_DEPOSITO` cuando un admin confirma el ingreso; solo el alta administrativa nace directamente en `EN_DEPOSITO`.
 - Publicar eventos de asignación al exchange `logistica.integracion.hash` (consistent-hash) `afterCommit`, para que logística pueda planificar rutas.
 - Gestionar la outbox de notificaciones hacia incentivos-service con lease de 60 s, backoff de 30 s a 1 h y máximo 20 por ciclo.
 - Consumir eventos de logística y aplicarlos a la donación (INICIO_RUTA → EN_TRASLADO, RECEPCION_CONFIRMADA → ENTREGADO, etc.), con deduplicación por id de evento en `eventos_logistica_procesados`.
@@ -566,7 +567,7 @@ Los `.mmd` se pueden importar en Lucidchart con **Diagram as code** o pegar en [
 - No decide el estado logístico de las entregas: eso lo controla `logisticas-service` mediante sus propios eventos.
 - No se comunica directamente con `n8n` ni con `notificaciones-service` para el envío de mails: las notificaciones a incentivos fluyen por la outbox y el job `procesarPendientes`.
 - No garantiza exactly-once: la integración es at-least-once con deduplicación idempotente (PK `idDonacion` en `ImpactoDonacion`, y tabla `eventos_logistica_procesados` para eventos de logística).
-- No modifica el estado de una donación que ya tiene bienes asociados a menos que esté en `EN_DEPOSITO`.
+- No modifica los bienes de una donación a menos que esté en `EN_DEPOSITO` (tampoco en `PENDIENTE_INGRESO`).
 - No consulta a `logisticas-service` para armar la entrega: el mensaje trae todo lo necesario (ids, bienes, dirección de la entidad).
 
 ---
@@ -575,13 +576,13 @@ Los `.mmd` se pueden importar en Lucidchart con **Diagram as code** o pegar en [
 
 | Pieza | Rol |
 |---|---|
-| `GestorFormulario` | Ejecuta la segmentación a partir de un formulario ya guardado; crea donaciones en `EN_DEPOSITO`. |
+| `GestorFormulario` | Ejecuta la segmentación a partir de un formulario ya guardado; crea las donaciones con el estado inicial recibido (`PENDIENTE_INGRESO` por defecto, `EN_DEPOSITO` si el alta es administrativa). |
 | `GestorMatchmaking` | Coordina la ejecución de los algoritmos (`CompatibilidadSemantica`, `SubAtendidos`) y la consolidación de intersecciones. |
 | `AsignadorDonaciones` | Ejecuta el matchmaking por donación, valida intersecciones, calcula scores y registra el resultado antes de cambiar el estado. |
 | `GestorAsignaciones` | Cambia el estado de la donación (`PENDIENTE_ASIGNACION`, `ASIGNADO`, `LISTA_PARA_ENTREGAR`) y gestiona la auditoría. |
 | `ProductorLogistica` | Publica `EntregaDTO` al exchange `logistica.integracion.hash` después del commit de la transacción de asignación. |
-| `DonacionService` | Orquesta el flujo completo: formulario → segmentación → matchmaking → asignación → publicación a logística. |
-| `SegmentadorDonaciones` | Agrupa bienes por clave de segmentación (subcategoría + unidad + vencimiento + estado) y crea donaciones. |
+| `DonacionService` | Orquesta el flujo completo: formulario → estado inicial según `origen` → segmentación → matchmaking → asignación → publicación a logística. |
+| `SegmentadorDonaciones` | Agrupa bienes por clave de segmentación (subcategoría + unidad + vencimiento + estado) y crea donaciones con el estado inicial indicado. |
 | `GestorEventosLogistica` | Procesa los eventos de logística entrados por RabbitMQ, con deduplicación y cambios de estado asociados. |
 | `RepositorioDeDonaciones / RepositorioDeResultadosMatchmaking` | Persistencia de donaciones y resultados de matchmaking (idempotencia). |
 
@@ -617,17 +618,19 @@ Las transacciones locales con `REQUIRES_NEW` y la idempotencia por PK garantizan
 
 ### Flujo 1 — Alta de donación desde formulario
 
-1. Donante envía formulario por `/api/donaciones/formulario` (POST).
-2. `DonacionService.procesarFormulario` valida el donante, resuelve los bienes y llama a `GestorFormulario.procesarFormulario`.
+1. El front envía el formulario por `/api/donaciones/formulario` (POST). El alta administrativa manda `origen: "ADMIN"`; el alta web del donante manda `origen: "DONANTE"`. El campo es opcional y cualquier valor distinto de `ADMIN` (incluido ausente) se toma como alta de donante.
+2. `DonacionService.procesarFormulario` valida el donante, resuelve los bienes, deriva el estado inicial y llama a `GestorFormulario.procesarFormulario(formulario, estadoInicial)`.
+   - `origen = "ADMIN"` → `EN_DEPOSITO`.
+   - ausente / `DONANTE` / desconocido → `PENDIENTE_INGRESO` (default seguro).
 3. `GestorFormulario` crea un `DonacionFacade` con un `SegmentadorDonaciones` y ejecuta `segmentar`, que agrupa los bienes por clave (subcategoría + unidad + vencimiento + estado).
-4. Por cada grupo, se crea una `Donacion` en `EN_DEPOSITO` con el `SubcategoriaBien` correspondiente.
+4. Por cada grupo, se crea una `Donacion` con el `estadoInicial` recibido y el `SubcategoriaBien` correspondiente. Si es web, nace en `PENDIENTE_INGRESO`; si es administrativa, en `EN_DEPOSITO`.
 5. Se guarda el formulario, se asocia al donante y se devuelven las donaciones segmentadas.
-6. **Cada donación nace en `EN_DEPOSITO`**; la fecha de entrega se completa recién al pasar a `ENTREGADO` (punto 62 de PENDIENTES.md).
+6. Una donación `PENDIENTE_INGRESO` no entra al matchmaking ni a logística. El admin la confirma con la acción **“Confirmar ingreso”** de `/admin/donaciones` (o cambiando el estado a `EN_DEPOSITO`), y recién ahí pasa a `EN_DEPOSITO` y queda habilitada para el asignador. La fecha de entrega se completa recién al pasar a `ENTREGADO` (punto 62 de PENDIENTES.md).
 
 ### Flujo 2 — Matchmaking por lote
 
 1. Job cada 2 días (cron `0 0 */2 * * ?`) o llamada a `POST /api/donaciones/matchmaking/ejecutar`.
-2. `DonacionService.ejecutarMatchmakingADemanda` busca IDs de donaciones en `EN_DEPOSITO`.
+2. `DonacionService.ejecutarMatchmakingADemanda` busca IDs de donaciones en `EN_DEPOSITO`. Las que están en `PENDIENTE_INGRESO` quedan afuera hasta que un admin confirme su ingreso.
 3. Por cada donación candidata, se ejecuta en una transacción `REQUIRES_NEW`:
    - Se obtienen entidades activas y conteos de entregas por entidad/necesidad.
    - Se excluye la entidad propia del donante y se crea un `AsignadorDonaciones` con los algoritmos configurados.
@@ -665,7 +668,9 @@ Las transacciones locales con `REQUIRES_NEW` y la idempotencia por PK garantizan
 
 | Desde | Hacia | Condición | Restricción |
 |---|---|---|---|
-| — | `EN_DEPOSITO` | Alta segmentada | La donación nace aquí. |
+| — | `PENDIENTE_INGRESO` | Alta web del donante (`origen` ausente/`DONANTE`) | La donación nace acá; no se asigna ni puede editar bienes todavía. |
+| `PENDIENTE_INGRESO` | `EN_DEPOSITO` | Admin confirma el ingreso (botón “Confirmar ingreso” o cambio manual a `EN_DEPOSITO`) | Queda en `historialEstados`; habilita matchmaking y edición de bienes. |
+| — | `EN_DEPOSITO` | Alta administrativa (`origen = ADMIN`) | La donación nace directamente en depósito. |
 | `EN_DEPOSITO` | `PENDIENTE_ASIGNACION` | Matchmaking con propuestas | Se requiere resultado de matchmaking. |
 | `PENDIENTE_ASIGNACION` | `ASIGNADO` | Admin elige propuesta | Se dispara `DONACION_ASIGNADA`. |
 | `ASIGNADO` | `LISTA_PARA_ENTREGAR` | Misma transacción de asignación | Preparación para logística. |
@@ -678,6 +683,7 @@ Las transacciones locales con `REQUIRES_NEW` y la idempotencia por PK garantizan
 **Restricciones clave:**
 
 - `EN_TRASLADO`, `ENTREGADO` y `ENTREGA_FALLIDA` **no se pueden cambiar manualmente** desde el admin (validado en `validarCambioManualDeEstado`).
+- `PENDIENTE_INGRESO` no participa del matchmaking ni puede pasar a logística hasta ser confirmada como `EN_DEPOSITO`; sus bienes no son editables.
 - `ENTREGADO` setea `fechaEntrega` la primera vez y puede cerrar la necesidad si se alcanzó el objetivo.
 - `VENCIDO` puede aplicarse sobre cualquier estado menos `ENTREGADO` y `VENCIDO`.
 
@@ -700,7 +706,7 @@ Las transacciones locales con `REQUIRES_NEW` y la idempotencia por PK garantizan
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `POST` | `/api/donaciones/formulario` | Alta de donación desde formulario. |
+| `POST` | `/api/donaciones/formulario` | Alta de donación desde formulario. Acepta `origen` opcional: `ADMIN` → `EN_DEPOSITO`; ausente o cualquier otro valor → `PENDIENTE_INGRESO`. |
 | `GET` | `/api/donaciones` | Listado paginado (para admin). |
 | `GET` | `/api/donaciones/{id}` | Detalle de una donación. |
 | `GET` | `/api/donaciones/pendientes` | Resultados de matchmaking pendientes de asignación. |
@@ -751,13 +757,16 @@ Para evitar que un donante proponga su propia entidad beneficiaria en el matchma
 Es configurable desde `ConfiguracionService` (`matchmaking_cron`, default `0 0 */2 * * ?`). Se hace fuera del horario operativo y permite corregir donaciones que quedaron sin asignar. También se puede disparar a demanda con `POST /api/donaciones/matchmaking/ejecutar`.
 
 **8. ¿Por qué no se modifican los bienes de una donación que no está en `EN_DEPOSITO`?**
-Los bienes que la lista deja afuera no se borran (la fila es compartida con `Formulario.donaciones`). Modificar bienes de una donación ya asignada/entregada dejaría los conteos de `Necesidad.cantidadRecibida()` sin correspondencia con lo realmente entregado. Por eso el PUT sólo se permite mientras la donación sigue en depósito.
+Los bienes que la lista deja afuera no se borran (la fila es compartida con `Formulario.donaciones`). Modificar bienes de una donación ya asignada/entregada dejaría los conteos de `Necesidad.cantidadRecibida()` sin correspondencia con lo realmente entregado. Por eso el PUT sólo se permite mientras la donación sigue en depósito; una donación `PENDIENTE_INGRESO` tampoco los permite hasta confirmar el ingreso.
 
 **9. ¿Por qué el `ResultadoMatchmaking` tiene PK propia y no Composite?**
 Porque Hibernate 6.4 con `CamelCaseToUnderscoresNamingStrategy` crea la PK como `id` auto-generada, y la tabla de proposiciones `resultado_matchmaking_propuestas` tiene PK compuesta `(resultado_id, orden)`. Cambiar esto requeriría migración DDL y readecuación de repositorios.
 
 **10. ¿Qué pasa si el scheduler de matchmaking se ejecuta mientras otro proceso está en medio de una asignación?**
 Cada donación se procesa en su propia transacción `REQUIRES_NEW`. Si una falla, se loguea y el lote continúa con la siguiente. El scheduler excluye donaciones en `EN_DEPOSITO` (`buscarIdsSinAsignar`), por lo que una donación que ya está en `PENDIENTE_ASIGNACION` no será tomada nuevamente hasta que retorne a `EN_DEPOSITO` (por evento `REINGRESO_DEPOSITO` o vencimiento).
+
+**11. ¿Por qué una donación web nace en `PENDIENTE_INGRESO` y no en `EN_DEPOSITO`?**
+Porque el donante carga el formulario online antes de llevar físicamente los bienes al depósito; marcarla `EN_DEPOSITO` hacía que el matchmaking la asignara como si ya estuviera disponible. El front fuerza `origen = "DONANTE"` en el alta web y `origen = "ADMIN"` en el alta administrativa; en el backend el default es `PENDIENTE_INGRESO` y solo `ADMIN` explícito crea la donación en `EN_DEPOSITO`. El admin confirma la llegada con el botón “Confirmar ingreso” y recién ahí entra al matchmaking. La `PENDIENTE_INGRESO` no se ve afectada por logística ni incentivos porque esos flujos se disparan recién con la asignación/entrega.
 
 ---
 
@@ -785,7 +794,8 @@ curl -X POST http://localhost:8084/api/donaciones/asignar \
 # Ver eventos publicados en RabbitMQ management
 
 # Flujo completo:
-# 1. POST /api/donaciones/formulario → donación en EN_DEPOSITO
+# 1. POST /api/donaciones/formulario con origen=ADMIN → donación en EN_DEPOSITO
+#    (sin origen o con origen distinto de ADMIN nace en PENDIENTE_INGRESO; un admin la confirma a EN_DEPOSITO)
 # 2. POST /api/donaciones/matchmaking/ejecutar → PENDIENTE_ASIGNACION (si hubo propuestas)
 # 3. POST /api/donaciones/asignar → ASIGNADO → LISTA_PARA_ENTREGAR
 # 4. Evento INICIO_RUTA desde logística → EN_TRASLADO
@@ -1232,7 +1242,7 @@ Fuentes en el código:
 | `LiveLogisticaListener` | Consume eventos de logística por Rabbit y publica `actualizacion` por SSE. |
 | `SeguimientoController` | Renderiza la vista `/seguimiento/{token}`; valida acceso por vínculo con la ruta. |
 | `EntidadApiController` | Endpoint SSE autenticado `/api/entidad/seguimiento/eventos`. |
-| `RealizarDonacionController` | Flujo de formulario de donación desde el frontend. |
+| `RealizarDonacionController` | Flujo de formulario de donación desde el frontend; fuerza `origen = DONANTE` para que la donación nazca en `PENDIENTE_INGRESO`. |
 | `CuentaRolesController` | Autoservicio para **agregar** los roles `DONANTE`/`ENTIDAD` a una cuenta ya autenticada (`/cuenta/roles`). |
 | `RolController` | Cambia el **rol activo** de la sesión entre los roles que el usuario ya tiene (`POST /rol/{rol}`). |
 | `VerificacionController` | Maneja el link de verificación de email (`/verificar`). |
@@ -1375,6 +1385,12 @@ Cambiar la versión de un rol en `RolTerminos` hace que solo esos usuarios vuelv
 2. `POST /cuenta/roles/{rol}` (`DONANTE` o `ENTIDAD`): `CuentaRolesController` reutiliza el perfil si existe o lo crea en donaciones-service, asigna el rol en Keycloak y refresca las autoridades de la sesión. `CHOFER` y `ADMIN` quedan fuera del autoservicio.
 3. Para alternar entre roles que el usuario **ya tiene**, el header usa `POST /rol/{rol}`: `RolController` valida que la cuenta tenga esa autoridad y guarda `rolActivo` en la sesión.
 4. El usuario es redirigido al destino del rol (`/admin`, `/donante`, `/chofer`, `/entidad`) o a `next` si es una ruta interna válida.
+
+### Flujo 5 — Alta de donación: donante web vs. admin
+
+1. **Alta web del donante** (`/realizar-donacion`): `RealizarDonacionController` fuerza `origen = DONANTE` en el `FormularioDonacionDTO` (sin importar lo que venga por parámetro) y crea la donación en `PENDIENTE_INGRESO`. La pantalla de éxito y el mapa del donante le indican que debe llevar los bienes al depósito; el filtro y el chip del historial usan la etiqueta “Pendiente de ingreso”.
+2. **Alta administrativa** (`/admin/donaciones/nuevo`): `AdminController` fuerza `origen = ADMIN`; la donación nace directamente en `EN_DEPOSITO`.
+3. **Confirmación de ingreso** (`/admin/donaciones`): las donaciones en `PENDIENTE_INGRESO` muestran el botón **Confirmar ingreso**, que postea al endpoint existente `/admin/donaciones/{id}/estado` con `nuevoEstado=EN_DEPOSITO` y justificación automática. La pantalla de edición muestra los bienes como solo lectura mientras no se confirme el ingreso.
 
 ---
 

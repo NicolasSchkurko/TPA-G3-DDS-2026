@@ -191,6 +191,7 @@
     }
 
     const DONATION_STATUS_COLORS = {
+        PENDIENTE_INGRESO: "#1971c2",
         ENTREGADO: "#1b7838",
         EN_TRASLADO: "#6b7280",
         ASIGNADO: "#b45309",

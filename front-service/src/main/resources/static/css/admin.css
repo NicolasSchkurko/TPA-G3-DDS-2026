@@ -677,6 +677,7 @@
 /* --- Botones de acción: Actualizar (verde) / Eliminar (rojo) --- */
 .btn-accion,
 .btn-actualizar,
+.btn-confirmar-ingreso,
 .btn-eliminar {
     display: inline-flex;
     align-items: center;
@@ -710,6 +711,20 @@
     background-color: var(--accent-soft);
     color: var(--accent-dark);
     transform: translateY(-1px);
+}
+
+.btn-confirmar-ingreso {
+    background-color: #1971c2;
+    color: var(--white);
+    box-shadow: 0 2px 6px rgba(15, 18, 16, 0.12);
+}
+
+.btn-confirmar-ingreso:hover,
+.btn-confirmar-ingreso:focus {
+    background-color: #155fa0;
+    box-shadow: 0 4px 12px rgba(15, 18, 16, 0.16);
+    transform: translateY(-1px);
+    color: var(--white);
 }
 
 .btn-actualizar {
@@ -1419,6 +1434,7 @@
 
 .fila-donacion .col-acciones {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
@@ -1516,6 +1532,11 @@
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
+}
+
+.estado-pendiente-ingreso {
+    background-color: #e7f5ff;
+    color: #1971c2;
 }
 
 .estado-en-deposito {

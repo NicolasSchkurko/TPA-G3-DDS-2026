@@ -6,6 +6,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.BienPerecedero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.SubcategoriaBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.UnidadDeMedida;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.segmentadordonaciones.SegmentadorDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,7 +56,7 @@ public class SegmentadorDonacionesTest {
 
     List<Bien> bienesRecibidos = Arrays.asList(bienRopa1, bienRopa2, bienAlimento);
 
-    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null, Estado.EN_DEPOSITO);
 
     // Debería generar 2 donaciones, una para Ropa y otra para Alimentos
     assertEquals(2, donaciones.size());
@@ -90,7 +91,7 @@ public class SegmentadorDonacionesTest {
 
     List<Bien> bienesRecibidos = Arrays.asList(alimentoHoy1, alimentoHoy2, alimentoManana);
 
-    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null, Estado.EN_DEPOSITO);
 
     // Debería generar 2 donaciones porque hay 2 fechas distintas, aunque sean la misma subcategoría
     assertEquals(2, donaciones.size());
@@ -113,7 +114,7 @@ public class SegmentadorDonacionesTest {
 
     List<Bien> bienesRecibidos = Arrays.asList(ropaNueva1, ropaNueva2, ropaUsada);
 
-    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null, Estado.EN_DEPOSITO);
 
     // Debería generar 2 donaciones: una para Ropa-NUEVO (2 ítems) y otra para Ropa-USADO (1 ítem)
     assertEquals(2, donaciones.size());
@@ -132,7 +133,7 @@ public class SegmentadorDonacionesTest {
 
     List<Bien> bienesRecibidos = Arrays.asList(bienKilos, bienLitros);
 
-    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, bienesRecibidos, null, Estado.EN_DEPOSITO);
 
     // Kilos no son litros: cada unidad es su propio segmento, que es lo que hace que el item que recibe
     // logística sea sumable con sentido.
@@ -142,8 +143,21 @@ public class SegmentadorDonacionesTest {
   @Test
   @DisplayName("Debe devolver lista vacía si no se envían bienes")
   void segmentar_SinBienes_DevuelveVacio() {
-    List<Donacion> donaciones = segmentador.segmentar(donanteMock, new ArrayList<>(), null);
+    List<Donacion> donaciones = segmentador.segmentar(donanteMock, new ArrayList<>(), null, Estado.EN_DEPOSITO);
 
     assertTrue(donaciones.isEmpty());
+  }
+
+  @Test
+  @DisplayName("Crea las donaciones con el estado inicial indicado")
+  void segmentar_UsaElEstadoInicialRecibido() {
+    Bien bienRopa = mock(Bien.class);
+    when(bienRopa.getSubcategoria()).thenReturn(subCategoriaRopaMock);
+
+    List<Donacion> donaciones = segmentador.segmentar(
+        donanteMock, List.of(bienRopa), null, Estado.PENDIENTE_INGRESO);
+
+    assertEquals(1, donaciones.size());
+    assertEquals(Estado.PENDIENTE_INGRESO, donaciones.get(0).getEstado());
   }
 }

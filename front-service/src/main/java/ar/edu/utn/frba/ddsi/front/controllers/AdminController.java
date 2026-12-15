@@ -872,6 +872,7 @@ public class AdminController {
                                     Model model,
                                     RedirectAttributes redirect) {
         try {
+            formulario.setOrigen(FormularioDonacionDTO.ORIGEN_ADMIN);
             formulario.validarYNormalizar();
             List<DonacionDTO> creadas = donacionesClient.registrarDonacion(formulario);
             redirect.addFlashAttribute("exito", mensajeDeAlta(creadas));

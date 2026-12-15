@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.donacion;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -15,6 +16,7 @@ import ar.edu.utn.frba.ddsi.donaciones.messaging.ProductorLogistica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.asignadordonaciones.ResultadoMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorAsignaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorFormulario;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorMatchmaking;
@@ -110,7 +112,7 @@ class DonacionServiceTest {
       // subestimaría el volumen real. El panel mide donaciones.
       SimpleMeterRegistry metricas = new SimpleMeterRegistry();
       GestorFormulario gestorFormulario = mock(GestorFormulario.class);
-      when(gestorFormulario.procesarFormulario(any()))
+      when(gestorFormulario.procesarFormulario(any(), any()))
           .thenReturn(List.of(mock(Donacion.class), mock(Donacion.class), mock(Donacion.class)));
 
       DonacionService service = serviceConFormulario(gestorFormulario, metricas);
@@ -125,7 +127,7 @@ class DonacionServiceTest {
     void formularioVacioNoCuenta() {
       SimpleMeterRegistry metricas = new SimpleMeterRegistry();
       GestorFormulario gestorFormulario = mock(GestorFormulario.class);
-      when(gestorFormulario.procesarFormulario(any())).thenReturn(List.of());
+      when(gestorFormulario.procesarFormulario(any(), any())).thenReturn(List.of());
 
       DonacionService service = serviceConFormulario(gestorFormulario, metricas);
 
@@ -152,6 +154,36 @@ class DonacionServiceTest {
           () -> service.procesarFormulario(new FormularioRequestDTO()));
 
       assertEquals(0.0, metricas.counter("tpa.donaciones.creadas").count());
+    }
+
+    @Test
+    @DisplayName("solo origen ADMIN crea la donación en EN_DEPOSITO")
+    void origenAdminCreaEnDeposito() {
+      GestorFormulario gestorFormulario = mock(GestorFormulario.class);
+      when(gestorFormulario.procesarFormulario(any(), any())).thenReturn(List.of());
+      DonacionService service = serviceConFormulario(gestorFormulario, new SimpleMeterRegistry());
+      FormularioRequestDTO request = new FormularioRequestDTO();
+      request.setOrigen("ADMIN");
+
+      service.procesarFormulario(request);
+
+      verify(gestorFormulario).procesarFormulario(any(), eq(Estado.EN_DEPOSITO));
+    }
+
+    @Test
+    @DisplayName("sin origen, DONANTE o un origen desconocido crea la donación en PENDIENTE_INGRESO")
+    void origenAusenteOEnDesconocidoCreaPendienteIngreso() {
+      for (String origen : new String[] {null, "", "DONANTE", "OTRO"}) {
+        GestorFormulario gestorFormulario = mock(GestorFormulario.class);
+        when(gestorFormulario.procesarFormulario(any(), any())).thenReturn(List.of());
+        DonacionService service = serviceConFormulario(gestorFormulario, new SimpleMeterRegistry());
+        FormularioRequestDTO request = new FormularioRequestDTO();
+        request.setOrigen(origen);
+
+        service.procesarFormulario(request);
+
+        verify(gestorFormulario).procesarFormulario(any(), eq(Estado.PENDIENTE_INGRESO));
+      }
     }
 
     private DonacionService serviceConFormulario(GestorFormulario gestorFormulario,

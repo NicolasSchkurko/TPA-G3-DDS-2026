@@ -7,6 +7,7 @@ import ar.edu.utn.frba.ddsi.front.clients.LogisticasClient;
 import ar.edu.utn.frba.ddsi.front.dto.CamionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.ChoferDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DireccionDTO;
+import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PersonaDonanteDTO;
 import ar.edu.utn.frba.ddsi.front.dto.incentivos.IncentivosAdminDTOs;
@@ -263,6 +264,29 @@ class AdminViewSmokeTest {
             assertThat(html).as("%s tiene que publicar window.CATALOGO", path)
                     .contains("window.CATALOGO");
         }
+    }
+
+    @Test
+    void adminDonationViewOffersConfirmarIngresoForPendingDonation() throws Exception {
+        DonacionDTO pendiente = donacionEnDeposito();
+        pendiente.setEstado("PENDIENTE_INGRESO");
+        when(donacionesClient.obtenerTodasLasDonaciones()).thenReturn(List.of(pendiente));
+        when(donacionesClient.obtenerDonacionPorId(ID_DONACION)).thenReturn(pendiente);
+        when(donacionesClient.obtenerCatalogoCategorias()).thenReturn(CATALOGO);
+
+        String html = mockMvc.perform(get("/admin/donaciones").session(sessionAdmin()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(html)
+                .contains("Pendiente de ingreso")
+                .contains("Confirmar ingreso")
+                .contains("estado-pendiente-ingreso");
+
+        String editHtml = mockMvc.perform(get("/admin/donaciones/" + ID_DONACION + "/editar")
+                        .session(sessionAdmin()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(editHtml).contains("todavía no ingresó al depósito");
     }
 
     /** Sin catálogo el alta avisa en vez de dejar elegir nada: el backend rechazaría el alta igual. */

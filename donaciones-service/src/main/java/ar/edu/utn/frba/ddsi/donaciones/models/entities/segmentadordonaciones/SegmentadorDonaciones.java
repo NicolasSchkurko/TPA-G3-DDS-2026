@@ -22,7 +22,8 @@ public class SegmentadorDonaciones {
 
     /** La fecha de entrega NO se setea al crear: se asigna recién cuando la donación se entrega
      * (Donacion.actualizarEstado al pasar a ENTREGADO). */
-    public List<Donacion> segmentar(Donante donante, List<Bien> bienesRecibidos, LocalDate fechaEntrega) {
+    public List<Donacion> segmentar(Donante donante, List<Bien> bienesRecibidos, LocalDate fechaEntrega,
+                                    Estado estadoInicial) {
         Map<String, List<Bien>> grupos = new HashMap<>();
 
         // Agrupa los bienes bajo la misma clave de segmentación.
@@ -33,7 +34,7 @@ public class SegmentadorDonaciones {
         List<Donacion> donacionesSegmentadas = new ArrayList<>();
 
         for (List<Bien> bienesDelGrupo : grupos.values()) {
-            Donacion nuevaDonacion = crearDonacion(donante, bienesDelGrupo, fechaEntrega);
+            Donacion nuevaDonacion = crearDonacion(donante, bienesDelGrupo, fechaEntrega, estadoInicial);
             donacionesSegmentadas.add(nuevaDonacion);
         }
 
@@ -59,7 +60,8 @@ public class SegmentadorDonaciones {
         return clave;
     }
 
-    private Donacion crearDonacion(Donante donante, List<Bien> bienesDelGrupo, LocalDate fechaEntrega) {
+    private Donacion crearDonacion(Donante donante, List<Bien> bienesDelGrupo, LocalDate fechaEntrega,
+                                   Estado estadoInicial) {
         SubcategoriaBien sub = bienesDelGrupo.get(0).getSubcategoria();
 
         return new Donacion(
@@ -67,7 +69,7 @@ public class SegmentadorDonaciones {
             null,
             "Donación recibida: " + sub.getNombre(),
             bienesDelGrupo,
-            Estado.EN_DEPOSITO,
+            estadoInicial,
             sub,
             null
         );

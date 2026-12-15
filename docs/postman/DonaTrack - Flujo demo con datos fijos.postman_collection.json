@@ -486,7 +486,7 @@
               }
             ],
             "body": {
-              "raw": "{\"idDonante\":\"{{donanteId}}\",\"fechaRealizacion\":\"2026-11-11\",\"bienes\":[{\"descripcion\":\"Abrigo de invierno\",\"subcategoria\":\"Ropa\",\"categoria\":\"Indumentaria\",\"cantidad\":5,\"unidadDeMedida\":\"KILOGRAMOS\",\"tipoBien\":\"CON_ESTADO\",\"usado\":false}]}",
+              "raw": "{\"idDonante\":\"{{donanteId}}\",\"origen\":\"ADMIN\",\"fechaRealizacion\":\"2026-11-11\",\"bienes\":[{\"descripcion\":\"Abrigo de invierno\",\"subcategoria\":\"Ropa\",\"categoria\":\"Indumentaria\",\"cantidad\":5,\"unidadDeMedida\":\"KILOGRAMOS\",\"tipoBien\":\"CON_ESTADO\",\"usado\":false}]}",
               "options": {
                 "raw": {
                   "language": "json"

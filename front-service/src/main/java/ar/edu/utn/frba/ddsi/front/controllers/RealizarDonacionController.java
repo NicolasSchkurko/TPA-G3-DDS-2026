@@ -88,6 +88,8 @@ public class RealizarDonacionController {
         formulario.setIdDonante(donante.get().getId());
         // La fecha de realización no es editable: se fuerza al día de hoy.
         formulario.setFechaRealizacion(java.time.LocalDate.now());
+        // El origen lo define el flujo, no el HTML: una donación web nace pendiente de ingreso.
+        formulario.setOrigen(FormularioDonacionDTO.ORIGEN_DONANTE);
         model.addAttribute("donante", donante.get());
         prepararCatalogo(model);
         if (bindingResult.hasErrors()) {

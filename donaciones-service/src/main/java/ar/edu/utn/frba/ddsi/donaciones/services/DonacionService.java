@@ -169,7 +169,9 @@ public class DonacionService {
 
     Formulario formularioGenerado = new Formulario(donante, bienesNormal, request.getFechaRealizacion());
     repositorioFormularios.guardar(formularioGenerado);
-    List<Donacion> donacionesProcesadas = gestorFormulario.procesarFormulario(formularioGenerado);
+    Estado estadoInicial = "ADMIN".equalsIgnoreCase(request.getOrigen())
+        ? Estado.EN_DEPOSITO : Estado.PENDIENTE_INGRESO;
+    List<Donacion> donacionesProcesadas = gestorFormulario.procesarFormulario(formularioGenerado, estadoInicial);
 
     List<String> imagenes = request.getImagenes() == null ? List.of()
         : request.getImagenes().stream()
@@ -189,9 +191,9 @@ public class DonacionService {
     repositorioDonantes.agregarFormularioADonante(donante.getId(), formularioGenerado);
     donacionesCreadas.increment(donacionesProcesadas.size());
 
-    log.info("Donación creada formulario={} donante={} donaciones={} bienes={} imagenes={}",
-        formularioGenerado.getId(), donante.getId(), donacionesProcesadas.size(),
-        bienesNormal.size(), imagenes.size());
+    log.info("Donación creada formulario={} donante={} origen={} estado={} donaciones={} bienes={} imagenes={}",
+        formularioGenerado.getId(), donante.getId(), request.getOrigen(), estadoInicial,
+        donacionesProcesadas.size(), bienesNormal.size(), imagenes.size());
 
     return donacionesProcesadas.stream().map(DonacionDTO::from).collect(Collectors.toList());
   }

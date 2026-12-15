@@ -26,4 +26,7 @@ public class FormularioRequestDTO {
   // sus ventanas.
   @NotNull(message = "El formulario requiere la fecha de realización")
   private LocalDate fechaRealizacion;
+
+  // Por defecto (ausente o DONANTE) la donación nace en PENDIENTE_INGRESO; solo ADMIN explícito la crea en EN_DEPOSITO.
+  private String origen;
 }

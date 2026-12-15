@@ -464,7 +464,7 @@
                   "",
                   "// Los 8 valores del enum Estado. Ojo: la columna donacion.estado es un ENUM nativo",
                   "// de MySQL, asi que si el enum Java crece y la columna no, aparece un valor truncado.",
-                  "const ESTADOS = ['EN_DEPOSITO', 'PENDIENTE_ASIGNACION', 'ASIGNADO', 'LISTA_PARA_ENTREGAR',",
+                  "const ESTADOS = ['PENDIENTE_INGRESO', 'EN_DEPOSITO', 'PENDIENTE_ASIGNACION', 'ASIGNADO', 'LISTA_PARA_ENTREGAR',",
                   "                 'EN_TRASLADO', 'ENTREGADO', 'ENTREGA_FALLIDA', 'VENCIDO'];",
                   "pm.test('Todos los estados son valores validos del enum', function () {",
                   "    const invalidos = donaciones.filter(function (d) { return ESTADOS.indexOf(d.estado) === -1; })",

@@ -308,7 +308,8 @@ public class ContratoIncentivosTest {
         LocalDate fechaRealizacion = LocalDate.of(2026, 10, 1);
         Formulario formulario = new Formulario(donante, List.of(bien), fechaRealizacion);
 
-        List<Donacion> donaciones = new DonacionFacade(new SegmentadorDonaciones()).crearDonaciones(formulario);
+        List<Donacion> donaciones = new DonacionFacade(new SegmentadorDonaciones())
+                .crearDonaciones(formulario, Estado.EN_DEPOSITO);
 
         assertFalse(donaciones.isEmpty());
         for (Donacion donacion : donaciones) {

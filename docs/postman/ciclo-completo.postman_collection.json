@@ -319,7 +319,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"idDonante\": \"{{idDonante}}\",\n  \"fechaRealizacion\": \"2026-10-07\",\n  \"bienes\": [\n    {\n      \"descripcion\": \"Alimentos no perecederos e2e\",\n      \"categoria\": \"ALIMENTOS\",\n      \"subcategoria\": \"ENLATADOS\",\n      \"cantidad\": 10,\n      \"unidadDeMedida\": \"KILOGRAMOS\",\n      \"tipoBien\": \"CON_ESTADO\",\n      \"usado\": false\n    }\n  ]\n}"
+          "raw": "{\n  \"idDonante\": \"{{idDonante}}\",\n  \"origen\": \"ADMIN\",\n  \"fechaRealizacion\": \"2026-10-07\",\n  \"bienes\": [\n    {\n      \"descripcion\": \"Alimentos no perecederos e2e\",\n      \"categoria\": \"ALIMENTOS\",\n      \"subcategoria\": \"ENLATADOS\",\n      \"cantidad\": 10,\n      \"unidadDeMedida\": \"KILOGRAMOS\",\n      \"tipoBien\": \"CON_ESTADO\",\n      \"usado\": false\n    }\n  ]\n}"
         },
         "url": {
           "raw": "{{donacionesUrl}}/donaciones/formulario",

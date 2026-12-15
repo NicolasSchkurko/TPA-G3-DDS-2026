@@ -152,7 +152,7 @@ ORDER BY cantidad DESC, estado;
 SELECT COALESCE(estado, 'NULL') AS estado_invalido, COUNT(*) AS cantidad
 FROM donacion
 WHERE estado IS NULL
-   OR estado NOT IN ('EN_DEPOSITO', 'PENDIENTE_ASIGNACION', 'ASIGNADO',
+   OR estado NOT IN ('PENDIENTE_INGRESO', 'EN_DEPOSITO', 'PENDIENTE_ASIGNACION', 'ASIGNADO',
                      'LISTA_PARA_ENTREGAR', 'EN_TRASLADO', 'ENTREGADO',
                      'ENTREGA_FALLIDA', 'VENCIDO')
 GROUP BY estado;

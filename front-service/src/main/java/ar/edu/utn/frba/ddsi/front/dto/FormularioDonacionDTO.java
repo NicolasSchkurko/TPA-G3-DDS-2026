@@ -16,7 +16,13 @@ import java.util.UUID;
 @Setter
 public class FormularioDonacionDTO {
 
+    public static final String ORIGEN_ADMIN = "ADMIN";
+    public static final String ORIGEN_DONANTE = "DONANTE";
+
     private UUID idDonante;
+
+    /** Lo fija el controller según el flujo (admin o donante); no se bindea desde el formulario HTML. */
+    private String origen;
 
     @NotNull(message = "Indicá la fecha de realización.")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)

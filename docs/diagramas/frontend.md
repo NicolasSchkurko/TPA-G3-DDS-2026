@@ -47,7 +47,7 @@
 | `LiveLogisticaListener` | Consume eventos de logística por Rabbit y publica `actualizacion` por SSE. |
 | `SeguimientoController` | Renderiza la vista `/seguimiento/{token}`; valida acceso por vínculo con la ruta. |
 | `EntidadApiController` | Endpoint SSE autenticado `/api/entidad/seguimiento/eventos`. |
-| `RealizarDonacionController` | Flujo de formulario de donación desde el frontend. |
+| `RealizarDonacionController` | Flujo de formulario de donación desde el frontend; fuerza `origen = DONANTE` para que la donación nazca en `PENDIENTE_INGRESO`. |
 | `CuentaRolesController` | Autoservicio para **agregar** los roles `DONANTE`/`ENTIDAD` a una cuenta ya autenticada (`/cuenta/roles`). |
 | `RolController` | Cambia el **rol activo** de la sesión entre los roles que el usuario ya tiene (`POST /rol/{rol}`). |
 | `VerificacionController` | Maneja el link de verificación de email (`/verificar`). |
@@ -190,6 +190,12 @@ Cambiar la versión de un rol en `RolTerminos` hace que solo esos usuarios vuelv
 2. `POST /cuenta/roles/{rol}` (`DONANTE` o `ENTIDAD`): `CuentaRolesController` reutiliza el perfil si existe o lo crea en donaciones-service, asigna el rol en Keycloak y refresca las autoridades de la sesión. `CHOFER` y `ADMIN` quedan fuera del autoservicio.
 3. Para alternar entre roles que el usuario **ya tiene**, el header usa `POST /rol/{rol}`: `RolController` valida que la cuenta tenga esa autoridad y guarda `rolActivo` en la sesión.
 4. El usuario es redirigido al destino del rol (`/admin`, `/donante`, `/chofer`, `/entidad`) o a `next` si es una ruta interna válida.
+
+### Flujo 5 — Alta de donación: donante web vs. admin
+
+1. **Alta web del donante** (`/realizar-donacion`): `RealizarDonacionController` fuerza `origen = DONANTE` en el `FormularioDonacionDTO` (sin importar lo que venga por parámetro) y crea la donación en `PENDIENTE_INGRESO`. La pantalla de éxito y el mapa del donante le indican que debe llevar los bienes al depósito; el filtro y el chip del historial usan la etiqueta “Pendiente de ingreso”.
+2. **Alta administrativa** (`/admin/donaciones/nuevo`): `AdminController` fuerza `origen = ADMIN`; la donación nace directamente en `EN_DEPOSITO`.
+3. **Confirmación de ingreso** (`/admin/donaciones`): las donaciones en `PENDIENTE_INGRESO` muestran el botón **Confirmar ingreso**, que postea al endpoint existente `/admin/donaciones/{id}/estado` con `nuevoEstado=EN_DEPOSITO` y justificación automática. La pantalla de edición muestra los bienes como solo lectura mientras no se confirme el ingreso.
 
 ---
 

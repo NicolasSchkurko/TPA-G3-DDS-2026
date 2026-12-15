@@ -120,6 +120,7 @@ public class DonacionDTO {
             return "Sin estado";
         }
         return switch (estado.toUpperCase()) {
+            case "PENDIENTE_INGRESO" -> "Pendiente de ingreso";
             case "EN_DEPOSITO" -> "En depósito";
             case "PENDIENTE_ASIGNACION" -> "Pendiente de asignación";
             case "ASIGNADO" -> "Asignada";
