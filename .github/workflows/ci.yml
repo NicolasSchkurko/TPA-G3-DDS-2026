@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
+      # Maven Central devuelve 429 si los 5 módulos descargan dependencias a la vez.
+      max-parallel: 2
       matrix:
         module:
           - donaciones-service
@@ -38,7 +40,20 @@ jobs:
           cache: maven
 
       - name: Tests
-        run: mvn -B -ntp test -pl ${{ matrix.module }} -am
+        shell: bash
+        run: |
+          set -o pipefail
+          for intento in 1 2 3; do
+            if mvn -B -ntp test -pl ${{ matrix.module }} -am 2>&1 | tee maven.log; then
+              exit 0
+            fi
+            if [ "$intento" -lt 3 ] && grep -qE "429|Could not transfer artifact|Non-resolvable import POM" maven.log; then
+              echo "Maven Central limitó la descarga (intento $intento). Reintentando en 20 segundos..."
+              sleep 20
+            else
+              exit 1
+            fi
+          done
 
   checkstyle:
     name: Checkstyle
@@ -56,4 +71,17 @@ jobs:
           cache: maven
 
       - name: Checkstyle
-        run: mvn -B -ntp -Pcheckstyle checkstyle:check
+        shell: bash
+        run: |
+          set -o pipefail
+          for intento in 1 2 3; do
+            if mvn -B -ntp -Pcheckstyle checkstyle:check 2>&1 | tee checkstyle.log; then
+              exit 0
+            fi
+            if [ "$intento" -lt 3 ] && grep -qE "429|Could not transfer artifact|Non-resolvable import POM" checkstyle.log; then
+              echo "Maven Central limitó la descarga (intento $intento). Reintentando en 20 segundos..."
+              sleep 20
+            else
+              exit 1
+            fi
+          done
