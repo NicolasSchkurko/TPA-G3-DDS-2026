@@ -9,7 +9,7 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=4)}">
     <link rel="stylesheet" th:href="@{/css/admin-lists.css(v=2)}">
     <link rel="stylesheet" th:href="@{/css/incentivos-admin.css(v=3)}">
 </head>
@@ -42,7 +42,7 @@
             <i class="bi bi-flag" aria-hidden="true"></i>
             <span>Misiones</span>
             <span class="incentivos-tab-count"
-                  th:text="${misiones != null ? #lists.size(misiones) : 0}">0</span>
+                  th:text="${paginaMisiones != null ? paginaMisiones.totalElementos : 0}">0</span>
         </button>
         <button class="incentivos-tab" id="tab-categorias" type="button" role="tab"
                 aria-selected="false" aria-controls="panel-categorias" tabindex="-1"
@@ -50,7 +50,7 @@
             <i class="bi bi-diagram-3" aria-hidden="true"></i>
             <span>Categorías</span>
             <span class="incentivos-tab-count"
-                  th:text="${categorias != null ? #lists.size(categorias) : 0}">0</span>
+                  th:text="${paginaCategorias != null ? paginaCategorias.totalElementos : 0}">0</span>
         </button>
     </div>
 
@@ -67,6 +67,18 @@
                 </button>
             </div>
         </div>
+
+        <form class="filtros-admin" method="get" th:action="@{/admin/incentivos#misiones}">
+            <input type="hidden" name="pageCategorias" th:value="${paginaCategorias != null ? paginaCategorias.pagina : 0}">
+            <input type="hidden" name="qCategorias" th:value="${qCategorias}">
+            <div class="buscador">
+                <i class="bi bi-search buscador-icono" aria-hidden="true"></i>
+                <input type="search" name="qMisiones" class="buscador-input" th:value="${qMisiones}"
+                       placeholder="Buscar misiones por nombre..." autocomplete="off" aria-label="Buscar misiones">
+            </div>
+            <button type="submit" class="btn-filtro"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+            <a class="btn-limpiar-filtro" th:href="@{/admin/incentivos#misiones}">Limpiar</a>
+        </form>
 
         <div class="admin-list-card" th:if="${!#lists.isEmpty(misiones)}">
             <div class="table-responsive">
@@ -147,6 +159,7 @@
             <p>Todavía no hay misiones. Creá la primera para que los donantes tengan un objetivo.</p>
             <button class="btn btn-primary" type="button" onclick="openMisionModal()">Nueva misión</button>
         </div>
+        <div th:replace="~{fragments/admin-paginacion :: nav(pagina=${paginaMisiones})}"></div>
     </section>
 
     <section class="incentivos-panel" id="panel-categorias" role="tabpanel"
@@ -162,6 +175,18 @@
                 </button>
             </div>
         </div>
+
+        <form class="filtros-admin" method="get" th:action="@{/admin/incentivos#categorias}">
+            <input type="hidden" name="pageMisiones" th:value="${paginaMisiones != null ? paginaMisiones.pagina : 0}">
+            <input type="hidden" name="qMisiones" th:value="${qMisiones}">
+            <div class="buscador">
+                <i class="bi bi-search buscador-icono" aria-hidden="true"></i>
+                <input type="search" name="qCategorias" class="buscador-input" th:value="${qCategorias}"
+                       placeholder="Buscar categorías por nombre..." autocomplete="off" aria-label="Buscar categorías">
+            </div>
+            <button type="submit" class="btn-filtro"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+            <a class="btn-limpiar-filtro" th:href="@{/admin/incentivos#categorias}">Limpiar</a>
+        </form>
 
         <div class="admin-list-card" th:if="${!#lists.isEmpty(categorias)}">
             <div class="table-responsive">
@@ -208,6 +233,7 @@
             <p>Todavía no hay categorías. Armá la secuencia que van a desbloquear los donantes.</p>
             <button class="btn btn-primary" type="button" onclick="openCategoriaModal()">Nueva categoría</button>
         </div>
+        <div th:replace="~{fragments/admin-paginacion :: nav(pagina=${paginaCategorias})}"></div>
     </section>
 </main>
 
@@ -375,18 +401,18 @@
                 <div class="field">
                     <label for="f-cat-pos">Posición en la secuencia</label>
                     <input id="f-cat-pos" name="posicionSecuencia" type="number" min="1"
-                           th:attr="max=${categorias != null and !#lists.isEmpty(categorias) ? #lists.size(categorias) : 1}"
+                           th:attr="max=${paginaCategorias != null and paginaCategorias.totalElementos > 0 ? paginaCategorias.totalElementos : 1}"
                            placeholder="Ej.: 3">
                     <span class="hint"
-                          th:text="|Opcional: elegí de 1 a ${categorias != null ? #lists.size(categorias) : 0}; vacío la agrega al final.|">
+                          th:text="|Opcional: elegí de 1 a ${paginaCategorias != null ? paginaCategorias.totalElementos : 0}; vacío la agrega al final.|">
                         Opcional: elegí una posición o dejala vacía para agregarla al final.
                     </span>
                 </div>
 
                 <div class="field">
                     <span class="form-label">Misiones asignadas</span>
-                    <div class="mission-options" th:if="${!#lists.isEmpty(misiones)}">
-                        <label class="mission-option" th:each="m : ${misiones}">
+                    <div class="mission-options" th:if="${todasLasMisiones != null and !#lists.isEmpty(todasLasMisiones)}">
+                        <label class="mission-option" th:each="m : ${todasLasMisiones}">
                             <input type="checkbox" name="misiones" th:value="${m.idMision}">
                             <span>
                                 <strong th:text="${m.nombreMision}">Nombre de misión</strong>
@@ -394,7 +420,7 @@
                             </span>
                         </label>
                     </div>
-                    <span class="hint" th:if="${#lists.isEmpty(misiones)}">
+                    <span class="hint" th:if="${todasLasMisiones == null or #lists.isEmpty(todasLasMisiones)}">
                         No hay misiones disponibles para asignar.
                     </span>
                 </div>

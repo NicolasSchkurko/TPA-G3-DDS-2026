@@ -27,6 +27,25 @@ public class ChoferService {
     return repoChoferes.findActivos(pageable).map(chofer -> new ChoferDTO().aplicar(chofer));
   }
 
+  public Page<ChoferDTO> buscar(String q, Boolean disponible, Pageable pageable) {
+    String texto = q == null || q.isBlank() ? null : escaparRegex(q.trim());
+    Page<Chofer> pagina;
+    if (texto != null && disponible != null) {
+      pagina = repoChoferes.findActivosByTextoYDisponible(texto, disponible, pageable);
+    } else if (texto != null) {
+      pagina = repoChoferes.findActivosByTexto(texto, pageable);
+    } else if (disponible != null) {
+      pagina = repoChoferes.findActivosByDisponible(disponible, pageable);
+    } else {
+      pagina = repoChoferes.findActivos(pageable);
+    }
+    return pagina.map(chofer -> new ChoferDTO().aplicar(chofer));
+  }
+
+  private static String escaparRegex(String valor) {
+    return valor.replaceAll("([\\\\.^$|?*+()\\[\\]{}])", "\\\\$1");
+  }
+
   public ChoferDTO findById(UUID id) {
     Chofer chofer = repoChoferes.findById(id)
             .filter(Chofer::isActivo)

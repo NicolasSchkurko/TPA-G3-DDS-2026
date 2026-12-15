@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
@@ -43,8 +44,13 @@ public class ChoferController {
     @Operation(summary = "Listar choferes activos de forma paginada")
     @GetMapping
     public ResponseEntity<Page<ChoferDTO>> obtenerTodos(
-            @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(choferService.findAll(pageable));
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable,
+            @RequestParam(name = "q", required = false) String q,
+            @RequestParam(name = "disponible", required = false) Boolean disponible) {
+        if ((q == null || q.isBlank()) && disponible == null) {
+            return ResponseEntity.ok(choferService.findAll(pageable));
+        }
+        return ResponseEntity.ok(choferService.buscar(q, disponible, pageable));
     }
 
     @Operation(summary = "Obtener un chofer por ID")

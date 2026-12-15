@@ -152,6 +152,33 @@ public class DonacionService {
     return repositorioDonaciones.obtenerTodos(pageable).map(DonacionDTO::from);
   }
 
+  /** Listado administrativo con búsqueda, filtro por estado y pendientes de ingreso primero. */
+  @Transactional(readOnly = true)
+  public Page<DonacionDTO> buscarAdmin(Pageable pageable, String q, String estado, boolean pendientesPrimero) {
+    Estado estadoEnum = parseEstadoOptional(estado);
+    String qNorm = normalizarQ(q);
+    if (!pendientesPrimero && qNorm == null && estadoEnum == null) {
+      return repositorioDonaciones.obtenerTodos(pageable).map(DonacionDTO::from);
+    }
+    return repositorioDonaciones.buscarAdmin(qNorm, estadoEnum, Estado.PENDIENTE_INGRESO, pageable)
+        .map(DonacionDTO::from);
+  }
+
+  private static Estado parseEstadoOptional(String estado) {
+    if (estado == null || estado.isBlank()) {
+      return null;
+    }
+    try {
+      return Estado.valueOf(estado.trim().toUpperCase());
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("Estado inválido: " + estado);
+    }
+  }
+
+  private static String normalizarQ(String q) {
+    return q == null || q.isBlank() ? null : "%" + q.trim().toLowerCase() + "%";
+  }
+
   @Transactional(readOnly = true)
   public DonacionDTO obtenerPorId(UUID id) {
     return DonacionDTO.from(repositorioDonaciones.obtenerPorId(id).orElseThrow(() -> new EntityNotFoundException("No se encontró la donación con ID: " + id)));
@@ -370,11 +397,33 @@ public class DonacionService {
 
   @Transactional(readOnly = true)
   public Page<ResultadoMatchmakingDTO> obtenerTodosLosResultadosMatchmaking(Pageable pageable) {
+    return obtenerTodosLosResultadosMatchmaking(pageable, null);
+  }
+
+  @Transactional(readOnly = true)
+  public Page<ResultadoMatchmakingDTO> obtenerTodosLosResultadosMatchmaking(Pageable pageable, String q) {
     List<ResultadoMatchmakingDTO> resultados = obtenerTodosLosResultadosMatchmaking();
+    if (q != null && !q.isBlank()) {
+      String termino = q.trim().toLowerCase();
+      resultados = resultados.stream().filter(r -> {
+        if (r.getDonacion() == null) {
+          return false;
+        }
+        var d = r.getDonacion();
+        return contiene(d.getDescripcion(), termino)
+            || contiene(d.getDonanteName(), termino)
+            || contiene(d.getEntidadBeneficiaria(), termino)
+            || contiene(d.getSubcategoriaName(), termino);
+      }).collect(Collectors.toList());
+    }
     int inicio = (int) Math.min(pageable.getOffset(), resultados.size());
     int fin = Math.min(inicio + pageable.getPageSize(), resultados.size());
     return new org.springframework.data.domain.PageImpl<>(resultados.subList(inicio, fin), pageable,
             resultados.size());
+  }
+
+  private static boolean contiene(String valor, String termino) {
+    return valor != null && valor.toLowerCase().contains(termino);
   }
 
   @Transactional(rollbackFor = Exception.class)

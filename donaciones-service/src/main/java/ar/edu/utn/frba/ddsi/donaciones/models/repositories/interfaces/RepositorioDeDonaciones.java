@@ -68,6 +68,43 @@ public interface RepositorioDeDonaciones extends JpaRepository<Donacion, UUID> {
 
     default List<Donacion> obtenerTodos() { return findAll(); }
 
+    @Query(value = """
+        SELECT d FROM Donacion d
+        LEFT JOIN d.donante don
+        LEFT JOIN don.persona p
+        LEFT JOIN d.entidad e
+        LEFT JOIN e.personaJuridica epj
+        LEFT JOIN d.subcategoria s
+        WHERE (:estado IS NULL OR d.estado = :estado)
+          AND (:q IS NULL OR
+            LOWER(COALESCE(d.descripcion, '')) LIKE :q OR
+            LOWER(COALESCE(s.nombre, '')) LIKE :q OR
+            LOWER(COALESCE(epj.razonSocial, '')) LIKE :q OR
+            LOWER(COALESCE(TREAT(p AS Humana).nombre, '')) LIKE :q OR
+            LOWER(COALESCE(TREAT(p AS Humana).apellido, '')) LIKE :q OR
+            LOWER(COALESCE(TREAT(p AS Juridica).razonSocial, '')) LIKE :q)
+        ORDER BY CASE WHEN d.estado = :pendiente THEN 0 ELSE 1 END, d.id
+        """, countQuery = """
+        SELECT COUNT(d) FROM Donacion d
+        LEFT JOIN d.donante don
+        LEFT JOIN don.persona p
+        LEFT JOIN d.entidad e
+        LEFT JOIN e.personaJuridica epj
+        LEFT JOIN d.subcategoria s
+        WHERE (:estado IS NULL OR d.estado = :estado)
+          AND (:q IS NULL OR
+            LOWER(COALESCE(d.descripcion, '')) LIKE :q OR
+            LOWER(COALESCE(s.nombre, '')) LIKE :q OR
+            LOWER(COALESCE(epj.razonSocial, '')) LIKE :q OR
+            LOWER(COALESCE(TREAT(p AS Humana).nombre, '')) LIKE :q OR
+            LOWER(COALESCE(TREAT(p AS Humana).apellido, '')) LIKE :q OR
+            LOWER(COALESCE(TREAT(p AS Juridica).razonSocial, '')) LIKE :q)
+        """)
+    Page<Donacion> buscarAdmin(@Param("q") String q,
+                               @Param("estado") Estado estado,
+                               @Param("pendiente") Estado pendiente,
+                               Pageable pageable);
+
     default Page<Donacion> obtenerTodos(Pageable pageable) { return findAll(pageable); }
 
     default Optional<Donacion> obtenerPorId(UUID id) { return findById(id); }

@@ -15,6 +15,33 @@ import java.util.Optional;
 
 /** Repositorio Spring Data JPA para EntidadBeneficiaria. */
 public interface RepositorioDeEntidadesBeneficiarias extends JpaRepository<EntidadBeneficiaria, UUID> {
+    @Query(value = """
+        SELECT e FROM EntidadBeneficiaria e
+        LEFT JOIN e.personaJuridica pj
+        WHERE e.activa = true
+          AND (:q IS NULL OR
+            LOWER(COALESCE(pj.razonSocial, '')) LIKE :q OR
+            LOWER(COALESCE(pj.cuit, '')) LIKE :q OR
+            LOWER(COALESCE(pj.rubro, '')) LIKE :q)
+          AND (:conNecesidades IS NULL OR
+            (:conNecesidades = true AND EXISTS (SELECT n FROM e.necesidades n WHERE n.activa = true)) OR
+            (:conNecesidades = false AND NOT EXISTS (SELECT n FROM e.necesidades n WHERE n.activa = true)))
+        """, countQuery = """
+        SELECT COUNT(e) FROM EntidadBeneficiaria e
+        LEFT JOIN e.personaJuridica pj
+        WHERE e.activa = true
+          AND (:q IS NULL OR
+            LOWER(COALESCE(pj.razonSocial, '')) LIKE :q OR
+            LOWER(COALESCE(pj.cuit, '')) LIKE :q OR
+            LOWER(COALESCE(pj.rubro, '')) LIKE :q)
+          AND (:conNecesidades IS NULL OR
+            (:conNecesidades = true AND EXISTS (SELECT n FROM e.necesidades n WHERE n.activa = true)) OR
+            (:conNecesidades = false AND NOT EXISTS (SELECT n FROM e.necesidades n WHERE n.activa = true)))
+        """)
+    Page<EntidadBeneficiaria> buscarAdmin(@Param("q") String q,
+                                         @Param("conNecesidades") Boolean conNecesidades,
+                                         Pageable pageable);
+
     Page<EntidadBeneficiaria> findByActivaTrue(Pageable pageable);
 
     /** Entidad activa vinculada a la cuenta de Keycloak indicada. */

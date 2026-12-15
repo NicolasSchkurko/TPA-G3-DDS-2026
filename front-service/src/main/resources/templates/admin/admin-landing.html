@@ -156,11 +156,16 @@
 
         <!-- Requiere atención -->
         <section class="admin-section admin-attention"
-             th:with="sinAtencion=${resumen.pendientesMatchmaking == 0 and resumen.entregasNoRecibidas == 0 and (resumen.donacionesPorEstado.get('VENCIDO') == null or resumen.donacionesPorEstado.get('VENCIDO') == 0) and resumen.camionesDisponibles > 0}"
+             th:with="sinAtencion=${resumen.pendientesMatchmaking == 0 and resumen.entregasNoRecibidas == 0 and (resumen.donacionesPorEstado.get('VENCIDO') == null or resumen.donacionesPorEstado.get('VENCIDO') == 0) and (resumen.donacionesPorEstado.get('PENDIENTE_INGRESO') == null or resumen.donacionesPorEstado.get('PENDIENTE_INGRESO') == 0) and resumen.camionesDisponibles > 0}"
              th:classappend="${sinAtencion} ? 'admin-attention-clear' : ''"
              aria-label="Requiere atención">
         <h2>Requiere atención</h2>
         <ul class="admin-attention-list">
+            <li th:if="${resumen.donacionesPorEstado.get('PENDIENTE_INGRESO') != null and resumen.donacionesPorEstado.get('PENDIENTE_INGRESO') > 0}">
+                <i class="bi bi-box-arrow-in-down"></i>
+                <span th:text="${resumen.donacionesPorEstado.get('PENDIENTE_INGRESO')} + ' donaciones pendientes de ingreso'">0</span>
+                <a th:href="@{/admin/donaciones(vista='pendientes')}">Revisar</a>
+            </li>
             <li th:if="${resumen.pendientesMatchmaking > 0}">
                 <i class="bi bi-diagram-3"></i>
                 <span th:text="${resumen.pendientesMatchmaking} + ' donaciones pendientes de matchmaking'">0</span>

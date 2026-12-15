@@ -13,6 +13,7 @@ import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntreg
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -88,5 +89,36 @@ public class EntregaService {
     public BienesDTO obtenerEntregasNoRecibidas() {
         List<ItemEntrega> items = repoItemEntrega.findByEstado(EstadoEntrega.NO_RECIBIDA);
         return new BienesDTO().aplicar(items);
+    }
+
+    public Page<BienDTO> obtenerEntregasNoRecibidasPaginadas(Pageable pageable, String q) {
+        List<BienDTO> bienes = repoItemEntrega.findByEstado(EstadoEntrega.NO_RECIBIDA).stream()
+                .map(item -> new BienDTO().aplicar(item))
+                .filter(bien -> coincide(bien, q))
+                .toList();
+        int inicio = (int) Math.min(pageable.getOffset(), bienes.size());
+        int fin = Math.min(inicio + pageable.getPageSize(), bienes.size());
+        return new PageImpl<>(bienes.subList(inicio, fin), pageable, bienes.size());
+    }
+
+    private static boolean coincide(BienDTO bien, String q) {
+        if (q == null || q.isBlank()) {
+            return true;
+        }
+        String termino = q.trim().toLowerCase();
+        StringBuilder texto = new StringBuilder();
+        if (bien.getIdDonacion() != null) {
+            texto.append(bien.getIdDonacion()).append(' ');
+        }
+        if (bien.getEstado() != null) {
+            texto.append(bien.getEstado()).append(' ');
+        }
+        if (bien.getEntidadDestino() != null) {
+            var d = bien.getEntidadDestino();
+            texto.append(d.getCalleUno() != null ? d.getCalleUno() : "").append(' ')
+                 .append(d.getAltura() != null ? d.getAltura() : "").append(' ')
+                 .append(d.getCiudad() != null ? d.getCiudad() : "");
+        }
+        return texto.toString().toLowerCase().contains(termino);
     }
 }

@@ -10,6 +10,7 @@ import ar.edu.utn.frba.ddsi.front.dto.DireccionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.DonacionDTO;
 import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PersonaDonanteDTO;
+import ar.edu.utn.frba.ddsi.front.dto.PageResponse;
 import ar.edu.utn.frba.ddsi.front.dto.incentivos.IncentivosAdminDTOs;
 import ar.edu.utn.frba.ddsi.front.dto.logistica.LogisticaDTOs;
 import ar.edu.utn.frba.ddsi.front.services.AdminResumenService;
@@ -37,8 +38,12 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -92,6 +97,29 @@ class AdminViewSmokeTest {
         when(logisticasClient.obtenerEntregasNoRecibidas()).thenReturn(null);
         when(logisticasClient.obtenerRutasActivas()).thenReturn(List.of());
         when(configuracionApiClient.listar(anyString())).thenReturn(List.of());
+
+        when(donacionesClient.obtenerDonantesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of()));
+        when(donacionesClient.obtenerEntidadesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of()));
+        when(donacionesClient.obtenerDonacionesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of()));
+        when(donacionesClient.obtenerResultadosMatchmakingPagina(anyInt(), anyInt(), any()))
+                .thenReturn(pagina(List.of()));
+        when(incentivosClient.obtenerMisionesPagina(anyInt(), anyInt(), any()))
+                .thenReturn(pagina(List.of(mision)));
+        when(incentivosClient.obtenerCategoriasPagina(anyInt(), anyInt(), any()))
+                .thenReturn(pagina(List.of(categoria)));
+        when(incentivosClient.obtenerRankingsPagina(anyInt(), anyInt(), any()))
+                .thenReturn(pagina(List.of()));
+        when(logisticasClient.obtenerCamionesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of()));
+        when(logisticasClient.obtenerChoferesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of()));
+        when(logisticasClient.obtenerRutasPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of()));
+        when(logisticasClient.obtenerEntregasNoRecibidasPagina(anyInt(), anyInt(), any()))
+                .thenReturn(pagina(List.of()));
 
         when(donacionesClient.obtenerResultadosMatchmaking()).thenReturn(List.of());
         when(adminResumenService.obtenerResumen()).thenReturn(new AdminResumenService.Resumen());
@@ -163,6 +191,10 @@ class AdminViewSmokeTest {
 
         when(donacionesClient.obtenerDonantes()).thenReturn(List.of(donante));
         when(donacionesClient.obtenerEntidades()).thenReturn(List.of(entidad));
+        when(donacionesClient.obtenerDonantesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of(donante)));
+        when(donacionesClient.obtenerEntidadesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of(entidad)));
         when(donacionesClient.obtenerNecesidadesDeEntidad(idEntidad)).thenReturn(List.of());
 
         assertThat(mockMvc.perform(get("/admin/donantes").session(sessionAdmin()))
@@ -207,6 +239,14 @@ class AdminViewSmokeTest {
         when(logisticasClient.obtenerCamiones()).thenReturn(List.of(camion));
         when(logisticasClient.obtenerChoferes()).thenReturn(List.of(chofer));
         when(logisticasClient.obtenerRutas()).thenReturn(List.of(ruta));
+        when(logisticasClient.obtenerCamionesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of(camion)));
+        when(logisticasClient.obtenerChoferesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of(chofer)));
+        when(logisticasClient.obtenerRutasPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of(ruta)));
+        when(logisticasClient.obtenerEntregasNoRecibidasPagina(anyInt(), anyInt(), any()))
+                .thenReturn(pagina(List.of(bien)));
         when(seguimientoTokenService.generar(ruta.getIdRuta())).thenReturn("token-opaco");
         when(logisticasClient.obtenerEntregasNoRecibidas()).thenReturn(bienes);
 
@@ -271,6 +311,8 @@ class AdminViewSmokeTest {
         DonacionDTO pendiente = donacionEnDeposito();
         pendiente.setEstado("PENDIENTE_INGRESO");
         when(donacionesClient.obtenerTodasLasDonaciones()).thenReturn(List.of(pendiente));
+        when(donacionesClient.obtenerDonacionesPagina(anyInt(), anyInt(), any(), any()))
+                .thenReturn(pagina(List.of(pendiente)));
         when(donacionesClient.obtenerDonacionPorId(ID_DONACION)).thenReturn(pendiente);
         when(donacionesClient.obtenerCatalogoCategorias()).thenReturn(CATALOGO);
 
@@ -300,6 +342,40 @@ class AdminViewSmokeTest {
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(html).contains("El catálogo de categorías está vacío");
+    }
+
+    @Test
+    void adminDonationsUsesServerSideFiltersAndPagination() throws Exception {
+        DonacionDTO d = donacionEnDeposito();
+        when(donacionesClient.obtenerDonacionesPagina(eq(1), eq(10), eq("arroz"), eq("EN_DEPOSITO")))
+                .thenReturn(paginaConTotal(List.of(d), 25, 3));
+        when(donacionesClient.obtenerResultadosMatchmakingPagina(anyInt(), anyInt(), any()))
+                .thenReturn(pagina(List.of()));
+
+        String html = mockMvc.perform(get("/admin/donaciones?q=arroz&estado=EN_DEPOSITO&page=1")
+                        .session(sessionAdmin()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        verify(donacionesClient).obtenerDonacionesPagina(1, 10, "arroz", "EN_DEPOSITO");
+        assertThat(html)
+                .contains("Mostrando 11–20 de 25")
+                .contains("page=2")
+                .contains("q=arroz");
+    }
+
+    private static <T> PageResponse<T> paginaConTotal(List<T> contenido, long total, int totalPaginas) {
+        PageResponse<T> respuesta = new PageResponse<>(contenido);
+        respuesta.setTotalElements(total);
+        respuesta.setTotalPages(totalPaginas);
+        return respuesta;
+    }
+
+    private static <T> PageResponse<T> pagina(List<T> contenido) {
+        PageResponse<T> respuesta = new PageResponse<>(contenido);
+        respuesta.setTotalElements(contenido.size());
+        respuesta.setTotalPages(contenido.isEmpty() ? 0 : 1);
+        return respuesta;
     }
 
     private static final UUID ID_DONACION = UUID.fromString("9b3520f3-99c7-42e1-ad1d-04dc0b7b31d6");

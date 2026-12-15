@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -128,6 +129,95 @@ public class LogisticasClient {
         } catch (Exception e) {
             log.error("Error al obtener camiones desde {}: {}", baseUrl, e.getMessage());
             return List.of();
+        }
+    }
+
+    /** Página de camiones para el panel administrativo. */
+    public PageResponse<CamionDTO> obtenerCamionesPagina(int page, int size, String q, Boolean disponible) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/camiones")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("q", q.trim());
+            }
+            if (disponible != null) {
+                builder.queryParam("disponible", disponible);
+            }
+            PageResponse<CamionDTO> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<CamionDTO>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener camiones paginados desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
+        }
+    }
+
+    /** Página de choferes activos para el panel administrativo. */
+    public PageResponse<ChoferDTO> obtenerChoferesPagina(int page, int size, String q, Boolean disponible) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/choferes")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("q", q.trim());
+            }
+            if (disponible != null) {
+                builder.queryParam("disponible", disponible);
+            }
+            PageResponse<ChoferDTO> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<ChoferDTO>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener choferes paginados desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
+        }
+    }
+
+    /** Página de rutas con búsqueda por patente y filtro por estado. */
+    public PageResponse<LogisticaDTOs.Ruta> obtenerRutasPagina(int page, int size, String q, String estado) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/rutas")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("q", q.trim());
+            }
+            if (estado != null && !estado.isBlank()) {
+                builder.queryParam("estado", estado.trim());
+            }
+            PageResponse<LogisticaDTOs.Ruta> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<LogisticaDTOs.Ruta>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener rutas paginadas desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
+        }
+    }
+
+    /** Página de entregas no recibidas para el panel administrativo. */
+    public PageResponse<LogisticaDTOs.Bien> obtenerEntregasNoRecibidasPagina(int page, int size, String q) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/entregas/no-recibidas/paginado")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("q", q.trim());
+            }
+            PageResponse<LogisticaDTOs.Bien> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<LogisticaDTOs.Bien>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener entregas no recibidas paginadas desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
         }
     }
 

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
@@ -34,8 +35,13 @@ public class RutaController {
   @Operation(summary = "Listar de forma paginada las rutas generadas")
   @GetMapping
   public ResponseEntity<Page<RutaDTO>> obtenerTodas(
-          @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-    return ResponseEntity.ok(rutaService.findAll(pageable));
+          @ParameterObject @PageableDefault(size = 20) Pageable pageable,
+          @RequestParam(name = "q", required = false) String q,
+          @RequestParam(name = "estado", required = false) String estado) {
+    if ((q == null || q.isBlank()) && (estado == null || estado.isBlank())) {
+      return ResponseEntity.ok(rutaService.findAll(pageable));
+    }
+    return ResponseEntity.ok(rutaService.buscar(q, estado, pageable));
   }
 
   @Operation(summary = "Obtener una ruta por su ID")

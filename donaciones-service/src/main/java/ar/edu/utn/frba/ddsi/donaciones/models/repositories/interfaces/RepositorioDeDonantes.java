@@ -26,6 +26,33 @@ public interface RepositorioDeDonantes extends JpaRepository<Donante, UUID> {
       + ")")
   List<Donante> buscarPorNombreActivo(@Param("nombre") String nombre);
 
+  @Query(value = """
+      SELECT d FROM Donante d
+      LEFT JOIN d.persona p
+      WHERE d.activo = true
+        AND (:q IS NULL OR
+          LOWER(COALESCE(TREAT(p AS Humana).nombre, '')) LIKE :q OR
+          LOWER(COALESCE(TREAT(p AS Humana).apellido, '')) LIKE :q OR
+          LOWER(COALESCE(TREAT(p AS Juridica).razonSocial, '')) LIKE :q OR
+          LOWER(COALESCE(TREAT(p AS Juridica).cuit, '')) LIKE :q)
+        AND (:tipo IS NULL OR
+          (:tipo = 'HUMANA' AND TYPE(p) = Humana) OR
+          (:tipo = 'JURIDICA' AND TYPE(p) = Juridica))
+      """, countQuery = """
+      SELECT COUNT(d) FROM Donante d
+      LEFT JOIN d.persona p
+      WHERE d.activo = true
+        AND (:q IS NULL OR
+          LOWER(COALESCE(TREAT(p AS Humana).nombre, '')) LIKE :q OR
+          LOWER(COALESCE(TREAT(p AS Humana).apellido, '')) LIKE :q OR
+          LOWER(COALESCE(TREAT(p AS Juridica).razonSocial, '')) LIKE :q OR
+          LOWER(COALESCE(TREAT(p AS Juridica).cuit, '')) LIKE :q)
+        AND (:tipo IS NULL OR
+          (:tipo = 'HUMANA' AND TYPE(p) = Humana) OR
+          (:tipo = 'JURIDICA' AND TYPE(p) = Juridica))
+      """)
+  Page<Donante> buscarAdmin(@Param("q") String q, @Param("tipo") String tipo, Pageable pageable);
+
   Page<Donante> findByActivoTrue(Pageable pageable);
 
   /** Donante activo vinculado a la cuenta de Keycloak indicada. */

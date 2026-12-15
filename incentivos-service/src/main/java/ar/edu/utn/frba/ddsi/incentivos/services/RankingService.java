@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -173,10 +174,26 @@ public class RankingService {
      * cada ranking se consulta aparte y paginado. */
     @Transactional(readOnly = true)
     public Page<RankingResumenDTO> obtenerHistorialRankings(Pageable pageable) {
-        return repoRankings.findAllByOrderByPeriodoDesc(pageable)
-                .map(ranking -> new RankingResumenDTO(
-                        ranking.getIdRanking(), ranking.getPeriodo(),
-                        repoRankings.contarPosiciones(ranking)));
+        return obtenerHistorialRankings(null, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RankingResumenDTO> obtenerHistorialRankings(String q, Pageable pageable) {
+        if (q == null || q.isBlank()) {
+            return repoRankings.findAllByOrderByPeriodoDesc(pageable)
+                    .map(ranking -> new RankingResumenDTO(
+                            ranking.getIdRanking(), ranking.getPeriodo(),
+                            repoRankings.contarPosiciones(ranking)));
+        }
+        String termino = q.trim().toLowerCase();
+        var filtrados = repoRankings.findAllByOrderByPeriodoDesc(Pageable.unpaged()).stream()
+                .filter(r -> r.getPeriodo() != null
+                        && r.getPeriodo().toString().toLowerCase().contains(termino))
+                .map(r -> new RankingResumenDTO(r.getIdRanking(), r.getPeriodo(), repoRankings.contarPosiciones(r)))
+                .toList();
+        int inicio = (int) Math.min(pageable.getOffset(), filtrados.size());
+        int fin = Math.min(inicio + pageable.getPageSize(), filtrados.size());
+        return new PageImpl<>(filtrados.subList(inicio, fin), pageable, filtrados.size());
     }
 
     private RankingMesDTO convertirRankingMesADTO(RankingMensual ranking) {

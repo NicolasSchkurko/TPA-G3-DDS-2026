@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -70,9 +71,15 @@ public class DonacionController {
   @Operation(summary = "Ver donaciones")
   @GetMapping
   public ResponseEntity<Page<DonacionDTO>> obtenerDonaciones(
-      @PageableDefault(page = 0, size = 10) Pageable pageable
+      @PageableDefault(page = 0, size = 10) Pageable pageable,
+      @RequestParam(name = "q", required = false) String q,
+      @RequestParam(name = "estado", required = false) String estado,
+      @RequestParam(name = "priorizarPendientes", defaultValue = "false") boolean priorizarPendientes
   ) {
-    return ResponseEntity.ok(donacionService.obtenerTodas(pageable));
+    if (q == null && estado == null && !priorizarPendientes) {
+      return ResponseEntity.ok(donacionService.obtenerTodas(pageable));
+    }
+    return ResponseEntity.ok(donacionService.buscarAdmin(pageable, q, estado, priorizarPendientes));
   }
 
   @Operation(summary = "Ver donación por id")
@@ -115,9 +122,13 @@ public class DonacionController {
   @Operation(summary = "Ver resultados de matchmaking pendientes")
   @GetMapping("/pendientes")
   public ResponseEntity<Page<ResultadoMatchmakingDTO>> verResultadosDeMatchmaking(
-      @PageableDefault(page = 0, size = 10) Pageable pageable
+      @PageableDefault(page = 0, size = 10) Pageable pageable,
+      @RequestParam(name = "q", required = false) String q
   ) {
-    return ResponseEntity.ok(donacionService.obtenerTodosLosResultadosMatchmaking(pageable));
+    if (q == null || q.isBlank()) {
+      return ResponseEntity.ok(donacionService.obtenerTodosLosResultadosMatchmaking(pageable));
+    }
+    return ResponseEntity.ok(donacionService.obtenerTodosLosResultadosMatchmaking(pageable, q));
   }
 
   @Operation(summary = "Ejecutar algoritmos de asignación a demanda")

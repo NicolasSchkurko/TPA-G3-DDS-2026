@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -46,8 +47,13 @@ public class EntidadBeneficiariaController {
 
     @GetMapping
     public ResponseEntity<Page<EntidadBeneficiariaDTO>> obtenerTodas(
-        @PageableDefault(page = 0, size = 10) Pageable pageable
+        @PageableDefault(page = 0, size = 10) Pageable pageable,
+        @RequestParam(name = "q", required = false) String q,
+        @RequestParam(name = "conNecesidades", required = false) Boolean conNecesidades
     ) {
+        if (q != null || conNecesidades != null) {
+            return ResponseEntity.ok(service.buscarAdmin(pageable, q, conNecesidades));
+        }
         return ResponseEntity.ok(service.obtenerTodas(pageable));
     }
 

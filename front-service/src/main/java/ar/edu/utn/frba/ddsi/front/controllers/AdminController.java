@@ -24,6 +24,9 @@ import ar.edu.utn.frba.ddsi.front.dto.MediosContactoDTO;
 import ar.edu.utn.frba.ddsi.front.dto.PersonaDonanteDTO;
 import ar.edu.utn.frba.ddsi.front.dto.RepresentanteDTO;
 import ar.edu.utn.frba.ddsi.front.dto.ResultadoMatchmakingDTO;
+import ar.edu.utn.frba.ddsi.front.dto.PageResponse;
+import ar.edu.utn.frba.ddsi.front.utils.PaginaAdmin;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -194,9 +197,38 @@ public class AdminController {
     }
 
     @GetMapping("/admin/logistica")
-    public String mostrarLogistica(Model model) {
-        model.addAttribute("camiones", logisticasClient.obtenerCamiones());
-        model.addAttribute("choferes", logisticasClient.obtenerChoferes());
+    public String mostrarLogistica(
+            @RequestParam(name = "pageCamiones", defaultValue = "0") int pageCamiones,
+            @RequestParam(name = "qCamiones", required = false) String qCamiones,
+            @RequestParam(name = "disponibleCamiones", required = false) String disponibleCamiones,
+            @RequestParam(name = "pageChoferes", defaultValue = "0") int pageChoferes,
+            @RequestParam(name = "qChoferes", required = false) String qChoferes,
+            @RequestParam(name = "disponibleChoferes", required = false) String disponibleChoferes,
+            HttpServletRequest request,
+            Model model) {
+        int pageC = normalizarPagina(pageCamiones);
+        int pageCh = normalizarPagina(pageChoferes);
+        Boolean disponibleC = parseBooleano(disponibleCamiones);
+        Boolean disponibleCh = parseBooleano(disponibleChoferes);
+
+        PageResponse<CamionDTO> respuestaCamiones = logisticasClient.obtenerCamionesPagina(
+                pageC, TAMANO_PAGINA_ADMIN, qCamiones, disponibleC);
+        PageResponse<ChoferDTO> respuestaChoferes = logisticasClient.obtenerChoferesPagina(
+                pageCh, TAMANO_PAGINA_ADMIN, qChoferes, disponibleCh);
+
+        PaginaAdmin<CamionDTO> paginaCamiones = PaginaAdmin.from(respuestaCamiones, pageC,
+                TAMANO_PAGINA_ADMIN, "pageCamiones", request);
+        PaginaAdmin<ChoferDTO> paginaChoferes = PaginaAdmin.from(respuestaChoferes, pageCh,
+                TAMANO_PAGINA_ADMIN, "pageChoferes", request);
+
+        model.addAttribute("paginaCamiones", paginaCamiones);
+        model.addAttribute("camiones", paginaCamiones.getContenido());
+        model.addAttribute("paginaChoferes", paginaChoferes);
+        model.addAttribute("choferes", paginaChoferes.getContenido());
+        model.addAttribute("qCamiones", qCamiones != null ? qCamiones : "");
+        model.addAttribute("qChoferes", qChoferes != null ? qChoferes : "");
+        model.addAttribute("disponibleCamiones", disponibleCamiones != null ? disponibleCamiones : "");
+        model.addAttribute("disponibleChoferes", disponibleChoferes != null ? disponibleChoferes : "");
         return "admin/logistica";
     }
 
@@ -449,43 +481,68 @@ public class AdminController {
      * entregas rechazadas para revisar y reingresar. */
     @GetMapping("/admin/rutas")
     public String mostrarRutas(@RequestParam(name = "vista", required = false) String vista,
+                               @RequestParam(name = "page", defaultValue = "0") int page,
+                               @RequestParam(name = "q", required = false) String q,
+                               @RequestParam(name = "estado", required = false) String estado,
+                               HttpServletRequest request,
                                Model model) {
         boolean vistaNoRecibidas = "no-recibidas".equalsIgnoreCase(vista);
+        int paginaActual = normalizarPagina(page);
         model.addAttribute("vistaNoRecibidas", vistaNoRecibidas);
+        model.addAttribute("q", q != null ? q : "");
+        model.addAttribute("estado", estado != null ? estado : "");
 
-        // Se carga siempre: la vista de rutas muestra el contador en el toggle.
-        LogisticaDTOs.Bienes bienes = logisticasClient.obtenerEntregasNoRecibidas();
-        List<LogisticaDTOs.Bien> entregasNoRecibidas = (bienes == null || bienes.getBienes() == null)
-                ? List.of() : bienes.getBienes();
-        model.addAttribute("entregasNoRecibidas", entregasNoRecibidas);
+        PageResponse<LogisticaDTOs.Bien> respuestaEntregas = vistaNoRecibidas
+                ? logisticasClient.obtenerEntregasNoRecibidasPagina(paginaActual, TAMANO_PAGINA_ADMIN, q)
+                : null;
+        long totalNoRecibidas;
+        if (vistaNoRecibidas) {
+            totalNoRecibidas = totalDe(respuestaEntregas);
+        } else {
+            totalNoRecibidas = totalDe(logisticasClient.obtenerEntregasNoRecibidasPagina(0, 1, null));
+        }
+        model.addAttribute("totalEntregasNoRecibidas", totalNoRecibidas);
 
-        List<LogisticaDTOs.Ruta> rutas = logisticasClient.obtenerRutas();
-        if (rutas == null) {
-            rutas = List.of();
-        }
-        // Genera token opaco por ruta para el link público de seguimiento.
-        for (LogisticaDTOs.Ruta r : rutas) {
-            if (r.getIdRuta() == null) {
-                continue;
+        if (vistaNoRecibidas) {
+            PaginaAdmin<LogisticaDTOs.Bien> paginaEntregas = PaginaAdmin.from(respuestaEntregas,
+                    paginaActual, TAMANO_PAGINA_ADMIN, "page", request);
+            model.addAttribute("paginaEntregas", paginaEntregas);
+            model.addAttribute("entregasNoRecibidas", paginaEntregas.getContenido());
+            model.addAttribute("paginaRutas", null);
+            model.addAttribute("rutas", List.of());
+        } else {
+            PageResponse<LogisticaDTOs.Ruta> respuestaRutas = logisticasClient.obtenerRutasPagina(
+                    paginaActual, TAMANO_PAGINA_ADMIN, q, estado);
+            PaginaAdmin<LogisticaDTOs.Ruta> paginaRutas = PaginaAdmin.from(respuestaRutas,
+                    paginaActual, TAMANO_PAGINA_ADMIN, "page", request);
+            List<LogisticaDTOs.Ruta> rutas = paginaRutas.getContenido();
+            // Genera token opaco por ruta para el link público de seguimiento.
+            for (LogisticaDTOs.Ruta r : rutas) {
+                if (r.getIdRuta() == null) {
+                    continue;
+                }
+                try {
+                    r.setTokenSeguimiento(seguimientoTokenService.generar(r.getIdRuta()));
+                } catch (Exception e) {
+                    log.warn("No se pudo generar el token de seguimiento para la ruta {}: {}",
+                            r.getIdRuta(), e.getMessage());
+                    r.setTokenSeguimiento(null);
+                }
             }
-            try {
-                r.setTokenSeguimiento(seguimientoTokenService.generar(r.getIdRuta()));
-            } catch (Exception e) {
-                log.warn("No se pudo generar el token de seguimiento para la ruta {}: {}",
-                        r.getIdRuta(), e.getMessage());
-                r.setTokenSeguimiento(null);
-            }
+            model.addAttribute("paginaRutas", paginaRutas);
+            model.addAttribute("rutas", rutas);
+            model.addAttribute("paginaEntregas", null);
+            model.addAttribute("entregasNoRecibidas", List.of());
+            // Chofer y camión de cada ruta: la ruta solo trae la patente y el id del chofer.
+            var choferes = logisticasClient.obtenerChoferes();
+            model.addAttribute("choferesPorId", (choferes != null ? choferes : List.<ChoferDTO>of()).stream()
+                    .filter(c -> c.getIdChofer() != null)
+                    .collect(java.util.stream.Collectors.toMap(ChoferDTO::getIdChofer, c -> c, (a, b) -> a)));
+            var camiones = logisticasClient.obtenerCamiones();
+            model.addAttribute("camionesPorPatente", (camiones != null ? camiones : List.<CamionDTO>of()).stream()
+                    .filter(c -> c.getPatente() != null)
+                    .collect(java.util.stream.Collectors.toMap(c -> c.getPatente().toUpperCase(), c -> c, (a, b) -> a)));
         }
-        model.addAttribute("rutas", rutas);
-        // Chofer y camión de cada ruta: la ruta solo trae la patente y el id del chofer.
-        var choferes = logisticasClient.obtenerChoferes();
-        model.addAttribute("choferesPorId", (choferes != null ? choferes : List.<ChoferDTO>of()).stream()
-                .filter(c -> c.getIdChofer() != null)
-                .collect(java.util.stream.Collectors.toMap(ChoferDTO::getIdChofer, c -> c, (a, b) -> a)));
-        var camiones = logisticasClient.obtenerCamiones();
-        model.addAttribute("camionesPorPatente", (camiones != null ? camiones : List.<CamionDTO>of()).stream()
-                .filter(c -> c.getPatente() != null)
-                .collect(java.util.stream.Collectors.toMap(c -> c.getPatente().toUpperCase(), c -> c, (a, b) -> a)));
         return "admin/rutas";
     }
 
@@ -523,13 +580,26 @@ public class AdminController {
 
     // Administración de donantes
 
-    /** Listado completo de donantes. */
+    /** Listado paginado de donantes activos. */
     @GetMapping("/admin/donantes")
-    public String mostrarDonantes(@AuthenticationPrincipal OidcUser usuario, Model model) {
+    public String mostrarDonantes(@AuthenticationPrincipal OidcUser usuario,
+                                  @RequestParam(name = "page", defaultValue = "0") int page,
+                                  @RequestParam(name = "q", required = false) String q,
+                                  @RequestParam(name = "tipo", required = false) String tipo,
+                                  HttpServletRequest request,
+                                  Model model) {
         agregarDatosDelAdmin(usuario, model);
-        List<PersonaDonanteDTO> donantes = donacionesClient.obtenerDonantes();
+        int paginaActual = normalizarPagina(page);
+        PageResponse<PersonaDonanteDTO> respuesta = donacionesClient.obtenerDonantesPagina(
+                paginaActual, TAMANO_PAGINA_ADMIN, q, tipo);
+        PaginaAdmin<PersonaDonanteDTO> paginaDonantes = PaginaAdmin.from(respuesta, paginaActual,
+                TAMANO_PAGINA_ADMIN, "page", request);
+        List<PersonaDonanteDTO> donantes = paginaDonantes.getContenido();
         donantes.forEach(this::completarContactoVisible);
+        model.addAttribute("paginaDonantes", paginaDonantes);
         model.addAttribute("donantes", donantes);
+        model.addAttribute("q", q != null ? q : "");
+        model.addAttribute("tipo", tipo != null ? tipo : "");
         return "admin/donantes";
     }
 
@@ -722,14 +792,28 @@ public class AdminController {
 
     // Administración de entidades beneficiarias
 
-    /** Listado completo de entidades. */
+    /** Listado paginado de entidades activas. */
     @GetMapping("/admin/entidades")
-    public String mostrarEntidades(@AuthenticationPrincipal OidcUser usuario, Model model) {
+    public String mostrarEntidades(@AuthenticationPrincipal OidcUser usuario,
+                                   @RequestParam(name = "page", defaultValue = "0") int page,
+                                   @RequestParam(name = "q", required = false) String q,
+                                   @RequestParam(name = "conNecesidades", required = false) String conNecesidades,
+                                   HttpServletRequest request,
+                                   Model model) {
         agregarDatosDelAdmin(usuario, model);
-        List<EntidadBeneficiariaDTO> entidades = donacionesClient.obtenerEntidades();
+        int paginaActual = normalizarPagina(page);
+        Boolean filtroNecesidades = parseBooleano(conNecesidades);
+        PageResponse<EntidadBeneficiariaDTO> respuesta = donacionesClient.obtenerEntidadesPagina(
+                paginaActual, TAMANO_PAGINA_ADMIN, q, filtroNecesidades);
+        PaginaAdmin<EntidadBeneficiariaDTO> paginaEntidades = PaginaAdmin.from(respuesta, paginaActual,
+                TAMANO_PAGINA_ADMIN, "page", request);
+        List<EntidadBeneficiariaDTO> entidades = paginaEntidades.getContenido();
         entidades.forEach(entidad -> entidad.setNecesidades(
                 donacionesClient.obtenerNecesidadesDeEntidad(entidad.getId())));
+        model.addAttribute("paginaEntidades", paginaEntidades);
         model.addAttribute("entidades", entidades);
+        model.addAttribute("q", q != null ? q : "");
+        model.addAttribute("conNecesidades", conNecesidades != null ? conNecesidades : "");
         return "admin/entidades";
     }
 
@@ -825,30 +909,51 @@ public class AdminController {
      * cambiarles el estado o eliminarlas. */
     @GetMapping("/admin/donaciones")
     public String mostrarDonaciones(@RequestParam(name = "vista", required = false) String vista,
+                                    @RequestParam(name = "q", required = false) String q,
+                                    @RequestParam(name = "estado", required = false) String estado,
+                                    @RequestParam(name = "page", defaultValue = "0") int page,
                                     @AuthenticationPrincipal OidcUser usuario,
+                                    HttpServletRequest request,
                                     Model model) {
         agregarDatosDelAdmin(usuario, model);
 
         boolean matchmaking = "matchmaking".equalsIgnoreCase(vista);
         boolean vencidas = "vencidas".equalsIgnoreCase(vista);
+        boolean pendientesVista = "pendientes".equalsIgnoreCase(vista);
+        int paginaActual = normalizarPagina(page);
         model.addAttribute("vistaMatchmaking", matchmaking);
         model.addAttribute("vistaVencidas", vencidas);
+        model.addAttribute("vistaPendientes", pendientesVista);
+        model.addAttribute("q", q != null ? q : "");
 
         if (matchmaking) {
-            List<ResultadoMatchmakingDTO> resultados = donacionesClient.obtenerResultadosMatchmaking();
-            model.addAttribute("resultados", resultados);
-            model.addAttribute("pendientes", resultados.size());
+            PageResponse<ResultadoMatchmakingDTO> respuesta = donacionesClient
+                    .obtenerResultadosMatchmakingPagina(paginaActual, TAMANO_PAGINA_ADMIN, q);
+            PaginaAdmin<ResultadoMatchmakingDTO> paginaResultados = PaginaAdmin.from(respuesta,
+                    paginaActual, TAMANO_PAGINA_ADMIN, "page", request);
+            model.addAttribute("pagina", paginaResultados);
+            model.addAttribute("resultados", paginaResultados.getContenido());
+            model.addAttribute("pendientes", paginaResultados.getTotalElementos());
+            model.addAttribute("estado", "");
         } else {
-            List<DonacionDTO> todas = donacionesClient.obtenerTodasLasDonaciones();
-            List<DonacionDTO> donaciones = vencidas
-                    ? todas.stream().filter(d -> "VENCIDO".equalsIgnoreCase(d.getEstado())).toList()
-                    : todas;
-            model.addAttribute("donaciones", donaciones);
-            model.addAttribute("pendientes", todas.stream()
-                    .filter(d -> "PENDIENTE_ASIGNACION".equalsIgnoreCase(d.getEstado()))
-                    .count());
-            model.addAttribute("vencidas", todas.stream()
-                    .filter(d -> "VENCIDO".equalsIgnoreCase(d.getEstado())).count());
+            String estadoEfectivo = (estado == null || estado.isBlank()) ? null : estado.trim().toUpperCase();
+            if (estadoEfectivo == null) {
+                if (vencidas) {
+                    estadoEfectivo = "VENCIDO";
+                } else if (pendientesVista) {
+                    estadoEfectivo = "PENDIENTE_INGRESO";
+                }
+            }
+            PageResponse<DonacionDTO> respuesta = donacionesClient.obtenerDonacionesPagina(
+                    paginaActual, TAMANO_PAGINA_ADMIN, q, estadoEfectivo);
+            PaginaAdmin<DonacionDTO> pagina = PaginaAdmin.from(respuesta, paginaActual,
+                    TAMANO_PAGINA_ADMIN, "page", request);
+            model.addAttribute("pagina", pagina);
+            model.addAttribute("donaciones", pagina.getContenido());
+            model.addAttribute("estado", estadoEfectivo != null ? estadoEfectivo : "");
+            model.addAttribute("pendientes", totalDe(donacionesClient
+                    .obtenerResultadosMatchmakingPagina(0, 1, null)));
+            model.addAttribute("vencidas", 0L);
         }
         return "admin/donaciones";
     }
@@ -1093,4 +1198,27 @@ public class AdminController {
 
         model.addAttribute("rol", esAdministrador ? "Administrador" : "Usuario");
     }
+    private static final int TAMANO_PAGINA_ADMIN = 10;
+
+    private static int normalizarPagina(int page) {
+        return Math.max(0, page);
+    }
+
+    private static Boolean parseBooleano(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        if ("true".equalsIgnoreCase(valor) || "1".equals(valor)) {
+            return Boolean.TRUE;
+        }
+        if ("false".equalsIgnoreCase(valor) || "0".equals(valor)) {
+            return Boolean.FALSE;
+        }
+        return null;
+    }
+
+    private static long totalDe(PageResponse<?> respuesta) {
+        return respuesta == null ? 0L : respuesta.getTotalElements();
+    }
+
 }

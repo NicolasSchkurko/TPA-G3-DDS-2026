@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -93,6 +94,73 @@ public class DonacionesClient {
         } catch (Exception e) {
             log.error("Error al obtener donaciones desde {}: {}", baseUrl, e.getMessage());
             return Collections.emptyList();
+        }
+    }
+
+    /** Página del listado administrativo: búsqueda, estado y pendientes de ingreso primero. */
+    public PageResponse<DonacionDTO> obtenerDonacionesPagina(int page, int size, String q, String estado) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/api/donaciones")
+                    .queryParam("page", page)
+                    .queryParam("size", size)
+                    .queryParam("priorizarPendientes", true);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("q", q.trim());
+            }
+            if (estado != null && !estado.isBlank()) {
+                builder.queryParam("estado", estado.trim());
+            }
+            PageResponse<DonacionDTO> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<DonacionDTO>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener donaciones paginadas desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
+        }
+    }
+
+    /** Página de donantes activos con búsqueda y filtro por tipo de persona. */
+    public PageResponse<PersonaDonanteDTO> obtenerDonantesPagina(int page, int size, String q, String tipo) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/api/personas")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("q", q.trim());
+            }
+            if (tipo != null && !tipo.isBlank()) {
+                builder.queryParam("tipo", tipo.trim());
+            }
+            PageResponse<PersonaDonanteDTO> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<PersonaDonanteDTO>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener donantes paginados desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
+        }
+    }
+
+    /** Página de resultados de matchmaking con búsqueda. */
+    public PageResponse<ResultadoMatchmakingDTO> obtenerResultadosMatchmakingPagina(int page, int size, String q) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/api/donaciones/pendientes")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("q", q.trim());
+            }
+            PageResponse<ResultadoMatchmakingDTO> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<ResultadoMatchmakingDTO>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener matchmaking paginado desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
         }
     }
 
@@ -830,6 +898,29 @@ public class DonacionesClient {
         } catch (Exception e) {
             log.warn("No se pudieron obtener las necesidades de la entidad {}: {}", idEntidad, e.getMessage());
             return Collections.emptyList();
+        }
+    }
+
+    /** Página de entidades activas con búsqueda y filtro por necesidades activas. */
+    public PageResponse<EntidadBeneficiariaDTO> obtenerEntidadesPagina(int page, int size, String q, Boolean conNecesidades) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/api/entidades")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("q", q.trim());
+            }
+            if (conNecesidades != null) {
+                builder.queryParam("conNecesidades", conNecesidades);
+            }
+            PageResponse<EntidadBeneficiariaDTO> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<EntidadBeneficiariaDTO>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener entidades paginadas desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
         }
     }
 

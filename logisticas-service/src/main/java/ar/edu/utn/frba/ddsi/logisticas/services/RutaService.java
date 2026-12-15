@@ -68,6 +68,33 @@ public class RutaService {
       return repoRutas.findAll(pageable).map(this::toDto);
   }
 
+  public Page<RutaDTO> buscar(String q, String estado, Pageable pageable) {
+      String texto = q == null || q.isBlank() ? null : escaparRegex(q.trim());
+      EstadoRuta estadoRuta = null;
+      if (estado != null && !estado.isBlank()) {
+          try {
+              estadoRuta = EstadoRuta.valueOf(estado.trim().toUpperCase());
+          } catch (IllegalArgumentException e) {
+              throw new IllegalArgumentException("Estado de ruta inválido: " + estado);
+          }
+      }
+      Page<Ruta> pagina;
+      if (estadoRuta != null && texto != null) {
+          pagina = repoRutas.buscarPorEstadoYPatente(estadoRuta, texto, pageable);
+      } else if (estadoRuta != null) {
+          pagina = repoRutas.buscarPorEstado(estadoRuta, pageable);
+      } else if (texto != null) {
+          pagina = repoRutas.buscarPorPatente(texto, pageable);
+      } else {
+          pagina = repoRutas.findAll(pageable);
+      }
+      return pagina.map(this::toDto);
+  }
+
+  private static String escaparRegex(String valor) {
+      return valor.replaceAll("([\\\\.^$|?*+()\\[\\]{}])", "\\\\$1");
+  }
+
   public RutaDTO findById(UUID idRuta) {
     Ruta ruta = repoRutas.findById(idRuta)
             .orElseThrow(() -> new RecursoNoEncontradoException("Ruta no encontrado"));

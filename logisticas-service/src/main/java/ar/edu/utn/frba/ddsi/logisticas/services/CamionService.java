@@ -45,6 +45,21 @@ public class CamionService {
     return repoCamiones.findAll(pageable).map(camion -> new CamionDTO().aplicar(camion));
   }
 
+  public Page<CamionDTO> buscar(String q, Boolean disponible, Pageable pageable) {
+    String texto = q == null || q.isBlank() ? null : q.trim();
+    Page<Camion> pagina;
+    if (texto != null && disponible != null) {
+      pagina = repoCamiones.findByPatenteContainingIgnoreCaseAndDisponible(texto, disponible, pageable);
+    } else if (texto != null) {
+      pagina = repoCamiones.findByPatenteContainingIgnoreCase(texto, pageable);
+    } else if (disponible != null) {
+      pagina = repoCamiones.findByDisponible(disponible, pageable);
+    } else {
+      pagina = repoCamiones.findAll(pageable);
+    }
+    return pagina.map(camion -> new CamionDTO().aplicar(camion));
+  }
+
   public CamionDTO findById(String patente) {
     Camion camion = repoCamiones.findById(patente)
             .orElseThrow(() -> new RecursoNoEncontradoException("Camión no encontrado"));

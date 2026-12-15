@@ -55,9 +55,14 @@ public class DonanteController {
   @Operation(summary = "Obtener todos los donantes")
   @GetMapping
   public ResponseEntity<Page<PersonaDonanteDTO>> obtenerTodas(
-      @PageableDefault(page = 0, size = 10) Pageable pageable
+      @PageableDefault(page = 0, size = 10) Pageable pageable,
+      @RequestParam(name = "q", required = false) String q,
+      @RequestParam(name = "tipo", required = false) String tipo
   ) {
-    return ResponseEntity.ok(donanteService.listarTodas(pageable));
+    if ((q == null || q.isBlank()) && (tipo == null || tipo.isBlank())) {
+      return ResponseEntity.ok(donanteService.listarTodas(pageable));
+    }
+    return ResponseEntity.ok(donanteService.buscarAdmin(pageable, q, tipo));
   }
 
   @Operation(summary = "Obtener donante por id")

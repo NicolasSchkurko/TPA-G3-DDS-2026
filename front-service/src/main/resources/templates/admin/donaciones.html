@@ -10,7 +10,7 @@
     <meta name="description" content="Administración de donaciones: alta, actualización, cambio de estado y asignación a entidades">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="../../static/css/admin.css" th:href="@{/css/admin.css(v=3)}">
+    <link rel="stylesheet" href="../../static/css/admin.css" th:href="@{/css/admin.css(v=4)}">
 </head>
 
 <body class="app">
@@ -47,22 +47,47 @@
     <!-- Barra de herramientas -->
     <div class="barra-herramientas">
 
-        <!-- Buscador: filtra las filas ya renderizadas mientras se escribe -->
-        <div class="buscador">
-            <i class="bi bi-search buscador-icono" aria-hidden="true"></i>
-            <input type="search"
-                   id="buscadorDonaciones"
-                   class="buscador-input"
-                   th:placeholder="${vistaMatchmaking}
-                                     ? 'Buscar entre las pendientes...'
-                                     : 'Buscar por donante, descripción o estado...'"
-                   placeholder="Buscar donaciones..."
-                   autocomplete="off"
-                   aria-label="Buscar donaciones">
-            <button type="button" id="limpiarBusqueda" class="buscador-limpiar" aria-label="Limpiar búsqueda" hidden>
-                <i class="bi bi-x-lg"></i>
+        <!-- Filtros server-side: se aplican al recargar la página -->
+        <form class="filtros-admin" method="get" th:action="@{/admin/donaciones}">
+            <input type="hidden" name="vista" th:if="${vistaMatchmaking}" value="matchmaking">
+            <input type="hidden" name="vista" th:if="${vistaPendientes}" value="pendientes">
+            <input type="hidden" name="vista" th:if="${vistaVencidas}" value="vencidas">
+            <div class="buscador">
+                <i class="bi bi-search buscador-icono" aria-hidden="true"></i>
+                <input type="search"
+                       id="filtroQDonaciones"
+                       name="q"
+                       class="buscador-input"
+                       th:value="${q}"
+                       th:placeholder="${vistaMatchmaking}
+                                         ? 'Buscar entre las pendientes...'
+                                         : 'Buscar por donante, descripción o categoría...'"
+                       placeholder="Buscar donaciones..."
+                       autocomplete="off"
+                       aria-label="Buscar donaciones">
+            </div>
+            <select name="estado" th:unless="${vistaMatchmaking}" aria-label="Filtrar por estado">
+                <option value="">Todos los estados</option>
+                <option value="PENDIENTE_INGRESO" th:selected="${estado == 'PENDIENTE_INGRESO'}">Pendiente de ingreso</option>
+                <option value="EN_DEPOSITO" th:selected="${estado == 'EN_DEPOSITO'}">En depósito</option>
+                <option value="PENDIENTE_ASIGNACION" th:selected="${estado == 'PENDIENTE_ASIGNACION'}">Pendiente de asignación</option>
+                <option value="ASIGNADO" th:selected="${estado == 'ASIGNADO'}">Asignada</option>
+                <option value="LISTA_PARA_ENTREGAR" th:selected="${estado == 'LISTA_PARA_ENTREGAR'}">Lista para entregar</option>
+                <option value="EN_TRASLADO" th:selected="${estado == 'EN_TRASLADO'}">En camino</option>
+                <option value="ENTREGADO" th:selected="${estado == 'ENTREGADO'}">Entregada</option>
+                <option value="ENTREGA_FALLIDA" th:selected="${estado == 'ENTREGA_FALLIDA'}">Entrega fallida</option>
+                <option value="VENCIDO" th:selected="${estado == 'VENCIDO'}">Vencida</option>
+            </select>
+            <button type="submit" class="btn-filtro">
+                <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar
             </button>
-        </div>
+            <a class="btn-limpiar-filtro"
+               th:href="${vistaMatchmaking ? '/admin/donaciones?vista=matchmaking'
+                          : (vistaVencidas ? '/admin/donaciones?vista=vencidas'
+                          : (vistaPendientes ? '/admin/donaciones?vista=pendientes' : '/admin/donaciones'))}">
+                Limpiar
+            </a>
+        </form>
 
         <div class="acciones-barra">
 
@@ -266,6 +291,8 @@
             </div>
 
         </div>
+
+        <div th:replace="~{fragments/admin-paginacion :: nav(pagina=${pagina})}"></div>
     </div>
 
     <!-- VISTA 2: matchmaking — sólo pendientes de asignación, con propuestas -->
@@ -440,12 +467,14 @@
 
             </div>
         </div>
+
+        <div th:replace="~{fragments/admin-paginacion :: nav(pagina=${pagina})}"></div>
     </div>
 
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../static/js/admin-donaciones.js" th:src="@{/js/admin-donaciones.js}"></script>
+<script src="../../static/js/admin-donaciones.js" th:src="@{/js/admin-donaciones.js(v=4)}"></script>
 
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 </body>

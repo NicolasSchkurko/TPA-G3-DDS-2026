@@ -8,7 +8,7 @@
     <meta name="description" content="Rutas de reparto, seguimiento y entregas no recibidas de DonaTrack">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=4)}">
     <link rel="stylesheet" th:href="@{/css/admin-lists.css(v=2)}">
 </head>
 
@@ -43,21 +43,28 @@
     </div>
 
     <div class="barra-herramientas">
-        <div class="buscador">
-            <i class="bi bi-search buscador-icono" aria-hidden="true"></i>
-            <!-- Mismo id en las dos vistas: nunca se renderizan juntas. -->
-            <input type="search" id="buscadorAdmin" class="buscador-input"
-                   th:placeholder="${vistaNoRecibidas}
-                       ? 'Buscar por donación o destino...'
-                       : 'Buscar por patente o estado...'"
-                   autocomplete="off"
-                   th:attr="aria-label=${vistaNoRecibidas ? 'Buscar entregas no recibidas' : 'Buscar rutas'}"
-                   data-admin-search>
-            <button type="button" class="buscador-limpiar" data-admin-search-clear
-                    aria-label="Limpiar búsqueda" hidden>
-                <i class="bi bi-x-lg" aria-hidden="true"></i>
-            </button>
-        </div>
+        <form class="filtros-admin" method="get" th:action="@{/admin/rutas}">
+            <input type="hidden" name="vista" th:if="${vistaNoRecibidas}" value="no-recibidas">
+            <div class="buscador">
+                <i class="bi bi-search buscador-icono" aria-hidden="true"></i>
+                <input type="search" id="filtroQRutas" name="q" class="buscador-input"
+                       th:value="${q}"
+                       th:placeholder="${vistaNoRecibidas}
+                           ? 'Buscar por donación o destino...'
+                           : 'Buscar por patente...'"
+                       autocomplete="off"
+                       th:attr="aria-label=${vistaNoRecibidas ? 'Buscar entregas no recibidas' : 'Buscar rutas'}">
+            </div>
+            <select name="estado" th:unless="${vistaNoRecibidas}" aria-label="Filtrar por estado de ruta">
+                <option value="">Todos los estados</option>
+                <option value="PROGRAMADA" th:selected="${estado == 'PROGRAMADA'}">Programada</option>
+                <option value="EN_CURSO" th:selected="${estado == 'EN_CURSO'}">En curso</option>
+                <option value="FINALIZADA" th:selected="${estado == 'FINALIZADA'}">Finalizada</option>
+            </select>
+            <button type="submit" class="btn-filtro"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+            <a class="btn-limpiar-filtro"
+               th:href="${vistaNoRecibidas ? '/admin/rutas?vista=no-recibidas' : '/admin/rutas'}">Limpiar</a>
+        </form>
         <div class="acciones-barra">
             <form th:unless="${vistaNoRecibidas}" method="post" th:action="@{/admin/rutas/planificar}" data-submit-lock="Planificando…" data-loading-modal="Planificando las rutas…">
                 <button class="btn-nuevo" type="submit">
@@ -71,8 +78,8 @@
                class="btn-matchmaking">
                 <i class="bi bi-x-octagon"></i>
                 Entregas no recibidas
-                <span class="contador-boton" th:if="${!#lists.isEmpty(entregasNoRecibidas)}"
-                      th:text="${#lists.size(entregasNoRecibidas)}">0</span>
+                <span class="contador-boton" th:if="${totalEntregasNoRecibidas > 0}"
+                      th:text="${totalEntregasNoRecibidas}">0</span>
             </a>
 
             <a th:if="${vistaNoRecibidas}" th:href="@{/admin/rutas}" class="btn-matchmaking btn-matchmaking-activo">
@@ -157,6 +164,7 @@
             <p>No encontramos rutas con esa búsqueda.</p>
         </div>
     </div>
+    <div th:replace="~{fragments/admin-paginacion :: nav(pagina=${paginaRutas})}"></div>
 
     <!-- VISTA 2: entregas rechazadas pendientes de reingreso -->
     <div class="admin-list-card" th:if="${vistaNoRecibidas}">
@@ -230,10 +238,10 @@
             <p>No encontramos entregas con esa búsqueda.</p>
         </div>
     </div>
+    <div th:replace="~{fragments/admin-paginacion :: nav(pagina=${paginaEntregas})}"></div>
 </main>
 
 <div th:replace="~{fragments/app-shell :: appFooter}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script th:src="@{/js/admin-lists.js(v=2)}"></script>
 </body>
 </html>

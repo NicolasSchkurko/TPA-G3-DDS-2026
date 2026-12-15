@@ -10,6 +10,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.ArrayList;
 import java.time.YearMonth;
@@ -136,6 +137,66 @@ public class IncentivosClient {
         } catch (Exception e) {
             log.error("Error al obtener misiones desde {}: {}", baseUrl, e.getMessage());
             return List.of();
+        }
+    }
+
+    /** Página de misiones para la tabla administrativa. */
+    public PageResponse<IncentivosAdminDTOs.Mision> obtenerMisionesPagina(int page, int size, String q) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/api/misiones")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("nombreMision", q.trim());
+            }
+            PageResponse<IncentivosAdminDTOs.Mision> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<IncentivosAdminDTOs.Mision>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener misiones paginadas desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
+        }
+    }
+
+    /** Página de categorías para la tabla administrativa. */
+    public PageResponse<IncentivosAdminDTOs.Categoria> obtenerCategoriasPagina(int page, int size, String q) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/api/categorias")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("nombre", q.trim());
+            }
+            PageResponse<IncentivosAdminDTOs.Categoria> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<IncentivosAdminDTOs.Categoria>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener categorías paginadas desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
+        }
+    }
+
+    /** Página del historial de rankings. */
+    public PageResponse<IncentivosAdminDTOs.RankingMes> obtenerRankingsPagina(int page, int size, String q) {
+        try {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl + "/api/rankings")
+                    .queryParam("page", page)
+                    .queryParam("size", size);
+            if (q != null && !q.isBlank()) {
+                builder.queryParam("q", q.trim());
+            }
+            PageResponse<IncentivosAdminDTOs.RankingMes> respuesta = restClient.get()
+                    .uri(builder.encode().build().toUri())
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<PageResponse<IncentivosAdminDTOs.RankingMes>>() {});
+            return respuesta != null ? respuesta : new PageResponse<>();
+        } catch (Exception e) {
+            log.error("Error al obtener rankings paginados desde {}: {}", baseUrl, e.getMessage());
+            return new PageResponse<>();
         }
     }
 
@@ -294,6 +355,37 @@ public class IncentivosClient {
             return mes;
         } catch (Exception e) {
             log.warn("No se pudo obtener el detalle del ranking {}: {}", idRanking, e.getMessage());
+            return null;
+        }
+    }
+
+    /** Detalle paginado de un snapshot de ranking. */
+    public IncentivosAdminDTOs.RankingMes obtenerRankingPagina(UUID idRanking, int page, int size) {
+        try {
+            IncentivosAdminDTOs.RankingDetalle detalle = restClient.get()
+                    .uri(UriComponentsBuilder.fromUriString(baseUrl + "/api/rankings/{id}")
+                            .queryParam("page", page)
+                            .queryParam("size", size)
+                            .buildAndExpand(idRanking).encode().toUri())
+                    .retrieve()
+                    .body(IncentivosAdminDTOs.RankingDetalle.class);
+            if (detalle == null) {
+                return null;
+            }
+            IncentivosAdminDTOs.RankingMes mes = new IncentivosAdminDTOs.RankingMes();
+            mes.setIdRanking(detalle.getIdRanking());
+            mes.setPeriodo(detalle.getPeriodo());
+            if (detalle.getRanking() != null) {
+                mes.setRanking(detalle.getRanking().getContent() != null
+                        ? detalle.getRanking().getContent() : List.of());
+                mes.setParticipantes(detalle.getRanking().getTotalElements());
+            } else {
+                mes.setRanking(List.of());
+                mes.setParticipantes(0L);
+            }
+            return mes;
+        } catch (Exception e) {
+            log.warn("No se pudo obtener el detalle paginado del ranking {}: {}", idRanking, e.getMessage());
             return null;
         }
     }

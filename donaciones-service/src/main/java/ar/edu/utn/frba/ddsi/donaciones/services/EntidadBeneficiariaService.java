@@ -68,6 +68,13 @@ public class EntidadBeneficiariaService {
     }
 
     @Transactional(readOnly = true)
+    public Page<EntidadBeneficiariaDTO> buscarAdmin(Pageable pageable, String q, Boolean conNecesidades) {
+        String qNorm = q == null || q.isBlank() ? null : "%" + q.trim().toLowerCase() + "%";
+        return repositorioEntidadesBeneficiarias.buscarAdmin(qNorm, conNecesidades, pageable)
+                .map(EntidadBeneficiariaDTO::from);
+    }
+
+    @Transactional(readOnly = true)
     public EntidadBeneficiariaDTO obtenerEntidadPorId(UUID id) {
         EntidadBeneficiaria entidad = repositorioEntidadesBeneficiarias.buscarPorId(id)
                 .orElseThrow(() -> new EntityNotFoundException("No se encontró la entidad con ID: " + id));

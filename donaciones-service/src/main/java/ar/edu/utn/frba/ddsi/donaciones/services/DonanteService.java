@@ -305,6 +305,16 @@ public class DonanteService {
   }
 
   @Transactional(readOnly = true)
+  public Page<PersonaDonanteDTO> buscarAdmin(Pageable pageable, String q, String tipo) {
+    String qNorm = q == null || q.isBlank() ? null : "%" + q.trim().toLowerCase() + "%";
+    String tipoNorm = tipo == null || tipo.isBlank() ? null : tipo.trim().toUpperCase();
+    if (tipoNorm != null && !tipoNorm.equals("HUMANA") && !tipoNorm.equals("JURIDICA")) {
+      throw new IllegalArgumentException("Tipo de persona inválido: " + tipo);
+    }
+    return repositorioDonantes.buscarAdmin(qNorm, tipoNorm, pageable).map(PersonaDonanteDTO::from);
+  }
+
+  @Transactional(readOnly = true)
   public PersonaDonanteDTO buscarPorId(UUID id) {
     Donante donante = repositorioDonantes.buscarPorId(id)
         .orElseThrow(() -> new EntityNotFoundException("No se encontró persona con ID: " + id));

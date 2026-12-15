@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
@@ -50,6 +51,14 @@ public class EntregaController {
     @GetMapping("/no-recibidas")
     public ResponseEntity<BienesDTO> obtenerNoRecibidas() {
         return ResponseEntity.ok(entregaService.obtenerEntregasNoRecibidas());
+    }
+
+    @Operation(summary = "Listar ítems NO_RECIBIDA paginados y filtrables para el panel admin")
+    @GetMapping("/no-recibidas/paginado")
+    public ResponseEntity<Page<BienDTO>> obtenerNoRecibidasPaginadas(
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable,
+            @RequestParam(name = "q", required = false) String q) {
+        return ResponseEntity.ok(entregaService.obtenerEntregasNoRecibidasPaginadas(pageable, q));
     }
 
     @Operation(summary = "Obtener detalle de un ítem de entrega por su ID de Donación")

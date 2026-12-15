@@ -1,0 +1,19 @@
+<nav th:fragment="nav(pagina)" class="admin-paginacion"
+     th:if="${pagina != null and pagina.totalElementos > 0}" aria-label="Paginación">
+    <span class="admin-paginacion-info"
+          th:text="'Mostrando ' + ${pagina.desde} + '–' + ${pagina.hasta} + ' de ' + ${pagina.totalElementos}">
+        Mostrando 1–10 de 10
+    </span>
+    <div class="admin-paginacion-controles" th:if="${pagina.totalPaginas > 1}">
+        <a th:if="${pagina.tieneAnterior}" th:href="${pagina.urlAnterior}"
+           class="admin-pagina-btn" aria-label="Página anterior">&larr;</a>
+        <th:block th:each="e : ${pagina.enlaces}">
+            <span th:if="${e.actual}" class="admin-pagina-actual" th:text="${e.numero}"
+                  aria-current="page">1</span>
+            <a th:unless="${e.actual}" th:href="${e.url}" class="admin-pagina-btn"
+               th:text="${e.numero}">2</a>
+        </th:block>
+        <a th:if="${pagina.tieneSiguiente}" th:href="${pagina.urlSiguiente}"
+           class="admin-pagina-btn" aria-label="Página siguiente">&rarr;</a>
+    </div>
+</nav>

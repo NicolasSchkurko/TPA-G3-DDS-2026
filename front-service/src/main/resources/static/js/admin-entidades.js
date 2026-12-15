@@ -43,66 +43,6 @@
         });
     });
 
-    // Buscador por razón social (filtrado en vivo)
-    const buscador = document.getElementById('buscadorEntidades');
-    const botonLimpiar = document.getElementById('limpiarBusqueda');
-    const sinResultados = document.getElementById('sinResultados');
-
-    // Marcas diacríticas combinantes (U+0300..U+036F). Se arma con escapes en vez de pegar los
-    // caracteres crudos para que el archivo no dependa de cómo se guarde la codificación.
-    const DIACRITICOS = new RegExp('[\\u0300-\\u036f]', 'g');
-
-    /** Minúsculas y sin tildes, para que "Jose" encuentre a "José". */
-    function normalizar(texto) {
-        return (texto || '')
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(DIACRITICOS, '');
-    }
-
-    function filtrar() {
-        const termino = normalizar(buscador.value.trim());
-        let visibles = 0;
-
-        filas.forEach(function (fila) {
-            const nombre = normalizar(fila.getAttribute('data-nombre'));
-            const coincide = termino === '' || nombre.includes(termino);
-            fila.hidden = !coincide;
-            if (coincide) {
-                visibles++;
-            } else {
-                // Una fila que se oculta se cierra: si no, al volver de la búsqueda aparece
-                // desplegada sin que el usuario la haya abierto.
-                alternar(fila, false);
-            }
-        });
-
-        if (sinResultados) {
-            sinResultados.hidden = !(filas.length > 0 && visibles === 0);
-        }
-        if (botonLimpiar) {
-            botonLimpiar.hidden = buscador.value === '';
-        }
-    }
-
-    if (buscador) {
-        buscador.addEventListener('input', filtrar);
-        // Sin formulario alrededor, Enter no debería hacer nada.
-        buscador.addEventListener('keydown', function (evento) {
-            if (evento.key === 'Enter') {
-                evento.preventDefault();
-            }
-        });
-    }
-
-    if (botonLimpiar) {
-        botonLimpiar.addEventListener('click', function () {
-            buscador.value = '';
-            filtrar();
-            buscador.focus();
-        });
-    }
-
     // Confirmación de borrado (el modal lo abre core/confirm.js)
     document.querySelectorAll('.form-eliminar').forEach(function (formulario) {
         const fila = formulario.closest('.fila-entidad');

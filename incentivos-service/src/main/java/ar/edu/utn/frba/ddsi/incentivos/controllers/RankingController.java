@@ -148,8 +148,9 @@ public class RankingController {
     public ResponseEntity<Page<RankingResumenDTO>> obtenerHistorialRankings(
             @ParameterObject
             @PageableDefault(page = 0, size = 10, sort = "periodo", direction = Sort.Direction.DESC)
-            Pageable pageable) {
-        return ResponseEntity.ok(service.obtenerHistorialRankings(pageable));
+            Pageable pageable,
+            @RequestParam(name = "q", required = false) String q) {
+        return ResponseEntity.ok(service.obtenerHistorialRankings(q, pageable));
     }
 
     // ELIMINAR

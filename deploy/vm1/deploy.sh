@@ -213,6 +213,14 @@ if [ -n "$KC_PW" ]; then
       --server http://localhost:8080 --realm master --user admin --password "$KC_PW" >/dev/null 2>&1 && break
     sleep 2
   done
+  # User profile con los atributos versionados de aceptación de términos:
+  # sin esto el front no puede guardar terminosAceptados<Rol> en la cuenta.
+  sudo docker cp deploy/infra2-keycloak/user-profile.json \
+    tpa-keycloak-vm1:/tmp/ddsi-user-profile.json >/dev/null
+  sudo docker exec tpa-keycloak-vm1 "$KCADM" update users/profile -r ddsi \
+    -f /tmp/ddsi-user-profile.json >/dev/null
+  sudo docker exec -u 0 tpa-keycloak-vm1 rm -f /tmp/ddsi-user-profile.json >/dev/null
+
   CLIENT_ID="$(sudo docker exec tpa-keycloak-vm1 "$KCADM" get clients -r ddsi \
     -q clientId=front-service --fields id --format csv --noquotes 2>/dev/null | tail -1 | tr -d '\r')"
   if [ -n "$CLIENT_ID" ]; then

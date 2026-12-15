@@ -4,6 +4,9 @@ import ar.edu.utn.frba.ddsi.front.clients.IncentivosClient;
 import ar.edu.utn.frba.ddsi.front.clients.DonacionesClient;
 import ar.edu.utn.frba.ddsi.front.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.ddsi.front.dto.incentivos.IncentivosAdminDTOs;
+import ar.edu.utn.frba.ddsi.front.dto.PageResponse;
+import ar.edu.utn.frba.ddsi.front.utils.PaginaAdmin;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
@@ -42,10 +45,33 @@ public class IncentivosAdminController {
     }
 
     @GetMapping("/admin/incentivos")
-    public String misiones(@AuthenticationPrincipal OidcUser usuario, Model model) {
+    public String misiones(@AuthenticationPrincipal OidcUser usuario,
+                           @RequestParam(name = "pageMisiones", defaultValue = "0") int pageMisiones,
+                           @RequestParam(name = "qMisiones", required = false) String qMisiones,
+                           @RequestParam(name = "pageCategorias", defaultValue = "0") int pageCategorias,
+                           @RequestParam(name = "qCategorias", required = false) String qCategorias,
+                           HttpServletRequest request,
+                           Model model) {
         agregarDatosDelAdmin(usuario, model);
-        model.addAttribute("misiones", incentivosClient.obtenerMisiones());
-        model.addAttribute("categorias", incentivosClient.obtenerCategorias());
+        int paginaM = Math.max(0, pageMisiones);
+        int paginaC = Math.max(0, pageCategorias);
+        int tamano = 10;
+        PageResponse<IncentivosAdminDTOs.Mision> respuestaMisiones = incentivosClient
+                .obtenerMisionesPagina(paginaM, tamano, qMisiones);
+        PageResponse<IncentivosAdminDTOs.Categoria> respuestaCategorias = incentivosClient
+                .obtenerCategoriasPagina(paginaC, tamano, qCategorias);
+        PaginaAdmin<IncentivosAdminDTOs.Mision> paginaMisiones = PaginaAdmin.from(respuestaMisiones,
+                paginaM, tamano, "pageMisiones", request);
+        PaginaAdmin<IncentivosAdminDTOs.Categoria> paginaCategorias = PaginaAdmin.from(respuestaCategorias,
+                paginaC, tamano, "pageCategorias", request);
+        model.addAttribute("paginaMisiones", paginaMisiones);
+        model.addAttribute("misiones", paginaMisiones.getContenido());
+        model.addAttribute("paginaCategorias", paginaCategorias);
+        model.addAttribute("categorias", paginaCategorias.getContenido());
+        model.addAttribute("qMisiones", qMisiones != null ? qMisiones : "");
+        model.addAttribute("qCategorias", qCategorias != null ? qCategorias : "");
+        // Los modales de alta/edición necesitan todas las misiones, no solo la página visible.
+        model.addAttribute("todasLasMisiones", incentivosClient.obtenerMisiones());
         Map<String, List<String>> catalogoBienes = donacionesClient.obtenerCatalogoCategorias();
         model.addAttribute("misionCategorias", catalogoBienes.keySet().stream()
                 .filter(Objects::nonNull)
@@ -196,19 +222,41 @@ public class IncentivosAdminController {
 
     @GetMapping("/admin/incentivos/rankings")
     public String rankings(@RequestParam(value = "periodo", required = false) String periodo,
+                           @RequestParam(name = "q", required = false) String q,
+                           @RequestParam(name = "page", defaultValue = "0") int page,
+                           @RequestParam(name = "pageParticipantes", defaultValue = "0") int pageParticipantes,
                            @AuthenticationPrincipal OidcUser usuario,
+                           HttpServletRequest request,
                            Model model) {
         agregarDatosDelAdmin(usuario, model);
 
-        List<IncentivosAdminDTOs.RankingMes> rankings = incentivosClient.obtenerRankings();
+        int pagina = Math.max(0, page);
+        int paginaPart = Math.max(0, pageParticipantes);
+        int tamano = 10;
+        PageResponse<IncentivosAdminDTOs.RankingMes> respuesta = incentivosClient
+                .obtenerRankingsPagina(pagina, tamano, q);
+        List<IncentivosAdminDTOs.RankingMes> rankings = respuesta != null && respuesta.getContent() != null
+                ? respuesta.getContent() : List.of();
+        PaginaAdmin<IncentivosAdminDTOs.RankingMes> paginaRankings = PaginaAdmin.from(respuesta,
+                pagina, tamano, "page", request);
 
         IncentivosAdminDTOs.RankingMes seleccionado = rankings.stream()
                 .filter(r -> Objects.equals(r.getPeriodo(), periodo))
                 .findFirst()
                 .orElse(null);
+        if (seleccionado == null && periodo != null && !periodo.isBlank()) {
+            PageResponse<IncentivosAdminDTOs.RankingMes> busqueda = incentivosClient
+                    .obtenerRankingsPagina(0, 1, periodo);
+            if (busqueda != null && busqueda.getContent() != null) {
+                seleccionado = busqueda.getContent().stream()
+                        .filter(r -> Objects.equals(r.getPeriodo(), periodo))
+                        .findFirst()
+                        .orElse(null);
+            }
+        }
         if (seleccionado != null) {
             IncentivosAdminDTOs.RankingMes detalle =
-                    incentivosClient.obtenerRanking(seleccionado.getIdRanking());
+                    incentivosClient.obtenerRankingPagina(seleccionado.getIdRanking(), paginaPart, tamano);
             if (detalle != null) {
                 if (detalle.getPeriodo() == null) {
                     detalle.setPeriodo(seleccionado.getPeriodo());
@@ -220,16 +268,30 @@ public class IncentivosAdminController {
         boolean vigente = seleccionado != null
                 && YearMonth.now().toString().equals(seleccionado.getPeriodo());
 
-        String periodosExistentes = rankings.stream()
+        List<IncentivosAdminDTOs.RankingMes> todos = incentivosClient.obtenerRankings();
+        String periodosExistentes = (todos != null ? todos : List.<IncentivosAdminDTOs.RankingMes>of()).stream()
                 .map(IncentivosAdminDTOs.RankingMes::getPeriodo)
                 .filter(Objects::nonNull)
                 .collect(Collectors.joining(","));
 
+        PaginaAdmin<IncentivosAdminDTOs.RankingItem> paginaParticipantes = null;
+        if (seleccionado != null) {
+            List<IncentivosAdminDTOs.RankingItem> items = seleccionado.getRanking() != null
+                    ? seleccionado.getRanking() : List.of();
+            long total = seleccionado.getParticipantes() != null ? seleccionado.getParticipantes() : items.size();
+            paginaParticipantes = PaginaAdmin.fromElementos(items, paginaPart, tamano, total,
+                    "pageParticipantes", request);
+            model.addAttribute("paginaParticipantes", paginaParticipantes);
+        }
+
         model.addAttribute("periodoActual", YearMonth.now().toString());
+        model.addAttribute("paginaRankings", paginaRankings);
         model.addAttribute("rankings", rankings);
         model.addAttribute("seleccionado", seleccionado);
         model.addAttribute("vigente", vigente);
         model.addAttribute("periodosExistentes", periodosExistentes);
+        model.addAttribute("q", q != null ? q : "");
+        model.addAttribute("pageParticipantes", paginaPart);
 
         return "admin/incentivos-rankings";
     }
