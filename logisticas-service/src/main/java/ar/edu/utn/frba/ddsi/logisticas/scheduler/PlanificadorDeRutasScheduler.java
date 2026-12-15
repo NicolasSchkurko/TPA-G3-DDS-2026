@@ -48,11 +48,19 @@ public class PlanificadorDeRutasScheduler {
     List<Camion> camionesDisponibles;
 
     try {
-      Set<UUID> idsItemsEnRutasActivas = repoRutas
-              .findByEstadoIn(List.of(EstadoRuta.PROGRAMADA, EstadoRuta.EN_CURSO)).stream()
+      List<Ruta> rutasActivas = repoRutas
+              .findByEstadoIn(List.of(EstadoRuta.PROGRAMADA, EstadoRuta.EN_CURSO));
+      Set<UUID> idsItemsEnRutasActivas = rutasActivas.stream()
               .flatMap(ruta -> ruta.obtenerTodosLosItems().stream())
               .map(ItemEntrega::getIdDonacion)
               .filter(Objects::nonNull)
+              .collect(Collectors.toSet());
+      Set<String> patentesEnRutasActivas = rutasActivas.stream()
+              .map(Ruta::getCamionAsignado)
+              .filter(Objects::nonNull)
+              .map(Camion::getPatente)
+              .filter(Objects::nonNull)
+              .map(String::toUpperCase)
               .collect(Collectors.toSet());
 
       itemsPendientes = repoItemEntrega.findByEstado(EstadoEntrega.PENDIENTE).stream()
@@ -61,6 +69,8 @@ public class PlanificadorDeRutasScheduler {
 
       camionesDisponibles = repoCamiones.findAll().stream()
               .filter(Camion::getDisponible)
+              .filter(camion -> camion.getPatente() == null
+                      || !patentesEnRutasActivas.contains(camion.getPatente().toUpperCase()))
               .collect(Collectors.toList());
 
     } catch (Exception e) {

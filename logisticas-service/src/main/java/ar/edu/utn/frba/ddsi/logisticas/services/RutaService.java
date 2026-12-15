@@ -137,12 +137,25 @@ public class RutaService {
 
     rutaActual = gestorRutas.obtenerRutaActualizada(rutaActual.getIdRuta());
     rutaActual.setEstado(EstadoRuta.EN_CURSO);
+    if (rutaActual.getCamionAsignado() != null) {
+      rutaActual.getCamionAsignado().ocupado();
+    }
     repoRutas.save(rutaActual);
 
     Chofer chofer = repoChoferes.findById(idChofer)
             .orElseThrow(() -> new RecursoNoEncontradoException("Chofer no encontrado"));
     chofer.ocupado();
     repoChoferes.save(chofer);
+
+    if (rutaActual.getCamionAsignado() != null) {
+      String patente = rutaActual.getCamionAsignado().getPatente();
+      Camion camionDeRuta = (patente != null)
+              ? repoCamiones.findById(patente).orElse(rutaActual.getCamionAsignado())
+              : rutaActual.getCamionAsignado();
+      camionDeRuta.ocupado();
+      repoCamiones.save(camionDeRuta);
+    }
+
     log.info("Ruta iniciada chofer={} ruta={} camion={}", idChofer,
         rutaActual.getIdRuta(),
         rutaActual.getCamionAsignado() != null ? rutaActual.getCamionAsignado().getPatente() : null);

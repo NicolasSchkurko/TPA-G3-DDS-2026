@@ -103,7 +103,9 @@
                     </thead>
                     <tbody>
                     <tr th:each="camion : ${camiones}" data-admin-row
-                        th:attr="data-search=${(camion.patente ?: '') + ' ' + (camion.disponible == true ? 'disponible' : 'ocupado')}">
+                        th:with="estadoRuta=${camion.patente != null and rutasActivasPorPatente != null
+                            ? rutasActivasPorPatente[#strings.toUpperCase(camion.patente)] : null}"
+                        th:attr="data-search=${(camion.patente ?: '') + ' ' + (estadoRuta != null ? estadoRuta : (camion.disponible == true ? 'disponible' : 'ocupado'))}">
                         <td>
                             <div class="admin-list-identity">
                                 <span class="admin-list-avatar" aria-hidden="true"><i class="bi bi-truck"></i></span>
@@ -118,22 +120,24 @@
                         <td th:text="${camion.capacidadCarga != null ? camion.capacidadCarga + ' kg' : '—'}">800 kg</td>
                         <td>
                             <span class="badge"
-                                  th:classappend="${camion.disponible == true ? ' text-bg-success' : ' text-bg-secondary'}"
-                                  th:text="${camion.disponible == true ? 'Disponible' : 'Ocupado'}">Disponible</span>
+                                  th:classappend="${estadoRuta != null ? ' text-bg-warning' : (camion.disponible == true ? ' text-bg-success' : ' text-bg-secondary')}"
+                                  th:text="${estadoRuta != null ? 'En ruta ' + estadoRuta : (camion.disponible == true ? 'Disponible' : 'Ocupado')}">Disponible</span>
                         </td>
                         <td>
                             <div class="admin-list-actions">
                                 <a class="btn-actualizar" th:href="@{/admin/camiones/{p}/editar(p=${camion.patente})}">
                                     <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
                                 </a>
-                                <form th:action="@{/admin/camiones/{p}/estado(p=${camion.patente})}" method="post">
+                                <form th:if="${estadoRuta == null}"
+                                      th:action="@{/admin/camiones/{p}/estado(p=${camion.patente})}" method="post">
                                     <input type="hidden" name="disponible" th:value="${camion.disponible == true ? 'false' : 'true'}">
                                     <button class="btn-accion" type="submit"
                                             th:text="${camion.disponible == true ? 'Marcar ocupado' : 'Marcar disponible'}">
                                         Cambiar estado
                                     </button>
                                 </form>
-                                <form th:action="@{/admin/camiones/{p}/eliminar(p=${camion.patente})}" method="post"
+                                <form th:if="${estadoRuta == null}"
+                                      th:action="@{/admin/camiones/{p}/eliminar(p=${camion.patente})}" method="post"
                                       data-confirm-title="Eliminar camión" data-confirm-ok="Eliminar" data-confirm-tone="danger"
                                       th:attr="data-confirm=${'¿Eliminar el camión ' + (camion.patente ?: '') + '?'}">
                                     <button class="btn-eliminar" type="submit">
@@ -206,6 +210,8 @@
                     </thead>
                     <tbody>
                     <tr th:each="chofer : ${choferes}" data-admin-row
+                        th:with="estadoRuta=${chofer.idChofer != null and rutasActivasPorChofer != null
+                            ? rutasActivasPorChofer[chofer.idChofer] : null}"
                         th:attr="data-search=${(chofer.nombre ?: '') + ' ' + (chofer.email ?: '')}">
                         <td>
                             <div class="admin-list-identity">
@@ -218,8 +224,8 @@
                         </td>
                         <td>
                             <span class="badge"
-                                  th:classappend="${chofer.disponible == true ? ' text-bg-success' : ' text-bg-secondary'}"
-                                  th:text="${chofer.disponible == true ? 'Disponible' : 'No disponible'}">Disponible</span>
+                                  th:classappend="${estadoRuta != null ? ' text-bg-warning' : (chofer.disponible == true ? ' text-bg-success' : ' text-bg-secondary')}"
+                                  th:text="${estadoRuta != null ? 'En ruta ' + estadoRuta : (chofer.disponible == true ? 'Disponible' : 'No disponible')}">Disponible</span>
                         </td>
                         <td>
                             <span class="badge"

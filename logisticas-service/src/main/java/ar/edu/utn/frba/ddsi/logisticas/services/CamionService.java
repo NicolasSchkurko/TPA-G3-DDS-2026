@@ -90,12 +90,31 @@ public class CamionService {
     Camion camionExistente = repoCamiones.findById(patente)
             .orElseThrow(() -> new RecursoNoEncontradoException("Camión no encontrado"));
 
+    Optional<Ruta> rutaActiva = rutaActivaDeCamion(patente);
+    if (rutaActiva.isPresent() && Boolean.TRUE.equals(dto.getDisponible())) {
+      throw new IllegalStateException(mensajeNoDisponible(patente, rutaActiva.get().getEstado()));
+    }
+
     validarCambioDeChofer(camionExistente, nuevoChofer);
 
+    Boolean disponible = rutaActiva.isPresent() ? Boolean.FALSE : dto.getDisponible();
     Camion camionActualizado = gestorCamiones.actualizarCamion(camionExistente, nuevoChofer,
-            dto.getCapacidadVolumen(), dto.getAltura(), dto.getCapacidadCarga(), dto.getDisponible());
+            dto.getCapacidadVolumen(), dto.getAltura(), dto.getCapacidadCarga(), disponible);
     repoCamiones.save(camionActualizado);
     return new CamionDTO().aplicar(camionActualizado);
+  }
+
+  private Optional<Ruta> rutaActivaDeCamion(String patente) {
+    if (patente == null || patente.isBlank() || repoRutas == null) {
+      return Optional.empty();
+    }
+    return repoRutas.findFirstByCamionAsignadoPatenteAndEstadoIn(patente, RUTA_ACTIVA);
+  }
+
+  private static String mensajeNoDisponible(String patente, EstadoRuta estado) {
+    return "No se puede marcar como disponible el camión " + patente
+            + ": tiene una ruta " + etiqueta(estado)
+            + " activa. Finalizá la ruta para liberarlo.";
   }
 
   /** El chofer de un camión con una ruta programada o en curso no se puede cambiar: la ruta ya se le asignó a
@@ -129,6 +148,12 @@ public class CamionService {
   public void delete(String patente) {
     repoCamiones.findById(patente)
             .orElseThrow(() -> new RecursoNoEncontradoException("Camión no encontrado"));
+    Optional<Ruta> rutaActiva = rutaActivaDeCamion(patente);
+    if (rutaActiva.isPresent()) {
+      throw new IllegalStateException("No se puede eliminar el camión " + patente
+              + ": tiene una ruta " + etiqueta(rutaActiva.get().getEstado())
+              + " activa. Finalizá la ruta primero.");
+    }
     repoCamiones.deleteById(patente);
   }
 
@@ -140,6 +165,12 @@ public class CamionService {
     boolean disponible = body.get("disponible");
     Camion camion = repoCamiones.findById(patente)
             .orElseThrow(() -> new RecursoNoEncontradoException("Camión no encontrado"));
+    if (disponible) {
+      Optional<Ruta> rutaActiva = rutaActivaDeCamion(patente);
+      if (rutaActiva.isPresent()) {
+        throw new IllegalStateException(mensajeNoDisponible(patente, rutaActiva.get().getEstado()));
+      }
+    }
     gestorCamiones.cambiarDisponibilidad(camion, disponible);
     repoCamiones.save(camion);
     return disponible ? "Camión marcado como disponible." : "Camión marcado como ocupado.";

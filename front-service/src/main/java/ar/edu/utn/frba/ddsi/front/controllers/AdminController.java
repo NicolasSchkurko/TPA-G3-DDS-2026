@@ -45,6 +45,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -221,10 +222,32 @@ public class AdminController {
         PaginaAdmin<ChoferDTO> paginaChoferes = PaginaAdmin.from(respuestaChoferes, pageCh,
                 TAMANO_PAGINA_ADMIN, "pageChoferes", request);
 
+        Map<String, String> rutasActivasPorPatente = new LinkedHashMap<>();
+        Map<UUID, String> rutasActivasPorChofer = new LinkedHashMap<>();
+        List<LogisticaDTOs.Ruta> rutasActivas = logisticasClient.obtenerRutasActivas();
+        if (rutasActivas != null) {
+            for (LogisticaDTOs.Ruta ruta : rutasActivas) {
+                if (ruta == null || ruta.getCamionAsignado() == null) {
+                    continue;
+                }
+                String etiqueta = ruta.getEstado() != null
+                        ? ruta.estadoEtiqueta().toLowerCase(Locale.ROOT)
+                        : "activa";
+                if (ruta.getCamionAsignado().getPatente() != null) {
+                    rutasActivasPorPatente.put(ruta.getCamionAsignado().getPatente().toUpperCase(Locale.ROOT), etiqueta);
+                }
+                if (ruta.getCamionAsignado().getIdChofer() != null) {
+                    rutasActivasPorChofer.put(ruta.getCamionAsignado().getIdChofer(), etiqueta);
+                }
+            }
+        }
+
         model.addAttribute("paginaCamiones", paginaCamiones);
         model.addAttribute("camiones", paginaCamiones.getContenido());
         model.addAttribute("paginaChoferes", paginaChoferes);
         model.addAttribute("choferes", paginaChoferes.getContenido());
+        model.addAttribute("rutasActivasPorPatente", rutasActivasPorPatente);
+        model.addAttribute("rutasActivasPorChofer", rutasActivasPorChofer);
         model.addAttribute("qCamiones", qCamiones != null ? qCamiones : "");
         model.addAttribute("qChoferes", qChoferes != null ? qChoferes : "");
         model.addAttribute("disponibleCamiones", disponibleCamiones != null ? disponibleCamiones : "");
@@ -270,7 +293,26 @@ public class AdminController {
         model.addAttribute("camion", camion);
         model.addAttribute("edicion", true);
         model.addAttribute("patente", patente);
+        model.addAttribute("estadoRutaActiva", estadoRutaActivaDeCamion(patente));
         return "admin/camion-formulario";
+    }
+
+    private String estadoRutaActivaDeCamion(String patente) {
+        if (patente == null || patente.isBlank()) {
+            return null;
+        }
+        List<LogisticaDTOs.Ruta> activas = logisticasClient.obtenerRutasActivas();
+        if (activas == null) {
+            return null;
+        }
+        for (LogisticaDTOs.Ruta ruta : activas) {
+            if (ruta != null && ruta.getCamionAsignado() != null
+                    && ruta.getCamionAsignado().getPatente() != null
+                    && ruta.getCamionAsignado().getPatente().equalsIgnoreCase(patente)) {
+                return ruta.getEstado() != null ? ruta.estadoEtiqueta().toLowerCase(Locale.ROOT) : "activa";
+            }
+        }
+        return null;
     }
 
     @PostMapping("/admin/camiones/{patente}/actualizar")
@@ -293,7 +335,7 @@ public class AdminController {
             redirect.addFlashAttribute("exito", "Camión eliminado correctamente.");
         } catch (Exception e) {
             log.error("Falló la baja del camión {}: {}", patente, e.getMessage());
-            redirect.addFlashAttribute("error", "No se pudo eliminar el camión: " + e.getMessage());
+            redirect.addFlashAttribute("error", mensajeDeError(e, "No se pudo eliminar el camión"));
         }
         return "redirect:/admin/logistica#camiones";
     }
@@ -307,7 +349,7 @@ public class AdminController {
             redirect.addFlashAttribute("exito", "Disponibilidad actualizada.");
         } catch (Exception e) {
             log.error("Falló el cambio de estado del camión {}: {}", patente, e.getMessage());
-            redirect.addFlashAttribute("error", "No se pudo cambiar la disponibilidad: " + e.getMessage());
+            redirect.addFlashAttribute("error", mensajeDeError(e, "No se pudo cambiar la disponibilidad"));
         }
         return "redirect:/admin/logistica#camiones";
     }

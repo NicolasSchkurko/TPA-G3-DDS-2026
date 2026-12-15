@@ -158,9 +158,8 @@ class GestorAsignacionChoferesTest {
         assertEquals(1, resultado.size());
         assertNotNull(resultado.get(0).getCamionAsignado().getChofer());
         verify(repoRutas, times(1)).save(resultado.get(0));
-        // El gestor libera al chofer después de persistir la ruta PROGRAMADA: vuelve a estar
-        // disponible hasta que la ruta se inicie. El camión sí queda ocupado.
-        assertTrue(chofer1.isDisponible());
+        // La ruta PROGRAMADA retiene al chofer hasta que termine: queda no disponible igual que el camión.
+        assertFalse(chofer1.isDisponible());
         assertFalse(resultado.get(0).getCamionAsignado().getDisponible());
     }
 

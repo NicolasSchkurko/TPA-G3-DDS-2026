@@ -4,9 +4,12 @@ import ar.edu.utn.frba.ddsi.logisticas.dto.chofer.ChoferDTO;
 import ar.edu.utn.frba.ddsi.logisticas.exceptions.RecursoNoEncontradoException;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.chofer.Chofer;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.EstadoRuta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorChoferes;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioCamiones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioChoferes;
+import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -43,12 +47,13 @@ class ChoferServiceTest {
 
     @Mock private RepositorioChoferes repoChoferes;
     @Mock private RepositorioCamiones repoCamiones;
+    @Mock private RepositorioRutas repoRutas;
 
     private ChoferService service;
 
     @BeforeEach
     void setUp() {
-        service = new ChoferService(repoChoferes, new GestorChoferes(repoChoferes, repoCamiones));
+        service = new ChoferService(repoChoferes, new GestorChoferes(repoChoferes, repoCamiones), repoRutas);
     }
 
     // delete
@@ -122,6 +127,53 @@ class ChoferServiceTest {
         ChoferDTO actualizado = service.update(ID_CHOFER, cambio);
 
         assertThat(actualizado.getEmail()).isEqualTo("nuevo@ddsi.local");
+    }
+
+    @Test
+    @DisplayName("Con ruta activa no se puede marcar al chofer como disponible")
+    void conRutaActivaNoSePuedeMarcarDisponible() {
+        Chofer chofer = new Chofer(ID_CHOFER, "Juan Perez", false);
+        when(repoChoferes.findById(ID_CHOFER)).thenReturn(Optional.of(chofer));
+        Ruta ruta = org.mockito.Mockito.mock(Ruta.class);
+        when(ruta.getEstado()).thenReturn(EstadoRuta.PROGRAMADA);
+        when(repoRutas.findFirstByCamionAsignadoChoferIdChoferAndEstadoIn(eq(ID_CHOFER), any()))
+                .thenReturn(Optional.of(ruta));
+
+        assertThatThrownBy(() -> service.cambiarDisponibilidad(ID_CHOFER, java.util.Map.of("disponible", true)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("ruta programada");
+        assertThat(chofer.isDisponible()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Con ruta activa la edición no puede poner al chofer disponible")
+    void conRutaActivaUpdateNoPoneDisponible() {
+        Chofer chofer = new Chofer(ID_CHOFER, "Juan Perez", false);
+        when(repoChoferes.findById(ID_CHOFER)).thenReturn(Optional.of(chofer));
+        Ruta ruta = org.mockito.Mockito.mock(Ruta.class);
+        when(ruta.getEstado()).thenReturn(EstadoRuta.EN_CURSO);
+        when(repoRutas.findFirstByCamionAsignadoChoferIdChoferAndEstadoIn(eq(ID_CHOFER), any()))
+                .thenReturn(Optional.of(ruta));
+
+        ChoferDTO dto = new ChoferDTO();
+        dto.setDisponible(true);
+        assertThatThrownBy(() -> service.update(ID_CHOFER, dto))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("ruta en curso");
+    }
+
+    @Test
+    @DisplayName("Con ruta activa no se puede eliminar al chofer")
+    void conRutaActivaNoSePuedeEliminar() {
+        Ruta ruta = org.mockito.Mockito.mock(Ruta.class);
+        when(ruta.getEstado()).thenReturn(EstadoRuta.PROGRAMADA);
+        when(repoRutas.findFirstByCamionAsignadoChoferIdChoferAndEstadoIn(eq(ID_CHOFER), any()))
+                .thenReturn(Optional.of(ruta));
+
+        assertThatThrownBy(() -> service.delete(ID_CHOFER))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Finalizala primero");
+        verify(repoChoferes, never()).save(any());
     }
 
     // paginación

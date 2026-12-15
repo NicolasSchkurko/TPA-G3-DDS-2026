@@ -119,15 +119,70 @@ class CamionServiceTest {
     void conRutaActivaMismoChoferPermiteEditar() {
         Chofer chofer = new Chofer(UUID.randomUUID(), "Mismo");
         Camion camion = new Camion(chofer, "EEE555", 10.0, 3.0, 1000.0, true);
+        Ruta ruta = org.mockito.Mockito.mock(Ruta.class);
+        when(ruta.getEstado()).thenReturn(EstadoRuta.PROGRAMADA);
         when(repoCamiones.findById("EEE555")).thenReturn(Optional.of(camion));
         when(repoChoferes.findById(chofer.getIdChofer())).thenReturn(Optional.of(chofer));
+        when(repoRutas.findFirstByCamionAsignadoPatenteAndEstadoIn(org.mockito.ArgumentMatchers.eq("EEE555"), any()))
+                .thenReturn(Optional.of(ruta));
 
         CamionDTO dto = new CamionDTO();
         dto.setIdChofer(chofer.getIdChofer());
         dto.setAltura(4.0);
 
         assertThatCode(() -> service.update("EEE555", dto)).doesNotThrowAnyException();
-        verify(repoRutas, never()).findFirstByCamionAsignadoPatenteAndEstadoIn(any(), any());
+        assertThat(camion.getDisponible()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Con ruta activa no se puede marcar el camión como disponible por PATCH")
+    void conRutaActivaNoSePuedeCambiarADisponible() {
+        Camion camion = new Camion("GGG777", 10.0, 3.0, 1000.0, false);
+        Ruta ruta = org.mockito.Mockito.mock(Ruta.class);
+        when(ruta.getEstado()).thenReturn(EstadoRuta.PROGRAMADA);
+        when(repoCamiones.findById("GGG777")).thenReturn(Optional.of(camion));
+        when(repoRutas.findFirstByCamionAsignadoPatenteAndEstadoIn(org.mockito.ArgumentMatchers.eq("GGG777"), any()))
+                .thenReturn(Optional.of(ruta));
+
+        assertThatThrownBy(() -> service.cambiarDisponibilidad("GGG777", java.util.Map.of("disponible", true)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("ruta programada");
+        assertThat(camion.getDisponible()).isFalse();
+        verify(repoCamiones, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Con ruta activa la edición no puede dejar el camión disponible")
+    void conRutaActivaUpdateNoPoneDisponible() {
+        Camion camion = new Camion("HHH888", 10.0, 3.0, 1000.0, false);
+        Ruta ruta = org.mockito.Mockito.mock(Ruta.class);
+        when(ruta.getEstado()).thenReturn(EstadoRuta.EN_CURSO);
+        when(repoCamiones.findById("HHH888")).thenReturn(Optional.of(camion));
+        when(repoRutas.findFirstByCamionAsignadoPatenteAndEstadoIn(org.mockito.ArgumentMatchers.eq("HHH888"), any()))
+                .thenReturn(Optional.of(ruta));
+
+        CamionDTO dto = new CamionDTO();
+        dto.setDisponible(true);
+        assertThatThrownBy(() -> service.update("HHH888", dto))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("ruta en curso");
+        verify(repoCamiones, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Con ruta activa no se puede eliminar el camión")
+    void conRutaActivaNoSePuedeEliminar() {
+        Camion camion = new Camion("III999", 10.0, 3.0, 1000.0, false);
+        Ruta ruta = org.mockito.Mockito.mock(Ruta.class);
+        when(ruta.getEstado()).thenReturn(EstadoRuta.PROGRAMADA);
+        when(repoCamiones.findById("III999")).thenReturn(Optional.of(camion));
+        when(repoRutas.findFirstByCamionAsignadoPatenteAndEstadoIn(org.mockito.ArgumentMatchers.eq("III999"), any()))
+                .thenReturn(Optional.of(ruta));
+
+        assertThatThrownBy(() -> service.delete("III999"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Finalizá la ruta primero");
+        verify(repoCamiones, never()).deleteById("III999");
     }
 
     @Test

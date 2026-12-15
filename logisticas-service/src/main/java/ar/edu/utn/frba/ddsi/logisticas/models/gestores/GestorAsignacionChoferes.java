@@ -60,15 +60,22 @@ public class GestorAsignacionChoferes {
             return Collections.emptyList();
         }
 
-        Set<UUID> choferesEnRutasActivas = repoRutas
-                .findByEstadoIn(List.of(EstadoRuta.PROGRAMADA, EstadoRuta.EN_CURSO))
-                .stream()
+        List<Ruta> rutasActivas = repoRutas
+                .findByEstadoIn(List.of(EstadoRuta.PROGRAMADA, EstadoRuta.EN_CURSO));
+        Set<UUID> choferesEnRutasActivas = rutasActivas.stream()
                 .map(Ruta::getCamionAsignado)
                 .filter(Objects::nonNull)
                 .map(Camion::getChofer)
                 .filter(Objects::nonNull)
                 .map(Chofer::getIdChofer)
                 .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Set<String> patentesEnRutasActivas = rutasActivas.stream()
+                .map(Ruta::getCamionAsignado)
+                .filter(Objects::nonNull)
+                .map(Camion::getPatente)
+                .filter(Objects::nonNull)
+                .map(String::toUpperCase)
                 .collect(Collectors.toSet());
 
         List<Chofer> choferesDisponibles = new ArrayList<>(
@@ -89,6 +96,11 @@ public class GestorAsignacionChoferes {
             Camion camion = rutaElegida.getCamionAsignado();
 
             if (camion == null) {
+                continue;
+            }
+            if (camion.getPatente() != null
+                    && patentesEnRutasActivas.contains(camion.getPatente().toUpperCase())) {
+                log.warn("Se omite la ruta del camión {}: ya tiene una ruta activa.", camion.getPatente());
                 continue;
             }
 
@@ -120,10 +132,9 @@ public class GestorAsignacionChoferes {
             try {
                 repoCamiones.save(camion);
                 persistirRutaAsignada(rutaElegida);
-                // La reserva durante el cálculo evita dobles asignaciones concurrentes. Una vez
-                // persistida la ruta PROGRAMADA, vuelve a estar disponible hasta que la inicie.
-                choferElegido.disponible();
-                repoChoferes.save(choferElegido);
+                // La ruta reserva al chofer hasta que termine: el claim atómico ya lo dejó
+                // disponible=false y no se libera al persistir la ruta PROGRAMADA.
+                choferElegido.ocupado();
             } catch (RuntimeException e) {
                 try {
                     liberarChofer(choferElegido.getIdChofer(), choferElegido.getVersion());

@@ -52,16 +52,17 @@ class PlanificadorDeRutasSchedulerTest {
         ItemEntrega itemNuevo = new ItemEntrega(idItemNuevo, 5, UnidadDeMedida.UNIDADES, null);
         itemNuevo.setEstado(EstadoEntrega.PENDIENTE);
 
-        Camion camion = new Camion("ABC123", 20.0, 10.0, 2000.0, true);
-        Ruta rutaActiva = new Ruta(camion);
+        Camion camionActivo = new Camion("ABC123", 20.0, 10.0, 2000.0, true);
+        Ruta rutaActiva = new Ruta(camionActivo);
         rutaActiva.setEstado(EstadoRuta.PROGRAMADA);
+        Camion camionLibre = new Camion("LIB999", 20.0, 10.0, 2000.0, true);
 
         Parada parada = new Parada();
         parada.getItems().add(itemEnRuta);
         rutaActiva.getParadas().add(parada);
 
         when(repoItemEntrega.findByEstado(EstadoEntrega.PENDIENTE)).thenReturn(List.of(itemEnRuta, itemNuevo));
-        when(repoCamiones.findAll()).thenReturn(List.of(camion));
+        when(repoCamiones.findAll()).thenReturn(List.of(camionActivo, camionLibre));
         when(repoRutas.findByEstadoIn(eq(List.of(EstadoRuta.PROGRAMADA, EstadoRuta.EN_CURSO)))).thenReturn(List.of(rutaActiva));
 
         scheduler.iniciarPlanificacionAutomatica();
@@ -75,6 +76,31 @@ class PlanificadorDeRutasSchedulerTest {
         assertEquals(idItemNuevo, loteEnviado.get(0).getIdDonacion());
         assertFalse(loteEnviado.stream().anyMatch(i -> i.getIdDonacion().equals(idItemEnRuta)),
                 "El ítem ya presente en una ruta PROGRAMADA no debe enviarse nuevamente");
+    }
+
+    @Test
+    @DisplayName("No envía al proveedor un camión marcado disponible si ya tiene una ruta activa")
+    void noEnviaCamionConRutaActivaAunqueFigureDisponible() {
+        UUID idItem = UUID.randomUUID();
+        ItemEntrega item = new ItemEntrega(idItem, 10, UnidadDeMedida.UNIDADES, null);
+        item.setEstado(EstadoEntrega.PENDIENTE);
+
+        Camion camionActivo = new Camion("ABC123", 20.0, 10.0, 2000.0, true);
+        Ruta rutaActiva = new Ruta(camionActivo);
+        rutaActiva.setEstado(EstadoRuta.PROGRAMADA);
+
+        Camion camionLibre = new Camion("LIB456", 20.0, 10.0, 2000.0, true);
+
+        when(repoItemEntrega.findByEstado(EstadoEntrega.PENDIENTE)).thenReturn(List.of(item));
+        when(repoCamiones.findAll()).thenReturn(List.of(camionActivo, camionLibre));
+        when(repoRutas.findByEstadoIn(eq(List.of(EstadoRuta.PROGRAMADA, EstadoRuta.EN_CURSO)))).thenReturn(List.of(rutaActiva));
+
+        scheduler.iniciarPlanificacionAutomatica();
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<Camion>> camionesCaptor = ArgumentCaptor.forClass(List.class);
+        verify(proveedorExterno).solicitarPlanificacion(any(), camionesCaptor.capture());
+        assertEquals(List.of(camionLibre), camionesCaptor.getValue());
     }
 
     @Test

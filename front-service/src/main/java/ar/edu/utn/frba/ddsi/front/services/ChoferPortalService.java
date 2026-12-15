@@ -107,8 +107,11 @@ public class ChoferPortalService {
     public void cambiarDisponibilidad(Authentication authentication, boolean disponible) {
         ChoferDTO chofer = choferRequerido(authentication);
         LogisticaDTOs.Ruta ruta = logisticasClient.obtenerRutaActivaDelChofer(chofer.getIdChofer());
-        if (disponible && ruta != null && "EN_CURSO".equalsIgnoreCase(ruta.getEstado())) {
-            throw new IllegalStateException("Finalizá tu ruta antes de volver a estar disponible.");
+        if (disponible && ruta != null) {
+            if ("EN_CURSO".equalsIgnoreCase(ruta.getEstado())) {
+                throw new IllegalStateException("Finalizá tu ruta antes de volver a estar disponible.");
+            }
+            throw new IllegalStateException("Tenés una ruta programada; no podés marcarte disponible hasta finalizarla.");
         }
         logisticasClient.cambiarDisponibilidadChofer(chofer.getIdChofer(), disponible);
     }
