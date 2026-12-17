@@ -693,7 +693,7 @@
             "iniciar"
           ]
         },
-        "description": "OBLIGATORIO antes del paso 14. Deja la ruta EN_CURSO y los items EN_CAMINO. Sin esto, el PATCH de 'ENTREGADA' NO publica el evento ENTREGA_CONFIRMADA: GestorPublicacionEventos.publicarEntregaConfirmada solo actua si el item esta EN_CAMINO. Y sin ese evento, donaciones nunca le reporta el impacto de la donacion a incentivos."
+        "description": "OBLIGATORIO antes del paso 14. Deja la ruta EN_CURSO y los items EN_CAMINO. Sin esto, el PATCH de 'ENTREGADA' NO transiciona la entrega ni publica el evento ENTREGA_CONFIRMADA: GestorEntregas.confirmar (orquestado por EntregaService) solo actua si el item esta EN_CAMINO y PublicadorEventosLogistica publica el evento. Y sin ese evento, donaciones nunca le reporta el impacto de la donacion a incentivos."
       },
       "event": [
         {
@@ -790,7 +790,7 @@
             "estado"
           ]
         },
-        "description": "Este es el cambio de estado que dispara GestorPublicacionEventos: publica el evento ENTREGA_CONFIRMADA a logistica.eventos.exchange, del que donating es consumidor.\n\nSi la entrega no esta asignada a una ruta, el endpoint devuelve 500 con IllegalStateException ('No se encontro la ruta correspondiente'). Por eso van los pasos 10 a 13 antes de este."
+        "description": "Este es el cambio de estado que dispara el evento ENTREGA_CONFIRMADA: EntregaService delega en GestorEntregas y PublicadorEventosLogistica lo publica a logistica.eventos.exchange, del que donaciones-service es consumidor.\n\nSi la entrega no pertenece a una ruta EN_CURSO, el endpoint devuelve error con IllegalStateException ('La donacion ... no pertenece a una ruta en curso.'). Por eso van los pasos 10 a 13 antes de este."
       },
       "event": [
         {
