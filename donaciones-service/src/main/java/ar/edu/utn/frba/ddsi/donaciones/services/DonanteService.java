@@ -7,11 +7,13 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.notificaciones.MediosContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.direccion.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.PersonaDonanteDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.ReporteImportacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Mail;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ciudad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.servicionotificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.FabricaEstrategiasNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionDonanteDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MediosDeContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.ResultadoLectura;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.csv.LectorCSV;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.csv.MapeoCSV;
@@ -189,7 +191,8 @@ public class DonanteService {
         }
         if (notificarRegistro) {
           try {
-            fabricaEstrategias.ejecutar(TipoEventoNotificacion.REGISTRO_PERSONA, nuevoDonante);
+            fabricaEstrategias.ejecutar(TipoEventoNotificacion.REGISTRO_PERSONA,
+                datosNotificacionDonante(nuevoDonante));
           } catch (Exception e) {
             log.warn("No se pudo enviar notificación de registro para donante {}: {}", nuevoDonante.getId(), e.getMessage());
           }
@@ -251,7 +254,8 @@ public class DonanteService {
     if (nuevoDonante.getPersona() != null) {
       repositorioPersonas.registrarPersona(nuevoDonante.getPersona());
       try {
-        fabricaEstrategias.ejecutar(TipoEventoNotificacion.REGISTRO_PERSONA, nuevoDonante);
+        fabricaEstrategias.ejecutar(TipoEventoNotificacion.REGISTRO_PERSONA,
+            datosNotificacionDonante(nuevoDonante));
       } catch (Exception e) {
         log.warn("No se pudo enviar notificación de registro para donante {}: {}", nuevoDonante.getId(), e.getMessage());
       }
@@ -557,12 +561,20 @@ public class DonanteService {
         hoy.minusDays(diasInactividad), PageRequest.of(0, TAMANO_LOTE_INACTIVIDAD));
     for (Donante p : inactivos) {
       try {
-        fabricaEstrategias.ejecutar(TipoEventoNotificacion.INACTIVIDAD_PERSONA_DONANTE, p);
+        fabricaEstrategias.ejecutar(TipoEventoNotificacion.INACTIVIDAD_PERSONA_DONANTE,
+            datosNotificacionDonante(p));
         p.setUltimaNotificacionInactividad(hoy);
       } catch (Exception e) {
         log.warn("No se pudo notificar la inactividad del donante {}: {}", p.getId(), e.getMessage());
       }
     }
+  }
+
+  private NotificacionDonanteDatos datosNotificacionDonante(Donante donante) {
+    MediosDeContacto contactoDonante = donante != null && donante.getPersona() != null
+        ? donante.getPersona().getMediosDeContacto()
+        : null;
+    return new NotificacionDonanteDatos(donante, contactoDonante, null);
   }
 
   // Resuelve (o crea) la Ciudad/Provincia/Pais del catálogo geográfico compartido ANTES de

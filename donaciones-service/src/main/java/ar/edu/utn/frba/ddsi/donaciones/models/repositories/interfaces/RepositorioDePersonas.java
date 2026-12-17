@@ -3,7 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.Persona;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MedioDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MedioDeContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Juridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import java.util.ArrayList;

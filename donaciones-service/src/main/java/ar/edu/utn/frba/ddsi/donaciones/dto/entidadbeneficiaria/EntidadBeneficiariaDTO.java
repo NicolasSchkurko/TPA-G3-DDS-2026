@@ -2,9 +2,9 @@ package ar.edu.utn.frba.ddsi.donaciones.dto.entidadbeneficiaria;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.direccion.DireccionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MedioDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Telefono;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MedioDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Telefono;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Juridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ciudad;

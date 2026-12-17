@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaciones.personas;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MediosDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MediosDeContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import org.junit.jupiter.api.DisplayName;

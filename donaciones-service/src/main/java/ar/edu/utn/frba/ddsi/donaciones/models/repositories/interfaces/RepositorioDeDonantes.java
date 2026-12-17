@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.formulario.Formulario;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Mail;
 import java.util.Optional;
 
 /** Repositorio Spring Data JPA para Donante. */

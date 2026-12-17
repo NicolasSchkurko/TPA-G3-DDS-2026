@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.lector.csv.filaconverter;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MedioDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Telefono;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Whatsapp;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MedioDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Telefono;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Whatsapp;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.Persona;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Juridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;

@@ -14,17 +14,17 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.CategoriaBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.bienes.SubcategoriaBien;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Mail;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Juridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.EstrategiaNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.estrategiasmensajes.NotificacionDonacionAsignada;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.servicionotificaciones.ServicioNotificaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.servicionotificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.EstrategiaNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.NotificacionDonacionAsignada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.FabricaEstrategiasNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.EnvioDeNotificaciones;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
 import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorAsignaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
@@ -72,16 +72,16 @@ class NotificacionAsignacionUnicaTest {
   }
 
   private FabricaEstrategiasNotificacion fabricaConEstrategiaReal(NotificacionesClient client) {
-    List<EstrategiaNotificacion> estrategias = new ArrayList<>();
+    List<EstrategiaNotificacion<?>> estrategias = new ArrayList<>();
     for (TipoEventoNotificacion tipo : TipoEventoNotificacion.values()) {
       if (tipo == TipoEventoNotificacion.DONACION_ASIGNADA) {
         continue;
       }
-      EstrategiaNotificacion otra = mock(EstrategiaNotificacion.class);
+      EstrategiaNotificacion<?> otra = mock(EstrategiaNotificacion.class);
       when(otra.getTipoEvento()).thenReturn(tipo);
       estrategias.add(otra);
     }
-    estrategias.add(new NotificacionDonacionAsignada(new ServicioNotificaciones(client)));
+    estrategias.add(new NotificacionDonacionAsignada(new EnvioDeNotificaciones(client)));
     return new FabricaEstrategiasNotificacion(estrategias);
   }
 

@@ -9,9 +9,10 @@ import static org.mockito.Mockito.when;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.EstrategiaNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.servicionotificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.DatosNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.EstrategiaNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.FabricaEstrategiasNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeNecesidades;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -80,16 +81,21 @@ class GestorAsignacionesEstadoLogisticoTest {
     }
 
     private FabricaEstrategiasNotificacion fabricaSinEfectos() {
-        List<EstrategiaNotificacion> estrategias = new ArrayList<>();
+        List<EstrategiaNotificacion<?>> estrategias = new ArrayList<>();
         for (TipoEventoNotificacion tipo : TipoEventoNotificacion.values()) {
-            estrategias.add(new EstrategiaNotificacion() {
+            estrategias.add(new EstrategiaNotificacion<DatosNotificacion>() {
                     @Override
                     public TipoEventoNotificacion getTipoEvento() {
                         return tipo;
                     }
 
                     @Override
-                    public void ejecutar(Object datos) {
+                    public Class<DatosNotificacion> getTipoDatos() {
+                        return DatosNotificacion.class;
+                    }
+
+                    @Override
+                    public void ejecutar(DatosNotificacion datos) {
                     }
                 });
         }

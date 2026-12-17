@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.donaciones.personas;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.admin.AdminDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.notificaciones.MediosContactoDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Whatsapp;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Whatsapp;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.administrador.Administrador;

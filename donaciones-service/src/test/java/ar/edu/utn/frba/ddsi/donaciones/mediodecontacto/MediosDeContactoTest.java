@@ -1,16 +1,16 @@
 package ar.edu.utn.frba.ddsi.donaciones.mediodecontacto;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Mail;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MedioDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MediosDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.Whatsapp;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MedioDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MediosDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Whatsapp;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.TipoDeMensaje.ALERTA;
-import static ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.TipoDeMensaje.BIENVENIDA;
+import static ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoDeMensaje.ALERTA;
+import static ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoDeMensaje.BIENVENIDA;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;

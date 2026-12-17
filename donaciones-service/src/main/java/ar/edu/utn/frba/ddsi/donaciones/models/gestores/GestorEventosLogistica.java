@@ -5,16 +5,15 @@ import ar.edu.utn.frba.ddsi.donaciones.dto.incentivos.IncentivosDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.EventoLogisticaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.PayloadEntregaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.PayloadInicioRutaDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.datosmensajes.NotificacionEntregaDatos;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.datosmensajes.NotificacionEntregaFallidaDatos;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.datosmensajes.NotificacionViajeDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionEntregaDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionEntregaFallidaDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionViajeDatos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MedioDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.mensaje.mediodecontacto.MediosDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.EstrategiaNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.serviciomensaje.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.servicionotificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MedioDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MediosDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.FabricaEstrategiasNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.EventoYaProcesadoException;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeEventosProcesados;
@@ -120,8 +119,6 @@ public class GestorEventosLogistica {
       return;
     }
 
-    EstrategiaNotificacion estrategiaViaje = fabricaEstrategias.obtenerEstrategia(TipoEventoNotificacion.DONACION_EN_VIAJE);
-
     // Try/catch DENTRO del loop: antes envolvía todo el for, así que un solo item con un UUID
     // malformado o una donación sin entidad/donante asignado (NPE al armar la notificación)
     // abortaba el procesamiento del resto de los items de ESTE evento INICIO_RUTA.
@@ -136,7 +133,7 @@ public class GestorEventosLogistica {
           }
           donacion.actualizarEstado(Estado.EN_TRASLADO, "Ruta iniciada por Logística");
           repositorioDonaciones.guardar(donacion);
-          estrategiaViaje.ejecutar(new NotificacionViajeDatos(
+          fabricaEstrategias.ejecutar(TipoEventoNotificacion.DONACION_EN_VIAJE, new NotificacionViajeDatos(
               payload.getUrlRuta(),
               donacion.getDonante().getPersona().getMediosDeContacto(),
               donacion.getEntidad().getPersonaJuridica().getMediosDeContacto()
