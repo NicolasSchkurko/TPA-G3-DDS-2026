@@ -1,19 +1,16 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.gestores;
 
-import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosClient;
-import ar.edu.utn.frba.ddsi.donaciones.dto.incentivos.IncentivosDonacionDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.EventoLogisticaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.PayloadEntregaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.PayloadInicioRutaDTO;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.ContactosDeDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionEntregaDatos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionEntregaFallidaDatos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionViajeDatos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MedioDeContacto;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MediosDeContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.EventoYaProcesadoException;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeEventosProcesados;
@@ -24,12 +21,9 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
 public class GestorEventosLogistica {
@@ -37,59 +31,47 @@ public class GestorEventosLogistica {
 
   private final RepositorioDeDonaciones repositorioDonaciones;
   private final FabricaEstrategiasNotificacion fabricaEstrategias;
-  private final IncentivosClient incentivosClient;
   private final RepositorioDeEventosProcesados repoEventosProcesados;
   private final ObjectMapper objectMapper;
-  private final GestorIncentivos gestorIncentivos;
 
   public GestorEventosLogistica(RepositorioDeDonaciones repositorioDonaciones,
                                 FabricaEstrategiasNotificacion fabricaEstrategias,
-                                IncentivosClient incentivosClient,
                                 RepositorioDeEventosProcesados repoEventosProcesados,
                                 ObjectMapper objectMapper) {
-    this(repositorioDonaciones, fabricaEstrategias, incentivosClient,
-        repoEventosProcesados, objectMapper, null);
-  }
-
-  @Autowired
-  public GestorEventosLogistica(RepositorioDeDonaciones repositorioDonaciones,
-                                FabricaEstrategiasNotificacion fabricaEstrategias,
-                                IncentivosClient incentivosClient,
-                                RepositorioDeEventosProcesados repoEventosProcesados,
-                                ObjectMapper objectMapper,
-                                GestorIncentivos gestorIncentivos) {
     this.repositorioDonaciones = repositorioDonaciones;
     this.fabricaEstrategias = fabricaEstrategias;
-    this.incentivosClient = incentivosClient;
     this.repoEventosProcesados = repoEventosProcesados;
     this.objectMapper = objectMapper;
-    this.gestorIncentivos = gestorIncentivos;
   }
 
+  /** Aplica el evento de logística. Devuelve la donación si el evento confirmó su entrega y quedó
+   * ENTREGADO; vacío en cualquier otro caso (incluido un duplicado ignorado). */
   @Transactional(rollbackFor = Exception.class)
-  public void procesarEvento(EventoLogisticaDTO evento, List<MedioDeContacto> contactosAdministradores) {
+  public Optional<Donacion> procesarEvento(EventoLogisticaDTO evento, List<MedioDeContacto> contactosAdministradores) {
     reclamarEvento(evento.getId());
 
-    switch (evento.getTipoEvento()) {
-      case "INICIO_RUTA":
+    return switch (evento.getTipoEvento()) {
+      case "INICIO_RUTA" -> {
         manejarInicioRuta(evento);
-        break;
-      case "ENTREGA_CONFIRMADA":
+        yield Optional.empty();
+      }
       // Logística publica RECEPCION_CONFIRMADA cuando la entidad confirma la recepción
-      // (GestorPublicacionEventos). El contrato quedó desalineado y el evento se ignoraba
+      // (PublicadorEventosLogistica). El contrato quedó desalineado y el evento se ignoraba
       // como "desconocido": la donación nunca pasaba a ENTREGADO.
-      case "RECEPCION_CONFIRMADA":
-        manejarEntregaConfirmada(evento);
-        break;
-      case "ENTREGA_FALLIDA":
+      case "ENTREGA_CONFIRMADA", "RECEPCION_CONFIRMADA" -> manejarEntregaConfirmada(evento);
+      case "ENTREGA_FALLIDA" -> {
         manejarEntregaFallida(evento, contactosAdministradores);
-        break;
-      case "REINGRESO_DEPOSITO":
+        yield Optional.empty();
+      }
+      case "REINGRESO_DEPOSITO" -> {
         manejarReingresoDeposito(evento);
-        break;
-      default:
+        yield Optional.empty();
+      }
+      default -> {
         log.warn("Evento de logística desconocido: {}", evento.getTipoEvento());
-    }
+        yield Optional.empty();
+      }
+    };
   }
 
   /** Inserta la fila de deduplicación al comienzo de esta transacción. */
@@ -133,10 +115,10 @@ public class GestorEventosLogistica {
           }
           donacion.actualizarEstado(Estado.EN_TRASLADO, "Ruta iniciada por Logística");
           repositorioDonaciones.guardar(donacion);
-          fabricaEstrategias.ejecutar(TipoEventoNotificacion.DONACION_EN_VIAJE, new NotificacionViajeDatos(
+          fabricaEstrategias.ejecutar(new NotificacionViajeDatos(
               payload.getUrlRuta(),
-              donacion.getDonante().getPersona().getMediosDeContacto(),
-              donacion.getEntidad().getPersonaJuridica().getMediosDeContacto()
+              ContactosDeDonacion.donante(donacion),
+              ContactosDeDonacion.entidad(donacion)
           ));
         });
       } catch (Exception e) {
@@ -153,75 +135,42 @@ public class GestorEventosLogistica {
         || estado == Estado.LISTA_PARA_ENTREGAR;
   }
 
-  private void manejarEntregaConfirmada(EventoLogisticaDTO evento) {
+  private Optional<Donacion> manejarEntregaConfirmada(EventoLogisticaDTO evento) {
     UUID idDonacion = UUID.fromString(evento.getReferenciaId());
-    repositorioDonaciones.obtenerPorId(idDonacion).ifPresent(donacion -> {
-      if (donacion.getEstado() == Estado.ENTREGADO) {
-        log.info("Ignorando ENTREGA_CONFIRMADA {} duplicada para la donación {}: ya está ENTREGADO.",
-            evento.getId(), idDonacion);
-        return;
-      }
-      donacion.actualizarEstado(Estado.ENTREGADO, "Entrega confirmada por la entidad");
-      repositorioDonaciones.guardar(donacion);
-      log.info("Recepción confirmada donacion={} entidad={} donante={}",
-          idDonacion,
-          donacion.getEntidad() != null ? donacion.getEntidad().getId() : null,
-          donacion.getDonante() != null ? donacion.getDonante().getId() : null);
-      if (donacion.getNecesidad() != null && !donacion.getNecesidad().isActiva()) {
-        log.info("Necesidad cerrada por objetivo cumplido necesidad={} donacion={}",
-            donacion.getNecesidad().getId(), idDonacion);
-      }
+    Optional<Donacion> donacionOpt = repositorioDonaciones.obtenerPorId(idDonacion);
+    if (donacionOpt.isEmpty()) {
+      return Optional.empty();
+    }
 
-      // Recién ahora la donación está ENTREGADA: es el momento en el que incentivos cuenta el impacto (sus reglas
-      // de misión exigen estado "ENTREGADA", no "ASIGNADO"). El id va como clave de idempotencia: un reintento
-      // del evento no duplica el impacto.
-      UUID donanteId = donacion.getDonante() != null ? donacion.getDonante().getId() : null;
-      if (donanteId != null) {
-        IncentivosDonacionDTO dto = IncentivosDonacionDTO.desde(donacion);
-        Runnable notificarIncentivos;
-        if (gestorIncentivos != null) {
-          UUID outboxId = gestorIncentivos.encolarImpacto(donanteId, dto);
-          notificarIncentivos = () -> gestorIncentivos.intentarAhora(outboxId);
-        } else {
-          notificarIncentivos = () -> {
-            try {
-              incentivosClient.notificarImpactoDonacion(donanteId, dto);
-            } catch (Exception e) {
-              log.warn("No se pudo notificar el impacto a incentivos-service para la donación {} (donante {}): {}",
-                  idDonacion, donanteId, e.getMessage());
-            }
-          };
-        }
+    Donacion donacion = donacionOpt.get();
+    if (donacion.getEstado() == Estado.ENTREGADO) {
+      log.info("Ignorando ENTREGA_CONFIRMADA {} duplicada para la donación {}: ya está ENTREGADO.",
+          evento.getId(), idDonacion);
+      return Optional.empty();
+    }
+    donacion.actualizarEstado(Estado.ENTREGADO, "Entrega confirmada por la entidad");
+    repositorioDonaciones.guardar(donacion);
+    log.info("Recepción confirmada donacion={} entidad={} donante={}",
+        idDonacion,
+        donacion.getEntidad() != null ? donacion.getEntidad().getId() : null,
+        donacion.getDonante() != null ? donacion.getDonante().getId() : null);
+    if (donacion.getNecesidad() != null && !donacion.getNecesidad().isActiva()) {
+      log.info("Necesidad cerrada por objetivo cumplido necesidad={} donacion={}",
+          donacion.getNecesidad().getId(), idDonacion);
+    }
 
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-          TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-              notificarIncentivos.run();
-            }
-          });
-        } else {
-          notificarIncentivos.run();
-        }
-      }
+    PayloadEntregaDTO payload = parsearPayloadEntrega(evento);
 
-      PayloadEntregaDTO payload = parsearPayloadEntrega(evento);
-
-      try {
-        fabricaEstrategias.ejecutar(TipoEventoNotificacion.COMPROBANTE_ENTREGA,
-                new NotificacionEntregaDatos(
-                    payload,
-                    donacion.getDonante() != null && donacion.getDonante().getPersona() != null
-                        ? donacion.getDonante().getPersona().getMediosDeContacto()
-                        : new MediosDeContacto(),
-                    donacion.getEntidad() != null && donacion.getEntidad().getPersonaJuridica() != null
-                        ? donacion.getEntidad().getPersonaJuridica().getMediosDeContacto()
-                        : new MediosDeContacto()
-        ));
-      } catch (Exception e) {
-        log.warn("No se pudo enviar la notificación de entrega para la donación {}: {}", idDonacion, e.getMessage());
-      }
-    });
+    try {
+      fabricaEstrategias.ejecutar(new NotificacionEntregaDatos(
+              payload,
+              ContactosDeDonacion.donante(donacion),
+              ContactosDeDonacion.entidad(donacion)
+      ));
+    } catch (Exception e) {
+      log.warn("No se pudo enviar la notificación de entrega para la donación {}: {}", idDonacion, e.getMessage());
+    }
+    return Optional.of(donacion);
   }
 
   private void manejarEntregaFallida(EventoLogisticaDTO evento, List<MedioDeContacto> contactosAdministradores) {
@@ -240,16 +189,11 @@ public class GestorEventosLogistica {
 
       PayloadEntregaDTO payload = parsearPayloadEntrega(evento);
       try {
-        fabricaEstrategias.ejecutar(TipoEventoNotificacion.ENTREGA_NO_RECIBIDA,
-                new NotificacionEntregaFallidaDatos(
-                    payload,
-                    donacion.getDonante() != null && donacion.getDonante().getPersona() != null
-                        ? donacion.getDonante().getPersona().getMediosDeContacto()
-                        : new MediosDeContacto(),
-                    donacion.getEntidad() != null && donacion.getEntidad().getPersonaJuridica() != null
-                        ? donacion.getEntidad().getPersonaJuridica().getMediosDeContacto()
-                        : new MediosDeContacto(),
-                    contactosAdministradores
+        fabricaEstrategias.ejecutar(new NotificacionEntregaFallidaDatos(
+                payload,
+                ContactosDeDonacion.donante(donacion),
+                ContactosDeDonacion.entidad(donacion),
+                contactosAdministradores
         ));
       } catch (Exception e) {
         log.warn("No se pudo enviar la notificación de entrega fallida para la donación {}: {}", idDonacion, e.getMessage());

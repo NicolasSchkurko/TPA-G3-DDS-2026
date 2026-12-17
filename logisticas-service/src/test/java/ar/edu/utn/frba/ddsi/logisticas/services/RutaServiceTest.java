@@ -9,13 +9,15 @@ import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.UnidadDeMedid
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.parada.Parada;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logisticas.messaging.PublicadorEventosLogistica;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCamiones;
-import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorPublicacionEventos;
+import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorEntregas;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRutas;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioCamiones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioChoferes;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -53,13 +55,14 @@ class RutaServiceTest {
     @Mock private RepositorioItemEntrega repoItemEntrega;
     private final GestorCamiones gestorCamiones = new GestorCamiones();
     @Mock private RepositorioCamiones repoCamiones;
-    @Mock private GestorPublicacionEventos gestorPublicacionEventos;
+    @Mock private GestorEntregas gestorEntregas;
+    @Mock private PublicadorEventosLogistica publicadorEventos;
 
     private RutaService rutaService;
 
     @BeforeEach
     void setUp() {
-        GestorRutas gestorRutas = new GestorRutas(repoRutas, repoItemEntrega);
+        GestorRutas gestorRutas = new GestorRutas(repoRutas, repoItemEntrega, publicadorEventos, new ObjectMapper());
         ar.edu.utn.frba.ddsi.logisticas.services.configuracion.ConfiguracionService configuracion =
                 mock(ar.edu.utn.frba.ddsi.logisticas.services.configuracion.ConfiguracionService.class);
         when(configuracion.decimal(any(String.class), org.mockito.ArgumentMatchers.anyDouble()))
@@ -67,7 +70,7 @@ class RutaServiceTest {
         when(configuracion.obtener(any(String.class), any(String.class)))
                 .thenAnswer(invocacion -> invocacion.getArgument(1));
         rutaService = new RutaService(repoRutas, repoChoferes, gestorCamiones,
-                repoCamiones, gestorPublicacionEventos, gestorRutas, configuracion);
+                repoCamiones, gestorEntregas, gestorRutas, configuracion);
     }
 
     // iniciar ruta
@@ -89,11 +92,6 @@ class RutaServiceTest {
 
         when(repoChoferes.findById(idChofer)).thenReturn(Optional.of(chofer));
         when(repoRutas.findFirstByCamionAsignadoChoferIdChoferAndEstado(chofer.getIdChofer(), EstadoRuta.PROGRAMADA)).thenReturn(Optional.of(rutaProgramada));
-        when(gestorPublicacionEventos.publicarInicioRuta(rutaProgramada)).thenAnswer(inv -> {
-            Ruta r = inv.getArgument(0);
-            r.setUrlSeguimiento(urlEsperada);
-            return r;
-        });
         when(repoRutas.findById(rutaProgramada.getIdRuta())).thenReturn(Optional.of(rutaProgramada));
         when(repoItemEntrega.findAllById(any())).thenReturn(List.of());
 
@@ -143,8 +141,39 @@ class RutaServiceTest {
 
         rutaService.terminarRuta(idChofer);
 
-        verify(gestorPublicacionEventos, never()).publicarReingresoDeposito(any());
+        verify(gestorEntregas, never()).reingresarADeposito(any());
         verify(repoItemEntrega).deleteById(idDonacionEntregada);
+    }
+
+    @Test
+    @DisplayName("Terminar ruta reingresa a depósito los ítems que no se entregaron")
+    void reingresaItemEnCamino() {
+        UUID idChofer = UUID.randomUUID();
+        Chofer chofer = new Chofer(idChofer, "Chofer Test", true);
+
+        Camion camion = new Camion("ABC123", 10.0, 3.0, 1000.0, true);
+        camion.setChofer(chofer);
+
+        Ruta rutaEnCurso = new Ruta(camion);
+        rutaEnCurso.setEstado(EstadoRuta.EN_CURSO);
+
+        UUID idDonacion = UUID.randomUUID();
+        ItemEntrega itemEnRuta = new ItemEntrega(idDonacion, 5, UnidadDeMedida.UNIDADES, null);
+        itemEnRuta.setEstado(EstadoEntrega.EN_CAMINO);
+
+        Parada parada = new Parada();
+        parada.getItems().add(itemEnRuta);
+        rutaEnCurso.getParadas().add(parada);
+
+        when(repoChoferes.findById(idChofer)).thenReturn(Optional.of(chofer));
+        when(repoRutas.findFirstByCamionAsignadoChoferIdChoferAndEstado(chofer.getIdChofer(), EstadoRuta.EN_CURSO)).thenReturn(Optional.of(rutaEnCurso));
+        when(repoRutas.findById(rutaEnCurso.getIdRuta())).thenReturn(Optional.of(rutaEnCurso));
+        when(repoItemEntrega.findAllById(any())).thenReturn(List.of(itemEnRuta));
+
+        rutaService.terminarRuta(idChofer);
+
+        verify(gestorEntregas).reingresarADeposito(itemEnRuta);
+        assertThat(rutaEnCurso.getEstado()).isEqualTo(EstadoRuta.FINALIZADA);
     }
 
     @Test

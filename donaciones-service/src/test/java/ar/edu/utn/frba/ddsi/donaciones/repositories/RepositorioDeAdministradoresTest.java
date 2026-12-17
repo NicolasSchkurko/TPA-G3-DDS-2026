@@ -7,7 +7,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Whatsapp;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.administrador.Administrador;
@@ -30,7 +29,6 @@ class RepositorioDeAdministradoresTest {
 
     Administrador nuevoObjetoConOtroId = new Administrador(
         new Humana("Test", "Admin", 40, 12345678, Genero.OTRO),
-        new Whatsapp("11223344"),
         "Test Admin"
     );
 

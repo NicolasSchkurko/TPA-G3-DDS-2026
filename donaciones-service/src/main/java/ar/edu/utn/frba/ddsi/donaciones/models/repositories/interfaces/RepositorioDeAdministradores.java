@@ -20,10 +20,8 @@ public interface RepositorioDeAdministradores extends JpaRepository<Administrado
         LEFT JOIN a.humano h
         LEFT JOIN h.mediosDeContacto hc
         LEFT JOIN hc.listaMediosDeContacto hm
-        WHERE (TYPE(a.medioDeContacto) = Mail
-               AND LOWER(TREAT(a.medioDeContacto AS Mail).direccionMail) = LOWER(:email))
-           OR (TYPE(hm) = Mail
-               AND LOWER(TREAT(hm AS Mail).direccionMail) = LOWER(:email))
+        WHERE TYPE(hm) = Mail
+          AND LOWER(TREAT(hm AS Mail).direccionMail) = LOWER(:email)
         """)
     List<Administrador> buscarPorEmailContactoList(@Param("email") String email);
 

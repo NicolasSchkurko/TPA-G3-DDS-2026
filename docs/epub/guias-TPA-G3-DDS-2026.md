@@ -131,15 +131,15 @@ La idea central para el coloquio es esta: **logística es dueña del estado log�
 | Pieza | Rol |
 |---|---|
 | `DonacionListener` | Consume la cola de integración. Valida, reintenta y delega el alta. |
-| `EntregaService` | Fachada de entregas: alta, consulta y cambio de estado. |
-| `GestorRegistroEntregas` | Crea los `ItemEntrega` y resuelve la entidad/dirección destino. |
-| `GestorCicloEntrega` | Aplica las transiciones de estado y publica los eventos. |
+| `EntregaService` | Fachada de entregas: alta, consulta y cambio de estado; coordina la sincronización con la ruta. |
+| `GestorEntregas` | Crea los `ItemEntrega` (resolviendo la entidad/dirección destino) y aplica las transiciones de su ciclo de vida. |
+| `GestorRutas` | Arma la URL de seguimiento y publica el inicio de ruta; refresca y sincroniza los ítems embebidos en la ruta. |
 | `RutaService` | Inicia y termina rutas, consulta rutas activas y arma el DTO con el depósito. |
 | `PlanificadorDeRutasScheduler` | Se dispara por cron, junta pendientes y camiones, y llama al planificador. |
 | `PlanificadorDeRutas` | Parte en lotes, valida el callback y arma las rutas. |
 | `ProveedorRutasExterno` | Interfaz del proveedor. Hoy se usa `ProveedorRutasExternoSimulado`. |
 | `GestorAsignacionChoferes` | Reserva choferes y persiste solo las rutas que consiguen uno. |
-| `GestorPublicacionEventos` | Persiste los eventos y los publica **después del commit**. |
+| `PublicadorEventosLogistica` | Infraestructura: persiste los eventos y los publica **después del commit**. |
 | `EventoLogisticaService` | API de polling de eventos (`GET /api/eventos`). |
 | `DonacionListener` / `EventosListener` (en donaciones) | Consumen la cola de integración y la de eventos, respectivamente. |
 
@@ -194,7 +194,7 @@ El costo es la consistencia entre el ítem “autoritativo” (`item_entrega`) y
 1. `donaciones-service` termina de asignar la propuesta y, **después del commit**, publica un `EntregaDTO` en el exchange `logistica.integracion.hash`.
 2. El exchange es **consistent-hash** y usa el header `x-id-donacion` (el menor UUID del mensaje). Todos los mensajes de la misma donación caen en la misma cola y los procesa la misma instancia, en orden.
 3. `DonacionListener` recibe el mensaje y llama a `EntregaService.procesarPeticion`.
-4. `GestorRegistroEntregas.registrar` valida el payload: que no sea nulo, que traiga resumen y entidad, que las listas de bienes e ids existan y tengan el mismo tamaño.
+4. `GestorEntregas.registrar` valida el payload: que no sea nulo, que traiga resumen y entidad, que las listas de bienes e ids existan y tengan el mismo tamaño.
 5. `GestorCatalogoUbicaciones.resolverEntidad` busca la entidad por id. Si no existe, resuelve o crea país, provincia, ciudad y dirección. Es idempotente por nombre.
 6. El alta corre en una transacción aparte (`REQUIRES_NEW`), igual que la resolución del catálogo de ubicaciones.
 7. Por cada bien, se fija si ya existe un `ItemEntrega` con ese `idDonacion`:
@@ -522,9 +522,9 @@ Los `.mmd` se pueden importar en Lucidchart con **Diagram as code** o pegar en [
 
 - `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/messaging/DonacionListener.java`
 - `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/services/EntregaService.java`
-- `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/models/gestores/GestorRegistroEntregas.java`
-- `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/models/gestores/GestorCicloEntrega.java`
-- `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/models/gestores/GestorPublicacionEventos.java`
+- `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/models/gestores/GestorEntregas.java`
+- `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/models/gestores/GestorRutas.java`
+- `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/messaging/PublicadorEventosLogistica.java`
 - `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/models/gestores/GestorAsignacionChoferes.java`
 - `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/services/PlanificadorRutasService.java`
 - `logisticas-service/src/main/java/ar/edu/utn/frba/ddsi/logisticas/scheduler/PlanificadorDeRutasScheduler.java`
@@ -584,6 +584,7 @@ Los `.mmd` se pueden importar en Lucidchart con **Diagram as code** o pegar en [
 | `DonacionService` | Orquesta el flujo completo: formulario → estado inicial según `origen` → segmentación → matchmaking → asignación → publicación a logística. |
 | `SegmentadorDonaciones` | Agrupa bienes por clave de segmentación (subcategoría + unidad + vencimiento + estado) y crea donaciones con el estado inicial indicado. |
 | `GestorEventosLogistica` | Procesa los eventos de logística entrados por RabbitMQ, con deduplicación y cambios de estado asociados. |
+| `EventosLogisticaService` | Orquesta el evento: pide al gestor el cambio de estado y, si quedó `ENTREGADO`, encola el impacto en incentivos en la misma transacción. |
 | `RepositorioDeDonaciones / RepositorioDeResultadosMatchmaking` | Persistencia de donaciones y resultados de matchmaking (idempotencia). |
 
 ### Por qué PostgreSQL/MySQL
@@ -655,9 +656,9 @@ Las transacciones locales con `REQUIRES_NEW` y la idempotencia por PK garantizan
 
 1. `EventosListener` recibe mensajes del exchange `logistica.eventos.exchange` (topic).
 2. Consume la cola durable `donaciones.eventos.queue` (binding `logistica.evento`) con deduplicación por id de evento.
-3. `GestorEventosLogistica.procesarEvento` aplica el evento correspondiente:
+3. `EventosLogisticaService.procesarEvento` orquesta el evento y delega el cambio de estado en `GestorEventosLogistica.procesarEvento`:
    - `INICIO_RUTA`: la donación pasa a `EN_TRASLADO` y se envía notificación de viaje.
-   - `RECEPCION_CONFIRMADA`: la donación pasa a `ENTREGADO`, se dispara el impacto a incentivos y se cierra la necesidad si corresponde.
+   - `RECEPCION_CONFIRMADA`: la donación pasa a `ENTREGADO`; el servicio encola el impacto a incentivos y se cierra la necesidad si corresponde.
    - `ENTREGA_FALLIDA`: la donación pasa a `ENTREGA_FALLIDA` y se notifica a donante/entidad/admin.
    - `REINGRESO_DEPOSITO`: la donación vuelve a `EN_DEPOSITO`.
 4. La deduplicación evita reprocesar el mismo evento; si falla, la transacción hace rollback y Rabbit reintenta.

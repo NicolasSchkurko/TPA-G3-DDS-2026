@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaciones.logistica;
 
-import ar.edu.utn.frba.ddsi.donaciones.clients.IncentivosClient;
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.EventoLogisticaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.EventoYaProcesadoException;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
@@ -23,15 +22,14 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,7 +40,6 @@ public class GestorEventosLogisticaTest {
 
   private RepositorioDeDonaciones repositorioDonaciones;
   private FabricaEstrategiasNotificacion fabricaEstrategias;
-  private IncentivosClient incentivosClient;
   private RepositorioDeEventosProcesados repoEventosProcesados;
   private ObjectMapper objectMapper;
   private GestorEventosLogistica gestor;
@@ -51,14 +48,12 @@ public class GestorEventosLogisticaTest {
   void setUp() {
     repositorioDonaciones = mock(RepositorioDeDonaciones.class);
     fabricaEstrategias = mock(FabricaEstrategiasNotificacion.class);
-    incentivosClient = mock(IncentivosClient.class);
     repoEventosProcesados = mock(RepositorioDeEventosProcesados.class);
     objectMapper = new ObjectMapper();
 
     gestor = new GestorEventosLogistica(
         repositorioDonaciones,
         fabricaEstrategias,
-        incentivosClient,
         repoEventosProcesados,
         objectMapper
     );
@@ -95,8 +90,8 @@ public class GestorEventosLogisticaTest {
   }
 
   @Test
-  @DisplayName("Punto 61: Si incentivos-service falla en ENTREGA_CONFIRMADA, la donación debe guardarse como ENTREGADO sin fallar procesarEvento")
-  void manejarEntregaConfirmada_siIncentivosFalla_persisteDonacionEntregadaYNoPropagaError() {
+  @DisplayName("ENTREGA_CONFIRMADA deja la donación ENTREGADO y la devuelve para que el servicio notifique a incentivos")
+  void manejarEntregaConfirmada_dejaDonacionEntregadaYLaDevuelve() {
     UUID idDonacion = UUID.randomUUID();
     Donacion donacion = new Donacion();
     donacion.setId(idDonacion);
@@ -122,77 +117,41 @@ public class GestorEventosLogisticaTest {
 
     when(repositorioDonaciones.obtenerPorId(idDonacion)).thenReturn(Optional.of(donacion));
 
-    doThrow(new RuntimeException("Incentivos timeout / 500"))
-        .when(incentivosClient).notificarImpactoDonacion(any(), any());
-
     EventoLogisticaDTO evento = new EventoLogisticaDTO();
     evento.setId(201L);
     evento.setTipoEvento("ENTREGA_CONFIRMADA");
     evento.setReferenciaId(idDonacion.toString());
     evento.setPayloadJson("{\"fechaEntrega\":\"2026-10-07T14:30:00\"}");
 
-    assertDoesNotThrow(() -> gestor.procesarEvento(evento, Collections.emptyList()));
+    Optional<Donacion> resultado = gestor.procesarEvento(evento, Collections.emptyList());
 
+    assertTrue(resultado.isPresent());
+    assertSame(donacion, resultado.get());
     ArgumentCaptor<Donacion> captor = ArgumentCaptor.forClass(Donacion.class);
     verify(repositorioDonaciones, times(1)).guardar(captor.capture());
     assertEquals(Estado.ENTREGADO, captor.getValue().getEstado());
   }
 
   @Test
-  @DisplayName("Punto 61: En contexto transaccional, la notificación a incentivos se registra en afterCommit")
-  void manejarEntregaConfirmada_enTransaccion_registraAfterCommit() {
-    TransactionSynchronizationManager.initSynchronization();
-    try {
-      TransactionSynchronizationManager.setActualTransactionActive(true);
+  @DisplayName("ENTREGA_CONFIRMADA duplicada no devuelve la donación para no volver a encolar incentivos")
+  void manejarEntregaConfirmada_duplicada_noDevuelveDonacion() {
+    UUID idDonacion = UUID.randomUUID();
+    Donacion donacion = new Donacion();
+    donacion.setId(idDonacion);
+    donacion.actualizarEstado(Estado.ENTREGADO, "Entrega confirmada por la entidad");
 
-      UUID idDonacion = UUID.randomUUID();
-      Donacion donacion = new Donacion();
-      donacion.setId(idDonacion);
-      donacion.actualizarEstado(Estado.EN_TRASLADO, "En viaje");
+    when(repositorioDonaciones.obtenerPorId(idDonacion)).thenReturn(Optional.of(donacion));
 
-      SubcategoriaBien subcategoria = mock(SubcategoriaBien.class);
-      CategoriaBien categoria = mock(CategoriaBien.class);
-      when(subcategoria.getNombre()).thenReturn("Almacenes");
-      when(subcategoria.getCategoria()).thenReturn(categoria);
-      when(categoria.getNombre()).thenReturn("Alimentos");
-      donacion.setSubcategoria(subcategoria);
+    EventoLogisticaDTO evento = new EventoLogisticaDTO();
+    evento.setId(202L);
+    evento.setTipoEvento("ENTREGA_CONFIRMADA");
+    evento.setReferenciaId(idDonacion.toString());
+    evento.setPayloadJson("{\"fechaEntrega\":\"2026-10-07T14:30:00\"}");
 
-      EntidadBeneficiaria entidad = mock(EntidadBeneficiaria.class);
-      Juridica juridica = mock(Juridica.class);
-      when(entidad.getPersonaJuridica()).thenReturn(juridica);
-      when(juridica.getRazonSocial()).thenReturn("Fundación Test");
-      donacion.setEntidad(entidad);
+    Optional<Donacion> resultado = gestor.procesarEvento(evento, Collections.emptyList());
 
-      Donante donante = mock(Donante.class);
-      when(donante.getId()).thenReturn(UUID.randomUUID());
-      when(donante.getPersona()).thenReturn(mock(Persona.class));
-      donacion.setDonante(donante);
-
-      when(repositorioDonaciones.obtenerPorId(idDonacion)).thenReturn(Optional.of(donacion));
-
-      EventoLogisticaDTO evento = new EventoLogisticaDTO();
-      evento.setId(202L);
-      evento.setTipoEvento("ENTREGA_CONFIRMADA");
-      evento.setReferenciaId(idDonacion.toString());
-      evento.setPayloadJson("{\"fechaEntrega\":\"2026-10-07T14:30:00\"}");
-
-      gestor.procesarEvento(evento, Collections.emptyList());
-
-      // Antes del commit, incentivos no debe haber sido invocado
-      verify(incentivosClient, never()).notificarImpactoDonacion(any(), any());
-
-      // Simulamos afterCommit (e incluso con fallo en incentivos)
-      doThrow(new RuntimeException("Incentivos timeout en afterCommit"))
-          .when(incentivosClient).notificarImpactoDonacion(any(), any());
-
-      for (TransactionSynchronization sync : TransactionSynchronizationManager.getSynchronizations()) {
-        sync.afterCommit();
-      }
-
-      verify(incentivosClient, times(1)).notificarImpactoDonacion(eq(donante.getId()), any());
-    } finally {
-      TransactionSynchronizationManager.clear();
-    }
+    assertTrue(resultado.isEmpty());
+    verify(repositorioDonaciones, never()).guardar(any());
   }
 
   @Test

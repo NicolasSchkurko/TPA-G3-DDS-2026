@@ -41,8 +41,10 @@ public class AdminServiceTest {
   void actualizarAdmin_conservaLaHumanaExistente() {
     UUID adminId = UUID.randomUUID();
     Humana humanoExistente = new Humana("Carlos", "Gomez", 35, 30123456, Genero.HOMBRE);
-    Administrador adminExistente = new Administrador(
-        humanoExistente, new Whatsapp("1122334455"), "Carlos Admin");
+    Whatsapp whatsappExistente = new Whatsapp("1122334455");
+    humanoExistente.agregarMedioDeContacto(whatsappExistente);
+    humanoExistente.getMediosDeContacto().setMedioDeContactoPredeterminado(whatsappExistente);
+    Administrador adminExistente = new Administrador(humanoExistente, "Carlos Admin");
     adminExistente.setId(adminId);
 
     when(repositorioAdministradores.buscarPorId(adminId)).thenReturn(Optional.of(adminExistente));
@@ -67,6 +69,9 @@ public class AdminServiceTest {
         "no debe reemplazarse la Humana existente por la instancia nueva del DTO");
     verify(repositorioPersonas).modificarPersona(eq(humanoExistente.getId()), any(Humana.class));
     verify(repositorioPersonas, never()).registrarPersona(any());
+    assertNotNull(captor.getValue().getContacto());
+    assertEquals("1199887766", captor.getValue().getContacto().getValor(),
+        "el contacto principal debe quedar en los medios de la Humana");
   }
 
   @Test
@@ -75,7 +80,9 @@ public class AdminServiceTest {
     UUID idOriginal = UUID.randomUUID();
     Humana humanoExistente = new Humana("Carlos", "Gomez", 35, 30123456, Genero.HOMBRE);
     Whatsapp contactoExistente = new Whatsapp("1122334455");
-    Administrador adminExistente = new Administrador(humanoExistente, contactoExistente, "Carlos Admin");
+    humanoExistente.agregarMedioDeContacto(contactoExistente);
+    humanoExistente.getMediosDeContacto().setMedioDeContactoPredeterminado(contactoExistente);
+    Administrador adminExistente = new Administrador(humanoExistente, "Carlos Admin");
     adminExistente.setId(idOriginal);
 
     when(repositorioAdministradores.buscarPorId(idOriginal)).thenReturn(Optional.of(adminExistente));
@@ -131,6 +138,9 @@ public class AdminServiceTest {
     ArgumentCaptor<Administrador> captor = ArgumentCaptor.forClass(Administrador.class);
     verify(repositorioAdministradores).guardar(captor.capture());
     assertEquals(idKeycloak, captor.getValue().getId());
+    assertNotNull(captor.getValue().getContacto());
+    assertEquals("1122334455", captor.getValue().getContacto().getValor(),
+        "el medio de contacto debe guardarse en la Humana del administrador");
   }
 
 }

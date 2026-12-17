@@ -1,15 +1,14 @@
 package ar.edu.utn.frba.ddsi.donaciones.models.entities.administrador;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MedioDeContacto;
-
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MediosDeContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Column;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,7 +16,6 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-
 public class Administrador {
     @Id
     private UUID id = UUID.randomUUID();
@@ -33,25 +31,28 @@ public class Administrador {
     @JoinColumn(name = "humano_id")
     private Humana humano;
 
-    // De uso exclusivo de este Administrador (no se comparte ni se referencia desde otro lado),
-    // a diferencia de MediosDeContacto.medioDeContactoPredeterminado: acá sí podemos cascadear
-    // el REMOVE sin conflicto.
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "medio_de_contacto_id")
-    private MedioDeContacto medioDeContacto;
-
     private String nombreAMostrar;
 
     protected Administrador() {
         // Constructor requerido por JPA/Hibernate.
     }
 
-    public Administrador (Humana humano, MedioDeContacto medioDeContacto, String nombreAMostrar) {
+    public Administrador(Humana humano, String nombreAMostrar) {
         this.humano = humano;
-        this.medioDeContacto = medioDeContacto;
         this.nombreAMostrar = nombreAMostrar;
     }
+
+    /** Contacto principal del administrador: delega en los medios de contacto de su Humana. */
     public MedioDeContacto getContacto() {
-        return medioDeContacto;
+        if (humano == null || humano.getMediosDeContacto() == null) {
+            return null;
+        }
+        MediosDeContacto medios = humano.getMediosDeContacto();
+        if (medios.getMedioDeContactoPredeterminado() != null) {
+            return medios.getMedioDeContactoPredeterminado();
+        }
+        return medios.getListaMediosDeContacto() == null || medios.getListaMediosDeContacto().isEmpty()
+                ? null
+                : medios.getListaMediosDeContacto().get(0);
     }
 }

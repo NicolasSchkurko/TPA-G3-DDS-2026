@@ -1,15 +1,21 @@
 package ar.edu.utn.frba.ddsi.logisticas.models.gestores;
 
+import ar.edu.utn.frba.ddsi.logisticas.dto.evento.PayloadInicioRutaDTO;
 import ar.edu.utn.frba.ddsi.logisticas.exceptions.RecursoNoEncontradoException;
+import ar.edu.utn.frba.ddsi.logisticas.messaging.PublicadorEventosLogistica;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.eventologistica.EventoLogistica;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.ItemEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.parada.Parada;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,12 +29,42 @@ public class GestorRutas {
 
     private static final Logger log = LoggerFactory.getLogger(GestorRutas.class);
 
+    @Value("${logistica.seguimiento.url-base:http://localhost:8080/seguimiento/}")
+    private String urlBaseSeguimiento = "http://localhost:8080/seguimiento/";
+
     private final RepositorioRutas repoRutas;
     private final RepositorioItemEntrega repoItemEntrega;
+    private final PublicadorEventosLogistica publicadorEventos;
+    private final ObjectMapper objectMapper;
 
-    public GestorRutas(RepositorioRutas repoRutas, RepositorioItemEntrega repoItemEntrega) {
+    public GestorRutas(RepositorioRutas repoRutas,
+                       RepositorioItemEntrega repoItemEntrega,
+                       PublicadorEventosLogistica publicadorEventos,
+                       ObjectMapper objectMapper) {
         this.repoRutas = repoRutas;
         this.repoItemEntrega = repoItemEntrega;
+        this.publicadorEventos = publicadorEventos;
+        this.objectMapper = objectMapper;
+    }
+
+    /** Arma la URL de seguimiento de la ruta y publica su evento INICIO_RUTA. No cambia el estado
+     * de la ruta ni de sus ítems. */
+    public Ruta prepararInicioDeRuta(Ruta ruta) {
+        String base = urlBaseSeguimiento.endsWith("/") ? urlBaseSeguimiento : urlBaseSeguimiento + "/";
+        ruta.setUrlSeguimiento(base + ruta.getIdRuta());
+
+        List<String> idsDonacion = ruta.obtenerTodosLosItems().stream()
+                .map(item -> item.getIdDonacion().toString())
+                .toList();
+
+        PayloadInicioRutaDTO payload = new PayloadInicioRutaDTO(idsDonacion, ruta.getUrlSeguimiento());
+
+        EventoLogistica evento = new EventoLogistica(
+                "INICIO_RUTA", ruta.getIdRuta().toString(), LocalDateTime.now(), null);
+        evento.setPayloadJson(serializar(payload));
+
+        publicadorEventos.publicar(evento);
+        return ruta;
     }
 
     /** Refresca los ítems embebidos en la ruta con la versión autoritativa de `item_entrega`. Si un ítem no está
@@ -124,5 +160,14 @@ public class GestorRutas {
         }
 
         repoRutas.save(ruta);
+    }
+
+    private String serializar(Object payload) {
+        try {
+            return objectMapper.writeValueAsString(payload);
+        } catch (Exception e) {
+            throw new IllegalStateException("Error serializando payload de evento de logística: "
+                    + e.getMessage(), e);
+        }
     }
 }

@@ -11,7 +11,7 @@ import ar.edu.utn.frba.ddsi.logisticas.models.entities.parada.Parada;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.EstadoRuta;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCamiones;
-import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorPublicacionEventos;
+import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorEntregas;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRutas;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioCamiones;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioChoferes;
@@ -35,7 +35,7 @@ public class RutaService {
   private final RepositorioChoferes repoChoferes;
   private final GestorCamiones gestorCamiones;
   private final RepositorioCamiones repoCamiones;
-  private final GestorPublicacionEventos gestorPublicacionEventos;
+  private final GestorEntregas gestorEntregas;
   private final GestorRutas gestorRutas;
   private final ConfiguracionService configuracion;
 
@@ -52,14 +52,14 @@ public class RutaService {
                      RepositorioChoferes repoChoferes,
                      GestorCamiones gestorCamiones,
                      RepositorioCamiones repoCamiones,
-                     GestorPublicacionEventos gestorPublicacionEventos,
+                     GestorEntregas gestorEntregas,
                      GestorRutas gestorRutas,
                      ConfiguracionService configuracion) {
     this.repoRutas = repoRutas;
     this.repoChoferes = repoChoferes;
     this.gestorCamiones = gestorCamiones;
     this.repoCamiones = repoCamiones;
-    this.gestorPublicacionEventos = gestorPublicacionEventos;
+    this.gestorEntregas = gestorEntregas;
     this.gestorRutas = gestorRutas;
     this.configuracion = configuracion;
   }
@@ -130,7 +130,7 @@ public class RutaService {
     Ruta rutaActual = rutaDelChoferPorEstado(idChofer, EstadoRuta.PROGRAMADA);
     rutaActual = gestorRutas.obtenerRutaActualizada(rutaActual.getIdRuta());
 
-    Ruta rutaConEvento = gestorPublicacionEventos.publicarInicioRuta(rutaActual);
+    Ruta rutaConEvento = gestorRutas.prepararInicioDeRuta(rutaActual);
     repoRutas.save(rutaConEvento);
 
     gestorRutas.guardarItemsDeRuta(rutaConEvento);
@@ -178,7 +178,7 @@ public class RutaService {
         if (item.getEstado() == EstadoEntrega.ENTREGADA) {
           gestorRutas.eliminarItemSiExiste(item.getIdDonacion());
         } else if (item.getEstado() != EstadoEntrega.PENDIENTE) {
-          gestorPublicacionEventos.publicarReingresoDeposito(item);
+          gestorEntregas.reingresarADeposito(item);
         }
       }
     }

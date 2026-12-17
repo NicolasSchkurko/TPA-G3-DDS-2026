@@ -8,8 +8,9 @@ import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Pais;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Provincia;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.entidad.Entidad;
+import ar.edu.utn.frba.ddsi.logisticas.messaging.PublicadorEventosLogistica;
 import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCatalogoUbicaciones;
-import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRegistroEntregas;
+import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorEntregas;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,7 @@ class UnidadDeMedidaTest {
     @Mock private RepositorioProvincias repoProvincias;
     @Mock private RepositorioPaises repoPaises;
     @Mock private RepositorioUnidadesDeMedida repoUnidades;
+    @Mock private PublicadorEventosLogistica publicadorEventos;
 
     @Test
     @DisplayName("UnidadDeMedida no debe tener campo anotado con @Version para evitar bloqueos optimistas en instancias estáticas")
@@ -78,7 +80,8 @@ class UnidadDeMedidaTest {
     void elRegistroNoPersisteUnidadEstaticaEnCadaDonacion() {
         GestorCatalogoUbicaciones catalogo = new GestorCatalogoUbicaciones(
                 repoEntidades, repoDirecciones, repoCiudades, repoProvincias, repoPaises);
-        GestorRegistroEntregas gestor = new GestorRegistroEntregas(repoItemEntrega, catalogo);
+        GestorEntregas gestor = new GestorEntregas(repoItemEntrega, catalogo, publicadorEventos,
+                new com.fasterxml.jackson.databind.ObjectMapper());
 
         UUID idDonacion = UUID.randomUUID();
         UUID idEntidad = UUID.randomUUID();

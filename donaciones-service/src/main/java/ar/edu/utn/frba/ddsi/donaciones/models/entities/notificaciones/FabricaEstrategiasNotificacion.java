@@ -4,65 +4,56 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.Dato
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.EstrategiaNotificacion;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
-/** Provee la estrategia de notificación correspondiente a un tipo de evento. Actúa como punto central de
- * acceso a las estrategias registradas */
-
+/** Provee la estrategia de notificación correspondiente a un tipo de datos. Actúa como punto
+ * central de acceso a las estrategias registradas, keyeadas por la clase del registro de datos
+ * (un evento, un tipo de datos). */
 @Component
 public class FabricaEstrategiasNotificacion {
 
-    private final Map<TipoEventoNotificacion, EstrategiaNotificacion<?>> estrategias;
+    private final Map<Class<?>, EstrategiaNotificacion<?>> estrategias;
 
     public FabricaEstrategiasNotificacion(
             List<EstrategiaNotificacion<?>> estrategiasRegistradas) {
 
-        this.estrategias = estrategiasRegistradas.stream()
-                .collect(Collectors.toMap(
-                        EstrategiaNotificacion::getTipoEvento,
-                        Function.identity()
-                ));
-
-        // Fail-fast: si a una estrategia le falta el @Component (como pasaba con
-        // NotificacionEntregaFallida), mejor romper al arrancar que la primera vez que se
-        // dispare el evento en producción.
-        for (TipoEventoNotificacion tipo : TipoEventoNotificacion.values()) {
-            if (!this.estrategias.containsKey(tipo)) {
-                throw new IllegalStateException(
-                        "No hay una EstrategiaNotificacion registrada como bean para " + tipo);
+        Map<Class<?>, EstrategiaNotificacion<?>> porTipo = new HashMap<>();
+        for (EstrategiaNotificacion<?> estrategia : estrategiasRegistradas) {
+            EstrategiaNotificacion<?> anterior = porTipo.put(estrategia.getTipoDatos(), estrategia);
+            if (anterior != null) {
+                throw new IllegalStateException("Hay más de una EstrategiaNotificacion registrada para "
+                        + estrategia.getTipoDatos().getSimpleName());
             }
         }
+
+        // Fail-fast: si a un evento le falta su estrategia (o su @Component), mejor romper al
+        // arrancar que la primera vez que se dispare en producción.
+        for (Class<?> tipoDatos : DatosNotificacion.class.getPermittedSubclasses()) {
+            if (!porTipo.containsKey(tipoDatos)) {
+                throw new IllegalStateException("No hay una EstrategiaNotificacion registrada como bean para "
+                        + tipoDatos.getSimpleName());
+            }
+        }
+        this.estrategias = Map.copyOf(porTipo);
     }
 
-    public EstrategiaNotificacion<?> obtenerEstrategia(TipoEventoNotificacion evento) {
-        return estrategias.get(evento);
-    }
-
-    public void ejecutar(
-            TipoEventoNotificacion evento,
-            Object datos) {
-
-        EstrategiaNotificacion<?> estrategia = estrategias.get(evento);
-
+    public void ejecutar(DatosNotificacion datos) {
+        if (datos == null) {
+            throw new IllegalArgumentException("Los datos de la notificación no pueden ser nulos");
+        }
+        EstrategiaNotificacion<?> estrategia = estrategias.get(datos.getClass());
         if (estrategia == null) {
             throw new IllegalArgumentException(
-                    "No existe una estrategia para " + evento);
+                    "No existe una estrategia para " + datos.getClass().getSimpleName());
         }
-
         ejecutarConEstrategia(estrategia, datos);
     }
 
-    private <T extends DatosNotificacion> void ejecutarConEstrategia(EstrategiaNotificacion<T> estrategia, Object datos) {
-        Class<T> tipoDatos = estrategia.getTipoDatos();
-        if (datos == null || !tipoDatos.isInstance(datos)) {
-            throw new IllegalArgumentException(
-                    "La estrategia para " + estrategia.getTipoEvento() + " espera "
-                            + tipoDatos.getSimpleName() + " y recibió "
-                            + (datos == null ? "null" : datos.getClass().getSimpleName()));
-        }
-        estrategia.ejecutar(tipoDatos.cast(datos));
+    @SuppressWarnings("unchecked")
+    private void ejecutarConEstrategia(EstrategiaNotificacion<?> estrategia, DatosNotificacion datos) {
+        // La estrategia está keyeada por getTipoDatos(), que coincide con datos.getClass().
+        ((EstrategiaNotificacion<DatosNotificacion>) estrategia).ejecutar(datos);
     }
 }

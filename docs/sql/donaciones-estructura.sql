@@ -368,13 +368,10 @@ CREATE TABLE administrador (
     id                  BINARY(16) NOT NULL,
     keycloak_sub        VARCHAR(36),
     humano_id           BINARY(16),
-    medio_de_contacto_id BINARY(16),
     nombreamostrar      VARCHAR(255),
     PRIMARY KEY (id),
     UNIQUE KEY uk_admin_keycloak_sub (keycloak_sub),
-    UNIQUE KEY uk_admin_medio (medio_de_contacto_id),
-    CONSTRAINT fk_admin_humana FOREIGN KEY (humano_id) REFERENCES humana (id),
-    CONSTRAINT fk_admin_medio FOREIGN KEY (medio_de_contacto_id) REFERENCES medio_de_contacto (id)
+    CONSTRAINT fk_admin_humana FOREIGN KEY (humano_id) REFERENCES humana (id)
 );
 
 -- ----------------------------------------------------------------------------

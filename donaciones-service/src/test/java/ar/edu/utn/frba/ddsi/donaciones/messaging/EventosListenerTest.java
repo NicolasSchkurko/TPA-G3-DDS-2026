@@ -2,9 +2,9 @@ package ar.edu.utn.frba.ddsi.donaciones.messaging;
 
 import ar.edu.utn.frba.ddsi.donaciones.dto.logistica.EventoLogisticaDTO;
 import ar.edu.utn.frba.ddsi.donaciones.exceptions.EventoYaProcesadoException;
-import ar.edu.utn.frba.ddsi.donaciones.models.gestores.GestorEventosLogistica;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeAdministradores;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeEventosProcesados;
+import ar.edu.utn.frba.ddsi.donaciones.services.EventosLogisticaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,15 +22,15 @@ public class EventosListenerTest {
 
   private RepositorioDeAdministradores repoAdministradores;
   private RepositorioDeEventosProcesados repoEventosProcesados;
-  private GestorEventosLogistica gestorLogistica;
+  private EventosLogisticaService eventosLogisticaService;
   private EventosListener listener;
 
   @BeforeEach
   void setUp() {
     repoAdministradores = mock(RepositorioDeAdministradores.class);
     repoEventosProcesados = mock(RepositorioDeEventosProcesados.class);
-    gestorLogistica = mock(GestorEventosLogistica.class);
-    listener = new EventosListener(repoAdministradores, repoEventosProcesados, gestorLogistica);
+    eventosLogisticaService = mock(EventosLogisticaService.class);
+    listener = new EventosListener(repoAdministradores, repoEventosProcesados, eventosLogisticaService);
   }
 
   private static EventoLogisticaDTO evento(long id) {
@@ -75,7 +75,7 @@ public class EventosListenerTest {
 
     verify(repoEventosProcesados, never()).existe(anyLong());
     verify(repoAdministradores, never()).obtenerTodos();
-    verify(gestorLogistica, never()).procesarEvento(any(), any());
+    verify(eventosLogisticaService, never()).procesarEvento(any(), any());
   }
 
   @Test
@@ -87,7 +87,7 @@ public class EventosListenerTest {
     listener.recibirEvento(evento(id), null);
 
     verify(repoAdministradores, never()).obtenerTodos();
-    verify(gestorLogistica, never()).procesarEvento(any(), any());
+    verify(eventosLogisticaService, never()).procesarEvento(any(), any());
   }
 
   @Test
@@ -102,13 +102,13 @@ public class EventosListenerTest {
     DataIntegrityViolationException falloDePersistencia =
         new DataIntegrityViolationException("Constraint violation al guardar la donación");
     doThrow(falloDePersistencia)
-        .when(gestorLogistica).procesarEvento(any(EventoLogisticaDTO.class), any());
+        .when(eventosLogisticaService).procesarEvento(any(EventoLogisticaDTO.class), any());
 
     DataIntegrityViolationException propagada = assertThrows(
         DataIntegrityViolationException.class, () -> listener.recibirEvento(evento(id), null));
 
     assertSame(falloDePersistencia, propagada);
-    verify(gestorLogistica, times(1)).procesarEvento(
+    verify(eventosLogisticaService, times(1)).procesarEvento(
         argThat(e -> e != null && e.getId() == id), any());
   }
 
@@ -121,7 +121,7 @@ public class EventosListenerTest {
 
     listener.recibirEvento(evento(id), null);
 
-    verify(gestorLogistica, times(1)).procesarEvento(
+    verify(eventosLogisticaService, times(1)).procesarEvento(
         argThat(e -> e != null && e.getId() == id), any());
   }
 
@@ -136,12 +136,12 @@ public class EventosListenerTest {
     // El gestor reclama la fila al inicio de su transacción; si otra réplica ganó la
     // carrera, la PK duplicada se traduce a EventoYaProcesadoException.
     doThrow(new EventoYaProcesadoException(id, new DataIntegrityViolationException("Duplicate entry")))
-        .when(gestorLogistica).procesarEvento(any(EventoLogisticaDTO.class), any());
+        .when(eventosLogisticaService).procesarEvento(any(EventoLogisticaDTO.class), any());
 
     // No se debe propagar ninguna excepción: la carrera se resuelve confirmando el mensaje.
     assertDoesNotThrow(() -> listener.recibirEvento(evento(id), null));
 
-    verify(gestorLogistica, times(1)).procesarEvento(
+    verify(eventosLogisticaService, times(1)).procesarEvento(
         argThat(e -> e != null && e.getId() == id), any());
     verify(repoEventosProcesados, times(1)).existe(id);
   }

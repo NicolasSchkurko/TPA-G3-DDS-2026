@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaciones.dto.admin;
 import ar.edu.utn.frba.ddsi.donaciones.dto.notificaciones.MediosContactoDTO;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Mail;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MedioDeContacto;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MediosDeContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.administrador.Administrador;
@@ -39,12 +40,20 @@ public class AdminDTO {
             throw new IllegalArgumentException("Ingresá un correo electrónico válido");
         }
         Humana humano = new Humana(this.nombre, this.apellido, this.edad, this.numeroDeDocumento, gen);
+        MediosDeContacto medios = humano.getMediosDeContacto();
         if (this.email != null && !this.email.isBlank()) {
-            Mail mail = new Mail(this.email);
-            humano.agregarMedioDeContacto(mail);
-            humano.getMediosDeContacto().setMedioDeContactoPredeterminado(mail);
+            medios.agregarMedioDeContacto(new Mail(this.email));
         }
-        Administrador admin = new Administrador(humano, contacto, this.nombreAMostrar);
+        // El contacto elegido es el principal; si coincide con el mail de la cuenta no se duplica.
+        MedioDeContacto contactoPrincipal = medios.getListaMediosDeContacto().stream()
+                .filter(m -> m.equals(contacto))
+                .findFirst()
+                .orElseGet(() -> {
+                    medios.agregarMedioDeContacto(contacto);
+                    return contacto;
+                });
+        medios.setMedioDeContactoPredeterminado(contactoPrincipal);
+        Administrador admin = new Administrador(humano, this.nombreAMostrar);
         if (this.id != null && !this.id.isBlank()) {
             admin.setId(UUID.fromString(this.id.trim()));
         }
@@ -75,9 +84,10 @@ public class AdminDTO {
                 }
             }
         }
-        if (admin.getContacto() != null) {
-            dto.setMedioDeContacto(MediosContactoDTO.from(admin.getContacto()));
-            if (dto.getEmail() == null && admin.getContacto() instanceof Mail mail) {
+        MedioDeContacto contacto = admin.getContacto();
+        if (contacto != null) {
+            dto.setMedioDeContacto(MediosContactoDTO.from(contacto));
+            if (dto.getEmail() == null && contacto instanceof Mail mail) {
                 dto.setEmail(mail.getDireccionMail());
             }
         }

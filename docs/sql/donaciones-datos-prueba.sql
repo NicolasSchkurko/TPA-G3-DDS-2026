@@ -326,9 +326,9 @@ INSERT INTO donacion_historial_estados (donacion_id, registro) VALUES
 -- Administracion
 -- ----------------------------------------------------------------------------
 INSERT INTO administrador
-    (id, keycloak_sub, humano_id, medio_de_contacto_id, nombreamostrar)
+    (id, keycloak_sub, humano_id, nombreamostrar)
 VALUES
-    (UUID_TO_BIN('ad000000-0000-4000-8000-000000000001'), 'admin-sub', @persona_admin, @mail_admin,
+    (UUID_TO_BIN('ad000000-0000-4000-8000-000000000001'), 'admin-sub', @persona_admin,
      'María Admin');
 
 -- ----------------------------------------------------------------------------

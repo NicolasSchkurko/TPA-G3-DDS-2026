@@ -4,20 +4,17 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.Mensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoDeMensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionEntregaFallidaDatos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.EnvioDeNotificaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import org.springframework.stereotype.Component;
 
 @Component
-public class NotificacionEntregaFallida extends EstrategiaNotificacionBase<NotificacionEntregaFallidaDatos> {
+public class NotificacionEntregaFallida implements EstrategiaNotificacion<NotificacionEntregaFallidaDatos> {
+
+    private final EnvioDeNotificaciones envioDeNotificaciones;
+
     public NotificacionEntregaFallida(
             EnvioDeNotificaciones envioDeNotificaciones) {
 
-        super(envioDeNotificaciones);
-    }
-
-    @Override
-    public TipoEventoNotificacion getTipoEvento() {
-        return TipoEventoNotificacion.ENTREGA_NO_RECIBIDA;
+        this.envioDeNotificaciones = envioDeNotificaciones;
     }
 
     @Override
@@ -35,16 +32,16 @@ public class NotificacionEntregaFallida extends EstrategiaNotificacionBase<Notif
         );
 
         envioDeNotificaciones.enviarNotificacionAMediosDeContacto(
-                dto.getContactoDonante(),
+                dto.contactoDonante(),
                 mensaje
         );
 
         envioDeNotificaciones.enviarNotificacionAMediosDeContacto(
-                dto.getContactoEntidad(),
+                dto.contactoEntidad(),
                 mensaje
         );
 
-        dto.getContactosAdmin().forEach(
+        dto.contactosAdmin().forEach(
                 contacto ->
                         envioDeNotificaciones.enviarNotificacionAMedioDeContacto(
                                 contacto,

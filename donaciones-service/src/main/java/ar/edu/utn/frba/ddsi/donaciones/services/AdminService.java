@@ -79,11 +79,11 @@ public class AdminService {
 
         if (existente.getHumano() != null && datosNuevos.getHumano() != null) {
             repositorioPersonas.modificarPersona(existente.getHumano().getId(), datosNuevos.getHumano());
+            existente.getHumano().setMediosDeContacto(datosNuevos.getHumano().getMediosDeContacto());
         } else if (datosNuevos.getHumano() != null) {
             repositorioPersonas.registrarPersona(datosNuevos.getHumano());
             existente.setHumano(datosNuevos.getHumano());
         }
-        existente.setMedioDeContacto(datosNuevos.getContacto());
         existente.setNombreAMostrar(datosNuevos.getNombreAMostrar());
 
         repositorioAdministradores.actualizar(id, existente);

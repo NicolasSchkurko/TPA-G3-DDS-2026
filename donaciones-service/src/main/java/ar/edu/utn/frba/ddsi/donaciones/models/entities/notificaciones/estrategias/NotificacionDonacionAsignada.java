@@ -5,23 +5,19 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.Noti
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.Mensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoDeMensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.EnvioDeNotificaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import org.springframework.stereotype.Component;
 
 import java.time.format.DateTimeFormatter;
 
 @Component
-public class NotificacionDonacionAsignada extends EstrategiaNotificacionBase<NotificacionDonacionAsignadaDatos> {
+public class NotificacionDonacionAsignada implements EstrategiaNotificacion<NotificacionDonacionAsignadaDatos> {
+
+    private final EnvioDeNotificaciones envioDeNotificaciones;
 
     public NotificacionDonacionAsignada(
             EnvioDeNotificaciones envioDeNotificaciones) {
 
-        super(envioDeNotificaciones);
-    }
-
-    @Override
-    public TipoEventoNotificacion getTipoEvento() {
-        return TipoEventoNotificacion.DONACION_ASIGNADA;
+        this.envioDeNotificaciones = envioDeNotificaciones;
     }
 
     @Override
@@ -32,7 +28,7 @@ public class NotificacionDonacionAsignada extends EstrategiaNotificacionBase<Not
     @Override
     public void ejecutar(NotificacionDonacionAsignadaDatos datos) {
 
-        Donacion donacion = datos.getDonacion();
+        Donacion donacion = datos.donacion();
 
         Mensaje mensaje = new Mensaje(
                 "Nueva donación asignada",
@@ -43,7 +39,7 @@ public class NotificacionDonacionAsignada extends EstrategiaNotificacionBase<Not
                                 + "Cantidad de bienes: %d%n"
                                 + "Fecha de entrega: %s",
                         donacion.getEntidad().getPersonaJuridica().getRazonSocial(),
-                        valorOTexto(donacion.getDescripcion(), "sin descripción"),
+                        EstrategiaNotificacion.valorOTexto(donacion.getDescripcion(), "sin descripción"),
                         donacion.sumaCantidadBienes(),
                         donacion.getFechaEntrega() != null
                                 ? donacion.getFechaEntrega().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
@@ -53,12 +49,12 @@ public class NotificacionDonacionAsignada extends EstrategiaNotificacionBase<Not
         );
 
         envioDeNotificaciones.enviarNotificacionAMediosDeContacto(
-                datos.getContactoEntidad(),
+                datos.contactoEntidad(),
                 mensaje
         );
 
         envioDeNotificaciones.enviarNotificacionAMediosDeContacto(
-                datos.getContactoDonante(),
+                datos.contactoDonante(),
                 mensaje
         );
     }

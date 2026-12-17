@@ -28,6 +28,7 @@ import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.Repositori
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeNecesidades;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDePersonas;
 import ar.edu.utn.frba.ddsi.donaciones.services.DonanteService;
+import ar.edu.utn.frba.ddsi.donaciones.services.EventosLogisticaService;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -58,7 +59,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /** Contrato del payload que este servicio le manda a incentivos en PATCH /api/perfiles/donacion/{idUsuario}. */
@@ -228,23 +228,25 @@ public class ContratoIncentivosTest {
         RepositorioDeDonaciones repositorioDonaciones = mock(RepositorioDeDonaciones.class);
         when(repositorioDonaciones.obtenerPorId(donacion.getId())).thenReturn(Optional.of(donacion));
 
-        IncentivosClient incentivosClient = mock(IncentivosClient.class);
+        GestorIncentivos gestorIncentivos = mock(GestorIncentivos.class);
+        when(gestorIncentivos.encolarImpacto(eq(donacion.getDonante().getId()), any()))
+                .thenReturn(UUID.randomUUID());
         GestorEventosLogistica gestor = new GestorEventosLogistica(
                 repositorioDonaciones,
                 mock(FabricaEstrategiasNotificacion.class),
-                incentivosClient,
                 mock(RepositorioDeEventosProcesados.class),
                 new com.fasterxml.jackson.databind.ObjectMapper()
         );
+        EventosLogisticaService servicio = new EventosLogisticaService(gestor, gestorIncentivos);
 
         EventoLogisticaDTO entregaConfirmada = new EventoLogisticaDTO();
         entregaConfirmada.setId(1L);
         entregaConfirmada.setTipoEvento("ENTREGA_CONFIRMADA");
         entregaConfirmada.setReferenciaId(donacion.getId().toString());
-        gestor.procesarEvento(entregaConfirmada, List.of());
+        servicio.procesarEvento(entregaConfirmada, List.of());
 
         ArgumentCaptor<IncentivosDonacionDTO> captor = ArgumentCaptor.forClass(IncentivosDonacionDTO.class);
-        verify(incentivosClient, times(1)).notificarImpactoDonacion(eq(donacion.getDonante().getId()), captor.capture());
+        verify(gestorIncentivos, times(1)).encolarImpacto(eq(donacion.getDonante().getId()), captor.capture());
 
         // El JSON que saldría por HTTP tiene que satisfacer el contrato del receptor.
         String json = mapper.writeValueAsString(captor.getValue());
@@ -269,7 +271,6 @@ public class ContratoIncentivosTest {
         RepositorioDeDonaciones repositorioDonaciones = mock(RepositorioDeDonaciones.class);
         when(repositorioDonaciones.obtenerPorId(donacion.getId())).thenReturn(Optional.of(donacion));
 
-        IncentivosClient incentivosClient = mock(IncentivosClient.class);
         GestorIncentivos gestorIncentivos = mock(GestorIncentivos.class);
         UUID outboxId = UUID.randomUUID();
         when(gestorIncentivos.encolarImpacto(eq(donacion.getDonante().getId()), any()))
@@ -277,22 +278,20 @@ public class ContratoIncentivosTest {
         GestorEventosLogistica gestor = new GestorEventosLogistica(
                 repositorioDonaciones,
                 mock(FabricaEstrategiasNotificacion.class),
-                incentivosClient,
                 mock(RepositorioDeEventosProcesados.class),
-                new ObjectMapper(),
-                gestorIncentivos
+                new ObjectMapper()
         );
+        EventosLogisticaService servicio = new EventosLogisticaService(gestor, gestorIncentivos);
 
         EventoLogisticaDTO entregaConfirmada = new EventoLogisticaDTO();
         entregaConfirmada.setId(2L);
         entregaConfirmada.setTipoEvento("ENTREGA_CONFIRMADA");
         entregaConfirmada.setReferenciaId(donacion.getId().toString());
-        gestor.procesarEvento(entregaConfirmada, List.of());
+        servicio.procesarEvento(entregaConfirmada, List.of());
 
         verify(gestorIncentivos).encolarImpacto(eq(donacion.getDonante().getId()),
                 any(IncentivosDonacionDTO.class));
         verify(gestorIncentivos).intentarAhora(outboxId);
-        verifyNoInteractions(incentivosClient);
     }
 
     @Test

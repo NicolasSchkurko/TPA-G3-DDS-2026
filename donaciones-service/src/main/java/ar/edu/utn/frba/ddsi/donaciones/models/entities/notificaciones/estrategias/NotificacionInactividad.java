@@ -3,34 +3,30 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategi
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.Mensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoDeMensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donador.Donante;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionDonanteDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionInactividadDatos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.EnvioDeNotificaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import org.springframework.stereotype.Component;
 
 @Component
-public class NotificacionInactividad extends EstrategiaNotificacionBase<NotificacionDonanteDatos> {
+public class NotificacionInactividad implements EstrategiaNotificacion<NotificacionInactividadDatos> {
+
+    private final EnvioDeNotificaciones envioDeNotificaciones;
 
     public NotificacionInactividad(
             EnvioDeNotificaciones envioDeNotificaciones) {
 
-        super(envioDeNotificaciones);
+        this.envioDeNotificaciones = envioDeNotificaciones;
     }
 
     @Override
-    public TipoEventoNotificacion getTipoEvento() {
-        return TipoEventoNotificacion.INACTIVIDAD_PERSONA_DONANTE;
+    public Class<NotificacionInactividadDatos> getTipoDatos() {
+        return NotificacionInactividadDatos.class;
     }
 
     @Override
-    public Class<NotificacionDonanteDatos> getTipoDatos() {
-        return NotificacionDonanteDatos.class;
-    }
+    public void ejecutar(NotificacionInactividadDatos datos) {
 
-    @Override
-    public void ejecutar(NotificacionDonanteDatos datos) {
-
-        Donante persona = datos.getDonante();
+        Donante persona = datos.donante();
 
         Mensaje mensaje = new Mensaje(
                 "Inactividad del perfil",
@@ -42,7 +38,7 @@ public class NotificacionInactividad extends EstrategiaNotificacionBase<Notifica
         );
 
         envioDeNotificaciones.enviarNotificacionAMedioPredeterminado(
-                datos.getContactoDonante(),
+                datos.contactoDonante(),
                 mensaje
         );
     }

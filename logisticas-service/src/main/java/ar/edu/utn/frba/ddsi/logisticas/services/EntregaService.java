@@ -7,15 +7,21 @@ import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logisticas.exceptions.RecursoNoEncontradoException;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.ItemEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCicloEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRegistroEntregas;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.EstadoRuta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorEntregas;
+import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRutas;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,19 +30,24 @@ import java.util.UUID;
 @Service
 public class EntregaService {
 
+    private static final Logger log = LoggerFactory.getLogger(EntregaService.class);
+
     private final RepositorioItemEntrega repoItemEntrega;
-    private final GestorRegistroEntregas gestorRegistroEntregas;
-    private final GestorCicloEntrega gestorCicloEntrega;
+    private final RepositorioRutas repoRutas;
+    private final GestorEntregas gestorEntregas;
+    private final GestorRutas gestorRutas;
     private final MeterRegistry metricas;
     private final Counter entregasAsignadas;
 
     public EntregaService(RepositorioItemEntrega repoItemEntrega,
-                          GestorRegistroEntregas gestorRegistroEntregas,
-                          GestorCicloEntrega gestorCicloEntrega,
+                          RepositorioRutas repoRutas,
+                          GestorEntregas gestorEntregas,
+                          GestorRutas gestorRutas,
                           MeterRegistry metricas) {
         this.repoItemEntrega = repoItemEntrega;
-        this.gestorRegistroEntregas = gestorRegistroEntregas;
-        this.gestorCicloEntrega = gestorCicloEntrega;
+        this.repoRutas = repoRutas;
+        this.gestorEntregas = gestorEntregas;
+        this.gestorRutas = gestorRutas;
         this.metricas = metricas;
         this.entregasAsignadas = Counter.builder("tpa.entregas.asignadas")
                 .description("Donaciones registradas para entrega")
@@ -63,10 +74,11 @@ public class EntregaService {
     }
 
     public void procesarPeticion(EntregaDTO request) {
-        gestorRegistroEntregas.registrar(request);
+        gestorEntregas.registrar(request);
         entregasAsignadas.increment();
     }
 
+    @Transactional
     public void actualizarEstado(UUID idDonacion, ActualizacionEntregaDTO request) {
         if (request == null || request.getEstado() == null) {
             throw new IllegalArgumentException("El estado no puede ser nulo");
@@ -74,16 +86,52 @@ public class EntregaService {
 
         String estado = request.getEstado().toUpperCase();
         switch (estado) {
-            case "EN_CAMINO" -> gestorCicloEntrega.iniciarEntrega(idDonacion);
-            case "RECIBIDA" -> gestorCicloEntrega.confirmarRecepcion(idDonacion, request.getFotoUrl());
-            case "ENTREGADA" -> gestorCicloEntrega.confirmar(idDonacion, request.getFotoUrl());
-            case "NO_RECIBIDA" -> gestorCicloEntrega.marcarFallida(idDonacion, request.getJustificacion());
-            case "PENDIENTE" -> gestorCicloEntrega.reingresar(idDonacion);
+            case "EN_CAMINO" -> {
+                Ruta ruta = buscarRutaEnCurso(idDonacion);
+                ItemEntrega item = gestorEntregas.iniciarEntrega(idDonacion);
+                gestorRutas.sincronizarItem(ruta, item);
+                log.info("Entrega en camino donacion={} ruta={}", idDonacion, ruta.getIdRuta());
+            }
+            case "RECIBIDA" -> {
+                ItemEntrega item = gestorEntregas.confirmarRecepcion(idDonacion, request.getFotoUrl());
+                sincronizarConRutaEnCurso(idDonacion, item);
+                log.info("Recepción confirmada donacion={}", idDonacion);
+            }
+            case "ENTREGADA" -> {
+                Ruta ruta = buscarRutaEnCurso(idDonacion);
+                ItemEntrega item = gestorEntregas.confirmar(idDonacion, request.getFotoUrl(),
+                        ruta.getCamionAsignado());
+                gestorRutas.sincronizarItem(ruta, item);
+                log.info("Entrega confirmada donacion={} ruta={}", idDonacion, ruta.getIdRuta());
+            }
+            case "NO_RECIBIDA" -> {
+                Ruta ruta = buscarRutaEnCurso(idDonacion);
+                ItemEntrega item = gestorEntregas.marcarFallida(idDonacion, request.getJustificacion(),
+                        ruta.getCamionAsignado());
+                gestorRutas.sincronizarItem(ruta, item);
+                log.info("Entrega fallida donacion={} ruta={} motivo={}", idDonacion, ruta.getIdRuta(),
+                        request.getJustificacion());
+            }
+            case "PENDIENTE" -> {
+                ItemEntrega item = gestorEntregas.reingresar(idDonacion);
+                sincronizarConRutaEnCurso(idDonacion, item);
+            }
             default -> throw new IllegalArgumentException(
                     "Estado no válido. Use EN_CAMINO, RECIBIDA, ENTREGADA, NO_RECIBIDA o PENDIENTE.");
         }
         // El tag queda acotado a los estados válidos: los demás ya lanzaron arriba.
         metricas.counter("tpa.entregas.estado", "estado", estado).increment();
+    }
+
+    private Ruta buscarRutaEnCurso(UUID idDonacion) {
+        return repoRutas.findFirstByParadasItemsIdDonacionAndEstado(idDonacion, EstadoRuta.EN_CURSO)
+                .orElseThrow(() -> new IllegalStateException(
+                        "La donación " + idDonacion + " no pertenece a una ruta en curso."));
+    }
+
+    private void sincronizarConRutaEnCurso(UUID idDonacion, ItemEntrega item) {
+        repoRutas.findFirstByParadasItemsIdDonacionAndEstado(idDonacion, EstadoRuta.EN_CURSO)
+                .ifPresent(ruta -> gestorRutas.sincronizarItem(ruta, item));
     }
 
     public BienesDTO obtenerEntregasNoRecibidas() {

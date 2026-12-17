@@ -5,6 +5,7 @@ import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.BienDTO;
 import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.DireccionDTO;
 import ar.edu.utn.frba.ddsi.logisticas.dto.entrega.EntregaDTO;
 import ar.edu.utn.frba.ddsi.logisticas.exceptions.RecursoNoEncontradoException;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.camion.Camion;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Ciudad;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.direccion.Provincia;
@@ -12,9 +13,12 @@ import ar.edu.utn.frba.ddsi.logisticas.models.entities.entidad.Entidad;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.EstadoEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.ItemEntrega;
 import ar.edu.utn.frba.ddsi.logisticas.models.entities.itementrega.UnidadDeMedida;
-import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorCicloEntrega;
-import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRegistroEntregas;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.EstadoRuta;
+import ar.edu.utn.frba.ddsi.logisticas.models.entities.ruta.Ruta;
+import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorEntregas;
+import ar.edu.utn.frba.ddsi.logisticas.models.gestores.GestorRutas;
 import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioItemEntrega;
+import ar.edu.utn.frba.ddsi.logisticas.models.repositories.RepositorioRutas;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.DisplayName;
@@ -53,8 +57,9 @@ class EntregaServiceTest {
             UUID.fromString("11111111-1111-1111-1111-111111111111");
 
     @Mock private RepositorioItemEntrega repoItemEntrega;
-    @Mock private GestorRegistroEntregas gestorRegistroEntregas;
-    @Mock private GestorCicloEntrega gestorCicloEntrega;
+    @Mock private RepositorioRutas repoRutas;
+    @Mock private GestorEntregas gestorEntregas;
+    @Mock private GestorRutas gestorRutas;
     // Registry real y no mock: EntregaService arma los Counter en el constructor.
     @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
 
@@ -67,56 +72,131 @@ class EntregaServiceTest {
     class ActualizarEstado {
 
         @Mock private RepositorioItemEntrega repoItemEntrega;
-        @Mock private GestorRegistroEntregas gestorRegistroEntregas;
-        @Mock private GestorCicloEntrega gestorCicloEntrega;
+        @Mock private RepositorioRutas repoRutas;
+        @Mock private GestorEntregas gestorEntregas;
+        @Mock private GestorRutas gestorRutas;
         @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
 
         @InjectMocks private EntregaService servicio;
 
-        @Test
-        @DisplayName("EN_CAMINO delega el inicio de la entrega en el gestor de ciclo")
-        void enCaminoDelegaEnElGestor() {
-            ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
-            dto.setEstado("EN_CAMINO");
+        private Ruta rutaEnCurso() {
+            Ruta ruta = new Ruta(new Camion("AB123CD", 10.0, 3.0, 1000.0, true));
+            ruta.setEstado(EstadoRuta.EN_CURSO);
+            when(repoRutas.findFirstByParadasItemsIdDonacionAndEstado(ID_DONACION, EstadoRuta.EN_CURSO))
+                    .thenReturn(Optional.of(ruta));
+            return ruta;
+        }
 
-            servicio.actualizarEstado(ID_DONACION, dto);
-
-            verify(gestorCicloEntrega).iniciarEntrega(ID_DONACION);
+        private ItemEntrega item() {
+            return new ItemEntrega(ID_DONACION, 1, UnidadDeMedida.UNIDADES, null);
         }
 
         @Test
-        @DisplayName("ENTREGADA delega en el gestor de ciclo")
+        @DisplayName("EN_CAMINO delega en el gestor y sincroniza la ruta en curso")
+        void enCaminoDelegaYSincronizaLaRuta() {
+            ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
+            dto.setEstado("EN_CAMINO");
+            Ruta ruta = rutaEnCurso();
+            ItemEntrega item = item();
+            when(gestorEntregas.iniciarEntrega(ID_DONACION)).thenReturn(item);
+
+            servicio.actualizarEstado(ID_DONACION, dto);
+
+            verify(gestorEntregas).iniciarEntrega(ID_DONACION);
+            verify(gestorRutas).sincronizarItem(ruta, item);
+        }
+
+        @Test
+        @DisplayName("EN_CAMINO sin ruta en curso se rechaza antes de tocar el gestor")
+        void enCaminoRequiereRutaEnCurso() {
+            ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
+            dto.setEstado("EN_CAMINO");
+
+            assertThatThrownBy(() -> servicio.actualizarEstado(ID_DONACION, dto))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("no pertenece a una ruta en curso");
+
+            verify(gestorEntregas, never()).iniciarEntrega(any());
+            verify(gestorRutas, never()).sincronizarItem(any(), any());
+        }
+
+        @Test
+        @DisplayName("RECIBIDA delega en el gestor y sincroniza si hay ruta en curso")
+        void recibidaDelegaYSincroniza() {
+            ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
+            dto.setEstado("RECIBIDA");
+            dto.setFotoUrl("http://foto.jpg");
+            Ruta ruta = rutaEnCurso();
+            ItemEntrega item = item();
+            when(gestorEntregas.confirmarRecepcion(ID_DONACION, "http://foto.jpg")).thenReturn(item);
+
+            servicio.actualizarEstado(ID_DONACION, dto);
+
+            verify(gestorEntregas).confirmarRecepcion(ID_DONACION, "http://foto.jpg");
+            verify(gestorRutas).sincronizarItem(ruta, item);
+        }
+
+        @Test
+        @DisplayName("ENTREGADA delega en el gestor con el camión y sincroniza la ruta")
         void entregadaDelegaEnElGestor() {
             ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
             dto.setEstado("ENTREGADA");
             dto.setFotoUrl("http://foto.jpg");
+            Ruta ruta = rutaEnCurso();
+            ItemEntrega item = item();
+            when(gestorEntregas.confirmar(ID_DONACION, "http://foto.jpg", ruta.getCamionAsignado()))
+                    .thenReturn(item);
 
             servicio.actualizarEstado(ID_DONACION, dto);
 
-            verify(gestorCicloEntrega).confirmar(ID_DONACION, "http://foto.jpg");
+            verify(gestorEntregas).confirmar(ID_DONACION, "http://foto.jpg", ruta.getCamionAsignado());
+            verify(gestorRutas).sincronizarItem(ruta, item);
         }
 
         @Test
-        @DisplayName("NO_RECIBIDA delega en el gestor de ciclo")
+        @DisplayName("NO_RECIBIDA delega en el gestor con el camión y sincroniza la ruta")
         void noRecibidaDelegaEnElGestor() {
             ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
             dto.setEstado("NO_RECIBIDA");
             dto.setJustificacion("faltante");
+            Ruta ruta = rutaEnCurso();
+            ItemEntrega item = item();
+            when(gestorEntregas.marcarFallida(ID_DONACION, "faltante", ruta.getCamionAsignado()))
+                    .thenReturn(item);
 
             servicio.actualizarEstado(ID_DONACION, dto);
 
-            verify(gestorCicloEntrega).marcarFallida(ID_DONACION, "faltante");
+            verify(gestorEntregas).marcarFallida(ID_DONACION, "faltante", ruta.getCamionAsignado());
+            verify(gestorRutas).sincronizarItem(ruta, item);
         }
 
         @Test
-        @DisplayName("PENDIENTE delega en el gestor de ciclo")
+        @DisplayName("PENDIENTE delega en el gestor y sincroniza si hay ruta en curso")
         void pendienteDelegaEnElGestor() {
             ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
             dto.setEstado("PENDIENTE");
+            Ruta ruta = rutaEnCurso();
+            ItemEntrega item = item();
+            when(gestorEntregas.reingresar(ID_DONACION)).thenReturn(item);
 
             servicio.actualizarEstado(ID_DONACION, dto);
 
-            verify(gestorCicloEntrega).reingresar(ID_DONACION);
+            verify(gestorEntregas).reingresar(ID_DONACION);
+            verify(gestorRutas).sincronizarItem(ruta, item);
+        }
+
+        @Test
+        @DisplayName("PENDIENTE sin ruta en curso igual reingresa el ítem")
+        void pendienteSinRutaIgualReingresa() {
+            ActualizacionEntregaDTO dto = new ActualizacionEntregaDTO();
+            dto.setEstado("PENDIENTE");
+            ItemEntrega item = item();
+            when(gestorEntregas.reingresar(ID_DONACION)).thenReturn(item);
+
+            servicio.actualizarEstado(ID_DONACION, dto);
+
+            verify(gestorEntregas).reingresar(ID_DONACION);
+            verify(gestorRutas, never()).sincronizarItem(any(), any());
         }
 
         @Test
@@ -129,9 +209,9 @@ class EntregaServiceTest {
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("Estado no válido");
 
-            verify(gestorCicloEntrega, never()).confirmar(any(), any());
-            verify(gestorCicloEntrega, never()).marcarFallida(any(), any());
-            verify(gestorCicloEntrega, never()).reingresar(any());
+            verify(gestorEntregas, never()).confirmar(any(), any(), any());
+            verify(gestorEntregas, never()).marcarFallida(any(), any(), any());
+            verify(gestorEntregas, never()).reingresar(any());
         }
 
         @Test
@@ -151,8 +231,9 @@ class EntregaServiceTest {
     class ContadoresDeNegocio {
 
         @Mock private RepositorioItemEntrega repoItemEntrega;
-        @Mock private GestorRegistroEntregas gestorRegistroEntregas;
-        @Mock private GestorCicloEntrega gestorCicloEntrega;
+        @Mock private RepositorioRutas repoRutas;
+        @Mock private GestorEntregas gestorEntregas;
+        @Mock private GestorRutas gestorRutas;
         @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
 
         @InjectMocks private EntregaService servicio;
@@ -177,6 +258,10 @@ class EntregaServiceTest {
         @Test
         @DisplayName("actualizarEstado etiqueta el contador con el estado, normalizado a mayúsculas")
         void actualizarEstadoEtiquetaConElEstado() {
+            Ruta ruta = new Ruta(new Camion("AB123CD", 10.0, 3.0, 1000.0, true));
+            ruta.setEstado(EstadoRuta.EN_CURSO);
+            when(repoRutas.findFirstByParadasItemsIdDonacionAndEstado(ID_DONACION, EstadoRuta.EN_CURSO))
+                    .thenReturn(Optional.of(ruta));
             ActualizacionEntregaDTO entregada = new ActualizacionEntregaDTO();
             entregada.setEstado("entregada");
             ActualizacionEntregaDTO noRecibida = new ActualizacionEntregaDTO();
@@ -212,8 +297,9 @@ class EntregaServiceTest {
     class FindAllDatosParciales {
 
         @Mock private RepositorioItemEntrega repoItemEntrega;
-        @Mock private GestorRegistroEntregas gestorRegistroEntregas;
-        @Mock private GestorCicloEntrega gestorCicloEntrega;
+        @Mock private RepositorioRutas repoRutas;
+        @Mock private GestorEntregas gestorEntregas;
+        @Mock private GestorRutas gestorRutas;
         @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
 
         @InjectMocks private EntregaService servicio;
@@ -320,8 +406,9 @@ class EntregaServiceTest {
     class FindByIdDevuelveDto {
 
         @Mock private RepositorioItemEntrega repoItemEntrega;
-        @Mock private GestorRegistroEntregas gestorRegistroEntregas;
-        @Mock private GestorCicloEntrega gestorCicloEntrega;
+        @Mock private RepositorioRutas repoRutas;
+        @Mock private GestorEntregas gestorEntregas;
+        @Mock private GestorRutas gestorRutas;
         @Spy private MeterRegistry metricas = new SimpleMeterRegistry();
 
         @InjectMocks private EntregaService servicio;
@@ -383,7 +470,7 @@ class EntregaServiceTest {
 
         servicio.procesarPeticion(dto);
 
-        verify(gestorRegistroEntregas).registrar(dto);
+        verify(gestorEntregas).registrar(dto);
     }
 
     @Test

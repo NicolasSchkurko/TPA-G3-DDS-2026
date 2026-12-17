@@ -5,21 +5,17 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.Noti
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.Mensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoDeMensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.EnvioDeNotificaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import org.springframework.stereotype.Component;
 
 @Component
-public class NotificacionEntregaCompletada extends EstrategiaNotificacionBase<NotificacionEntregaDatos> {
+public class NotificacionEntregaCompletada implements EstrategiaNotificacion<NotificacionEntregaDatos> {
+
+    private final EnvioDeNotificaciones envioDeNotificaciones;
 
     public NotificacionEntregaCompletada(
             EnvioDeNotificaciones envioDeNotificaciones) {
 
-        super(envioDeNotificaciones);
-    }
-
-    @Override
-    public TipoEventoNotificacion getTipoEvento() {
-        return TipoEventoNotificacion.COMPROBANTE_ENTREGA;
+        this.envioDeNotificaciones = envioDeNotificaciones;
     }
 
     @Override
@@ -33,17 +29,17 @@ public class NotificacionEntregaCompletada extends EstrategiaNotificacionBase<No
         Mensaje mensaje = new Mensaje(
                 "Donación Entregada Exitosamente",
                 "Comprobante de Entrega: "
-                        + datosEntregaTexto(evento.getDatosEntrega()),
+                        + datosEntregaTexto(evento.datosEntrega()),
                 TipoDeMensaje.CAMBIO_ESTADO
         );
 
         envioDeNotificaciones.enviarNotificacionAMediosDeContacto(
-                evento.getContactoDonante(),
+                evento.contactoDonante(),
                 mensaje
         );
 
         envioDeNotificaciones.enviarNotificacionAMediosDeContacto(
-                evento.getContactoEntidad(),
+                evento.contactoEntidad(),
                 mensaje
         );
 
@@ -54,10 +50,10 @@ public class NotificacionEntregaCompletada extends EstrategiaNotificacionBase<No
 
         return String.format(
                 "Fecha entrega: %s. Hora entrega: %s. Patente camión: %s. Conductor a cargo: %s.",
-                valorOTexto(datos.getFechaEntrega(), "sin dato"),
-                valorOTexto(datos.getHoraEntrega(), "sin dato"),
-                valorOTexto(datos.getPatenteCamion(), "sin dato"),
-                valorOTexto(datos.getNombreChofer(), "sin dato")
+                EstrategiaNotificacion.valorOTexto(datos.getFechaEntrega(), "sin dato"),
+                EstrategiaNotificacion.valorOTexto(datos.getHoraEntrega(), "sin dato"),
+                EstrategiaNotificacion.valorOTexto(datos.getPatenteCamion(), "sin dato"),
+                EstrategiaNotificacion.valorOTexto(datos.getNombreChofer(), "sin dato")
         );
     }
 

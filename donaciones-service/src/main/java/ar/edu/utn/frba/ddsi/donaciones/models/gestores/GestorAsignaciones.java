@@ -8,9 +8,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.necesidades.Necesidad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.ContactosDeDonacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionDonacionAsignadaDatos;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.MediosDeContacto;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeResultadosMatchmaking;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeNecesidades;
@@ -146,22 +145,16 @@ public class GestorAsignaciones {
                     "No se puede marcar la donación " + donacion.getId() + " como ASIGNADO: no tiene subcategoría.");
         }
 
-        // A incentivos se le reporta recién al ENTREGAR (GestorEventosLogistica), no al asignar:
+        // A incentivos se le reporta recién al ENTREGAR (EventosLogisticaService), no al asignar:
         // sus reglas de misión cuentan donaciones "ENTREGADA", y una asignación todavía no lo es.
-        fabricaEstrategiasNotificacion.ejecutar(
-                TipoEventoNotificacion.DONACION_ASIGNADA,
-                datosNotificacionAsignada(donacion));
+        fabricaEstrategiasNotificacion.ejecutar(datosNotificacionAsignada(donacion));
     }
 
     private NotificacionDonacionAsignadaDatos datosNotificacionAsignada(Donacion donacion) {
-        MediosDeContacto contactoDonante = donacion.getDonante() != null && donacion.getDonante().getPersona() != null
-                ? donacion.getDonante().getPersona().getMediosDeContacto()
-                : null;
-        MediosDeContacto contactoEntidad =
-                donacion.getEntidad() != null && donacion.getEntidad().getPersonaJuridica() != null
-                        ? donacion.getEntidad().getPersonaJuridica().getMediosDeContacto()
-                        : null;
-        return new NotificacionDonacionAsignadaDatos(donacion, contactoDonante, contactoEntidad);
+        return new NotificacionDonacionAsignadaDatos(
+                donacion,
+                ContactosDeDonacion.donante(donacion),
+                ContactosDeDonacion.entidad(donacion));
     }
 
     private void asignarEntidad(UUID donacionId, EntidadBeneficiaria entidad) {

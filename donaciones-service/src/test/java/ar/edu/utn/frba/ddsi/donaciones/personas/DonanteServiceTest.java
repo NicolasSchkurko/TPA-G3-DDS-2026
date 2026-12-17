@@ -7,7 +7,8 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecon
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Genero;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionDonanteDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionInactividadDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionRegistroPersonaDatos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Ciudad;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Direccion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.direccion.Pais;
@@ -23,7 +24,6 @@ import org.mockito.InOrder;
 import java.lang.reflect.Field;
 import java.util.Map;
 import ar.edu.utn.frba.ddsi.donaciones.dto.personadonante.ReporteImportacionDTO;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.client.RestClientException;
@@ -269,7 +269,7 @@ public class DonanteServiceTest {
     inOrder.verify(repositorioPersonas).registrarPersona(any());
     inOrder.verify(repositorioDonantes).guardar(any());
     inOrder.verify(incentivosClient).peticionCrearPerfil(any());
-    inOrder.verify(fabricaEstrategias).ejecutar(eq(TipoEventoNotificacion.REGISTRO_PERSONA), any());
+    inOrder.verify(fabricaEstrategias).ejecutar(any(NotificacionRegistroPersonaDatos.class));
   }
 
   @Test
@@ -286,7 +286,7 @@ public class DonanteServiceTest {
     assertThrows(IllegalArgumentException.class, () -> donanteService.crearPersona(dto));
 
     verify(incentivosClient, never()).peticionCrearPerfil(any());
-    verify(fabricaEstrategias, never()).ejecutar(any(), any());
+    verify(fabricaEstrategias, never()).ejecutar(any());
   }
 
   @Test
@@ -347,8 +347,7 @@ public class DonanteServiceTest {
 
     donanteService.revisarActividades();
 
-    verify(fabricaEstrategias).ejecutar(
-        eq(TipoEventoNotificacion.INACTIVIDAD_PERSONA_DONANTE), datosDe(donante));
+    verify(fabricaEstrategias).ejecutar(datosDe(donante));
     assertEquals(LocalDate.now(), donante.getUltimaNotificacionInactividad());
     verify(repositorioDonantes, never()).obtenerTodos();
   }
@@ -363,20 +362,18 @@ public class DonanteServiceTest {
     when(repositorioDonantes.buscarInactivosParaNotificar(
         any(LocalDate.class), any(Pageable.class))).thenReturn(List.of(primero, segundo));
     doThrow(new RuntimeException("sin medio"))
-        .when(fabricaEstrategias).ejecutar(
-            eq(TipoEventoNotificacion.INACTIVIDAD_PERSONA_DONANTE), datosDe(primero));
+        .when(fabricaEstrategias).ejecutar(datosDe(primero));
 
     donanteService.revisarActividades();
 
     assertNull(primero.getUltimaNotificacionInactividad());
     assertEquals(LocalDate.now(), segundo.getUltimaNotificacionInactividad());
-    verify(fabricaEstrategias).ejecutar(
-        eq(TipoEventoNotificacion.INACTIVIDAD_PERSONA_DONANTE), datosDe(segundo));
+    verify(fabricaEstrategias).ejecutar(datosDe(segundo));
   }
 
-  private NotificacionDonanteDatos datosDe(Donante donante) {
-    return argThat(datos -> datos instanceof NotificacionDonanteDatos datosDonante
-        && datosDonante.getDonante() == donante);
+  private NotificacionInactividadDatos datosDe(Donante donante) {
+    return argThat(datos -> datos instanceof NotificacionInactividadDatos datosDonante
+        && datosDonante.donante() == donante);
   }
 
   @Nested

@@ -9,14 +9,18 @@ import static org.mockito.Mockito.when;
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Donacion;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.donaciones.Estado;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.DatosNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.EstrategiaNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.EnvioDeNotificaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.FabricaEstrategiasNotificacion;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.EstrategiaNotificacion;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.NotificacionDonacionAsignada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.NotificacionEntregaCompletada;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.NotificacionEntregaFallida;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.NotificacionInactividad;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.NotificacionRegistroPersona;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategias.NotificacionViaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeNecesidades;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -81,24 +85,14 @@ class GestorAsignacionesEstadoLogisticoTest {
     }
 
     private FabricaEstrategiasNotificacion fabricaSinEfectos() {
-        List<EstrategiaNotificacion<?>> estrategias = new ArrayList<>();
-        for (TipoEventoNotificacion tipo : TipoEventoNotificacion.values()) {
-            estrategias.add(new EstrategiaNotificacion<DatosNotificacion>() {
-                    @Override
-                    public TipoEventoNotificacion getTipoEvento() {
-                        return tipo;
-                    }
-
-                    @Override
-                    public Class<DatosNotificacion> getTipoDatos() {
-                        return DatosNotificacion.class;
-                    }
-
-                    @Override
-                    public void ejecutar(DatosNotificacion datos) {
-                    }
-                });
-        }
+        EnvioDeNotificaciones envio = mock(EnvioDeNotificaciones.class);
+        List<EstrategiaNotificacion<?>> estrategias = List.of(
+                new NotificacionDonacionAsignada(envio),
+                new NotificacionEntregaCompletada(envio),
+                new NotificacionEntregaFallida(envio),
+                new NotificacionInactividad(envio),
+                new NotificacionRegistroPersona(envio),
+                new NotificacionViaje(envio));
         return new FabricaEstrategiasNotificacion(estrategias);
     }
 }

@@ -2,31 +2,27 @@ package ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.estrategi
 
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.Mensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoDeMensaje;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionDonanteDatos;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.NotificacionRegistroPersonaDatos;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.EnvioDeNotificaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import org.springframework.stereotype.Component;
 
 @Component
-public class NotificacionRegistroPersona extends EstrategiaNotificacionBase<NotificacionDonanteDatos> {
+public class NotificacionRegistroPersona implements EstrategiaNotificacion<NotificacionRegistroPersonaDatos> {
+
+    private final EnvioDeNotificaciones envioDeNotificaciones;
 
     public NotificacionRegistroPersona(
             EnvioDeNotificaciones envioDeNotificaciones) {
-        super(envioDeNotificaciones);
+        this.envioDeNotificaciones = envioDeNotificaciones;
     }
 
     @Override
-    public TipoEventoNotificacion getTipoEvento() {
-        return TipoEventoNotificacion.REGISTRO_PERSONA;
+    public Class<NotificacionRegistroPersonaDatos> getTipoDatos() {
+        return NotificacionRegistroPersonaDatos.class;
     }
 
     @Override
-    public Class<NotificacionDonanteDatos> getTipoDatos() {
-        return NotificacionDonanteDatos.class;
-    }
-
-    @Override
-    public void ejecutar(NotificacionDonanteDatos datos) {
+    public void ejecutar(NotificacionRegistroPersonaDatos datos) {
 
         Mensaje mensaje = new Mensaje(
                 "Nuevo Registro en DonaTrack",
@@ -35,7 +31,7 @@ public class NotificacionRegistroPersona extends EstrategiaNotificacionBase<Noti
         );
 
         envioDeNotificaciones.enviarNotificacionAMedioPredeterminado(
-                datos.getContactoDonante(),
+                datos.contactoDonante(),
                 mensaje
         );
     }

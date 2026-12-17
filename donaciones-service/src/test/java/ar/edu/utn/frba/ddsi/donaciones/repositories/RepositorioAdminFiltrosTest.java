@@ -7,6 +7,9 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.entidadbeneficiaria.Entid
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.Juridica;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.juridica.TipoJuridico;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.personas.humana.Humana;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.administrador.Administrador;
+import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.mediodecontacto.Mail;
+import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeAdministradores;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonaciones;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeDonantes;
 import ar.edu.utn.frba.ddsi.donaciones.models.repositories.interfaces.RepositorioDeEntidadesBeneficiarias;
@@ -50,6 +53,9 @@ class RepositorioAdminFiltrosTest {
     @Autowired
     private RepositorioDeEntidadesBeneficiarias entidades;
 
+    @Autowired
+    private RepositorioDeAdministradores administradores;
+
     @Test
     void buscarAdminFiltraYOrdenaPendientesPrimero() {
         Donante ana = donantes.save(new Donante(null, new Humana("Ana", "Perez", 30, 123, null)));
@@ -89,5 +95,21 @@ class RepositorioAdminFiltrosTest {
 
         var sinNecesidades = entidades.buscarAdmin(null, false, PageRequest.of(0, 10));
         assertThat(sinNecesidades.getTotalElements()).isEqualTo(2);
+    }
+
+    @Test
+    void buscarAdminPorEmailDeContactoUsaLaHumana() {
+        Humana humana = new Humana("Maria", "Admin", 30, 33111222, null);
+        Mail mail = new Mail("admin@donatrack.org");
+        humana.agregarMedioDeContacto(mail);
+        humana.getMediosDeContacto().setMedioDeContactoPredeterminado(mail);
+        Administrador admin = new Administrador(humana, "María Admin");
+        administradores.save(admin);
+
+        assertThat(administradores.buscarPorEmailContacto("ADMIN@donatrack.org"))
+                .isPresent()
+                .get()
+                .extracting(Administrador::getId)
+                .isEqualTo(admin.getId());
     }
 }

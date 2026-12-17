@@ -4,21 +4,17 @@ import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.datos.Noti
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.Mensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoDeMensaje;
 import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.EnvioDeNotificaciones;
-import ar.edu.utn.frba.ddsi.donaciones.models.entities.notificaciones.TipoEventoNotificacion;
 import org.springframework.stereotype.Component;
 
 @Component
-public class NotificacionViaje extends EstrategiaNotificacionBase<NotificacionViajeDatos> {
+public class NotificacionViaje implements EstrategiaNotificacion<NotificacionViajeDatos> {
+
+    private final EnvioDeNotificaciones envioDeNotificaciones;
 
     public NotificacionViaje(
             EnvioDeNotificaciones envioDeNotificaciones) {
 
-        super(envioDeNotificaciones);
-    }
-
-    @Override
-    public TipoEventoNotificacion getTipoEvento() {
-        return TipoEventoNotificacion.DONACION_EN_VIAJE;
+        this.envioDeNotificaciones = envioDeNotificaciones;
     }
 
     @Override
@@ -33,19 +29,19 @@ public class NotificacionViaje extends EstrategiaNotificacionBase<NotificacionVi
                 "Nueva Donación En Viaje",
                 String.format(
                         "La/s donación/es se encuentra/n en viaje. Sigue la entrega: %s",
-                        dto.getUrlRuta()
+                        dto.urlRuta()
                 ),
                 TipoDeMensaje.CAMBIO_ESTADO
         );
-        mensaje.setUrlMapa(dto.getUrlRuta());
+        mensaje.setUrlMapa(dto.urlRuta());
 
         envioDeNotificaciones.enviarNotificacionAMediosDeContacto(
-                dto.getContactoDonante(),
+                dto.contactoDonante(),
                 mensaje
         );
 
         envioDeNotificaciones.enviarNotificacionAMediosDeContacto(
-                dto.getContactoEntidad(),
+                dto.contactoEntidad(),
                 mensaje
         );
     }
