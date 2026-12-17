@@ -449,7 +449,7 @@ public class DonacionService {
           ? gestorOutbox.encolar(TipoPublicacion.LOGISTICA_ENTREGA, donacionId, entrega)
           : null;
       if (outboxId != null) {
-        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
           TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
@@ -474,7 +474,7 @@ public class DonacionService {
       }
     };
 
-    if (TransactionSynchronizationManager.isActualTransactionActive()) {
+    if (TransactionSynchronizationManager.isSynchronizationActive()) {
       TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
         @Override
         public void afterCommit() {

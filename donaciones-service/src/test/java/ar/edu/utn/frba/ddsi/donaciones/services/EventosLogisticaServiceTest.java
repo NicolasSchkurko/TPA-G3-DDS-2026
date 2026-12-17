@@ -42,9 +42,9 @@ class EventosLogisticaServiceTest {
 
     @AfterEach
     void limpiarTransaccion() {
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.clearSynchronization();
-        }
+        // clear() también apaga actualTransactionActive; clearSynchronization() lo dejaba prendido
+        // y contaminaba tests posteriores que consultan isActualTransactionActive().
+        TransactionSynchronizationManager.clear();
     }
 
     private static EventoLogisticaDTO evento() {
